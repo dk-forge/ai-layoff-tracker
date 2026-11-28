@@ -86,5 +86,68 @@ class DedupeKeyCarried(unittest.TestCase):
             self.assertNotIn("dedupe_key", calls[0])
 
 
+class ReadCapIsNotAnOutage(unittest.TestCase):
+    """A page the hourly read cap refused was NOT CHECKED, not broken.
+
+    2026-11-24..28 every daily run printed "BROKEN 0" for two healthy pages
+    and mailed the owner "2 tracker page(s) returning errors": the shared
+    blog_read_cache had already spent those URLs' hourly attempt
+    (read traffic: cap_refusals 2). Not checked is still NOT passing.
+    """
+
+    def _cap(self, *a, **kw):
+        import blog_read_cache
+        import requests
+        raise requests.RequestException(str(blog_read_cache.ReadLimited()))
+
+    def test_status_marks_a_cap_refusal_as_not_checked(self):
+        with mock.patch.object(link_check.blog_reads, "get", side_effect=self._cap):
+            self.assertEqual(link_check._status("https://example.test/x/", {}),
+                             link_check.NOT_CHECKED)
+
+    def test_transport_failure_is_still_broken(self):
+        def dead(*a, **kw):
+            raise OSError("connection refused")
+        with mock.patch.object(link_check.blog_reads, "get", side_effect=dead):
+            self.assertEqual(link_check._status("https://example.test/x/", {}), 0)
+
+    def test_check_pages_keeps_unchecked_out_of_broken(self):
+        codes = iter([link_check.NOT_CHECKED] + [200] * (len(link_check.PUBLIC_PAGES) - 1))
+        with mock.patch.object(link_check, "_status", side_effect=lambda *a, **k: next(codes)):
+            broken = link_check.check_pages()
+        self.assertEqual(broken, [(link_check.PUBLIC_PAGES[0], link_check.NOT_CHECKED)])
+
+    def test_unchecked_only_sends_no_outage_mail_and_is_not_passing(self):
+        calls = {"notify": [], "resolve": []}
+        with mock.patch.object(link_check, "SITE", "https://example.test"), \
+             mock.patch.object(link_check, "check_pages",
+                               return_value=[("/ai-layoff-tracker/", link_check.NOT_CHECKED)]), \
+             mock.patch.object(link_check, "check_sources", return_value=(0, 0, [])), \
+             mock.patch.object(link_check, "_report"), \
+             mock.patch("ops_notify.notify",
+                        side_effect=lambda *a, **kw: calls["notify"].append(kw) or True), \
+             mock.patch("ops_notify.resolve",
+                        side_effect=lambda *a, **kw: calls["resolve"].append(a) or True):
+            code = link_check.main()
+        self.assertEqual(code, 3)
+        self.assertEqual(calls["notify"], [])
+        self.assertEqual(calls["resolve"], [])
+
+    def test_a_real_break_beside_an_unchecked_page_still_alerts(self):
+        calls = []
+        with mock.patch.object(link_check, "SITE", "https://example.test"), \
+             mock.patch.object(link_check, "check_pages",
+                               return_value=[("/a/", link_check.NOT_CHECKED), ("/b/", 500)]), \
+             mock.patch.object(link_check, "check_sources", return_value=(0, 0, [])), \
+             mock.patch.object(link_check, "_report"), \
+             mock.patch("ops_notify.notify",
+                        side_effect=lambda *a, **kw: calls.append(a) or True):
+            code = link_check.main()
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("HTTP 500", calls[0][1])
+        self.assertNotIn("/a/", calls[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()
