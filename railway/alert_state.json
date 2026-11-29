@@ -62,6 +62,11 @@
     }
   ],
   "open": {
+    "broken-link-check:main:962170ac75f9fb02": {
+      "first": 1795962853,
+      "last": 1795962853,
+      "subject": "CI RED: Broken-link check \u2014 2 public page(s) not checked: the hourly blog read cap sent no request (/ai-layoff-tracker/, /ai-layoff-tracker/press/)"
+    },
     "broken-link-check:main:9f49e0764dbe8183": {
       "first": 1795358885,
       "last": 1795358885,
@@ -193,6 +198,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-11-29T06:45:24+00:00",
+  "updated_at": "2026-11-29T14:34:14+00:00",
   "version": 1
 }
