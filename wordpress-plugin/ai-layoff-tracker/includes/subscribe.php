@@ -8339,6 +8339,8 @@ function alt_digest_send($freq) {
     if ($sent > 0 && function_exists('alt_edition_publish')) {
         alt_edition_publish($send_id, $freq);
     }
+    // The talent daily's late-arrival span ends where this edition was composed.
+    if ($sent > 0 && function_exists('alt_talent_late_commit')) alt_talent_late_commit($send_id, $freq);
     if ($send_id > 0) {
         // A run with no eligible recipient is not a send. Drop the row rather
         // than log a zero: "last digest sent to 0" would read as a delivery

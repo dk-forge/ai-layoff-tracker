@@ -174,6 +174,76 @@ class LateArrivals(unittest.TestCase):
         self.assertIn("late arrivals", [h["claim"] for h in out["held"]])
 
 
+@unittest.skipIf(PHP is None, "php is not on PATH. UNKNOWN, not a pass.")
+class LateCutoffSurvivesIrregularGaps(unittest.TestCase):
+    """Codex finding on #733: "now minus 24h" repeats or skips signals when two
+    editions are 23 or 25 hours apart (DST, runner delay). The previous edition's
+    real cutoff is stored when it goes out and is the next one's lower bound."""
+
+    FMT = "%Y-%m-%d %H:%M:%S"
+
+    def edition(self, now, rows, options=None, send_id=1):
+        import datetime as dt
+        day = now.strftime("%Y-%m-%d")
+        prev = (now - dt.timedelta(days=1)).strftime("%Y-%m-%d")
+        fx = with_late(rows, compose_now=now.strftime("%Y-%m-%dT%H:%M:%SZ"), send_id=send_id,
+                       commit_send_id=send_id, **{"from": prev, "to": day})
+        fx["options"] = dict(fx["options"], **(options or {}))
+        out = compose(fx)
+        late = out["text"].split("\nReported earlier, found since our last edition\n", 1)
+        names = re.findall(r"^  - (\w+):", late[1].split("\n\n", 1)[0], re.M) if len(late) > 1 else []
+        return names, out["options_after"]
+
+    def run_gap(self, hours):
+        import datetime as dt
+        t1 = dt.datetime(2026, 11, 1, 11, 7)
+        t2 = t1 + dt.timedelta(hours=hours)
+        t3 = t2 + dt.timedelta(hours=24)
+        # One row every 4 hours (the block lists at most 15) across the three editions, plus the exact edges.
+        rows, i = [], 0
+        cap = t1 - dt.timedelta(hours=30)
+        while cap <= t3:
+            rows.append(late_row(900 + i, f"R{i}", "FR", 100 + i, "2026-10-01", cap.strftime(self.FMT)))
+            i += 1
+            cap += dt.timedelta(minutes=240)
+        for edge in (t1, t2, t3):
+            for delta in (-1, 0, 1):
+                rows.append(late_row(900 + i, f"R{i}", "FR", 100 + i, "2026-10-01",
+                                     (edge + dt.timedelta(seconds=delta)).strftime(self.FMT)))
+                i += 1
+        first, state = self.edition(t1, rows, send_id=1)
+        second, state = self.edition(t2, rows, {"alt_talent_late_cutoff": state["alt_talent_late_cutoff"]}, send_id=2)
+        third, _ = self.edition(t3, rows, {"alt_talent_late_cutoff": state["alt_talent_late_cutoff"]}, send_id=3)
+        return first, second, third, rows, (t1, t2, t3)
+
+    def check(self, hours):
+        first, second, third, rows, (t1, t2, t3) = self.run_gap(hours)
+        self.assertEqual(len(set(second + third)), len(second + third), "a signal was listed twice")
+        self.assertFalse(set(first) & set(second), "edition 2 repeated edition 1")
+        # No gaps: every row captured in (t1, t3] is listed by exactly one of editions 2 and 3.
+        import datetime as dt
+        want = {r["company"] for r in rows
+                if t1 < dt.datetime.strptime(r["captured_at"], self.FMT) <= t3}
+        self.assertEqual(set(second + third), want)
+
+    def test_a_23_hour_gap_has_no_duplicates_and_no_gaps(self):
+        self.check(23)
+
+    def test_a_25_hour_gap_has_no_duplicates_and_no_gaps(self):
+        self.check(25)
+
+    def test_a_delivered_edition_is_what_moves_the_cutoff(self):
+        import datetime as dt
+        t1 = dt.datetime(2026, 11, 1, 11, 7)
+        rows = [late_row(950, "Held", "FR", 100, "2026-10-01", (t1 - dt.timedelta(hours=2)).strftime(self.FMT))]
+        # A preview (no commit) must not consume the signal.
+        fx = with_late(rows, compose_now=t1.strftime("%Y-%m-%dT%H:%M:%SZ"), send_id=0,
+                       **{"from": "2026-10-31", "to": "2026-11-01"})
+        out = compose(fx)
+        self.assertIn("Held", out["text"])
+        self.assertNotIn("alt_talent_late_cutoff", out["options_after"])
+
+
 class Relay(unittest.TestCase):
     URL = "https://asktherecruiter.com/blog/ai-layoff-tracker/unsubscribe/x/"
     HTML = ('<h2>Talent Intelligence Tracker</h2><p>Lead</p><table><tr><td>GLANCE</td></tr></table>'

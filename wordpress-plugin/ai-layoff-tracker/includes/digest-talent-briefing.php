@@ -98,9 +98,59 @@ function alt_talent_late_lookback_days() {
     return 30;
 }
 
-/** Hours back from composing that count as "since the last edition" (a daily goes out every 24h). */
-function alt_talent_late_hours() {
-    return 24;
+/**
+ * THE CUTOFF IS STORED, NOT RECOMPUTED (Codex review of #733). "Now minus 24h"
+ * repeats or skips signals whenever two editions are not exactly 24 hours apart
+ * (the 06:07 Eastern slot is 23 or 25 hours from the last across a DST change;
+ * a runner can be late). So the span a daily owns is (previous edition's own
+ * cutoff, this edition's cutoff], where a cutoff is the time the edition was
+ * composed, stored the moment it is delivered (alt_talent_late_commit). Two
+ * consecutive editions share one boundary, so no signal falls in both or in
+ * neither, whatever the gap. Option `alt_talent_late_cutoff`:
+ * array('cutoff' => unix time of the last delivered daily, 'pending' => send id => compose time).
+ */
+function alt_talent_late_state() {
+    $st = function_exists('get_option') ? get_option('alt_talent_late_cutoff', array()) : array();
+    if (!is_array($st)) $st = array();
+    return array('cutoff' => (int) ($st['cutoff'] ?? 0),
+                 'pending' => is_array($st['pending'] ?? null) ? $st['pending'] : array());
+}
+
+/** Largest gap a stored cutoff is trusted across; older, or in the future, falls back to 24 hours. */
+function alt_talent_late_max_gap_days() {
+    return 14;
+}
+
+/** The start (exclusive) of this edition's capture span. */
+function alt_talent_late_lower($now) {
+    $c = alt_talent_late_state()['cutoff'];
+    if ($c > 0 && $c < $now && ($now - $c) <= alt_talent_late_max_gap_days() * DAY_IN_SECONDS) return $c;
+    return $now - 24 * HOUR_IN_SECONDS;   // first edition, or a cutoff we cannot trust
+}
+
+/** Remember a SENT-LIST edition's compose time until it is delivered (send id above 0 only). */
+function alt_talent_late_note_pending($send_id, $now) {
+    $send_id = (int) $send_id;
+    if ($send_id <= 0 || !function_exists('update_option')) return;
+    $st = alt_talent_late_state();
+    $st['pending'][$send_id] = (int) $now;
+    $st['pending'] = array_slice($st['pending'], -5, null, true);
+    update_option('alt_talent_late_cutoff', $st, false);
+}
+
+/**
+ * The daily was delivered: its compose time is now the committed cutoff. Called
+ * by both senders after a message really went out; a preview, a dry run or an
+ * undelivered run never calls it, so they cannot consume a signal.
+ */
+function alt_talent_late_commit($send_id, $freq = 'daily') {
+    $send_id = (int) $send_id;
+    if ($send_id <= 0 || strtolower(trim((string) $freq)) !== 'daily' || !function_exists('update_option')) return;
+    $st = alt_talent_late_state();
+    $at = (int) ($st['pending'][$send_id] ?? 0);
+    unset($st['pending'][$send_id]);
+    if ($at > $st['cutoff']) $st['cutoff'] = $at;
+    update_option('alt_talent_late_cutoff', $st, false);
 }
 
 function alt_talent_fetch_late($from) {
@@ -122,15 +172,15 @@ function alt_talent_fetch_late($from) {
 /**
  * The late rows this edition owns: hiring, an announced plan (a job-board
  * reading is dated by its scan, so it is never late), published before the
- * window, CAPTURED in the 24 hours before this edition was composed, and not
- * already a row of the window. Editions compose 24 hours apart, so a row's
- * capture time falls in exactly one edition's span: it is listed once, and the
+ * window, CAPTURED after the previous delivered edition's cutoff and up to this
+ * one's, and not already a row of the window. Consecutive editions share one
+ * cutoff, so a row's capture time falls in exactly one edition's span: it is listed once, and the
  * published-date window of every edition is untouched (report totals do not
  * change). Ranked by stated roles, like the window's own plans.
  */
-function alt_talent_late_rows($raw, $from, $now, $window_rows) {
+function alt_talent_late_rows($raw, $from, $now, $window_rows, $lo = null) {
     if (!is_array($raw)) return null;
-    $lo = $now - alt_talent_late_hours() * HOUR_IN_SECONDS;
+    if ($lo === null) $lo = alt_talent_late_lower($now);
     $seen = array();
     foreach ((array) $window_rows as $r) $seen[(string) ($r['signal_id'] ?? '')] = true;
     $out = array();
@@ -746,7 +796,7 @@ function alt_talent_daily_method($m, $types, $n_hire, $n_other) {
     $defs = array('Announced hiring plans: roles an employer or report says it will add.',
                   "Job-board changes: net new open roles on an employer's own careers board since our last scan.");
     if ($m['kind'] === 'daily' && $m['late']) {
-        $defs[] = 'Reported earlier, found since our last edition: announced hiring plans we captured in the last 24 hours whose'
+        $defs[] = 'Reported earlier, found since our last edition: announced hiring plans we captured since the last edition whose'
                 . ' publication date is before this window. Each is listed once, in the edition after we captured it, and is not in the counts above.';
     }
     // "Other employer news" is defined in its own glance fact, so it is not
@@ -947,7 +997,7 @@ function alt_talent_render_daily($m, $send_id = 0) {
     if ($m['late']) {
         $max_late = 15;
         $late_show = array_slice($m['late'], 0, $max_late);
-        $late_note = 'Announced plans we found in the last 24 hours that were published before this window, so no earlier email carried them. Each is listed once and is not in the counts above.';
+        $late_note = 'Announced plans we found since the last edition that were published before this window, so no earlier email carried them. Each is listed once and is not in the counts above.';
         alt_briefing_section('Reported earlier, found since our last edition', '', $html, $text);
         $html .= '<p data-alt="note">' . esc_html($late_note) . '</p>';
         $text .= $late_note . "\n";
@@ -1209,6 +1259,8 @@ function alt_talent_briefing_compose($from, $to, $send_id = 0, $kind = 'weekly',
     $m = alt_talent_model(alt_talent_fetch($from, $to, $kind), $now);
     if ($m === null) return null;
     $out = alt_talent_render($m, $send_id);
+    // This run's cutoff is committed only when the edition is delivered.
+    if ($kind === 'daily' && $m['late_ok']) alt_talent_late_note_pending($send_id, $m['now']);
     foreach (alt_talent_check_links($out['html'], $m) as $u) {
         if (function_exists('error_log')) error_log('[alt-talent-briefing] held link ' . $u);
         $out['html'] = str_replace('href="' . esc_url($u) . '"', '', $out['html']);

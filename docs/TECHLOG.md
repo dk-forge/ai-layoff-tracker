@@ -31220,12 +31220,16 @@ unfilled slots strip it); plans grouped by region then country (flag in an
 bullet blocks (`digest_layout.arrange_section` keeps the section's own "How we
 count" heading and lifts the open-roles block whole).
 
+**Class:** absent-read-as-ok
+
 **Late arrivals.** The talent API windows on `published_date`, so 46 of 131
 hiring signals in 14 days (1 to 13 days late) reached no email. The daily now
 reads hiring rows published in the 30 days before the window and lists the plans
-captured in the 24 hours before composing. Capture span, not window, is the
-dedupe key: dailies compose 24 hours apart, so each late row falls in exactly one
-edition; rows already in the window or repeated are dropped, and an unreadable
+captured since the previous delivered edition. Capture span, not window, is the
+dedupe key. The span is (previous edition's stored cutoff, this edition's compose
+time] (option `alt_talent_late_cutoff`, committed by both senders on delivery;
+Codex on #733 showed "now minus 24h" repeats or skips signals across 23 and 25
+hour DST gaps), so each late row falls in exactly one edition; rows already in the window or repeated are dropped, and an unreadable
 list is held (check `late_arrivals`: PASS / FAIL / UNKNOWN). Window totals still
 reconcile to the aggregate.
 
