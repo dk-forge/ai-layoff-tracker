@@ -92,6 +92,11 @@
       "last": 1791216897,
       "subject": "CI RED: Depth source snapshot (test only) \u2014 nothing added to commit but untracked files present (use \"git add\" to track)"
     },
+    "erm-provenance-check:main:06cad0990797b6e8": {
+      "first": 1795992282,
+      "last": 1795992282,
+      "subject": "CI RED: ERM provenance check \u2014 ERM provenance could not be verified (exit 3). UNKNOWN is not a pass."
+    },
     "erm-provenance-check:main:e959632802090c95": {
       "first": 1795625325,
       "last": 1795625325,
@@ -193,6 +198,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-11-29T15:28:02+00:00",
+  "updated_at": "2026-11-29T22:44:43+00:00",
   "version": 1
 }
