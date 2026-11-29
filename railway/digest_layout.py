@@ -140,6 +140,11 @@ TAG_STYLES = {
     # A thick brand rule above every content heading (owner, 2026-11-19).
     "h3": (f"margin:26px 0 8px;padding-top:16px;border-top:3px solid {email_theme.DIVIDER};font-family:{FONT};font-size:{TYPE_HEADING}px;line-height:1.3;"
            f"font-weight:700;letter-spacing:0.01em;color:{INK};"),
+    # Geography headings under a list (todo#3364): region, then country.
+    "h4": (f"margin:18px 0 4px;font-family:{FONT};font-size:{TYPE_ITEM}px;line-height:1.3;"
+           f"font-weight:700;letter-spacing:0.02em;color:{INK};"),
+    "h5": (f"margin:10px 0 2px;font-family:{FONT};font-size:{TYPE_ITEM}px;line-height:1.3;"
+           f"font-weight:600;color:{INK};"),
     "p": (f"margin:0 0 14px;font-family:{FONT};font-size:{TYPE_BODY}px;line-height:1.6;"
           f"color:{INK};"),
     # A LIST ROW LOOKS LIKE A TABLE ROW (owner, 2026-10-19). The talent
@@ -1607,14 +1612,22 @@ def _plain(fragment: str) -> str:
     return re.sub(r"<[^>]+>", "", fragment or "").replace("&amp;", "&").strip()
 
 
+_OPEN_ROLES_BLOCK = re.compile(r"<!--alt:open-roles-start-->(.*?)<!--alt:open-roles-end-->", re.S)
+
+
 def arrange_section(fragment: str, product: str = "") -> str:
-    """Title once, news first, method last. See the block comment above."""
+    """Title once, open roles and news first, method last. See the block comment above."""
     fragment = fragment or ""
     if product:
         fragment = _H2.sub(lambda m: "" if _plain(m.group(1)) == product
                            else m.group(0), fragment, count=1)
+    # "Open roles now" sits right after the section's opening (todo#3364). Its
+    # own country headings must not be sorted among the section's blocks, so it
+    # is lifted out whole and put back after the head.
+    roles = "".join(_OPEN_ROLES_BLOCK.findall(fragment))
+    fragment = _OPEN_ROLES_BLOCK.sub("", fragment)
     pieces = _H3_SPLIT.split(fragment)
-    head, blocks = pieces[0], []
+    head, blocks = pieces[0] + roles, []
     for piece in pieces[1:]:
         found = _H3_TEXT.match(piece)
         title = _plain(found.group(1)) if found else ""
@@ -1623,13 +1636,19 @@ def arrange_section(fragment: str, product: str = "") -> str:
             continue
         blocks.append((title, piece))
     items = [b for t, b in blocks if t in ITEM_HEADINGS]
-    method = [b for t, b in blocks if t in METHOD_HEADINGS]
-    rest = [b for t, b in blocks if t not in ITEM_HEADINGS and t not in METHOD_HEADINGS]
+    method = [(t, b) for t, b in blocks if t in METHOD_HEADINGS or t == HOW_WE_COUNT]
+    rest = [b for t, b in blocks if t not in ITEM_HEADINGS and t not in METHOD_HEADINGS
+            and t != HOW_WE_COUNT]
     tail = ""
     if method:
-        tail = f"<h3>{HOW_WE_COUNT}</h3>" + "".join(
+        # A block that already carries the "How we count" heading keeps it and
+        # leads; the others follow as kickers under it. Otherwise the heading
+        # is written once above them all.
+        own = [b for t, b in method if t == HOW_WE_COUNT]
+        others = [b for t, b in method if t != HOW_WE_COUNT]
+        tail = ("".join(own) if own else f"<h3>{HOW_WE_COUNT}</h3>") + "".join(
             _H3_TEXT.sub(lambda m: f'<p data-alt="kicker">{m.group(1)}</p>', b, count=1)
-            for b in method)
+            for b in others)
     return head + "".join(items) + "".join(rest) + tail
 
 

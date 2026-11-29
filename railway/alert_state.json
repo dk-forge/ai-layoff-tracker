@@ -62,6 +62,11 @@
     }
   ],
   "open": {
+    "broken-link-check:main:962170ac75f9fb02": {
+      "first": 1795962853,
+      "last": 1795962853,
+      "subject": "CI RED: Broken-link check \u2014 2 public page(s) not checked: the hourly blog read cap sent no request (/ai-layoff-tracker/, /ai-layoff-tracker/press/)"
+    },
     "broken-link-check:main:9f49e0764dbe8183": {
       "first": 1795358885,
       "last": 1795358885,
@@ -82,15 +87,15 @@
       "last": 1788899985,
       "subject": "CI RED: Deploy WordPress plugin \u2014 json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
     },
-    "deploy-wordpress-plugin:main:04c6efdddc7c8fbc": {
-      "first": 1795598069,
-      "last": 1795598069,
-      "subject": "CI RED: Deploy WordPress plugin \u2014 Readers are STILL not being served 2.20.367/db6310d6eaf85d68 after 600s. The origin may be correct while a shared cache serves a superseded build,"
-    },
     "depth-source-snapshot-test-only:main:c34a64053cf61a19": {
       "first": 1791216897,
       "last": 1791216897,
       "subject": "CI RED: Depth source snapshot (test only) \u2014 nothing added to commit but untracked files present (use \"git add\" to track)"
+    },
+    "erm-provenance-check:main:e959632802090c95": {
+      "first": 1795625325,
+      "last": 1795625325,
+      "subject": "CI RED: ERM provenance check \u2014 published ERM rows disagree with the country they were imported with (exit 1) - see the step above for the rows"
     },
     "finish-line-weekly:main:a4c9bb7cd8144f4a": {
       "first": 1795037055,
@@ -104,7 +109,7 @@
     },
     "live-data-integrity-check:live.data:24f634c770a74434": {
       "first": 1794591452,
-      "last": 1794591452,
+      "last": 1795887397,
       "subject": "CI RED: Live data-integrity check \u2014 PASS    8-K rows are the filer's own current cuts: no 8-K row is announced more than 365 days before its own effective date; 1 row(s) announced "
     },
     "live-data-integrity-check:live.data:8efddd43aa511c6c": {
@@ -147,11 +152,6 @@
       "last": 1795206470,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: United States jobs, all time: OPEN INCIDENT, opened 0d ago (2026-11-20T17:36:36Z): Worldw"
     },
-    "merge-train:main:12f4189e20ec3a3b": {
-      "first": 1795623589,
-      "last": 1795623589,
-      "subject": "CI RED: Merge train \u2014 merge train sync main: tests.yml dispatch UNKNOWN or FAILED: command failed (1): gh workflow run tests.yml..."
-    },
     "new-error-watch:fix-sentry-watch-query:228fa1d96faf886a": {
       "first": 1789615249,
       "last": 1789615249,
@@ -182,12 +182,17 @@
       "last": 1795435313,
       "subject": "CI RED: Weekly health digest (autonomy tripwire) \u2014 could not read source-health: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
     },
+    "weekly-off-host-backup:main:4669d78bfa53c5a8": {
+      "first": 1795934724,
+      "last": 1795934724,
+      "subject": "CI RED: Weekly off-host backup \u2014 raise RequestBudgetExceeded('authenticated WordPress per-run request budget exhausted')"
+    },
     "zz-exposure-probe-temporary-branch-only:claude-exposure-probe-tmp:e209e89eb82e6f01": {
       "first": 1791240775,
       "last": 1791240775,
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-11-25T16:19:49+00:00",
+  "updated_at": "2026-11-29T15:28:02+00:00",
   "version": 1
 }

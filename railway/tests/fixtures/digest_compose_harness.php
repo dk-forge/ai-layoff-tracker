@@ -61,7 +61,9 @@ function get_option($k, $d = false) {
         && !array_key_exists($k, $opts)) return 'none';
     return array_key_exists($k, $opts) ? $opts[$k] : $d;
 }
-function update_option($k, $v, $a = null) { return true; }
+// Persists into the fixture's options so a later read in the same run sees it,
+// and is echoed back (`options_after`) so a test can carry state to the next edition.
+function update_option($k, $v, $a = null) { global $FIXTURE; $FIXTURE['options'][$k] = $v; return true; }
 function get_transient($k) { return false; }
 function set_transient($k, $v, $t = 0) { return true; }
 function apply_filters($tag, $value) { return $value; }
@@ -252,6 +254,12 @@ function rest_do_request($req) {
                 if (!isset($FIXTURE[$key])) return new WP_REST_Response_Stub(null, true);
                 return new WP_REST_Response_Stub($FIXTURE[$key]);
             }
+        }
+        // The late-arrival read: hiring rows published BEFORE the window.
+        if (strpos($req->route, '/query') !== false && $req->get_param('direction') === 'hiring'
+            && (isset($FIXTURE['talent_late']) || !empty($FIXTURE['talent_late_error']))) {
+            if (!empty($FIXTURE['talent_late_error'])) return new WP_REST_Response_Stub(null, true);
+            return new WP_REST_Response_Stub($FIXTURE['talent_late']);
         }
         if (strpos($req->route, '/query') !== false && !empty($FIXTURE['talent_q'])) {
             return new WP_REST_Response_Stub($FIXTURE['talent_q']);
@@ -472,6 +480,16 @@ if (!empty($FIXTURE['noun_probe'])) {
     exit;
 }
 
+// A send id above zero reaches the click-tracking table check; an empty $wpdb
+// answers "no such table", so links stay plain (the real fallback).
+if (!empty($FIXTURE['send_id'])) {
+    $wpdb = new class {
+        public $prefix = 'wp_';
+        function get_var(...$a) { return null; }
+        function prepare($q, ...$a) { return $q; }
+        function esc_like($s) { return $s; }
+    };
+}
 $which = $FIXTURE['compose'] ?? 'layoff';
 if ($which === 'talent') {
     // The fourth argument is the tier, exactly as it is for the layoff composer
@@ -479,8 +497,15 @@ if ($which === 'talent') {
     // and the case that carries the Indeed backdrop) and 'monthly' for the
     // month-to-date edition, where the talent section DEFERS the backdrop to the
     // layoff section so a combined monthly email never prints it twice.
-    $out = alt_digest_compose_talent($FIXTURE['from'], $FIXTURE['to'], 0,
-                                     (string) ($FIXTURE['freq'] ?? ''));
+    // A pinned clock (`compose_now`, ISO) lets the late-arrival window be
+    // asserted: it is "captured in the 24 hours before composing".
+    if (isset($FIXTURE['compose_now']) && function_exists('alt_talent_briefing_compose')) {
+        $out = alt_talent_briefing_compose($FIXTURE['from'], $FIXTURE['to'], (int) ($FIXTURE['send_id'] ?? 0),
+                   strtolower(trim((string) ($FIXTURE['freq'] ?? ''))), strtotime((string) $FIXTURE['compose_now']));
+    } else {
+        $out = alt_digest_compose_talent($FIXTURE['from'], $FIXTURE['to'], 0,
+                                         (string) ($FIXTURE['freq'] ?? ''));
+    }
 } elseif ($which === 'articles') {
     $out = alt_digest_compose_articles($FIXTURE['from'], $FIXTURE['to'], 0,
                                        (string) ($FIXTURE['freq'] ?? ''));
@@ -507,9 +532,15 @@ if ($which === 'talent') {
                                      (string) ($FIXTURE['freq'] ?? ''));
 }
 
+// `commit_send_id`: this edition went out, so its cutoff becomes the next one's
+// start (what the senders do once a message is delivered).
+if (!empty($FIXTURE['commit_send_id']) && function_exists('alt_talent_late_commit')) {
+    alt_talent_late_commit((int) $FIXTURE['commit_send_id'], (string) ($FIXTURE['freq'] ?? ''));
+}
 if ($out === null) {
     echo json_encode(array('null' => true, 'requests' => $GLOBALS['__requests']));
 } else {
     $out['requests'] = $GLOBALS['__requests'];
+    $out['options_after'] = $FIXTURE['options'] ?? array();
     echo json_encode($out);
 }

@@ -54,15 +54,23 @@ PUBLIC_PAGES = (
 )
 
 
+#: The shared hourly read cap (blog_read_cache) refused the read: no request
+#: reached the site, so the page was NOT CHECKED. Not broken, and not passing.
+#: 2026-11-24..28 this read as "BROKEN 0" and mailed a false outage daily.
+NOT_CHECKED = -1
+_CAP_TEXT = str(blog_reads.ReadLimited())
+
+
 def _status(url, headers, timeout=25):
-    """Return an int HTTP status, or 0 on transport failure. Never raises."""
+    """Return an int HTTP status, 0 on transport failure, NOT_CHECKED when the
+    hourly read cap sent no request. Never raises."""
     try:
         r = blog_reads.get(url, getter=requests.get, headers=headers, timeout=timeout, allow_redirects=True, stream=True)
         code = r.status_code
         r.close()
         return code
-    except Exception:
-        return 0
+    except Exception as exc:
+        return NOT_CHECKED if _CAP_TEXT in str(exc) else 0
 
 
 #: One open cause: "some public page is down". Keyed on the SET of broken
@@ -115,7 +123,7 @@ def check_pages():
     broken = []
     for path in PUBLIC_PAGES:
         code = _status(f"{SITE}{path}?cb=linkcheck", BROWSER_UA)
-        mark = "ok" if code == 200 else "BROKEN"
+        mark = "ok" if code == 200 else ("UNCHKD" if code == NOT_CHECKED else "BROKEN")
         print(f"  {mark:<6} {code}  {path}")
         if code != 200:
             broken.append((path, code))
@@ -155,11 +163,14 @@ def main():
         print("WP_SITE_URL required")
         return 1
     print("PUBLIC PAGES:")
-    broken_pages = check_pages()
+    checked = check_pages()
+    unchecked = [p for p in checked if p[1] == NOT_CHECKED]
+    broken_pages = [p for p in checked if p[1] != NOT_CHECKED]
     sampled, broken_src, broken_list = check_sources()
 
     rot = round(100.0 * broken_src / sampled, 1) if sampled else 0.0
-    detail = (f"{len(PUBLIC_PAGES) - len(broken_pages)}/{len(PUBLIC_PAGES)} public pages OK; "
+    detail = (f"{len(PUBLIC_PAGES) - len(checked)}/{len(PUBLIC_PAGES)} public pages OK"
+              + (f" ({len(unchecked)} not checked: hourly read cap)" if unchecked else "") + "; "
               f"source-link sample {sampled - broken_src}/{sampled} reachable "
               f"({rot}% rot, backstopped by Wayback archiving)")
     print("\n" + detail)
@@ -178,6 +189,14 @@ def main():
         _report("degraded", len(broken_pages), detail)
         print("::error::broken public page(s) detected")
         return 1
+
+    if unchecked:
+        # No request reached these pages: nothing is known about them. Not an
+        # outage (no mail), not a recovery (no resolve), and NOT passing.
+        names = ", ".join(path for path, _ in unchecked)
+        print(f"::error::{len(unchecked)} public page(s) not checked: the hourly "
+              f"blog read cap sent no request ({names})")
+        return 3
 
     _resolve()
     _report("ok", sampled - broken_src, detail)

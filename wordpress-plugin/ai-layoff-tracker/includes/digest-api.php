@@ -349,6 +349,8 @@ function alt_api_digest_complete($request) {
     if ($ids && function_exists('alt_edition_publish')) {
         alt_edition_publish($send_id, $freq);
     }
+    // The talent daily's late-arrival span ends where this edition was composed.
+    if ($ids && function_exists('alt_talent_late_commit')) alt_talent_late_commit($send_id, $freq);
 
     // Health, stamped here because this is the moment the run is known to have
     // finished. Counts only, as everywhere that touches this list.

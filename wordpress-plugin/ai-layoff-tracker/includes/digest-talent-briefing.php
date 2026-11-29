@@ -80,7 +80,126 @@ function alt_talent_fetch($from, $to, $kind) {
         $wtd = (is_array($w) && isset($w['total'])) ? (int) $w['total'] : null;
     }
     return array('from' => $from, 'to' => $to, 'kind' => $kind, 'agg' => $agg,
-                 'rows' => $complete ? $rows : null, 'weeks' => $weeks, 'wtd' => $wtd);
+                 'rows' => $complete ? $rows : null, 'weeks' => $weeks, 'wtd' => $wtd,
+                 'late_raw' => $kind === 'daily' ? alt_talent_fetch_late($from) : null);
+}
+
+/**
+ * LATE-ARRIVING SIGNALS (owner, todo#3364). The window is the source's own
+ * published_date (the talent API falls back to the capture date only when a
+ * row has none), so a signal we captured today from a story published four
+ * days ago sits in a window that already went out and reached no email: 46 of
+ * 131 hiring signals in 14 days (1 to 13 days late). This reads the hiring
+ * rows published in the 30 days BEFORE the window; alt_talent_late_rows()
+ * then keeps the ones captured since the last edition. Null when the read
+ * failed or was cut short, so the block is omitted, never estimated.
+ */
+function alt_talent_late_lookback_days() {
+    return 30;
+}
+
+/**
+ * THE CUTOFF IS STORED, NOT RECOMPUTED (Codex review of #733). "Now minus 24h"
+ * repeats or skips signals whenever two editions are not exactly 24 hours apart
+ * (the 06:07 Eastern slot is 23 or 25 hours from the last across a DST change;
+ * a runner can be late). So the span a daily owns is (previous edition's own
+ * cutoff, this edition's cutoff], where a cutoff is the time the edition was
+ * composed, stored the moment it is delivered (alt_talent_late_commit). Two
+ * consecutive editions share one boundary, so no signal falls in both or in
+ * neither, whatever the gap. Option `alt_talent_late_cutoff`:
+ * array('cutoff' => unix time of the last delivered daily, 'pending' => send id => compose time).
+ */
+function alt_talent_late_state() {
+    $st = function_exists('get_option') ? get_option('alt_talent_late_cutoff', array()) : array();
+    if (!is_array($st)) $st = array();
+    return array('cutoff' => (int) ($st['cutoff'] ?? 0),
+                 'pending' => is_array($st['pending'] ?? null) ? $st['pending'] : array());
+}
+
+/** Largest gap a stored cutoff is trusted across; older, or in the future, falls back to 24 hours. */
+function alt_talent_late_max_gap_days() {
+    return 14;
+}
+
+/** The start (exclusive) of this edition's capture span. */
+function alt_talent_late_lower($now) {
+    $c = alt_talent_late_state()['cutoff'];
+    if ($c > 0 && $c < $now && ($now - $c) <= alt_talent_late_max_gap_days() * DAY_IN_SECONDS) return $c;
+    return $now - 24 * HOUR_IN_SECONDS;   // first edition, or a cutoff we cannot trust
+}
+
+/** Remember a SENT-LIST edition's compose time until it is delivered (send id above 0 only). */
+function alt_talent_late_note_pending($send_id, $now) {
+    $send_id = (int) $send_id;
+    if ($send_id <= 0 || !function_exists('update_option')) return;
+    $st = alt_talent_late_state();
+    $st['pending'][$send_id] = (int) $now;
+    $st['pending'] = array_slice($st['pending'], -5, null, true);
+    update_option('alt_talent_late_cutoff', $st, false);
+}
+
+/**
+ * The daily was delivered: its compose time is now the committed cutoff. Called
+ * by both senders after a message really went out; a preview, a dry run or an
+ * undelivered run never calls it, so they cannot consume a signal.
+ */
+function alt_talent_late_commit($send_id, $freq = 'daily') {
+    $send_id = (int) $send_id;
+    if ($send_id <= 0 || strtolower(trim((string) $freq)) !== 'daily' || !function_exists('update_option')) return;
+    $st = alt_talent_late_state();
+    $at = (int) ($st['pending'][$send_id] ?? 0);
+    unset($st['pending'][$send_id]);
+    if ($at > $st['cutoff']) $st['cutoff'] = $at;
+    update_option('alt_talent_late_cutoff', $st, false);
+}
+
+function alt_talent_fetch_late($from) {
+    $t = strtotime($from . ' 00:00:00 UTC');
+    if ($t === false) return null;
+    $since = gmdate('Y-m-d', $t - alt_talent_late_lookback_days() * DAY_IN_SECONDS);
+    $until = gmdate('Y-m-d', $t - DAY_IN_SECONDS);
+    $rows = array();
+    for ($page = 1; $page <= 10; $page++) {
+        $q = alt_briefing_get('/talent/v1/query', array('since' => $since, 'until' => $until,
+            'direction' => 'hiring', 'sort' => 'newest', 'per_page' => 200, 'page' => $page));
+        if (!is_array($q) || !isset($q['rows'])) return null;
+        foreach ((array) $q['rows'] as $r) $rows[] = (array) $r;
+        if (count($rows) >= (int) ($q['total'] ?? 0) || !$q['rows']) return $rows;
+    }
+    return null;
+}
+
+/**
+ * The late rows this edition owns: hiring, an announced plan (a job-board
+ * reading is dated by its scan, so it is never late), published before the
+ * window, CAPTURED after the previous delivered edition's cutoff and up to this
+ * one's, and not already a row of the window. Consecutive editions share one
+ * cutoff, so a row's capture time falls in exactly one edition's span: it is listed once, and the
+ * published-date window of every edition is untouched (report totals do not
+ * change). Ranked by stated roles, like the window's own plans.
+ */
+function alt_talent_late_rows($raw, $from, $now, $window_rows, $lo = null) {
+    if (!is_array($raw)) return null;
+    if ($lo === null) $lo = alt_talent_late_lower($now);
+    $seen = array();
+    foreach ((array) $window_rows as $r) $seen[(string) ($r['signal_id'] ?? '')] = true;
+    $out = array();
+    foreach ($raw as $r) {
+        $id = (string) ($r['signal_id'] ?? '');
+        if ($id === '' || isset($seen[$id])) continue;
+        if (($r['signal_direction'] ?? '') !== 'hiring' || alt_talent_hiring_type($r) !== 'plan') continue;
+        $pub = trim((string) ($r['published_date'] ?? ''));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}/', $pub) || substr($pub, 0, 10) >= $from) continue;
+        $cap = strtotime(trim((string) ($r['captured_at'] ?? '')) . ' UTC');
+        if ($cap === false || $cap <= $lo || $cap > $now) continue;
+        $seen[$id] = true;
+        $out[] = $r;
+    }
+    usort($out, function ($a, $c) {
+        return alt_talent_headcount($c) - alt_talent_headcount($a)
+            ?: strcmp((string) ($c['materiality'] ?? ''), (string) ($a['materiality'] ?? ''));
+    });
+    return alt_talent_merge_employer_lines($out);
 }
 
 function alt_talent_headcount($r) {
@@ -143,6 +262,15 @@ function alt_talent_model($b, $now = null) {
             ?: strcmp((string) ($c['materiality'] ?? ''), (string) ($a['materiality'] ?? ''));
     });
     $m['hire'] = $hire;
+    // Signals published before the window and captured since the last edition
+    // (daily only). Kept apart from the window's rows: totals reconcile to the
+    // aggregate, which counts by published date.
+    $m['late'] = array();
+    $m['late_ok'] = true;
+    if (($b['late_raw'] ?? null) !== null || $b['kind'] === 'daily') {
+        $late = alt_talent_late_rows($b['late_raw'] ?? null, $b['from'], $now, $rows);
+        if ($late === null) { $m['late_ok'] = false; } else { $m['late'] = $late; }
+    }
     $m['weeks'] = array();
     foreach ((array) $b['weeks'] as $w) {
         $settle = (int) floor(($now - strtotime($w['to'] . ' 23:59:59 UTC')) / DAY_IN_SECONDS) + 1;
@@ -223,6 +351,25 @@ function alt_talent_checks(&$m) {
             $seen[$id] = true;
             return true;
         }));
+    }
+    if ($m['kind'] === 'daily') {
+        if (!$m['late_ok']) {
+            $m['checks']['late_arrivals'] = 'UNKNOWN';
+            $hold('late arrivals', 'earlier-dated rows unavailable or incomplete');
+        } else {
+            // Every late row is new to this edition: none is a row of the
+            // window, none repeats, and each was published before it.
+            $bad = array(); $lids = array();
+            $win = array();
+            foreach ((array) $m['rows'] as $r) $win[(string) ($r['signal_id'] ?? '')] = true;
+            foreach ($m['late'] as $r) {
+                $id = (string) ($r['signal_id'] ?? '');
+                if (isset($win[$id]) || isset($lids[$id]) || substr((string) ($r['published_date'] ?? ''), 0, 10) >= $m['from']) $bad[] = $id;
+                $lids[$id] = true;
+            }
+            $m['checks']['late_arrivals'] = $bad ? 'FAIL' : 'PASS';
+            if ($bad) { $hold('late arrivals', 'rows repeat or sit inside the window: ' . implode(',', array_slice($bad, 0, 5))); $m['late'] = array(); }
+        }
     }
     $gap = $m['weeks'] && in_array(null, array_column($m['weeks'], 'n'), true);
     $m['checks']['weeks_complete'] = $gap ? 'FAIL' : 'PASS';
@@ -489,8 +636,14 @@ function alt_talent_region_lead($regions, $unplaced = 0) {
     return $s . '.';
 }
 
-/** One compact line per employer: flag, employer, number + type, place, source. */
-function alt_talent_daily_line($r, $send_id, $boards = array()) {
+/**
+ * One compact bullet per employer: flag, employer, number + type, place, source.
+ * $opts: 'grouped' (the line sits under a country heading, so it names neither
+ * flag nor country), 'published' (append the source's publication date, for
+ * the late-arrival block).
+ */
+function alt_talent_daily_line($r, $send_id, $boards = array(), $opts = array()) {
+    $grouped = !empty($opts['grouped']);
     $country = alt_talent_country_name($r['country'] ?? '');
     $flag = function_exists('alt_digest_iso2_flag') ? alt_digest_iso2_flag($r['country'] ?? '') : '';
     if ($flag === '' && function_exists('alt_digest_country_flag')) $flag = alt_digest_country_flag($country);
@@ -503,7 +656,12 @@ function alt_talent_daily_line($r, $send_id, $boards = array()) {
     } else {
         $fig = ($hc > 0 ? alt_digest_count($hc, 'role') : 'roles not stated') . ', announced plan';
     }
-    $place = implode(', ', array_filter(array(trim((string) ($r['city'] ?? '')), $country)));
+    $place = $grouped ? trim((string) ($r['city'] ?? ''))
+                      : implode(', ', array_filter(array(trim((string) ($r['city'] ?? '')), $country)));
+    if (!empty($opts['published']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string) ($r['published_date'] ?? ''))) {
+        $place = trim($place . ($place !== '' ? ', ' : '') . 'published '
+               . gmdate('j M', strtotime(substr($r['published_date'], 0, 10) . ' 00:00:00 UTC')));
+    }
     $src = trim((string) ($r['source_url'] ?? ''));
     $source_html = array(); $source_text = array();
     foreach ($r['_email_sources'] ?? array(array('name' => $r['source_name'] ?? '', 'url' => $src)) as $source) {
@@ -514,18 +672,80 @@ function alt_talent_daily_line($r, $send_id, $boards = array()) {
         $source_text[] = $name . ($u !== '' ? ' ' . $u : '');
     }
     $name = alt_digest_clean_employer($r['company']);
-    $lead = ($flag !== '' ? $flag . ' ' : '') . $name;
+    $lead = (!$grouped && $flag !== '' ? $flag . ' ' : '') . $name;
     $tail = ($place !== '' ? " \xc2\xb7 " . $place : '');
     // The employer's verified job board, only when the window holds one for
     // this employer and it is not already the row's own source link.
     $board = (string) ($boards[alt_talent_employer_key($r)] ?? '');
     if ($board === $src) $board = '';
-    $html = '<p data-alt="item-line"><strong>' . esc_html($lead) . '</strong>: ' . esc_html($fig . $tail)
+    $html = '<li data-alt="item-line"><strong>' . esc_html($lead) . '</strong>: ' . esc_html($fig . $tail)
           . " \xc2\xb7 " . implode(' / ', $source_html)
           . ($board !== '' ? " \xc2\xb7 " . '<a href="' . esc_url($board) . '">Open roles</a>' : '')
-          . '</p>';
-    $text = '  ' . $lead . ': ' . $fig . $tail . " \xc2\xb7 " . implode(' / ', $source_text)
+          . '</li>';
+    $text = '  - ' . $lead . ': ' . $fig . $tail . " \xc2\xb7 " . implode(' / ', $source_text)
           . ($board !== '' ? " \xc2\xb7 Open roles " . $board : '') . "\n";
+    return array($html, $text);
+}
+
+/**
+ * Announced plans grouped by geography: region (fixed order), then country
+ * (largest stated roles first), each with its rows in ranked order. A row
+ * with neither a country nor an employer-HQ country sits under "Country not
+ * recorded". The basis is the aggregate's own (signal country, else HQ).
+ */
+function alt_talent_group_by_geography($rows) {
+    $tree = array();
+    foreach ((array) $rows as $r) {
+        $code = strtoupper(trim((string) ($r['country'] ?? '')));
+        if ($code === '') $code = strtoupper(trim((string) ($r['hq_country'] ?? '')));
+        $name = $code === '' ? '' : alt_talent_country_name($code);
+        $region = 'Country not recorded';
+        if ($name !== '') {
+            $region = function_exists('alt_digest_world_region') ? alt_digest_world_region($name) : 'Other';
+            if ($region === 'Other') $region = 'Other countries';
+        }
+        if (!isset($tree[$region][$code])) $tree[$region][$code] = array('code' => $code, 'name' => $name, 'rows' => array(), 'roles' => 0);
+        $tree[$region][$code]['rows'][] = $r;
+        $tree[$region][$code]['roles'] += alt_talent_headcount($r);
+    }
+    $order = array('North America', 'Europe', 'Middle East', 'Asia-Pacific', 'Latin America', 'Africa',
+                   'Other countries', 'Country not recorded');
+    $out = array();
+    foreach ($order as $region) {
+        if (empty($tree[$region])) continue;
+        $countries = array_values($tree[$region]);
+        usort($countries, function ($a, $c) {
+            return $c['roles'] - $a['roles'] ?: count($c['rows']) - count($a['rows']) ?: strcmp($a['name'], $c['name']);
+        });
+        $out[] = array('region' => $region, 'countries' => $countries);
+    }
+    return $out;
+}
+
+/**
+ * The announced plans under geography headings (region, then country with a
+ * flag). The flag is decoration: it is hidden from assistive technology and
+ * the country name is the text. Returns array(html, text).
+ */
+function alt_talent_geo_lines($rows, $send_id, $boards, $opts = array()) {
+    $html = ''; $text = '';
+    foreach (alt_talent_group_by_geography($rows) as $g) {
+        $html .= '<h4 data-alt="geo-region">' . esc_html($g['region']) . '</h4>';
+        $text .= $g['region'] . "\n";
+        foreach ($g['countries'] as $c) {
+            $flag = $c['code'] !== '' && function_exists('alt_digest_iso2_flag') ? alt_digest_iso2_flag($c['code']) : '';
+            if ($flag === '' && $c['name'] !== '' && function_exists('alt_digest_country_flag')) $flag = alt_digest_country_flag($c['name']);
+            if ($flag === '') $flag = "\xf0\x9f\x8c\x90";
+            $name = $c['name'] !== '' ? $c['name'] : 'Country not recorded';
+            $html .= '<h5 data-alt="geo-country"><span aria-hidden="true">' . esc_html($flag) . '</span> ' . esc_html($name) . '</h5><ul>';
+            $text .= '  ' . $flag . ' ' . $name . "\n";
+            foreach ($c['rows'] as $r) {
+                list($h, $t) = alt_talent_daily_line($r, $send_id, $boards, array_merge($opts, array('grouped' => true)));
+                $html .= $h; $text .= $t;
+            }
+            $html .= '</ul>';
+        }
+    }
     return array($html, $text);
 }
 
@@ -575,19 +795,61 @@ function alt_talent_daily_method($m, $types, $n_hire, $n_other) {
     }
     $defs = array('Announced hiring plans: roles an employer or report says it will add.',
                   "Job-board changes: net new open roles on an employer's own careers board since our last scan.");
+    if ($m['kind'] === 'daily' && $m['late']) {
+        $defs[] = 'Reported earlier, found since our last edition: announced hiring plans we captured since the last edition whose'
+                . ' publication date is before this window. Each is listed once, in the edition after we captured it, and is not in the counts above.';
+    }
     // "Other employer news" is defined in its own glance fact, so it is not
     // repeated here (owner review 2026-11-11: said once).
-    $html = '<h3>How we count</h3>'; $text = "How we count\n";
+    $html = '<h3>How we count</h3><ul>'; $text = "\nHow we count\n";
     foreach (array_merge($facts, $defs) as $fact) {
-        $html .= '<p data-alt="note">' . esc_html($fact) . '</p>';
-        $text .= '  ' . $fact . "\n";
+        $html .= '<li data-alt="note">' . esc_html($fact) . '</li>';
+        $text .= '  - ' . $fact . "\n";
     }
     $note = 'Repeated reports of the same employer plan are shown together with every source; report totals are unchanged.';
-    $html .= '<p data-alt="note">' . esc_html($note) . '</p>'; $text .= $note . "\n";
+    $html .= '<li data-alt="note">' . esc_html($note) . '</li></ul>'; $text .= '  - ' . $note . "\n";
     return array($html, $text);
 }
 
-/** Distinct employers behind the non-hiring signals; the aggregate when rows are absent. */
+/**
+ * THE OPEN ROLES SLOT. "Open roles now" is composed per reader (their country
+ * and topic) by the sender, so this composer reserves its place right after
+ * "At a glance" with a marker the sender fills. A sender that does not fill it
+ * (the archive, a layoff-only reader, an older relay) must strip it:
+ * alt_talent_slot_strip(). Appending at the end remains the fallback when the
+ * section has no slot to fill.
+ */
+function alt_talent_slot_html() { return '<!--alt:open-roles-slot-->'; }
+function alt_talent_slot_text() { return '[[alt:open-roles-slot]]'; }
+
+function alt_talent_slot_strip($s) {
+    $s = str_replace(alt_talent_slot_html(), '', (string) $s);
+    return str_replace("\n" . alt_talent_slot_text() . "\n", "\n", $s);
+}
+
+/**
+ * Put one reader's "Open roles now" into the first part that carries the slot.
+ * $parts_html and $parts_text are parallel lists. Returns true when filled;
+ * every unfilled slot is stripped either way.
+ */
+function alt_talent_slot_fill(&$parts_html, &$parts_text, $section) {
+    $filled = false;
+    if (is_array($section) && trim((string) ($section['html'] ?? '')) !== '' && trim((string) ($section['text'] ?? '')) !== '') {
+        foreach ($parts_html as $i => $h) {
+            if (strpos($h, alt_talent_slot_html()) === false || strpos((string) ($parts_text[$i] ?? ''), alt_talent_slot_text()) === false) continue;
+            $parts_html[$i] = str_replace(alt_talent_slot_html(),
+                '<!--alt:open-roles-start-->' . trim($section['html']) . '<!--alt:open-roles-end-->', $h);
+            $parts_text[$i] = str_replace(alt_talent_slot_text(), trim($section['text']) . "\n", $parts_text[$i]);
+            $filled = true;
+            break;
+        }
+    }
+    foreach ($parts_html as $i => $h) $parts_html[$i] = alt_talent_slot_strip($h);
+    foreach ($parts_text as $i => $t) $parts_text[$i] = alt_talent_slot_strip($t);
+    return $filled;
+}
+
+/** The at-a-glance bullets. The window is stated here once; there is no separate dateline. */
 function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
     $facts = array('Hiring signals: ' . alt_digest_number($n_hire));
     $biggest = 'Biggest announced plan: none in this window';
@@ -606,17 +868,22 @@ function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
     $open = function_exists('tit_open_roles_data') ? tit_open_roles_data($m['now']) : null;
     $count = is_array($open) ? ($open['totals']['roles'] ?? null) : null;
     $facts[] = 'Open roles tracked: ' . (is_numeric($count) && (int) $count >= 0 ? alt_digest_number((int) $count) : 'not available');
+    if ($m['kind'] === 'daily' && $m['late']) {
+        $facts[] = 'Reported earlier, found since our last edition: ' . alt_digest_number(count($m['late'])) . ' announced hiring '
+                 . (count($m['late']) === 1 ? 'plan' : 'plans');
+    }
     $title = 'At a glance (' . $m['short'] . ')';
     $html = '<table role="presentation" data-alt="glance" width="100%" cellpadding="0" cellspacing="0" border="0"'
           . ' style="width:100%;border-collapse:collapse;background-color:#eef1f5;border-radius:8px;margin:0 0 12px;">'
-          . '<tr><td style="padding:12px 14px;"><p data-alt="glance-title"><strong>' . esc_html($title) . '</strong></p>';
+          . '<tr><td style="padding:12px 14px;"><p data-alt="glance-title"><strong>' . esc_html($title) . '</strong></p><ul>';
     $text = $title . "\n";
-    foreach ($facts as $f) { $html .= '<p data-alt="glance-fact">' . esc_html($f) . '</p>'; $text .= '  ' . $f . "\n"; }
+    foreach ($facts as $f) { $html .= '<li data-alt="glance-fact">' . esc_html($f) . '</li>'; $text .= '  - ' . $f . "\n"; }
     $caveat = 'These are reported signals: most are not independently verified.';
-    $html .= '<p data-alt="glance-note"><em>' . esc_html($caveat) . '</em></p></td></tr></table>';
+    $html .= '</ul><p data-alt="glance-note"><em>' . esc_html($caveat) . '</em></p></td></tr></table>';
     return array($html, $text . $caveat . "\n");
 }
 
+/** Distinct employers behind the non-hiring signals; the aggregate when rows are absent. */
 function alt_talent_other_employers($m) {
     if ($m['rows'] === null) return (int) $m['companies'];
     $seen = array();
@@ -662,6 +929,10 @@ function alt_talent_render_daily($m, $send_id = 0) {
     $text .= $label . ': ' . $cta . "\n";
     list($gh, $gt) = alt_talent_daily_glance($m, $all_types, $n_hire, $n_other);
     $html .= $gh; $text .= $gt;
+    // "Open roles now" goes right after At a glance (todo#3364). It is composed
+    // per reader by the sender, which fills this slot; see alt_talent_slot_fill.
+    $html .= alt_talent_slot_html();
+    $text .= "\n" . alt_talent_slot_text() . "\n";
 
     // Up to ten lines (owner, 2026-11-06): announced plans first (up to
     // six), open listings fill the rest, then unused room goes back to plans.
@@ -684,10 +955,18 @@ function alt_talent_render_daily($m, $send_id = 0) {
         alt_briefing_section($b[0], '', $html, $text);
         $html .= '<p data-alt="note">' . esc_html($b[1]) . '</p>';
         $text .= $b[1] . "\n";
+        if ($b[0] === 'Announced hiring plans') {
+            // Under geography headings: region, then country with its flag.
+            list($h, $t) = alt_talent_geo_lines($b[2], $send_id, $boards);
+            $html .= $h; $text .= $t; $shown += count($b[2]);
+            continue;
+        }
+        $html .= '<ul>';
         foreach ($b[2] as $r) {
             list($h, $t) = alt_talent_daily_line($r, $send_id, $boards);
             $html .= $h; $text .= $t; $shown++;
         }
+        $html .= '</ul>';
     }
     if ($shown > 0) {
         $see = $shown < $n_hire
@@ -713,6 +992,25 @@ function alt_talent_render_daily($m, $send_id = 0) {
         $text .= $where . ' See where: ' . $url . "\n";
     }
 
+    // Hiring plans we captured since the last edition, published before this
+    // window. Never counted in the totals above (they count by publication date).
+    if ($m['late']) {
+        $max_late = 15;
+        $late_show = array_slice($m['late'], 0, $max_late);
+        $late_note = 'Announced plans we found since the last edition that were published before this window, so no earlier email carried them. Each is listed once and is not in the counts above.';
+        alt_briefing_section('Reported earlier, found since our last edition', '', $html, $text);
+        $html .= '<p data-alt="note">' . esc_html($late_note) . '</p>';
+        $text .= $late_note . "\n";
+        list($h, $t) = alt_talent_geo_lines($late_show, $send_id, $boards, array('published' => true));
+        $html .= $h; $text .= $t;
+        if (count($m['late']) > $max_late) {
+            $more = 'Showing ' . alt_digest_number($max_late) . ' of ' . alt_digest_number(count($m['late'])) . ' plans found since our last edition.';
+            $html .= '<p data-alt="note">' . esc_html($more) . '</p>';
+            $text .= '  ' . $more . "\n";
+        }
+    }
+    // HOW WE COUNT, THEN NOTES: the very bottom, above the footer, as bullets
+    // (todo#3364). Nothing after them but the about link.
     list($mh, $mt) = alt_talent_daily_method($m, $all_types, $n_hire, $n_other);
     $html .= $mh; $text .= $mt;
     $notes = array();
@@ -728,10 +1026,11 @@ function alt_talent_render_daily($m, $send_id = 0) {
     $read = alt_digest_date_range(gmdate('Y-m-d', $m['now']), gmdate('Y-m-d', $m['now'])) . ' at ' . gmdate('H:i', $m['now']) . ' UTC';
     $notes[] = 'Snapshot composed ' . $read . '.';
     alt_briefing_section('Notes', '', $html, $text);
-    foreach ($notes as $n) { $html .= '<p data-alt="footnote">' . esc_html($n) . '</p>'; $text .= '  ' . $n . "\n"; }
+    $html .= '<ul>';
+    foreach ($notes as $n) { $html .= '<li data-alt="footnote">' . esc_html($n) . '</li>'; $text .= '  - ' . $n . "\n"; }
     $method = home_url('/talent-intelligence-tracker/');
-    $html .= '<p data-alt="footnote"><a href="' . esc_url($method) . '">About the talent tracker</a></p>';
-    $text .= '  About the talent tracker: ' . $method . "\n";
+    $html .= '<li data-alt="footnote"><a href="' . esc_url($method) . '">About the talent tracker</a></li></ul>';
+    $text .= '  - About the talent tracker: ' . $method . "\n";
 
     $subject = alt_talent_daily_subject($m, $types, count($all_types['plan']) + count($all_types['listings']));
     $preheader = alt_digest_fit_preheader($lead, array());
@@ -960,6 +1259,8 @@ function alt_talent_briefing_compose($from, $to, $send_id = 0, $kind = 'weekly',
     $m = alt_talent_model(alt_talent_fetch($from, $to, $kind), $now);
     if ($m === null) return null;
     $out = alt_talent_render($m, $send_id);
+    // This run's cutoff is committed only when the edition is delivered.
+    if ($kind === 'daily' && $m['late_ok']) alt_talent_late_note_pending($send_id, $m['now']);
     foreach (alt_talent_check_links($out['html'], $m) as $u) {
         if (function_exists('error_log')) error_log('[alt-talent-briefing] held link ' . $u);
         $out['html'] = str_replace('href="' . esc_url($u) . '"', '', $out['html']);
