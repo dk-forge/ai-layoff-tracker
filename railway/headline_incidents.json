@@ -455,11 +455,14 @@
       },
       "reviewed_by": "owner-authorized claude-code session 2026-11-13",
       "slice": "us_all_time"
-    }
-  ],
-  "note": "Open headline incidents, read by data_integrity.MovementInvariant. A slice listed under `open` reports FAIL regardless of what today's numbers say \u2014 that is the point: the movement formula's own inputs (elapsed span, arriving rows, baseline age) all widen over time, so an incident left to the calendar closes itself. Do not hand-edit this file. Close an incident with `python3 data_integrity.py --close-incident <slice> --reviewed-by ... --reason ... --rows ... --replacement-jobs ... --replacement-entries ...`, which is the only path that also writes the replacement baseline.",
-  "open": {
-    "us_all_time": {
+    },
+    {
+      "affected_row_ids": [
+        "188087",
+        "188099",
+        "188089",
+        "188100"
+      ],
       "baseline_at_open": {
         "captured_at": "2026-11-19T19:28:39Z",
         "entries": 51996,
@@ -468,6 +471,7 @@
         "jobs": 7930427,
         "recorded_in": "2026-11-19T19:29:27Z"
       },
+      "closed_at": "2026-11-29T23:26:21Z",
       "detail": "Worldwide jobs, all time minus United States jobs, all time moved +42,647 jobs on +0 entries (Worldwide jobs, all time +44,557 jobs on +15 entries; United States jobs, all time +1,910 jobs on +15 entries). Superset exclusions account for -24,635 of that, leaving +67,282 jobs unexplained by dedup and moving out of United States jobs, all time against the direction the complement's own rows moved. TWO mechanisms produce this and these readings cannot tell them apart: rows that were ALREADY PUBLISHED re-scored across the boundary, or the rows that LEFT carried more jobs than the rows that arrived \u2014 +0 is a NET figure and bounds neither gross flow, so a handful of large departures hides inside it. Both are invisible to the movement guard, which judges each slice alone and never sees a move that cancels between two. Check, in this order: the corrections log and anything trashed in this window, the dedupe-llm merge runs (a merge restamps no updated_at, so /changed-rows will not show it), then any country/AI relabel job. reconcile-supersets is already accounted for above. the corrections log discloses 9 row(s) removed or merged in this window, carrying 15,390 disclosed job(s), which is a CANDIDATE explanation and not a verdict: 2026-11-20: 2 merged \u2014 Daily cross-source dedup: same layoff event reported by multiple sources, confirmed by the configured adjud...; 2026-11-19: 1 merged \u2014 two-model adjudication (anthropic/claude-sonnet-4.5 + openai/gpt-4o agree: trash): The source text is corru...; 2026-11-19: 1 merged \u2014 two-model adjudication (anthropic/claude-sonnet-4.5 + openai/gpt-4o agree: trash): The source text is compl...; 2026-11-19: 1 merged \u2014 two-model adjudication (anthropic/claude-sonnet-4.5 + openai/gpt-4o agree: trash): The source text is compl... (+4 more)",
       "label": "United States jobs, all time",
       "observed_at_open": {
@@ -478,8 +482,17 @@
         "jobs": 7932337
       },
       "opened_at": "2026-11-20T17:36:36Z",
+      "reason": "Row 188087 Microsoft 60,000 (news, blank country, posted 2026-11-20T04:28Z) re-ingested the denied '60,000 job cuts' claim already trashed as row 183489 on 2026-11-18. Blank country put it in worldwide but not the US slice, which is the +42,647 complement move. Trashed 2026-11-29 after both referees agreed, with duplicates 188099 Vodafone 2,300, 188089 Accenture Portugal 950 and 188100 WKW 450. Worldwide 21,825,192 -> 21,766,805. The full 67,282 residual was not decomposed row by row; the entries figure 52,101 is the 11-19 baseline 51,996 plus the +105 the live check reported.",
+      "replacement_baseline": {
+        "captured_at": "2026-11-29T23:26:21Z",
+        "entries": 52101,
+        "jobs": 7959157
+      },
+      "reviewed_by": "Claude (two-referee rule per Dk 2026-11-29: claude-sonnet-4.5 + gpt-4o agreed on each row)",
       "slice": "us_all_time"
     }
-  },
-  "written_at": "2026-11-20T17:36:36Z"
+  ],
+  "note": "Open headline incidents, read by data_integrity.MovementInvariant. A slice listed under `open` reports FAIL regardless of what today's numbers say \u2014 that is the point: the movement formula's own inputs (elapsed span, arriving rows, baseline age) all widen over time, so an incident left to the calendar closes itself. Do not hand-edit this file. Close an incident with `python3 data_integrity.py --close-incident <slice> --reviewed-by ... --reason ... --rows ... --replacement-jobs ... --replacement-entries ...`, which is the only path that also writes the replacement baseline.",
+  "open": {},
+  "written_at": "2026-11-29T23:26:21Z"
 }

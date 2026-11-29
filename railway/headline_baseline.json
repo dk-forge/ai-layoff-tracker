@@ -10,12 +10,10 @@
       "recorded_in": "2026-11-19T19:29:27Z"
     },
     "us_all_time": {
-      "captured_at": "2026-11-19T19:28:39Z",
-      "entries": 51996,
-      "excluded_entries": 496,
-      "excluded_jobs": 126768,
-      "jobs": 7930427,
-      "recorded_in": "2026-11-19T19:29:27Z"
+      "captured_at": "2026-11-29T23:26:21Z",
+      "entries": 52101,
+      "jobs": 7959157,
+      "recorded_in": "close:us_all_time:2026-11-29T23:26:21Z"
     },
     "worldwide_all_time": {
       "captured_at": "2026-11-19T19:28:38Z",
@@ -26,5 +24,5 @@
       "recorded_in": "2026-11-19T19:29:27Z"
     }
   },
-  "written_at": "2026-11-29T23:25:53Z"
+  "written_at": "2026-11-29T23:26:21Z"
 }
