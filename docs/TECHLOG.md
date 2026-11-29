@@ -1,3 +1,15 @@
+## 2026-11-29 - Weekly benchmark: layoff 19/25 (docs only)
+
+**What.** `docs/benchmarks/2026-11-29.md`, scored live on 2026-11-29 against `/query` (window 2026-10-30 to 2026-11-29). Strict recall 19/25 (last week 18/25, different list). Six misses: 5 wrong count (Imperial Brands 2,500 of 4,200 to 4,600; Ecco 632 of 2,400; Children's Place 732 and 593 as two rows; Electrolux 918 and 194 as two rows; Comcast 600 of about 1,000), 1 no row (Renault, third week). Median time to listing 1 day; six hits took more than 7 days (Schaeffler 8, Fiserv 8, David Jones 10, KLM 11, Canva 13, Qantas 14). No ranking is claimed; no competitor was run. No code change: the top cause is the parent-event rollup (todo#2929), not a small fix, and the tracker is at its PR cap with three self-heal drafts open. No spend, no backfill, no plugin change, no deploy.
+
+| Date | Layoff strict recall | Prior | Top miss cause |
+|---|---|---|---|
+| 2026-11-29 | 19/25 | 18/25 (2026-11-23, different list) | one event stored in pieces or one scope (Imperial Brands, Ecco, Children's Place, Electrolux, Comcast) |
+| 2026-11-23 | 18/25 | 19/25 (2026-11-15, different list) | no row on non-US announcements (Dutch government, Olympus, NatWest, Renault) |
+
+**Guard:** none (a measurement)
+**Class:** novel (a measurement; no defect)
+
 ## 2026-11-23 - Public endpoint budgets, review only
 
 Added shared per-peer and WordPress-user limits before public REST callbacks and
