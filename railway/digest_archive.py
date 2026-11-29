@@ -222,8 +222,11 @@ def _public_text(payload: dict, recipient: dict) -> str:
     ever rendered, so there is nothing of a reader's to strip back out."""
     import digest_send
     parts = digest_send.usable_sections(payload, recipient.get("lists") or [])
+    # No reader here, so no "Open roles now": the talent section's reserved
+    # slot is dropped (digest_send._strip_slot).
     body = [digest_layout._reflow(digest_layout.plain_dashes(
-        digest_layout.part_text(p))) for p in parts]
+        digest_send._strip_slot(digest_layout.part_text(p), digest_send._SLOT_TEXT, "\n")))
+        for p in parts]
     rule = "=" * digest_layout.TEXT_WIDTH
     return "\n".join(
         [digest_layout.product_name(parts), rule, ""]

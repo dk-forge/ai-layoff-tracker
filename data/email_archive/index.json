@@ -1,6 +1,56 @@
 {
   "editions": [
     {
+      "date": "2026-11-29",
+      "kind": "daily",
+      "path": "2026/11/2026-11-29-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-11-29-daily",
+      "subject": "\ud83d\ude80 Who's hiring: \u0411\u0435\u0445\u0442\u0435\u043b \u0438 \u0415\u043d\u043a\u0430 + 3 more \u00b7 Nov 29"
+    },
+    {
+      "date": "2026-11-28",
+      "kind": "daily",
+      "path": "2026/11/2026-11-28-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-11-28-daily",
+      "subject": "\ud83d\ude80 Who's hiring: O\u0163elu Ro\u015fu, Cloudflare + 3 more \u00b7 Nov 28"
+    },
+    {
+      "date": "2026-11-27",
+      "kind": "daily",
+      "path": "2026/11/2026-11-27-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-11-27-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Cloudflare, Neurophos, Yext + 3 more \u00b7 Nov 27"
+    },
+    {
+      "date": "2026-11-26",
+      "kind": "daily",
+      "path": "2026/11/2026-11-26-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-11-26-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Sanko, Standard, US Conec + 7 more \u00b7 Nov 26"
+    },
+    {
+      "date": "2026-11-25",
+      "kind": "daily",
+      "path": "2026/11/2026-11-25-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-11-25-daily",
+      "subject": "\ud83d\ude80 Who's hiring, November 25, 2026"
+    },
+    {
       "date": "2026-11-24",
       "kind": "daily",
       "path": "2026/11/2026-11-24-daily.html",

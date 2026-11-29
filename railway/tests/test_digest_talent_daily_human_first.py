@@ -111,19 +111,21 @@ class DailyHumanFirst(unittest.TestCase):
         self.assertNotIn("announced plan", listings)
         # Each list is ranked within its own type, largest first.
         self.assertLess(plans.index("Cohere"), plans.index("Tower"))
-        self.assertLess(plans.index("Tower"), plans.index("Applegreen"))
+        # Plans sit under geography headings (todo#3364): region order, then
+        # rank inside a country. North America, Europe, Middle East.
+        self.assertLess(plans.index("Applegreen"), plans.index("Tower"))
         self.assertLess(listings.index("ZipRecruiter"), listings.index("HawkEye 360"))
 
     def test_one_compact_line_per_employer(self):
         # The cap rose from five to ten on 2026-11-06; the ten-line cap is
         # pinned in test_digest_talent_daily_glance. All seven fit here.
-        lines = re.findall(r"^  \S.*: .*(?:announced plan|since our last scan) · .*$",
+        lines = re.findall(r"^  - \S.*: .*(?:announced plan|since our last scan) · .*$",
                            self.text, re.M)
         # Mondial Relay states no roles: counted under "See all", not featured
         # (owner review 2026-11-12).
         self.assertEqual(len(lines), 6, lines)
         self.assertNotIn("Mondial Relay", self.text.split("\nNotes\n", 1)[0].split("Announced hiring plans\n", 1)[1])
-        self.assertIn("  🇨🇦 Cohere: 1,500 roles, announced plan · Toronto, Canada · "
+        self.assertIn("North America\n  🇨🇦 Canada\n  - Cohere: 1,500 roles, announced plan · Toronto · "
                       "MobileSyrup https://example.com/4", self.text)
         self.assertNotIn("📍", self.text + self.html)
         self.assertNotIn("Around the world", self.text)

@@ -1173,6 +1173,93 @@
       "rules": 1,
       "unknown": 7,
       "unmatched": 21
+    },
+    {
+      "candidates": 18,
+      "causes": {
+        "not_wired": 5,
+        "unclassified": 2
+      },
+      "date": "2026-11-25",
+      "dropped": 0,
+      "independent_recall_pct": 61.1,
+      "matched": 11,
+      "method": "m5",
+      "recall_high_pct": 79.7,
+      "recall_low_pct": 38.6,
+      "rules": 0,
+      "unknown": 6,
+      "unmatched": 7
+    },
+    {
+      "candidates": 23,
+      "causes": {
+        "not_wired": 9,
+        "unclassified": 1,
+        "vocabulary_gap": 3
+      },
+      "date": "2026-11-26",
+      "dropped": 0,
+      "independent_recall_pct": 43.5,
+      "matched": 10,
+      "method": "m5",
+      "recall_high_pct": 63.2,
+      "recall_low_pct": 25.6,
+      "rules": 2,
+      "unknown": 0,
+      "unmatched": 13
+    },
+    {
+      "candidates": 44,
+      "causes": {
+        "not_wired": 17,
+        "unclassified": 3,
+        "vocabulary_gap": 4
+      },
+      "date": "2026-11-27",
+      "dropped": 0,
+      "independent_recall_pct": 45.5,
+      "matched": 20,
+      "method": "m5",
+      "recall_high_pct": 59.9,
+      "recall_low_pct": 31.7,
+      "rules": 4,
+      "unknown": 0,
+      "unmatched": 24
+    },
+    {
+      "candidates": 33,
+      "causes": {
+        "not_wired": 9,
+        "unclassified": 1,
+        "vocabulary_gap": 1
+      },
+      "date": "2026-11-28",
+      "dropped": 0,
+      "independent_recall_pct": 66.7,
+      "matched": 22,
+      "method": "m5",
+      "recall_high_pct": 80.2,
+      "recall_low_pct": 49.6,
+      "rules": 1,
+      "unknown": 0,
+      "unmatched": 11
+    },
+    {
+      "candidates": 7,
+      "causes": {
+        "not_wired": 2
+      },
+      "date": "2026-11-29",
+      "dropped": 0,
+      "independent_recall_pct": 71.4,
+      "matched": 5,
+      "method": "m5",
+      "recall_high_pct": 91.8,
+      "recall_low_pct": 35.9,
+      "rules": 0,
+      "unknown": 0,
+      "unmatched": 2
     }
   ],
   "quiet_runs": 1
