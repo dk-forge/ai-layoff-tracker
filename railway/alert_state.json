@@ -182,12 +182,17 @@
       "last": 1795435313,
       "subject": "CI RED: Weekly health digest (autonomy tripwire) \u2014 could not read source-health: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
     },
+    "weekly-off-host-backup:main:4669d78bfa53c5a8": {
+      "first": 1795934724,
+      "last": 1795934724,
+      "subject": "CI RED: Weekly off-host backup \u2014 raise RequestBudgetExceeded('authenticated WordPress per-run request budget exhausted')"
+    },
     "zz-exposure-probe-temporary-branch-only:claude-exposure-probe-tmp:e209e89eb82e6f01": {
       "first": 1791240775,
       "last": 1791240775,
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-11-28T17:36:38+00:00",
+  "updated_at": "2026-11-29T06:45:24+00:00",
   "version": 1
 }
