@@ -7,7 +7,12 @@ name: Broken-link check
 
 on:
   schedule:
-    - cron: '30 14 * * *'   # daily, 10:30 AM ET
+    # 15:30 UTC, NOT 14:30: live-surface-check reads the same two pages at 14:26
+    # and the shared hourly read cap (blog_read_cache, TTL 3600s, keyed on the
+    # URL) then refused this job's reads every day from 2026-11-22, so the run
+    # went red on exit 3 although no page was ever down. Keep this clear of
+    # 02:26/08:26/14:26/20:26 plus an hour.
+    - cron: '30 15 * * *'   # daily, 11:30 AM ET
   workflow_dispatch:
     inputs:
       sample:
