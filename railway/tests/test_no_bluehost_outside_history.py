@@ -20,6 +20,7 @@ HISTORY_ALLOWLIST = frozenset({
     ".github/workflows/deploy-plugin.yml",
     "CLAUDE.md",
     "docs/ARCHITECTURE.md",
+    "docs/CLAUDE-DETAIL.md",
     "docs/HANDOFF.md",
     "docs/LEGACY-hello-dolly-css.md",
     "docs/RUNBOOK.md",
