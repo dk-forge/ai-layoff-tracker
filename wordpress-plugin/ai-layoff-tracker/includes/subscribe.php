@@ -8246,7 +8246,16 @@ function alt_digest_send($freq) {
         if (function_exists('alt_open_roles_wanted') && alt_open_roles_wanted($alt_or_lists, $freq)
             && function_exists('alt_open_roles_section_for')) {
             $alt_ors = alt_open_roles_section_for($row, $freq, $send_id);
-            if ($alt_ors) { $parts_html[] = $alt_ors['html']; $parts_text[] = $alt_ors['text']; }
+            // Right after "At a glance" when the talent section reserved a slot
+            // for it (todo#3364); at the end otherwise, as before.
+            $alt_ors_slotted = $alt_ors && function_exists('alt_talent_slot_fill')
+                && alt_talent_slot_fill($parts_html, $parts_text, $alt_ors);
+            if ($alt_ors && !$alt_ors_slotted) { $parts_html[] = $alt_ors['html']; $parts_text[] = $alt_ors['text']; }
+        }
+        // An unfilled slot never reaches a reader.
+        if (function_exists('alt_talent_slot_strip')) {
+            foreach ($parts_html as $alt_i => $alt_h) $parts_html[$alt_i] = alt_talent_slot_strip($alt_h);
+            foreach ($parts_text as $alt_i => $alt_t) $parts_text[$alt_i] = alt_talent_slot_strip($alt_t);
         }
         $subject = alt_digest_subject_line($freq, $from_date, $to_date, $headings,
                                            $fallback_subject, $subject_parts);

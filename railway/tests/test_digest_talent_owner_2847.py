@@ -52,7 +52,7 @@ class TalentOwner2847(unittest.TestCase):
 
     def test_one_employer_line_keeps_both_sources_and_no_duplicate_subject_name(self):
         out = compose(fixture())
-        lines = re.findall(r'<p data-alt="item-line">(.*?)</p>', out["html"])
+        lines = re.findall(r'<li data-alt="item-line">(.*?)</li>', out["html"])
         mistral = [line for line in lines if "Mistral" in line]
         self.assertEqual(len(mistral), 1)
         self.assertIn("https://two.example/2", mistral[0])

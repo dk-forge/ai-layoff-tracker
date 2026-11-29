@@ -253,6 +253,12 @@ function rest_do_request($req) {
                 return new WP_REST_Response_Stub($FIXTURE[$key]);
             }
         }
+        // The late-arrival read: hiring rows published BEFORE the window.
+        if (strpos($req->route, '/query') !== false && $req->get_param('direction') === 'hiring'
+            && (isset($FIXTURE['talent_late']) || !empty($FIXTURE['talent_late_error']))) {
+            if (!empty($FIXTURE['talent_late_error'])) return new WP_REST_Response_Stub(null, true);
+            return new WP_REST_Response_Stub($FIXTURE['talent_late']);
+        }
         if (strpos($req->route, '/query') !== false && !empty($FIXTURE['talent_q'])) {
             return new WP_REST_Response_Stub($FIXTURE['talent_q']);
         }
@@ -479,8 +485,15 @@ if ($which === 'talent') {
     // and the case that carries the Indeed backdrop) and 'monthly' for the
     // month-to-date edition, where the talent section DEFERS the backdrop to the
     // layoff section so a combined monthly email never prints it twice.
-    $out = alt_digest_compose_talent($FIXTURE['from'], $FIXTURE['to'], 0,
-                                     (string) ($FIXTURE['freq'] ?? ''));
+    // A pinned clock (`compose_now`, ISO) lets the late-arrival window be
+    // asserted: it is "captured in the 24 hours before composing".
+    if (isset($FIXTURE['compose_now']) && function_exists('alt_talent_briefing_compose')) {
+        $out = alt_talent_briefing_compose($FIXTURE['from'], $FIXTURE['to'], 0,
+                   strtolower(trim((string) ($FIXTURE['freq'] ?? ''))), strtotime((string) $FIXTURE['compose_now']));
+    } else {
+        $out = alt_digest_compose_talent($FIXTURE['from'], $FIXTURE['to'], 0,
+                                         (string) ($FIXTURE['freq'] ?? ''));
+    }
 } elseif ($which === 'articles') {
     $out = alt_digest_compose_articles($FIXTURE['from'], $FIXTURE['to'], 0,
                                        (string) ($FIXTURE['freq'] ?? ''));

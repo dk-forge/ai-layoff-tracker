@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "talent-digest-layout-3364",
+   "date": "2026-11-29",
+   "version": "2.20.369",
+   "type": "Change",
+   "area": "digest",
+   "text": "- The Who's hiring daily email is easier to scan: a bulleted At a glance, Open roles now right below it, hiring plans grouped by region and country, and the counting notes at the bottom. Hiring signals we found late (published before the day they reached us) now appear once, labelled \"Reported earlier, found since our last edition\", instead of being missed."
+  },
+  {
    "slug": "digest-archive-match-cta",
    "date": "2026-11-24",
    "version": "2.20.365",
