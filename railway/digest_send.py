@@ -528,6 +528,39 @@ def _kicker(payload: dict) -> str:
 IMAGE_CHARTS = False  # email redesign 2026-10-28: table bars only, see build_message
 
 
+# The talent section reserves a place for each reader's "Open roles now" (plugin
+# includes/digest-talent-briefing.php: alt_talent_slot_html / alt_talent_slot_text).
+_SLOT_HTML = "<!--alt:open-roles-slot-->"
+_SLOT_TEXT = "[[alt:open-roles-slot]]"
+OPEN_ROLES_START = "<!--alt:open-roles-start-->"
+OPEN_ROLES_END = "<!--alt:open-roles-end-->"
+
+
+def _strip_slot(value: str, slot: str, line: str = "") -> str:
+    """The slot removed. In the text part the whole marker line goes."""
+    if line:
+        value = value.replace("\n" + slot + "\n", "\n")
+    return value.replace(slot, "")
+
+
+def _fill_open_roles_slot(parts: list, html: str, text: str) -> bool:
+    """Put the reader's open roles where the talent section reserved it.
+
+    Mutates `parts` in place and returns True when a slot was filled. The HTML
+    is bracketed by start/end comments so digest_layout.arrange_section can keep
+    the block whole, right after the section's opening, instead of sorting its
+    country headings among the section's own.
+    """
+    for i, part in enumerate(parts):
+        if _SLOT_HTML in part[1] and _SLOT_TEXT in part[2]:
+            parts[i] = (part[0],
+                        part[1].replace(_SLOT_HTML, OPEN_ROLES_START + html + OPEN_ROLES_END, 1),
+                        part[2].replace(_SLOT_TEXT, text + "\n", 1),
+                        *part[3:])
+            return True
+    return False
+
+
 def build_message(payload: dict, recipient: dict, from_addr: str,
                   reply_to: str) -> Message | None:
     """One rendered digest, or None when this person has nothing due.
@@ -571,8 +604,15 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
                        and str(payload.get("freq") or "").strip().lower() == "daily"))
     if (isinstance(oroles, dict) and wants_roles
             and (oroles.get("html") or "").strip() and (oroles.get("text") or "").strip()):
-        parts.append(("open_roles", oroles["html"].strip(), oroles["text"].strip(),
-                      "", ("", True)))
+        # RIGHT AFTER "AT A GLANCE" (todo#3364): the talent section reserves a
+        # slot for it. A reader with no talent section (layoff daily) has no
+        # slot, and the block stays a section of its own at the end.
+        if not _fill_open_roles_slot(parts, oroles["html"].strip(), oroles["text"].strip()):
+            parts.append(("open_roles", oroles["html"].strip(), oroles["text"].strip(),
+                          "", ("", True)))
+    # An unfilled slot never reaches a reader.
+    parts = [(p[0], _strip_slot(p[1], _SLOT_HTML), _strip_slot(p[2], _SLOT_TEXT, "\n"), *p[3:])
+             for p in parts]
 
     # A way to change WHAT you get, beside the way to stop everything. One
     # click unsubscribe is a blunt instrument: a reader who wants one of three

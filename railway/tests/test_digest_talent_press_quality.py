@@ -64,17 +64,27 @@ class PressQuality(unittest.TestCase):
         cls.html = cls.out["html"]
 
     def lines(self):
-        return re.findall(r"^  (\S.*?): .*(?:announced plan|open listings) · .*$", self.text, re.M)
+        return re.findall(r"^  - (\S.*?): .*(?:announced plan|open listings) · .*$", self.text, re.M)
 
     def test_every_line_has_a_flag_or_the_neutral_marker(self):
-        leads = self.lines()
-        self.assertTrue(leads)
-        for lead in leads:
+        # Plans sit under country headings (todo#3364); the flag is on the
+        # heading, the neutral marker on the "Country not recorded" one.
+        headings = re.findall(r"^  ([^\s-]\S*) ([^:\n]+)$", self.text, re.M)
+        self.assertTrue(headings)
+        for first, name in headings:
+            is_flag = all(0x1F1E6 <= ord(c) <= 0x1F1FF for c in first) and len(first) == 2
+            self.assertTrue(is_flag or first == NEUTRAL, (first, name))
+        # Every placed plan sits under its own country heading (3 here); the
+        # unplaced-plan heading is pinned in test_digest_talent_geography_3364.
+        self.assertGreaterEqual(len(headings), 3)
+        # Job-board lines are not grouped, so each keeps its own flag or marker.
+        listing_leads = re.findall(r"^  - (\S.*?): .*since our last scan · .*$", self.text, re.M)
+        self.assertTrue(listing_leads)
+        for lead in listing_leads:
             first = lead.split(" ", 1)[0]
             is_flag = all(0x1F1E6 <= ord(c) <= 0x1F1FF for c in first) and len(first) == 2
             self.assertTrue(is_flag or first == NEUTRAL, lead)
         self.assertIn(NEUTRAL + " Cloudflare", self.text)
-        self.assertIn("country not recorded", self.text)
 
     def test_no_leading_region_when_unrecorded_is_larger(self):
         self.assertNotIn("Leading region", self.text)

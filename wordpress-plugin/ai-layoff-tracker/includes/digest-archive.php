@@ -455,8 +455,8 @@ function alt_edition_public_safe($doc) {
 function alt_edition_allowed_html() {
     $inline = array('data-alt' => true);
     return array(
-        'h2' => $inline, 'h3' => $inline, 'h4' => $inline,
-        'p' => $inline, 'span' => $inline, 'div' => $inline,
+        'h2' => $inline, 'h3' => $inline, 'h4' => $inline, 'h5' => $inline,
+        'p' => $inline, 'span' => array('data-alt' => true, 'aria-hidden' => true), 'div' => $inline,
         'strong' => array(), 'em' => array(), 'b' => array(), 'i' => array(),
         'br' => array(), 'hr' => array(), 'code' => $inline,
         'ul' => $inline, 'ol' => $inline, 'li' => $inline,
@@ -544,6 +544,12 @@ function alt_edition_capture($freq, $from, $to, $send_id = 0) {
         if (!is_array($part) || empty($part['html']) || empty($part['text'])) continue;
         // The archive publishes a COPY with off-host links unlinked (see
         // alt_edition_publishable_copy); the gate judges that copy, unchanged.
+        // The talent section reserves a slot for each reader's "Open roles
+        // now"; a public copy has no reader, so the slot goes.
+        if (function_exists('alt_talent_slot_strip')) {
+            $part['html'] = alt_talent_slot_strip($part['html']);
+            $part['text'] = alt_talent_slot_strip($part['text']);
+        }
         $part = alt_edition_publishable_copy($part['html'], $part['text']);
         $check = alt_edition_public_safe($part['html'] . "\n" . $part['text']);
         if (!$check['ok']) {
