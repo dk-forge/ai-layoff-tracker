@@ -2,6 +2,16 @@
   "editions": [
     {
       "date": "2026-11-29",
+      "kind": "weekly",
+      "path": "2026/11/2026-11-29-weekly.html",
+      "sections": [
+        "layoff"
+      ],
+      "slug": "2026-11-29-weekly",
+      "subject": "\ud83d\udcc9 48,273 verified job cuts \u00b7 5,650 AI-attributed \u00b7 Nov 23-29"
+    },
+    {
+      "date": "2026-11-29",
       "kind": "daily",
       "path": "2026/11/2026-11-29-daily.html",
       "sections": [
