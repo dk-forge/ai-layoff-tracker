@@ -1,18 +1,5 @@
 {
   "slots": {
-    "broad|f060b27756|20261114T083902Z|20261115T203902Z": {
-      "family": "broad",
-      "window_start": "20261114T083902Z",
-      "window_end": "20261115T203902Z",
-      "status": "complete",
-      "returned": 3907,
-      "cap_hit": false,
-      "attempts": 1,
-      "first_seen": "20261115T220924Z",
-      "updated": "20261115T220924Z",
-      "oldest": "20261114T084500Z",
-      "newest": "20261115T203000Z"
-    },
     "broad|f060b27756|20261115T084035Z|20261116T204035Z": {
       "family": "broad",
       "window_start": "20261115T084035Z",
@@ -168,6 +155,19 @@
       "updated": "20261128T220643Z",
       "oldest": "20261127T084500Z",
       "newest": "20261128T203000Z"
+    },
+    "broad|f060b27756|20261128T083637Z|20261129T203637Z": {
+      "family": "broad",
+      "window_start": "20261128T083637Z",
+      "window_end": "20261129T203637Z",
+      "status": "complete",
+      "returned": 5453,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261129T220701Z",
+      "updated": "20261129T220701Z",
+      "oldest": "20261128T084500Z",
+      "newest": "20261129T203000Z"
     }
   }
 }
