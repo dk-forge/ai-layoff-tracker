@@ -41,6 +41,14 @@ UA = "dk-forge-finish-line/1.0 (+weekly self-check)"
 HOST = "asktherecruiter.com"
 FRESH_DAYS = 7
 PHONE, DESKTOP = 390, 1280
+
+#: The shared hourly blog-read cap (blog_read_cache.ReadLimited) refused the
+#: read: no request reached the site, so the page/link is NOT CHECKED, not
+#: broken. link_check.py already carries this exact fix for the same cache
+#: (its NOT_CHECKED, "2026-11-24..28 this read as 'BROKEN 0'"); finish_line's
+#: own fetch lacked it, so run 46360027755 reported 25 cap refusals as
+#: "broken internal links".
+NOT_CHECKED = -1
 SKIP_PATH = re.compile(r"/(wp-json|wp-admin|wp-login|feed|xmlrpc)\b|\.(xml|json|csv|png|jpe?g|webp|svg|pdf|css|js)$", re.I)
 
 # What counts as "a number shown": grouped thousands, percentages, money, any
@@ -215,7 +223,9 @@ def fetch(url: str, timeout: int = 30) -> tuple[int, str]:
         # 429 is the host pacing this crawler, not a broken link (run 44386255585:
         # 320 feed links answered 429 mid-crawl and 200 on their own): back off
         # and ask again. A link still 429 after the retries stays reported.
-        if status == 200 or (0 < status < 500 and status != 429):
+        # NOT_CHECKED (the hourly read cap) never sent a request, so retrying
+        # within the same hour cannot help - return it as-is immediately.
+        if status == 200 or status == NOT_CHECKED or (0 < status < 500 and status != 429):
             return status, body
         pause = (20 if status == 429 else 3) * (attempt + 1)
         global _PAUSE_BUDGET
@@ -249,17 +259,22 @@ def _fetch_once(url: str, timeout: int) -> tuple[int, str]:
             return r.status, body
     except urllib.error.HTTPError as e:
         return e.code, ""
+    except blog_reads.ReadLimited:
+        return NOT_CHECKED, ""
     except Exception as e:  # noqa: BLE001 - network failure is a result, not a crash
         return 0, f"{type(e).__name__}"
 
 
 def crawl(base, max_pages: int, max_links: int, delay: float, get=fetch, scope=()):
     """BFS over the tracker's pages from one start URL or several (the home and
-    each sibling route family). Returns (pages, bad_pages, bad_links, truncated)."""
+    each sibling route family). Returns (pages, bad_pages, bad_links, truncated,
+    not_checked) - not_checked is the hourly read cap refusing a read, which is
+    UNKNOWN, never counted as a broken page/link."""
     starts = [base] if isinstance(base, str) else list(base)
     queue, seen, pages = list(starts), set(starts), {}
     prefixes = tuple(starts) + tuple(scope)  # scope: route families with no index page of their own
     bad_pages: list[tuple[str, int]] = []
+    not_checked: list[str] = []
     link_status: dict[str, int] = {}
     linked_from: dict[str, str] = {}
     truncated = False
@@ -270,6 +285,9 @@ def crawl(base, max_pages: int, max_links: int, delay: float, get=fetch, scope=(
         url = queue.pop(0)
         status, html = get(url)
         pages[url] = html
+        if status == NOT_CHECKED:
+            not_checked.append(url)
+            continue
         if status != 200:
             bad_pages.append((url, status))
             continue
@@ -291,9 +309,10 @@ def crawl(base, max_pages: int, max_links: int, delay: float, get=fetch, scope=(
         time.sleep(delay)
     if len(linked_from) > max_links:
         truncated = True
+    not_checked += [u for u, s in link_status.items() if s == NOT_CHECKED]
     bad_links = [(u, s, linked_from[u]) for u, s in link_status.items() if s >= 400 or s == 0]
     bad_links += [(u, s, starts[0]) for u, s in bad_pages]
-    return pages, bad_pages, bad_links, truncated
+    return pages, bad_pages, bad_links, truncated, not_checked
 
 
 def browser_checks(urls: list[str], settle: float = 2.0):
@@ -324,6 +343,8 @@ def verdict(r: dict) -> list[str]:
         why.append(f"{len(r['bad_pages'])} public page(s) not 200")
     if r["bad_links"]:
         why.append(f"{len(r['bad_links'])} broken internal link(s)")
+    if r.get("not_checked"):
+        why.append(f"{len(r['not_checked'])} page/link(s) not checked: hourly blog-read cap (UNKNOWN, so not a pass)")
     if r.get("browser_pages", 0) < r.get("pages_ok", 0):
         why.append(f"citation and CTA checks covered {r['browser_pages']} of {r['pages_ok']} pages "
                    "(UNKNOWN for the rest, so not a pass)")
@@ -359,6 +380,7 @@ def markdown(r: dict) -> str:
         lines += ["", "**Why it failed**", ""] + [f"- {w}" for w in r["reasons"]]
     for title, items in (("Pages not 200", [f"{u} ({s})" for u, s in r["bad_pages"]]),
                          ("Broken internal links", [f"{u} ({s}) on {src}" for u, s, src in r["bad_links"]]),
+                         ("Not checked (hourly blog-read cap)", list(r.get("not_checked", []))),
                          ("CTA missing", [f"{u} at {w}px" for u, w in r["cta_missing"]]),
                          ("Numbers without a source link", [f"{u}: \"{t}\"" for u, ts in r["unsourced"].items() for t in ts[:3]])):
         if items:
@@ -385,14 +407,15 @@ def main(argv=None) -> int:
     ap.add_argument("--summary")
     a = ap.parse_args(argv)
     today = dt.datetime.now(dt.timezone.utc).date()
-    pages, bad_pages, bad_links, truncated = crawl([a.base] + a.also, a.max_pages, a.max_links, a.delay, scope=a.scope)
+    pages, bad_pages, bad_links, truncated, not_checked = crawl([a.base] + a.also, a.max_pages, a.max_links, a.delay, scope=a.scope)
     d = data_date(fetch_json(a.fresh_url), a.fresh_key, today)
     # Hubs (short paths) first, then a spread of the long tail (company/place pages).
-    ok_pages = sorted((u for u in pages if u not in dict(bad_pages)), key=lambda u: (u.count("/"), u))
+    skip = dict(bad_pages).keys() | set(not_checked)
+    ok_pages = sorted((u for u in pages if u not in skip), key=lambda u: (u.count("/"), u))
     sample = ok_pages[: a.browser_pages]
     r = {"name": a.name, "base": a.base, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
          "pages_checked": len(pages), "bad_pages": bad_pages, "bad_links": bad_links, "truncated": truncated,
-         "max_pages": a.max_pages, "max_links": a.max_links,
+         "not_checked": not_checked, "max_pages": a.max_pages, "max_links": a.max_links,
          "data_date": d.isoformat() if d else None, "data_age_days": (today - d).days if d else None,
          "cta_missing": [], "unsourced": {}, "numbers_total": 0, "browser_pages": len(sample),
          "pages_ok": len(ok_pages)}
