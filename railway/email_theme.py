@@ -130,7 +130,15 @@ def dark_style_block() -> str:
                   for light, dark in DARK_RULES)
     )
     return ("<style>:root{color-scheme:light dark;supported-color-schemes:"
-            "light dark;}@media (prefers-color-scheme: dark){" + rules + "}</style>")
+            "light dark;}@media (prefers-color-scheme: dark){" + rules + "}" + GOOMOJI_RULE + "</style>")
+
+
+# Gmail swaps an emoji for an <img class="goomoji"> that it draws as a block,
+# which lifts the picture ABOVE its heading. This keeps it inline (the same rule
+# the pilot email template carries). It never changes colour, so a forward that
+# drops it only loses the alignment.
+GOOMOJI_RULE = (".et-card img.goomoji{display:inline!important;margin:0 .15em 0 0!important;"
+                "width:1.15em!important;height:1.15em!important;vertical-align:-0.2em!important;}")
 
 
 def head_meta() -> str:

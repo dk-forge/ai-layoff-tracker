@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "talent-compact-method-374",
+   "date": "2026-12-01",
+   "version": "2.20.374",
+   "type": "Fix",
+   "area": "digest",
+   "text": "- Talent daily email: \"How we count\" is two lines and a link to the full method, region counts are rows like the other lists, and section headings carry an icon."
+  },
+  {
    "slug": "talent-glance-rows-373",
    "date": "2026-12-01",
    "version": "2.20.373",
