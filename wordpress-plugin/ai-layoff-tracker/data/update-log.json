@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "top5-digest-row-style-372",
+   "date": "2026-12-01",
+   "version": "2.20.372",
+   "type": "Fix",
+   "area": "digest",
+   "text": "- Tracker emails: the Top 5 lists now use the digest row style (bold name, figure, divider and bar), so they keep their colour and weight in every mail client."
+  },
+  {
    "slug": "talent-daily-wording-371",
    "date": "2026-12-01",
    "version": "2.20.371",

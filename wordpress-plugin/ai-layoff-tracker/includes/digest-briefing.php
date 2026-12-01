@@ -917,20 +917,22 @@ function alt_briefing_render($m, $send_id = 0) {
             foreach (array('Top industries' => $m['industries'], 'Top countries' => $m['countries']) as $title => $list) {
                 if (!$list) continue;
                 $is_c = $title === 'Top countries';
-                $html .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 12px;">'
-                       . '<tr><td colspan="2" style="padding:6px 10px;background-color:#eef1f5;border-top:2px solid #1a5fb4;font-size:13px;font-weight:700;color:#1b2130;">'
-                       . alt_briefing_h('Top 5 ' . ($is_c ? 'countries' : 'industries')) . '</td></tr>';
+                $html .= '<h4 data-alt="top-title">' . alt_briefing_h('Top ' . ($kind === 'monthly' ? 3 : 5) . ' ' . ($is_c ? 'countries' : 'industries')) . '</h4>'
+                       . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">';
                 $text .= '  ' . $title . "\n";
-                foreach (array_slice($list, 0, 5, true) as $label => $v) {
+                // The monthly keeps three: each bar row adds bytes, and that edition sits near Gmail's clip.
+                $topn = $kind === 'monthly' ? 3 : 5;
+                $rows5 = array_slice($list, 0, $topn, true);
+                $last5 = array_key_last($rows5);
+                foreach ($rows5 as $label => $v) {
                     $flag = $is_c && function_exists('alt_digest_country_flag') ? alt_digest_country_flag($label) : '';
                     $link = ($is_c && $label === 'Multiple countries') ? ''
                           : alt_digest_track_link($send_id, alt_digest_tracker_url($from, $to, array($is_c ? 'country' : 'industry' => $label)));
                     $name = ($flag !== '' ? '<span aria-hidden="true">' . $flag . '</span> ' : '') . alt_briefing_h($label);
-                    $name = $link !== '' ? '<a href="' . esc_url($link) . '" style="color:#1a5fb4;font-weight:700;text-decoration:underline;">' . $name . '</a>'
-                                         : '<strong>' . $name . '</strong>';
-                    $html .= '<tr><td style="padding:7px 10px;border-bottom:1px solid #dde3ea;font-size:15px;color:#1b2130;">' . $name . '</td>'
-                           . '<td align="right" style="padding:7px 10px;border-bottom:1px solid #dde3ea;font-size:15px;font-weight:700;color:#b42318;white-space:nowrap;">'
-                           . alt_briefing_h(alt_digest_number($v)) . '</td></tr>';
+                    if ($link !== '') $name = '<a href="' . esc_url($link) . '">' . $name . '</a>';
+                    $edge = ((string) $label === (string) $last5) ? '-last' : '';
+                    $html .= '<tr><td data-alt="label' . $edge . '">' . $name . '</td>'
+                           . '<td data-alt="figure' . $edge . '" align="right" width="30%">' . alt_briefing_h(alt_digest_number($v)) . '</td></tr>';
                     $text .= '    - ' . ($flag !== '' ? $flag . ' ' : '') . $label . ': ' . alt_digest_number($v) . "\n";
                 }
                 $html .= '</table>';
