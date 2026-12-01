@@ -637,6 +637,11 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     # no-em-dash boundary (digest_layout.plain_dashes) is applied here.
     subject = digest_layout.with_subject_emoji(
         digest_layout.plain_dashes(digest_layout.subject_line(payload, parts)), parts)
+    if int(payload.get("send_id") or 0) == 0 and int(recipient.get("id") or 0) == 0 and recipient.get("email"):
+        # A test send is stamped with the minute so Gmail does not fold it into
+        # an earlier edition's thread and hide every repeated line behind "..."
+        # (seen 2026-12-01: the owner saw only the lines that differed).
+        subject = f"{subject} [test {datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M')}]"
     kicker = _kicker(payload)
     # ONE LINE, AND ONLY WHEN THE SEND IS LATE. See digest_layout.staleness_note
     # for the threshold and for why an unconditional caveat would be worse than
