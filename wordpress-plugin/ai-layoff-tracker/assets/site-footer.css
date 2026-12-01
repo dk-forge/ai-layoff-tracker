@@ -39,3 +39,11 @@
 }
 /* keep the sticky signup bar and cookie banner from covering the last row */
 .atr-ft-inner{padding-bottom:calc(24px + 56px)}
+/* The footer keeps its own light panel in every theme: pin every colour so a
+   site-wide light or dark link/heading rule cannot make text unreadable. */
+.atr-ft-inner a.atr-ft-link,.atr-ft-inner .atr-ft-legal a{color:#404858!important}
+.atr-ft-inner a.atr-ft-link:hover,.atr-ft-inner .atr-ft-legal a:hover{color:#2f5a3a!important}
+.atr-ft-inner a.atr-ft-cta{color:#fff!important;background:#3f5f47!important}
+.atr-ft-inner h2.atr-ft-side-h,.atr-ft-inner .atr-ft-head{color:#1f2933!important}
+.atr-ft-inner,.atr-ft-inner p,.atr-ft-inner .atr-ft-brand{color:#404858}
+.atr-ft-inner .atr-ft-copy{color:#4b5563!important}
