@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "site-footer-heading-378",
+   "date": "2026-12-01",
+   "version": "2.20.378",
+   "type": "Fix",
+   "area": "site, footer",
+   "text": "- Shared footer: the Newsletter heading no longer picks up the theme's large serif heading style, so it matches the other column headings."
+  },
+  {
    "slug": "site-footer-contrast-377",
    "date": "2026-12-01",
    "version": "2.20.377",
