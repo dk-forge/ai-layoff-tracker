@@ -429,6 +429,21 @@ VARIANT_STYLES = {
                        f"line-height:1.4;font-weight:700;color:{INK};"
                        f"border-bottom:1px solid {RULE};vertical-align:top;"
                        f"white-space:nowrap;font-variant-numeric:tabular-nums;"),
+    # THE AT-A-GLANCE ROWS (DK 2026-12-01: "like open roles but a different
+    # colour"): a tinted green band, the figure large and green, so the
+    # headline numbers read apart from the blue top-five lists below them.
+    ("td", "glance-label"): (f"padding:9px 10px;font-family:{FONT};font-size:{TYPE_BODY}px;"
+                             f"line-height:1.35;font-weight:700;color:{INK};"
+                             f"background-color:#ecfdf3;border-bottom:2px solid #ffffff;"
+                             f"vertical-align:middle;"),
+    ("td", "glance-figure"): (f"padding:9px 10px;font-family:{FONT};font-size:20px;"
+                              f"line-height:1.2;font-weight:800;color:#067647;"
+                              f"background-color:#ecfdf3;border-bottom:2px solid #ffffff;"
+                              f"vertical-align:middle;text-align:right;"
+                              f"font-variant-numeric:tabular-nums;"),
+    ("td", "glance-note"): (f"padding:9px 10px;font-family:{FONT};font-size:{TYPE_BODY}px;"
+                            f"line-height:1.45;color:{INK};background-color:#ecfdf3;"
+                            f"border-bottom:2px solid #ffffff;vertical-align:top;"),
     # The last row of a table drops its rule, so the block does not end on a
     # line that looks like the start of another one.
     ("td", "label-last"): (f"padding:7px 10px 7px 0;font-family:{FONT};"

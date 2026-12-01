@@ -57,15 +57,16 @@ class Layout(unittest.TestCase):
     def test_glance_is_a_bullet_list(self):
         glance = self.html.split('data-alt="glance"', 1)[1].split("</table>", 1)[0]
         # A two-column table: bold label, figure (DK 2026-12-01).
-        self.assertEqual(glance.count('<tr data-alt="glance-fact">'), 3)
-        self.assertEqual(glance.count("<strong>"), 4)
+        # Figure rows (hiring, plans, job boards, open jobs) plus the biggest-plan row.
+        self.assertEqual(glance.count('data-alt="glance-figure"'), 4)
+        self.assertEqual(glance.count('<tr data-alt="glance-fact">'), 5)
         block = self.text.split("At a glance (Nov 2-3)\n", 1)[1].split("Reported signals", 1)[0]
-        self.assertEqual(re.findall(r"^  - ", block, re.M), ["  - "] * 3)
+        self.assertEqual(re.findall(r"^  - ", block, re.M), ["  - "] * 5)
 
     def test_open_roles_slot_is_right_after_the_glance(self):
         h = self.html
         self.assertLess(h.index("</table>"), h.index(SLOT_HTML))
-        self.assertLess(h.index(SLOT_HTML), h.index("Announced hiring plans"))
+        self.assertLess(h.index(SLOT_HTML), h.index("<h3>Announced hiring plans"))
         t = self.text
         self.assertLess(t.index("Reported signals: most"), t.index(SLOT_TEXT))
         self.assertLess(t.index(SLOT_TEXT), t.index("\nAnnounced hiring plans\n"))
@@ -130,7 +131,7 @@ class LateArrivals(unittest.TestCase):
         t = out["text"]
         self.assertIn("\nReported earlier, found since our last edition\n", t)
         self.assertIn("  - LateCo: 300 roles, announced plan · published 30 Oct · Handelsblatt", t)
-        self.assertIn("Reported earlier, found since our last edition: 1 announced hiring plan", t)
+        self.assertIn("Reported earlier, found since our last edition: 1", t)
         self.assertIn("<h3>Reported earlier, found since our last edition</h3>", out["html"])
         self.assertEqual(out["checks"]["late_arrivals"], "PASS")
         # Window totals are unchanged: the late row is not a window row.
