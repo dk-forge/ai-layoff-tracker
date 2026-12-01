@@ -2,29 +2,29 @@
   "note": "Day-over-day observations of the published headlines, read by data_integrity.MovementInvariant. Written by data-integrity.yml after the checks run. A slice whose movement check FAILED is deliberately left at its previous value \u2014 do not hand-edit this file to clear a failing guard. `recorded_in` is the recorder run that wrote the entry: headline_containment subtracts two slices only when both carry the SAME stamp, so a pair whose halves were written either side of an editorial correction reports UNKNOWN instead of asserting the correction as a finding.",
   "slices": {
     "ai_all_time": {
-      "captured_at": "2026-11-30T17:36:14Z",
-      "entries": 122,
+      "captured_at": "2026-12-01T17:39:41Z",
+      "entries": 123,
       "excluded_entries": 0,
       "excluded_jobs": 0,
-      "jobs": 294171,
-      "recorded_in": "2026-11-30T17:37:11Z"
+      "jobs": 294491,
+      "recorded_in": "2026-12-01T17:40:22Z"
     },
     "us_all_time": {
-      "captured_at": "2026-11-30T17:36:28Z",
-      "entries": 52112,
-      "excluded_entries": 513,
-      "excluded_jobs": 129268,
-      "jobs": 7960717,
-      "recorded_in": "2026-11-30T17:37:11Z"
+      "captured_at": "2026-12-01T17:39:42Z",
+      "entries": 52130,
+      "excluded_entries": 505,
+      "excluded_jobs": 128765,
+      "jobs": 7961484,
+      "recorded_in": "2026-12-01T17:40:22Z"
     },
     "worldwide_all_time": {
-      "captured_at": "2026-11-30T17:36:28Z",
-      "entries": 74381,
-      "excluded_entries": 544,
-      "excluded_jobs": 168621,
-      "jobs": 21889350,
-      "recorded_in": "2026-11-30T17:37:11Z"
+      "captured_at": "2026-12-01T17:39:42Z",
+      "entries": 74421,
+      "excluded_entries": 536,
+      "excluded_jobs": 168118,
+      "jobs": 21885249,
+      "recorded_in": "2026-12-01T17:40:22Z"
     }
   },
-  "written_at": "2026-11-30T17:37:11Z"
+  "written_at": "2026-12-01T17:40:22Z"
 }
