@@ -232,6 +232,17 @@ class ThePrivacyPromise(unittest.TestCase):
             self.assertNotIn("def send(", block,
                              f"{provider} overrides send() and so can skip the policy check")
 
+    def test_a_test_send_subject_is_unique_so_gmail_does_not_thread_it(self):
+        real = digest_send.build_message(
+            _payload(), _payload()["recipients"][0],
+            "Trackers <digest@asktherecruiter.com>", "info@asktherecruiter.com")
+        test_payload = _payload(send_id=0)
+        recipient = dict(test_payload["recipients"][0], id=0)
+        test = digest_send.build_message(
+            test_payload, recipient, "Trackers <digest@asktherecruiter.com>", "info@asktherecruiter.com")
+        self.assertNotIn("[test", real.subject)
+        self.assertRegex(test.subject, r"\[test \d\d:\d\d\]$")
+
     def test_the_real_composed_digest_carries_no_remote_anything(self):
         message = digest_send.build_message(
             _payload(), _payload()["recipients"][0],
