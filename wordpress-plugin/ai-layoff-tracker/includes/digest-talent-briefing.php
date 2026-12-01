@@ -668,6 +668,9 @@ function alt_talent_daily_line($r, $send_id, $boards = array(), $opts = array())
         $u = trim((string) $source['url']);
         if ($u !== '' && function_exists('alt_digest_external_link_ok') && !alt_digest_external_link_ok($u)) $u = '';
         $name = trim((string) $source['name']) ?: 'source';
+        // A job-board line links to the employer's careers page; the platform
+        // behind it (Ashby, Greenhouse) means nothing to a reader (owner review 2026-12-01).
+        if (alt_digest_talent_is_scan($r)) $name = 'View jobs';
         $source_html[] = $u !== '' ? '<a href="' . esc_url($u) . '">' . esc_html($name) . '</a>' : esc_html($name);
         $source_text[] = $name . ($u !== '' ? ' ' . $u : '');
     }
@@ -710,12 +713,27 @@ function alt_talent_group_by_geography($rows) {
     }
     $order = array('North America', 'Europe', 'Middle East', 'Asia-Pacific', 'Latin America', 'Africa',
                    'Other countries', 'Country not recorded');
+    // LARGEST FIRST (owner review 2026-12-01): a region is placed by the
+    // biggest plan inside it; ties keep the fixed order above.
+    $biggest = array();
+    foreach ($tree as $region => $by_code) {
+        $biggest[$region] = 0;
+        foreach ($by_code as $c) foreach ($c['rows'] as $rw) $biggest[$region] = max($biggest[$region], alt_talent_headcount($rw));
+    }
+    $pos = array_flip($order);
+    usort($order, function ($a, $b) use ($biggest, $pos) {
+        return ($biggest[$b] ?? 0) - ($biggest[$a] ?? 0) ?: $pos[$a] - $pos[$b];
+    });
     $out = array();
     foreach ($order as $region) {
         if (empty($tree[$region])) continue;
         $countries = array_values($tree[$region]);
+        foreach ($countries as $ci => $cc) {
+            $mx = 0; foreach ($cc['rows'] as $rw) $mx = max($mx, alt_talent_headcount($rw));
+            $countries[$ci]['max'] = $mx;
+        }
         usort($countries, function ($a, $c) {
-            return $c['roles'] - $a['roles'] ?: count($c['rows']) - count($a['rows']) ?: strcmp($a['name'], $c['name']);
+            return $c['max'] - $a['max'] ?: $c['roles'] - $a['roles'] ?: count($c['rows']) - count($a['rows']) ?: strcmp($a['name'], $c['name']);
         });
         $out[] = array('region' => $region, 'countries' => $countries);
     }
@@ -835,7 +853,7 @@ function alt_talent_daily_method($m, $types, $n_hire, $n_other) {
     $line2 = 'Press-report plans are not independently verified, and counts keep growing for a few days after a period ends.';
     $html = '<h3><span aria-hidden="true">&#129518;</span> How we count</h3><ul>';
     foreach (array($line1, $line2) as $fact) $html .= '<li data-alt="note">' . esc_html($fact) . '</li>';
-    $html .= '<li data-alt="note"><a href="' . esc_url(home_url('/talent-intelligence-tracker/')) . '">Full method and every figure on the tracker &rarr;</a></li></ul>';
+    $html .= '<li data-alt="note"><a href="' . esc_url(home_url('/talent-intelligence-tracker/methodology/')) . '">Read the full methodology &rarr;</a></li></ul>';
     return array($html, $text);
 }
 
@@ -924,6 +942,34 @@ function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
     $html .= '<tr data-alt="glance-fact"><td colspan="2" data-alt="glance-note"><strong>Biggest announced plan:</strong> '
            . esc_html($biggest) . '</td></tr></table>';
     $text .= '  - Biggest announced plan: ' . $biggest . "\n";
+    // HIRING BY REGION (owner review 2026-12-01: one global total tells a
+    // global reader nothing). Region, its count and its top countries, as the
+    // same label and figure rows the other lists use, so it stacks on a phone.
+    $hire_rows = array_merge($types['plan'], $types['listings']);
+    $regions = array();
+    foreach (alt_talent_group_by_geography($hire_rows) as $g) {
+        $n = 0; $names = array();
+        foreach ($g['countries'] as $c) {
+            $n += count($c['rows']);
+            if ($c['name'] !== '') $names[] = $c['name'] . ' ' . count($c['rows']);
+        }
+        $label = $g['region'] === 'Country not recorded' ? 'Location not recorded' : $g['region'];
+        if ($names && count($g['countries']) > 1) $label .= ' (' . implode(', ', array_slice($names, 0, 3)) . ')';
+        elseif ($names) $label .= ' (' . $g['countries'][0]['name'] . ')';
+        $regions[] = array($label, $n);
+    }
+    usort($regions, function ($a, $c) { return $c[1] - $a[1]; });
+    if (count($regions) > 0) {
+        $html .= '<h4 data-alt="top-title">Hiring signals by region</h4><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">';
+        $text .= "Hiring signals by region\n";
+        $last = count($regions) - 1;
+        foreach ($regions as $i => $rg) {
+            $sfx = $i === $last ? '-last' : '';
+            $html .= '<tr><td data-alt="label' . $sfx . '">' . esc_html($rg[0]) . '</td><td data-alt="figure' . $sfx . '" align="right">' . esc_html(alt_digest_number($rg[1])) . '</td></tr>';
+            $text .= '  - ' . $rg[0] . ': ' . alt_digest_number($rg[1]) . "\n";
+        }
+        $html .= '</table>';
+    }
     $caveat = 'Reported signals: most are not independently verified.';
     $html .= '<p data-alt="glance-note"><em>' . esc_html($caveat) . '</em></p>';
     return array($html, $text . $caveat . "\n");
@@ -951,7 +997,9 @@ function alt_talent_other_employers($m) {
 function alt_talent_render_daily($m, $send_id = 0) {
     $from = $m['from']; $to = $m['to'];
     $url = alt_digest_talent_url($from, $to);
-    $hire_url = alt_digest_talent_url($from, $to, array('direction' => 'hiring'));
+    // #tit-active is the tracker's filter strip, so the link lands on the
+    // filtered view and not on the page's introduction (owner review 2026-12-01).
+    $hire_url = alt_digest_talent_url($from, $to, array('direction' => 'hiring')) . '#tit-active';
     $types = alt_talent_hiring_by_type($m['hire']);
     $boards = alt_talent_job_boards($m['rows']);
     $n_hire = (int) $m['hiring'];
@@ -983,14 +1031,14 @@ function alt_talent_render_daily($m, $send_id = 0) {
     // At least five lines per section where the data exists (DK 2026-12-01: a
     // daily email, five to eight each, then "See more"). Plans over the feature
     // bar rank first; smaller plans fill up to five, still in ranked order.
-    $min_items = 5; $max_items = 8;
+    $min_items = 5; $max_items = 10;
     $plans = $types['plan'];
     if (count($plans) < $min_items) {
         $rest = array_values(array_filter($all_types['plan'], function ($r) use ($min) { return alt_talent_headcount($r) > 0 && alt_talent_headcount($r) < $min; }));
         $plans = array_merge($plans, array_slice($rest, 0, $min_items - count($plans)));
     }
     $np = min($max_items, count($plans));
-    $nl = min($max_items, count($types['listings']));
+    $nl = min(8, count($types['listings']));
     $blocks = array(
         array('Announced hiring plans', 'From press reports, ranked by roles the employer said it will add.',
               array_slice($plans, 0, $np), count($all_types['plan']), 'announced plan'),
@@ -1006,9 +1054,9 @@ function alt_talent_render_daily($m, $send_id = 0) {
         // Region, then country with its flag; job boards go on to city.
         list($h, $t) = alt_talent_geo_lines($b[2], $send_id, $boards, array('by_city' => $b[0] === 'Job-board changes'));
         $html .= $h; $text .= $t; $shown += count($b[2]);
-        $more = count($b[2]) < $b[3]
-            ? 'See more: all ' . alt_digest_count($b[3], $b[4])
-            : 'See all ' . alt_digest_count($b[3], $b[4]) . ' and their sources';
+        $more = $b[0] === 'Job-board changes'
+            ? 'See all ' . alt_digest_count($b[3], 'job-board change')
+            : 'See all ' . alt_digest_count($b[3], 'hiring plan');
         $html .= '<p data-alt="more"><a href="' . esc_url(alt_digest_track_link($send_id, $hire_url)) . '" style="font-weight:700;">'
                . esc_html($more) . ' &rarr;</a></p>';
         $text .= '  ' . $more . ': ' . $hire_url . "\n";
@@ -1051,7 +1099,7 @@ function alt_talent_render_daily($m, $send_id = 0) {
     // HOW WE COUNT, THEN NOTES: the very bottom, above the footer, as bullets
     // (todo#3364). Nothing after them but the about link.
     list($mh, $mt) = alt_talent_daily_method($m, $all_types, $n_hire, $n_other);
-    $html .= $mh; $text .= $mt;
+    $text .= $mt;
     $notes = array();
     if ($m['regions']) {
         $parts = array();
@@ -1068,19 +1116,12 @@ function alt_talent_render_daily($m, $send_id = 0) {
     // lists, and the snapshot line; the plain-text part keeps every note.
     $text .= "\nNotes\n";
     foreach ($notes as $n) $text .= '  - ' . $n . "\n";
-    if ($m['regions']) {
-        $html .= '<h3><span aria-hidden="true">&#127757;</span> Where the signals are</h3><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">';
-        $last = count($m['regions']) - 1; $i = 0;
-        foreach ($m['regions'] as $r) {
-            $sfx = $i++ === $last ? '-last' : '';
-            $html .= '<tr><td data-alt="label' . $sfx . '">' . esc_html($r['region']) . '</td><td data-alt="figure' . $sfx . '" align="right">' . esc_html(alt_digest_number($r['jobs'])) . '</td></tr>';
-        }
-        $html .= '</table>';
-    }
     $html .= '<ul><li data-alt="footnote">Snapshot composed ' . esc_html($read) . '.</li>';
     $method = home_url('/talent-intelligence-tracker/');
-    $html .= '<li data-alt="footnote"><a href="' . esc_url($method) . '">About the talent tracker</a></li></ul>';
-    $text .= '  - About the talent tracker: ' . $method . "\n";
+    $html .= '<li data-alt="footnote"><a href="' . esc_url($method) . '">Explore every signal on the Talent Intelligence Tracker &rarr;</a></li></ul>';
+    $text .= '  - Explore every signal on the Talent Intelligence Tracker: ' . $method . "\n";
+    // HOW WE COUNT IS THE VERY LAST BLOCK of the HTML (owner review 2026-12-01).
+    $html .= $mh;
 
     $subject = alt_talent_daily_subject($m, $types, count($all_types['plan']) + count($all_types['listings']));
     $preheader = alt_digest_fit_preheader($lead, array());

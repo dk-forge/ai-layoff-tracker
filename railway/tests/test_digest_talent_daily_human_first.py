@@ -113,7 +113,7 @@ class DailyHumanFirst(unittest.TestCase):
         self.assertLess(plans.index("Cohere"), plans.index("Tower"))
         # Plans sit under geography headings (todo#3364): region order, then
         # rank inside a country. North America, Europe, Middle East.
-        self.assertLess(plans.index("Applegreen"), plans.index("Tower"))
+        self.assertLess(plans.index("Tower"), plans.index("Applegreen"))
         self.assertLess(listings.index("ZipRecruiter"), listings.index("HawkEye 360"))
 
     def test_one_compact_line_per_employer(self):
@@ -130,8 +130,8 @@ class DailyHumanFirst(unittest.TestCase):
         self.assertNotIn("📍", self.text + self.html)
         self.assertNotIn("Around the world", self.text)
         # Mondial Relay (no roles stated) is counted, not featured (2026-11-12).
-        self.assertIn("See more: all 4 announced plans", self.text)
-        self.assertEqual(self.text.lower().count("see all"), 1)
+        self.assertIn("See all 4 hiring plans", self.text)
+        self.assertEqual(self.text.lower().count("see all"), 2)
 
     def test_regions_are_one_line_and_detail_moves_to_notes(self):
         self.assertNotIn("By region:", self.text)
