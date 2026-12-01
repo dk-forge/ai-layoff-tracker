@@ -75,9 +75,10 @@ class TalentOwner2847(unittest.TestCase):
         self.assertLess(html.index('data-alt="lead"'), html.index('data-alt="glance"'))
         glance = html.split('data-alt="glance"', 1)[1].split('</table>', 1)[0]
         self.assertEqual(glance.count('data-alt="glance-fact"'), 3)
-        self.assertIn("Hiring signals: 3", glance)
-        self.assertIn("Biggest announced plan: KLA, 1,200 roles", glance)
-        self.assertIn("Open roles tracked: 4,242", glance)
+        self.assertIn("<strong>Hiring signals</strong>", glance)
+        self.assertIn("KLA, 1,200 roles in United States", glance)
+        self.assertIn("4,242", glance)
+        self.assertIn("Jobs open on employer career pages", glance)
         self.assertNotIn("Country not recorded", glance)
         self.assertNotIn("Other employer news", glance)
         self.assertNotIn("hiring signals, led by", out["text"])
@@ -99,8 +100,9 @@ class TalentOwner2847(unittest.TestCase):
         fx = fixture()
         fx["open_roles"] = None
         html = compose(fx)["html"]
-        self.assertIn("Open roles tracked: not available", html)
-        self.assertNotIn("Open roles tracked: 0", html)
+        self.assertIn("Jobs open on employer career pages</strong></td><td", html)
+        self.assertIn(">not available<", html)
+        self.assertNotIn(">0<", html.split("Announced hiring plans", 1)[0])
 
     def test_delivered_top_cta_is_a_phone_safe_button(self):
         from cdp import Browser

@@ -56,10 +56,10 @@ class Layout(unittest.TestCase):
 
     def test_glance_is_a_bullet_list(self):
         glance = self.html.split('data-alt="glance"', 1)[1].split("</table>", 1)[0]
-        self.assertIn("<ul>", glance)
-        self.assertEqual(glance.count('<li data-alt="glance-fact">'), 3)
-        self.assertNotIn('<p data-alt="glance-fact">', glance)
-        block = self.text.split("At a glance (Nov 2-3)\n", 1)[1].split("These are reported signals", 1)[0]
+        # A two-column table: bold label, figure (DK 2026-12-01).
+        self.assertEqual(glance.count('<tr data-alt="glance-fact">'), 3)
+        self.assertEqual(glance.count("<strong>"), 4)
+        block = self.text.split("At a glance (Nov 2-3)\n", 1)[1].split("Reported signals", 1)[0]
         self.assertEqual(re.findall(r"^  - ", block, re.M), ["  - "] * 3)
 
     def test_open_roles_slot_is_right_after_the_glance(self):
@@ -67,7 +67,7 @@ class Layout(unittest.TestCase):
         self.assertLess(h.index("</table>"), h.index(SLOT_HTML))
         self.assertLess(h.index(SLOT_HTML), h.index("Announced hiring plans"))
         t = self.text
-        self.assertLess(t.index("These are reported signals"), t.index(SLOT_TEXT))
+        self.assertLess(t.index("Reported signals: most"), t.index(SLOT_TEXT))
         self.assertLess(t.index(SLOT_TEXT), t.index("\nAnnounced hiring plans\n"))
 
     def test_plans_sit_under_region_then_country_with_a_hidden_flag(self):
@@ -117,7 +117,7 @@ class Layout(unittest.TestCase):
     def test_keeps_cta_and_accuracy_wording(self):
         self.assertIn("utm_source=tit_email&amp;utm_medium=email&amp;utm_campaign=daily_top"
                       "&amp;utm_content=match_cta", self.html.replace("&", "&amp;").replace("&amp;amp;", "&amp;"))
-        self.assertIn("These are reported signals: most are not independently verified.", self.text)
+        self.assertIn("Reported signals: most are not independently verified.", self.text)
         self.assertNotRegex(self.text + self.html, "[–—]")
 
 

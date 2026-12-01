@@ -136,11 +136,12 @@ class FeatureBar(unittest.TestCase):
     def test_small_and_unstated_plans_are_not_featured(self):
         text = compose(fixture())["text"]
         plans = text.split("Announced hiring plans\n", 1)[1].split("Job-board changes\n", 1)[0]
-        self.assertNotIn("Universidad para la Paz", plans)
+        # Smaller STATED plans fill the list to five (DK 2026-12-01); unstated never feature.
+        self.assertIn("Universidad para la Paz: 7 roles", plans)
         self.assertNotIn("Real Value Supermarket", plans)
         self.assertIn("Eswatini Air: 80 roles", plans)
-        self.assertIn("plans under 25 roles are in the full list", plans)
-        self.assertIn("7 featured, see all 9 hiring signals", text)
+        self.assertIn("ranked by roles the employer said it will add", plans)
+        self.assertIn("See more: all 6 announced plans", text)
 
     def test_counts_say_when_they_were_taken(self):
         self.assertRegex(compose(fixture())["text"],

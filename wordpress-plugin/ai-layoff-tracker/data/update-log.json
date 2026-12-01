@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "tracker-newsletters-scannable",
+   "date": "2026-12-01",
+   "version": "2.20.370",
+   "type": "Change",
+   "area": "digest",
+   "text": "- The tracker emails are easier to read at a glance: labelled numbers, short lists grouped by region, country and city, bold names, dividers, and a \"See more\" link under every list."
+  },
+  {
    "slug": "talent-digest-layout-3364",
    "date": "2026-11-29",
    "version": "2.20.369",

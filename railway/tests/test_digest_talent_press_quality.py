@@ -77,14 +77,11 @@ class PressQuality(unittest.TestCase):
         # Every placed plan sits under its own country heading (3 here); the
         # unplaced-plan heading is pinned in test_digest_talent_geography_3364.
         self.assertGreaterEqual(len(headings), 3)
-        # Job-board lines are not grouped, so each keeps its own flag or marker.
-        listing_leads = re.findall(r"^  - (\S.*?): .*since our last scan · .*$", self.text, re.M)
-        self.assertTrue(listing_leads)
-        for lead in listing_leads:
-            first = lead.split(" ", 1)[0]
-            is_flag = all(0x1F1E6 <= ord(c) <= 0x1F1FF for c in first) and len(first) == 2
-            self.assertTrue(is_flag or first == NEUTRAL, lead)
-        self.assertIn(NEUTRAL + " Cloudflare", self.text)
+        # Job-board lines are grouped (region, country, city) like plans (DK
+        # 2026-12-01), so the country heading carries the flag or the marker.
+        boards = self.text.split("Job-board changes\n", 1)[1].split("\nHow we count", 1)[0]
+        self.assertIn(NEUTRAL + " Country not recorded\n", boards)
+        self.assertIn("Cloudflare: +12 open roles", boards)
 
     def test_no_leading_region_when_unrecorded_is_larger(self):
         self.assertNotIn("Leading region", self.text)
