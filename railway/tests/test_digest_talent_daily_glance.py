@@ -62,9 +62,9 @@ class Glance(unittest.TestCase):
 
     def test_glance_has_three_facts_and_method_keeps_the_count_basis(self):
         self.assertIn('data-alt="glance"', self.html)
-        head = self.text.split("Announced hiring plans", 1)[0]
+        head = self.text.split("\nAnnounced hiring plans\n", 1)[0]
         self.assertIn("At a glance (Nov 2-3)", head)
-        self.assertIn("Hiring signals: 7 (4 announced plans and 3 job-board changes)", head)
+        self.assertIn("Hiring signals: 7", head)
         self.assertIn("Jobs open on employer career pages: not available", head)
         method = self.text.split("How we count\n", 1)[1]
         # Reworded 2026-11-12: each number says what it is, and they add up.

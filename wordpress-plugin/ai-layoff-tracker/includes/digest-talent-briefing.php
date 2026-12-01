@@ -877,11 +877,21 @@ function alt_talent_slot_fill(&$parts_html, &$parts_text, $section) {
  * table (bold label, figure) so it scans; the window is stated once, here.
  */
 function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
+    // One bold figure per row, like "Open roles now" but green (DK 2026-12-01:
+    // the single sentence with commas was hard to read). Counts go in the
+    // figure column; the biggest plan is a text row under them.
     $rows = array();
-    $split = array();
-    if (count($types['plan']) > 0) $split[] = alt_digest_count(count($types['plan']), 'announced plan');
-    if (count($types['listings']) > 0) $split[] = alt_digest_count(count($types['listings']), 'job-board change');
-    $rows[] = array('Hiring signals', alt_digest_number($n_hire) . ($split ? ' (' . implode(' and ', $split) . ')' : ''));
+    $rows[] = array('Hiring signals', alt_digest_number($n_hire));
+    if (count($types['plan']) > 0) $rows[] = array('Announced hiring plans', alt_digest_number(count($types['plan'])));
+    if (count($types['listings']) > 0) $rows[] = array('Job-board changes', alt_digest_number(count($types['listings'])));
+    $open = function_exists('tit_open_roles_data') ? tit_open_roles_data($m['now']) : null;
+    $count = is_array($open) ? ($open['totals']['roles'] ?? null) : null;
+    $emp = is_array($open) ? (int) ($open['totals']['employers'] ?? 0) : 0;
+    $rows[] = array('Jobs open on employer career pages',
+        (is_numeric($count) && (int) $count >= 0) ? alt_digest_number((int) $count) : 'not available');
+    if ($m['kind'] === 'daily' && $m['late']) {
+        $rows[] = array('Reported earlier, found since our last edition', alt_digest_number(count($m['late'])));
+    }
     $biggest = 'none in this window';
     foreach ($types['plan'] as $r) {
         $hc = alt_talent_headcount($r);
@@ -890,38 +900,26 @@ function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
         $country = alt_talent_country_name($r['country'] ?? '');
         if ($where !== '' && $country !== '') $where .= ', ' . $country;
         elseif ($where === '') $where = $country;
-        if ($where === '') $where = 'location not recorded';
         $sourced = alt_talent_plan_corroborated($r, $m['rows'])
             ? '' : ' (one report: ' . (trim((string) ($r['source_name'] ?? '')) ?: 'source') . ')';
         $biggest = alt_digest_clean_employer($r['company']) . ', ' . alt_digest_count($hc, 'role')
-            . ($where === 'location not recorded' ? ' (location not recorded)' : ' in ' . $where) . $sourced;
+            . ($where === '' ? ' (location not recorded)' : ' in ' . $where) . $sourced;
         break;
     }
-    $rows[] = array('Biggest announced plan', $biggest);
-    $open = function_exists('tit_open_roles_data') ? tit_open_roles_data($m['now']) : null;
-    $count = is_array($open) ? ($open['totals']['roles'] ?? null) : null;
-    $emp = is_array($open) ? (int) ($open['totals']['employers'] ?? 0) : 0;
-    $rows[] = array('Jobs open on employer career pages',
-        (is_numeric($count) && (int) $count >= 0)
-            ? alt_digest_number((int) $count) . ($emp > 0 ? ' at ' . alt_digest_count($emp, 'tracked employer') : '')
-            : 'not available');
-    if ($m['kind'] === 'daily' && $m['late']) {
-        $rows[] = array('Reported earlier, found since our last edition',
-            alt_digest_count(count($m['late']), 'announced hiring plan'));
-    }
     $title = 'At a glance (' . $m['short'] . ')';
-    $html = '<table role="presentation" data-alt="glance" width="100%" cellpadding="0" cellspacing="0" border="0"'
-          . ' style="width:100%;border-collapse:collapse;background-color:#eef1f5;border-radius:8px;margin:0 0 12px;">'
-          . '<tr><td colspan="2" style="padding:12px 14px 4px;"><p data-alt="glance-title" style="margin:0;"><strong>' . esc_html($title) . '</strong></p></td></tr>';
+    $html = '<p data-alt="glance-title"><strong>' . esc_html($title) . '</strong></p>'
+          . '<table role="presentation" data-alt="glance" width="100%" cellpadding="0" cellspacing="0" border="0">';
     $text = $title . "\n";
     foreach ($rows as $f) {
-        $html .= '<tr data-alt="glance-fact"><td valign="top" style="padding:5px 6px 5px 14px;border-top:1px solid #d5dbe3;font-size:14px;line-height:1.4;color:#1b2130;"><strong>'
-               . esc_html($f[0]) . '</strong></td><td valign="top" style="padding:5px 14px 5px 6px;border-top:1px solid #d5dbe3;font-size:14px;line-height:1.4;color:#1b2130;">'
-               . esc_html($f[1]) . '</td></tr>';
+        $html .= '<tr data-alt="glance-fact"><td data-alt="glance-label">' . esc_html($f[0]) . '</td>'
+               . '<td data-alt="glance-figure" align="right" width="34%">' . esc_html($f[1]) . '</td></tr>';
         $text .= '  - ' . $f[0] . ': ' . $f[1] . "\n";
     }
+    $html .= '<tr data-alt="glance-fact"><td colspan="2" data-alt="glance-note"><strong>Biggest announced plan:</strong> '
+           . esc_html($biggest) . '</td></tr></table>';
+    $text .= '  - Biggest announced plan: ' . $biggest . "\n";
     $caveat = 'Reported signals: most are not independently verified.';
-    $html .= '<tr><td colspan="2" style="padding:6px 14px 12px;"><p data-alt="glance-note" style="margin:0;"><em>' . esc_html($caveat) . '</em></p></td></tr></table>';
+    $html .= '<p data-alt="glance-note"><em>' . esc_html($caveat) . '</em></p>';
     return array($html, $text . $caveat . "\n");
 }
 
