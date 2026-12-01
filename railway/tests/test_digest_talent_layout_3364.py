@@ -66,7 +66,7 @@ class Layout(unittest.TestCase):
     def test_open_roles_slot_is_right_after_the_glance(self):
         h = self.html
         self.assertLess(h.index("</table>"), h.index(SLOT_HTML))
-        self.assertLess(h.index(SLOT_HTML), h.index("<h3>Announced hiring plans"))
+        self.assertLess(h.index(SLOT_HTML), h.index('<h3><span aria-hidden="true">🏢</span> Announced hiring plans'))
         t = self.text
         self.assertLess(t.index("Reported signals: most"), t.index(SLOT_TEXT))
         self.assertLess(t.index(SLOT_TEXT), t.index("\nAnnounced hiring plans\n"))
@@ -104,14 +104,14 @@ class Layout(unittest.TestCase):
             self.assertTrue(line == "" or line == "Notes" or line.startswith("  - "), line)
         self.assertTrue(t.rstrip().endswith("talent-intelligence-tracker/"))
         h = self.html
-        self.assertLess(h.index("<h3>How we count</h3>"), h.index("<h3>Notes</h3>"))
-        self.assertNotIn("<p", h.split("<h3>How we count</h3>", 1)[1])
+        self.assertLess(h.index('<h3><span aria-hidden="true">&#129518;</span> How we count</h3>'), h.index("Where the signals are"))
+        self.assertNotIn("<p", h.split('<h3><span aria-hidden="true">&#129518;</span> How we count</h3>', 1)[1])
 
     def test_relay_keeps_the_order_and_one_how_we_count(self):
         arranged = digest_layout.arrange_section(self.html, "Talent Intelligence Tracker")
         self.assertEqual(arranged.count("How we count"), 1)
         order = [arranged.index(s) for s in ("At a glance", "Announced hiring plans",
-                                             "Job-board changes", "How we count", "Notes")]
+                                             "Job-board changes", "How we count", "Where the signals are")]
         self.assertEqual(order, sorted(order))
         self.assertTrue(arranged.rstrip().endswith("</ul>"))
 
@@ -132,7 +132,7 @@ class LateArrivals(unittest.TestCase):
         self.assertIn("\nReported earlier, found since our last edition\n", t)
         self.assertIn("  - LateCo: 300 roles, announced plan · published 30 Oct · Handelsblatt", t)
         self.assertIn("Reported earlier, found since our last edition: 1", t)
-        self.assertIn("<h3>Reported earlier, found since our last edition</h3>", out["html"])
+        self.assertIn('<h3><span aria-hidden="true">🕑</span> Reported earlier, found since our last edition</h3>', out["html"])
         self.assertEqual(out["checks"]["late_arrivals"], "PASS")
         # Window totals are unchanged: the late row is not a window row.
         self.assertIn("Hiring signals: 7", t)

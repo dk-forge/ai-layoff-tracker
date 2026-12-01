@@ -823,13 +823,19 @@ function alt_talent_daily_method($m, $types, $n_hire, $n_other) {
     }
     // "Other employer news" is defined in its own glance fact, so it is not
     // repeated here (owner review 2026-11-11: said once).
-    $html = '<h3>How we count</h3><ul>'; $text = "\nHow we count\n";
-    foreach (array_merge($facts, $defs) as $fact) {
-        $html .= '<li data-alt="note">' . esc_html($fact) . '</li>';
-        $text .= '  - ' . $fact . "\n";
-    }
-    $note = 'Repeated reports of one employer plan are shown together with every source.';
-    $html .= '<li data-alt="note">' . esc_html($note) . '</li></ul>'; $text .= '  - ' . $note . "\n";
+    $text = "\nHow we count\n";
+    foreach (array_merge($facts, $defs) as $fact) $text .= '  - ' . $fact . "\n";
+    $text .= '  - Repeated reports of one employer plan are shown together with every source.' . "\n";
+    // THE HTML IS TWO LINES AND A LINK (owner review 2026-12-01: the long list
+    // read as a wall of text). The plain-text part keeps every fact.
+    $line1 = alt_digest_number($n_hire) . ' of ' . alt_digest_count($all, 'signal') . ' are about hiring'
+           . ($split ? ' (' . implode(', ', $split) . ')' : '') . '; the other ' . alt_digest_number($n_other)
+           . ' are employer news, not hiring counts.'
+           . ($unplaced > 0 && $all > 0 ? ' ' . alt_digest_number($unplaced) . ' carry no country.' : '');
+    $line2 = 'Press-report plans are not independently verified, and counts keep growing for a few days after a period ends.';
+    $html = '<h3><span aria-hidden="true">&#129518;</span> How we count</h3><ul>';
+    foreach (array($line1, $line2) as $fact) $html .= '<li data-alt="note">' . esc_html($fact) . '</li>';
+    $html .= '<li data-alt="note"><a href="' . esc_url(home_url('/talent-intelligence-tracker/')) . '">Full method and every figure on the tracker &rarr;</a></li></ul>';
     return array($html, $text);
 }
 
@@ -1058,9 +1064,20 @@ function alt_talent_render_daily($m, $send_id = 0) {
     if ($m['provisional']) $notes[] = 'Provisional: signals keep arriving for a few days after a period ends.';
     $read = alt_digest_date_range(gmdate('Y-m-d', $m['now']), gmdate('Y-m-d', $m['now'])) . ' at ' . gmdate('H:i', $m['now']) . ' UTC';
     $notes[] = 'Snapshot composed ' . $read . '.';
-    alt_briefing_section('Notes', '', $html, $text);
-    $html .= '<ul>';
-    foreach ($notes as $n) { $html .= '<li data-alt="footnote">' . esc_html($n) . '</li>'; $text .= '  - ' . $n . "\n"; }
+    // HTML: the region counts as the same label and figure rows as the other
+    // lists, and the snapshot line; the plain-text part keeps every note.
+    $text .= "\nNotes\n";
+    foreach ($notes as $n) $text .= '  - ' . $n . "\n";
+    if ($m['regions']) {
+        $html .= '<h3><span aria-hidden="true">&#127757;</span> Where the signals are</h3><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">';
+        $last = count($m['regions']) - 1; $i = 0;
+        foreach ($m['regions'] as $r) {
+            $sfx = $i++ === $last ? '-last' : '';
+            $html .= '<tr><td data-alt="label' . $sfx . '">' . esc_html($r['region']) . '</td><td data-alt="figure' . $sfx . '" align="right">' . esc_html(alt_digest_number($r['jobs'])) . '</td></tr>';
+        }
+        $html .= '</table>';
+    }
+    $html .= '<ul><li data-alt="footnote">Snapshot composed ' . esc_html($read) . '.</li>';
     $method = home_url('/talent-intelligence-tracker/');
     $html .= '<li data-alt="footnote"><a href="' . esc_url($method) . '">About the talent tracker</a></li></ul>';
     $text .= '  - About the talent tracker: ' . $method . "\n";

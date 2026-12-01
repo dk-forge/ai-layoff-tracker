@@ -780,7 +780,13 @@ function alt_briefing_opening($m) {
 }
 
 function alt_briefing_section($title, $sentence, &$html, &$text) {
-    $html .= '<h3>' . alt_briefing_h($title) . '</h3>';
+    // A picture before the heading words, HTML only: the plain-text part keeps
+    // the bare title. aria-hidden so a screen reader reads the words once.
+    static $icons = array('Announced hiring plans' => "\xF0\x9F\x8F\xA2", 'Job-board changes' => "\xF0\x9F\x86\x95",
+        'How we count' => "\xF0\x9F\xA7\xAE", 'Where the signals are' => "\xF0\x9F\x8C\x8D",
+        'Reported earlier, found since our last edition' => "\xF0\x9F\x95\x91");
+    $icon = isset($icons[$title]) ? '<span aria-hidden="true">' . $icons[$title] . '</span> ' : '';
+    $html .= '<h3>' . $icon . alt_briefing_h($title) . '</h3>';
     $text .= "\n" . $title . "\n";
     if ($sentence !== '') {
         $html .= '<p>' . alt_briefing_h($sentence) . '</p>';
