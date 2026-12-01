@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "talent-daily-wording-371",
+   "date": "2026-12-01",
+   "version": "2.20.371",
+   "type": "Fix",
+   "area": "digest",
+   "text": "- Talent daily: the biggest plan with no recorded place now reads \"(location not recorded)\", and city headings in the job-board list are bold."
+  },
+  {
    "slug": "tracker-newsletters-scannable",
    "date": "2026-12-01",
    "version": "2.20.370",

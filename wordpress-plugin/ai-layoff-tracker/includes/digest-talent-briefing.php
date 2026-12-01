@@ -758,7 +758,7 @@ function alt_talent_geo_lines($rows, $send_id, $boards, $opts = array()) {
             }
             foreach ($by_city as $ct => $crows) {
                 if ($ct !== '') {
-                    $html .= '<p data-alt="geo-city" style="margin:6px 0 2px;font-size:13px;font-weight:700;color:#4a4d55;">' . esc_html($ct) . '</p>';
+                    $html .= '<p data-alt="geo-city" style="margin:6px 0 2px;font-size:13px;font-weight:700;color:#4a4d55;"><strong>' . esc_html($ct) . '</strong></p>';
                     $text .= '    ' . $ct . "\n";
                 }
                 $html .= '<ul>';
@@ -893,7 +893,8 @@ function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
         if ($where === '') $where = 'location not recorded';
         $sourced = alt_talent_plan_corroborated($r, $m['rows'])
             ? '' : ' (one report: ' . (trim((string) ($r['source_name'] ?? '')) ?: 'source') . ')';
-        $biggest = alt_digest_clean_employer($r['company']) . ', ' . alt_digest_count($hc, 'role') . ' in ' . $where . $sourced;
+        $biggest = alt_digest_clean_employer($r['company']) . ', ' . alt_digest_count($hc, 'role')
+            . ($where === 'location not recorded' ? ' (location not recorded)' : ' in ' . $where) . $sourced;
         break;
     }
     $rows[] = array('Biggest announced plan', $biggest);
