@@ -130,7 +130,7 @@ class DailyHumanFirst(unittest.TestCase):
         self.assertNotIn("📍", self.text + self.html)
         self.assertNotIn("Around the world", self.text)
         # Mondial Relay (no roles stated) is counted, not featured (2026-11-12).
-        self.assertIn("6 featured, see all 7 hiring signals", self.text)
+        self.assertIn("See more: all 4 announced plans", self.text)
         self.assertEqual(self.text.lower().count("see all"), 1)
 
     def test_regions_are_one_line_and_detail_moves_to_notes(self):

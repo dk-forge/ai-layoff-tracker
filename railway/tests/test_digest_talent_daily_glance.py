@@ -64,26 +64,25 @@ class Glance(unittest.TestCase):
         self.assertIn('data-alt="glance"', self.html)
         head = self.text.split("Announced hiring plans", 1)[0]
         self.assertIn("At a glance (Nov 2-3)", head)
-        self.assertIn("Hiring signals: 7", head)
-        self.assertIn("Open roles tracked: not available", head)
+        self.assertIn("Hiring signals: 7 (4 announced plans and 3 job-board changes)", head)
+        self.assertIn("Jobs open on employer career pages: not available", head)
         method = self.text.split("How we count\n", 1)[1]
         # Reworded 2026-11-12: each number says what it is, and they add up.
         self.assertIn("All signals: 9 = 7 about hiring + 2 other employer news", method)
         self.assertIn("Hiring: 7 (4 announced plans, 3 job-board changes)", method)
         self.assertIn("Other employer news: 2 (funding, leadership, sites and pay, from 2 employers; not hiring counts)", method)
-        self.assertIn("Biggest announced plan: Cohere, 1,500 roles in Toronto (one report: MobileSyrup)", head)
+        self.assertIn("Biggest announced plan: Cohere, 1,500 roles in Toronto, Canada (one report: MobileSyrup)", head)
         self.assertIn("Leading region: North America, 4 signals", method)
 
     def test_three_types_defined_under_the_box(self):
         head = self.text.split("How we count\n", 1)[1]
-        for line in ("Announced hiring plans: roles an employer or report says it will add.",
-                     "Job-board changes: net new open roles on an employer's own careers board since our last scan."):
+        for line in ("Announced plans are roles an employer or report says it will add; job-board changes are net new open roles on an employer's own careers board since our last scan.",):
             self.assertIn(line, head)
-        self.assertLess(head.index("Leading region"), head.index("Job-board changes: net new"))
+        self.assertLess(head.index("Leading region"), head.index("job-board changes are net new"))
 
     def test_reported_signals_note_is_by_the_box_not_the_bottom(self):
         head = self.text.split("Announced hiring plans\n", 1)[0]
-        self.assertIn("These are reported signals: most are not independently verified.", head)
+        self.assertIn("Reported signals: most are not independently verified.", head)
         self.assertNotIn("not independently verified", self.text.split("\nNotes\n", 1)[1])
 
     def test_employer_activity_said_once_in_the_glance(self):
@@ -103,7 +102,8 @@ class Glance(unittest.TestCase):
 
     def test_all_shown_says_see_all(self):
         # Mondial Relay states no roles, so it is counted and not featured.
-        self.assertIn("6 featured, see all 7 hiring signals", self.text)
+        self.assertIn("See more: all 4 announced plans", self.text)
+        self.assertIn("See all 3 job-board changes and their sources", self.text)
 
     def test_house_style(self):
         self.assertNotRegex(self.text + self.html, "[–—]")
@@ -115,10 +115,9 @@ class TenFeatured(unittest.TestCase):
     def test_up_to_ten_lines_and_featured_count(self):
         text = compose(big_fixture())["text"]
         lines = re.findall(LINE, text, re.M)
-        self.assertEqual(len(lines), 10, lines)
-        # Unstated plans are no longer folded in (owner review 2026-11-12).
-        self.assertIn("10 featured, see all 21 hiring signals", text)
-        self.assertEqual(text.count("see all"), 1)
+        # Up to eight per section (DK 2026-12-01), each with its own "See more".
+        self.assertEqual(len(lines), 16, lines)
+        self.assertEqual(text.count("See more: all"), 2)
 
 
 if __name__ == "__main__":

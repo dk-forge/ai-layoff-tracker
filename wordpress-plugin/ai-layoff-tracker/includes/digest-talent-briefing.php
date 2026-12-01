@@ -656,8 +656,8 @@ function alt_talent_daily_line($r, $send_id, $boards = array(), $opts = array())
     } else {
         $fig = ($hc > 0 ? alt_digest_count($hc, 'role') : 'roles not stated') . ', announced plan';
     }
-    $place = $grouped ? trim((string) ($r['city'] ?? ''))
-                      : implode(', ', array_filter(array(trim((string) ($r['city'] ?? '')), $country)));
+    $place = !empty($opts['by_city']) ? '' : ($grouped ? trim((string) ($r['city'] ?? ''))
+                      : implode(', ', array_filter(array(trim((string) ($r['city'] ?? '')), $country))));
     if (!empty($opts['published']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string) ($r['published_date'] ?? ''))) {
         $place = trim($place . ($place !== '' ? ', ' : '') . 'published '
                . gmdate('j M', strtotime(substr($r['published_date'], 0, 10) . ' 00:00:00 UTC')));
@@ -737,13 +737,37 @@ function alt_talent_geo_lines($rows, $send_id, $boards, $opts = array()) {
             if ($flag === '' && $c['name'] !== '' && function_exists('alt_digest_country_flag')) $flag = alt_digest_country_flag($c['name']);
             if ($flag === '') $flag = "\xf0\x9f\x8c\x90";
             $name = $c['name'] !== '' ? $c['name'] : 'Country not recorded';
-            $html .= '<h5 data-alt="geo-country"><span aria-hidden="true">' . esc_html($flag) . '</span> ' . esc_html($name) . '</h5><ul>';
+            $html .= '<h5 data-alt="geo-country"><span aria-hidden="true">' . esc_html($flag) . '</span> ' . esc_html($name) . '</h5>';
             $text .= '  ' . $flag . ' ' . $name . "\n";
-            foreach ($c['rows'] as $r) {
-                list($h, $t) = alt_talent_daily_line($r, $send_id, $boards, array_merge($opts, array('grouped' => true)));
-                $html .= $h; $text .= $t;
+            // Optional city level (DK 2026-12-01): region, country, then city,
+            // so a reader in Seattle does not sift through Shanghai.
+            $by_city = array();
+            if (!empty($opts['by_city'])) {
+                foreach ($c['rows'] as $r) {
+                    $ct = trim((string) ($r['city'] ?? ''));
+                    $by_city[$ct !== '' ? $ct : 'City not stated'][] = $r;
+                }
+                uksort($by_city, function ($a, $b) use ($by_city) {
+                    if (($a === 'City not stated') !== ($b === 'City not stated')) return $a === 'City not stated' ? 1 : -1;
+                    return count($by_city[$b]) - count($by_city[$a]) ?: strcmp($a, $b);
+                });
+                // No city on any row: no city label, just the lines.
+                if (array_keys($by_city) === array('City not stated')) $by_city = array('' => $c['rows']);
+            } else {
+                $by_city = array('' => $c['rows']);
             }
-            $html .= '</ul>';
+            foreach ($by_city as $ct => $crows) {
+                if ($ct !== '') {
+                    $html .= '<p data-alt="geo-city" style="margin:6px 0 2px;font-size:13px;font-weight:700;color:#4a4d55;">' . esc_html($ct) . '</p>';
+                    $text .= '    ' . $ct . "\n";
+                }
+                $html .= '<ul>';
+                foreach ($crows as $r) {
+                    list($h, $t) = alt_talent_daily_line($r, $send_id, $boards, array_merge($opts, array('grouped' => true)));
+                    $html .= $h; $text .= $t;
+                }
+                $html .= '</ul>';
+            }
         }
     }
     return array($html, $text);
@@ -793,11 +817,9 @@ function alt_talent_daily_method($m, $types, $n_hire, $n_other) {
         $facts[] = 'Country not recorded: ' . alt_digest_number($unplaced) . ' of ' . alt_digest_count($all, 'signal')
                  . ' (' . (int) round(100 * $unplaced / $all) . '%)';
     }
-    $defs = array('Announced hiring plans: roles an employer or report says it will add.',
-                  "Job-board changes: net new open roles on an employer's own careers board since our last scan.");
+    $defs = array("Announced plans are roles an employer or report says it will add; job-board changes are net new open roles on an employer's own careers board since our last scan.");
     if ($m['kind'] === 'daily' && $m['late']) {
-        $defs[] = 'Reported earlier, found since our last edition: announced hiring plans we captured since the last edition whose'
-                . ' publication date is before this window. Each is listed once, in the edition after we captured it, and is not in the counts above.';
+        $defs[] = 'Plans found since the last edition but published earlier are listed once, in the edition after we captured them, and are not in the counts.';
     }
     // "Other employer news" is defined in its own glance fact, so it is not
     // repeated here (owner review 2026-11-11: said once).
@@ -806,7 +828,7 @@ function alt_talent_daily_method($m, $types, $n_hire, $n_other) {
         $html .= '<li data-alt="note">' . esc_html($fact) . '</li>';
         $text .= '  - ' . $fact . "\n";
     }
-    $note = 'Repeated reports of the same employer plan are shown together with every source; report totals are unchanged.';
+    $note = 'Repeated reports of one employer plan are shown together with every source.';
     $html .= '<li data-alt="note">' . esc_html($note) . '</li></ul>'; $text .= '  - ' . $note . "\n";
     return array($html, $text);
 }
@@ -849,37 +871,56 @@ function alt_talent_slot_fill(&$parts_html, &$parts_text, $section) {
     return $filled;
 }
 
-/** The at-a-glance bullets. The window is stated here once; there is no separate dateline. */
+/**
+ * The at-a-glance box (DK 2026-12-01): every number says what it is, the biggest
+ * plan says where, and the open-roles figure is plain wording. A two-column
+ * table (bold label, figure) so it scans; the window is stated once, here.
+ */
 function alt_talent_daily_glance($m, $types, $n_hire, $n_other) {
-    $facts = array('Hiring signals: ' . alt_digest_number($n_hire));
-    $biggest = 'Biggest announced plan: none in this window';
+    $rows = array();
+    $split = array();
+    if (count($types['plan']) > 0) $split[] = alt_digest_count(count($types['plan']), 'announced plan');
+    if (count($types['listings']) > 0) $split[] = alt_digest_count(count($types['listings']), 'job-board change');
+    $rows[] = array('Hiring signals', alt_digest_number($n_hire) . ($split ? ' (' . implode(' and ', $split) . ')' : ''));
+    $biggest = 'none in this window';
     foreach ($types['plan'] as $r) {
         $hc = alt_talent_headcount($r);
         if ($hc <= 0) continue;
         $where = trim((string) ($r['city'] ?? ''));
-        if ($where === '') $where = alt_talent_country_name($r['country'] ?? '');
+        $country = alt_talent_country_name($r['country'] ?? '');
+        if ($where !== '' && $country !== '') $where .= ', ' . $country;
+        elseif ($where === '') $where = $country;
+        if ($where === '') $where = 'location not recorded';
         $sourced = alt_talent_plan_corroborated($r, $m['rows'])
             ? '' : ' (one report: ' . (trim((string) ($r['source_name'] ?? '')) ?: 'source') . ')';
-        $biggest = 'Biggest announced plan: ' . alt_digest_clean_employer($r['company']) . ', '
-            . alt_digest_count($hc, 'role') . ($where !== '' ? ' in ' . $where : '') . $sourced;
+        $biggest = alt_digest_clean_employer($r['company']) . ', ' . alt_digest_count($hc, 'role') . ' in ' . $where . $sourced;
         break;
     }
-    $facts[] = $biggest;
+    $rows[] = array('Biggest announced plan', $biggest);
     $open = function_exists('tit_open_roles_data') ? tit_open_roles_data($m['now']) : null;
     $count = is_array($open) ? ($open['totals']['roles'] ?? null) : null;
-    $facts[] = 'Open roles tracked: ' . (is_numeric($count) && (int) $count >= 0 ? alt_digest_number((int) $count) : 'not available');
+    $emp = is_array($open) ? (int) ($open['totals']['employers'] ?? 0) : 0;
+    $rows[] = array('Jobs open on employer career pages',
+        (is_numeric($count) && (int) $count >= 0)
+            ? alt_digest_number((int) $count) . ($emp > 0 ? ' at ' . alt_digest_count($emp, 'tracked employer') : '')
+            : 'not available');
     if ($m['kind'] === 'daily' && $m['late']) {
-        $facts[] = 'Reported earlier, found since our last edition: ' . alt_digest_number(count($m['late'])) . ' announced hiring '
-                 . (count($m['late']) === 1 ? 'plan' : 'plans');
+        $rows[] = array('Reported earlier, found since our last edition',
+            alt_digest_count(count($m['late']), 'announced hiring plan'));
     }
     $title = 'At a glance (' . $m['short'] . ')';
     $html = '<table role="presentation" data-alt="glance" width="100%" cellpadding="0" cellspacing="0" border="0"'
           . ' style="width:100%;border-collapse:collapse;background-color:#eef1f5;border-radius:8px;margin:0 0 12px;">'
-          . '<tr><td style="padding:12px 14px;"><p data-alt="glance-title"><strong>' . esc_html($title) . '</strong></p><ul>';
+          . '<tr><td colspan="2" style="padding:12px 14px 4px;"><p data-alt="glance-title" style="margin:0;"><strong>' . esc_html($title) . '</strong></p></td></tr>';
     $text = $title . "\n";
-    foreach ($facts as $f) { $html .= '<li data-alt="glance-fact">' . esc_html($f) . '</li>'; $text .= '  - ' . $f . "\n"; }
-    $caveat = 'These are reported signals: most are not independently verified.';
-    $html .= '</ul><p data-alt="glance-note"><em>' . esc_html($caveat) . '</em></p></td></tr></table>';
+    foreach ($rows as $f) {
+        $html .= '<tr data-alt="glance-fact"><td valign="top" style="padding:5px 6px 5px 14px;border-top:1px solid #d5dbe3;font-size:14px;line-height:1.4;color:#1b2130;"><strong>'
+               . esc_html($f[0]) . '</strong></td><td valign="top" style="padding:5px 14px 5px 6px;border-top:1px solid #d5dbe3;font-size:14px;line-height:1.4;color:#1b2130;">'
+               . esc_html($f[1]) . '</td></tr>';
+        $text .= '  - ' . $f[0] . ': ' . $f[1] . "\n";
+    }
+    $caveat = 'Reported signals: most are not independently verified.';
+    $html .= '<tr><td colspan="2" style="padding:6px 14px 12px;"><p data-alt="glance-note" style="margin:0;"><em>' . esc_html($caveat) . '</em></p></td></tr></table>';
     return array($html, $text . $caveat . "\n");
 }
 
@@ -934,20 +975,22 @@ function alt_talent_render_daily($m, $send_id = 0) {
     $html .= alt_talent_slot_html();
     $text .= "\n" . alt_talent_slot_text() . "\n";
 
-    // Up to ten lines (owner, 2026-11-06): announced plans first (up to
-    // six), open listings fill the rest, then unused room goes back to plans.
-    $cap = 10;
-    // Plans under the feature bar, stated or not, are reached by "See all"
-    // (owner review 2026-11-12), so every featured line carries a real number.
-    $np = min(6, count($types['plan']));
-    $nl = min($cap - $np, count($types['listings']));
-    $np = min($cap - $nl, count($types['plan']));
+    // At least five lines per section where the data exists (DK 2026-12-01: a
+    // daily email, five to eight each, then "See more"). Plans over the feature
+    // bar rank first; smaller plans fill up to five, still in ranked order.
+    $min_items = 5; $max_items = 8;
+    $plans = $types['plan'];
+    if (count($plans) < $min_items) {
+        $rest = array_values(array_filter($all_types['plan'], function ($r) use ($min) { return alt_talent_headcount($r) > 0 && alt_talent_headcount($r) < $min; }));
+        $plans = array_merge($plans, array_slice($rest, 0, $min_items - count($plans)));
+    }
+    $np = min($max_items, count($plans));
+    $nl = min($max_items, count($types['listings']));
     $blocks = array(
-        array('Announced hiring plans', 'From press reports, ranked by roles the employer said it will add; plans under '
-              . alt_digest_number($min) . ' roles are in the full list.',
-              array_slice($types['plan'], 0, $np)),
-        array('Job-board changes', "Net new open roles on each employer's own job board since our last scan, with the board's size; a different measure from press plans, so never ranked with them.",
-              array_slice($types['listings'], 0, $nl)),
+        array('Announced hiring plans', 'From press reports, ranked by roles the employer said it will add.',
+              array_slice($plans, 0, $np), count($all_types['plan']), 'announced plan'),
+        array('Job-board changes', "Net new open roles on an employer's own job board since our last scan, with the board's size. Not ranked with press plans.",
+              array_slice($types['listings'], 0, $nl), count($all_types['listings']), 'job-board change'),
     );
     $shown = 0;
     foreach ($blocks as $b) {
@@ -955,26 +998,17 @@ function alt_talent_render_daily($m, $send_id = 0) {
         alt_briefing_section($b[0], '', $html, $text);
         $html .= '<p data-alt="note">' . esc_html($b[1]) . '</p>';
         $text .= $b[1] . "\n";
-        if ($b[0] === 'Announced hiring plans') {
-            // Under geography headings: region, then country with its flag.
-            list($h, $t) = alt_talent_geo_lines($b[2], $send_id, $boards);
-            $html .= $h; $text .= $t; $shown += count($b[2]);
-            continue;
-        }
-        $html .= '<ul>';
-        foreach ($b[2] as $r) {
-            list($h, $t) = alt_talent_daily_line($r, $send_id, $boards);
-            $html .= $h; $text .= $t; $shown++;
-        }
-        $html .= '</ul>';
+        // Region, then country with its flag; job boards go on to city.
+        list($h, $t) = alt_talent_geo_lines($b[2], $send_id, $boards, array('by_city' => $b[0] === 'Job-board changes'));
+        $html .= $h; $text .= $t; $shown += count($b[2]);
+        $more = count($b[2]) < $b[3]
+            ? 'See more: all ' . alt_digest_count($b[3], $b[4])
+            : 'See all ' . alt_digest_count($b[3], $b[4]) . ' and their sources';
+        $html .= '<p data-alt="more"><a href="' . esc_url(alt_digest_track_link($send_id, $hire_url)) . '" style="font-weight:700;">'
+               . esc_html($more) . ' &rarr;</a></p>';
+        $text .= '  ' . $more . ': ' . $hire_url . "\n";
     }
     if ($shown > 0) {
-        $see = $shown < $n_hire
-            ? alt_digest_number($shown) . ' featured, see all ' . alt_digest_count($n_hire, 'hiring signal')
-            : 'See all ' . alt_digest_count($n_hire, 'hiring signal');
-        $html .= '<p data-alt="more"><a href="' . esc_url(alt_digest_track_link($send_id, $hire_url)) . '">'
-               . esc_html($see) . ' &rarr;</a></p>';
-        $text .= '  ' . $see . ': ' . $hire_url . "\n";
         // The page keeps counting after this email is composed, so a later
         // visit can show more signals for the same days (owner review
         // 2026-11-12: "every number must match the linked page").
@@ -997,16 +1031,16 @@ function alt_talent_render_daily($m, $send_id = 0) {
     if ($m['late']) {
         $max_late = 15;
         $late_show = array_slice($m['late'], 0, $max_late);
-        $late_note = 'Announced plans we found since the last edition that were published before this window, so no earlier email carried them. Each is listed once and is not in the counts above.';
+        $late_note = 'Plans published before this window that we found since the last edition. Each is listed once and is not in the counts above.';
         alt_briefing_section('Reported earlier, found since our last edition', '', $html, $text);
         $html .= '<p data-alt="note">' . esc_html($late_note) . '</p>';
         $text .= $late_note . "\n";
         list($h, $t) = alt_talent_geo_lines($late_show, $send_id, $boards, array('published' => true));
         $html .= $h; $text .= $t;
         if (count($m['late']) > $max_late) {
-            $more = 'Showing ' . alt_digest_number($max_late) . ' of ' . alt_digest_number(count($m['late'])) . ' plans found since our last edition.';
-            $html .= '<p data-alt="note">' . esc_html($more) . '</p>';
-            $text .= '  ' . $more . "\n";
+            $more = 'See more: ' . alt_digest_number(count($m['late']) - $max_late) . ' more plans found since our last edition';
+            $html .= '<p data-alt="more"><a href="' . esc_url(alt_digest_track_link($send_id, $hire_url)) . '" style="font-weight:700;">' . esc_html($more) . ' &rarr;</a></p>';
+            $text .= '  ' . $more . ': ' . $hire_url . "\n";
         }
     }
     // HOW WE COUNT, THEN NOTES: the very bottom, above the footer, as bullets
