@@ -1,0 +1,41 @@
+/* Shared site footer (blog + both trackers). Matches the app footer: collapsible
+   groups under 768px, always-open columns from 768px. CSS-only (no JS). */
+.atr-ft-inner{background:#F4F1EA;border-top:1px solid #E6E0D4;color:#404858;font-size:14px;line-height:1.4;padding:20px 16px 24px;box-sizing:border-box}
+.atr-ft-inner *{box-sizing:border-box}
+.atr-ft-inner a{color:#404858;text-decoration:none}
+.atr-ft-inner a:hover{text-decoration:underline;color:#2f5a3a}
+.atr-ft-inner a:focus-visible,.atr-ft-toggle:focus-visible+.atr-ft-head{outline:2px solid #4F7257;outline-offset:2px}
+.atr-ft-inner ul{list-style:none;margin:0;padding:0}
+.atr-ft-toggle{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.atr-ft-group{position:relative;border-bottom:1px solid #E6E0D4}
+.atr-ft-head{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:600;font-size:14px;color:#1f2933;cursor:pointer}
+.atr-ft-chev{transition:transform .15s;font-size:12px}
+.atr-ft-toggle:checked+.atr-ft-head .atr-ft-chev{transform:rotate(180deg)}
+.atr-ft-panel{display:none;padding-bottom:6px}
+.atr-ft-toggle:checked~.atr-ft-panel{display:block}
+.atr-ft-link{display:inline-flex;align-items:center;min-height:44px}
+.atr-ft-stores{display:flex;flex-wrap:wrap;gap:4px 14px}
+.atr-ft-side{margin-top:16px}
+.atr-ft-side-h{font-size:14px;font-weight:600;margin:0 0 6px;color:#1f2933}
+.atr-ft-side p{margin:0}
+.atr-ft-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#4F7257;color:#fff!important;border-radius:6px;font-weight:600}
+.atr-ft-bottom{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:13px}
+.atr-ft-legal{display:flex;flex-wrap:wrap;gap:0 14px}
+.atr-ft-copy{color:#5b6472}
+@media (min-width:768px){
+  .atr-ft-inner{padding:20px 24px 16px}
+  .atr-ft-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:4px 24px}
+  .atr-ft-group{border-bottom:0}
+  .atr-ft-head{min-height:28px;cursor:default;pointer-events:none}
+  .atr-ft-chev{display:none}
+  .atr-ft-panel{display:block}
+  .atr-ft-link{min-height:28px}
+  .atr-ft-bottom{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;border-top:1px solid #E6E0D4;padding-top:10px}
+  .atr-ft-legal a{min-height:24px;display:inline-flex;align-items:center}
+}
+@media (min-width:1100px){
+  .atr-ft-main{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:32px}
+  .atr-ft-side{margin-top:0}
+}
+/* keep the sticky signup bar and cookie banner from covering the last row */
+.atr-ft-inner{padding-bottom:calc(24px + 56px)}
