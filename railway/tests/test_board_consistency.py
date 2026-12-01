@@ -214,6 +214,27 @@ class TilesMatchQuery(Clocked):
         self.assertTrue(r.transport)
 
 
+class CapRefusalExit(unittest.TestCase):
+    """The hourly read cap sends no request: NOT CHECKED, not a red run."""
+    def res(self, state, error=None):
+        class R:
+            pass
+        r = R()
+        r.state, r.error = state, error
+        return r
+
+    def test_all_pass_is_zero(self):
+        self.assertEqual(bc.page_exit_code([self.res(di.PASS)], di), 0)
+
+    def test_cap_refusal_alone_is_not_a_red_exit(self):
+        cap = bc.blog_reads.ReadLimited()
+        self.assertEqual(bc.page_exit_code([self.res(di.UNKNOWN, cap), self.res(di.PASS)], di), bc.CAP_ONLY)
+
+    def test_a_real_transport_failure_is_still_unknown(self):
+        cap = bc.blog_reads.ReadLimited()
+        self.assertEqual(bc.page_exit_code([self.res(di.UNKNOWN, cap), self.res(di.UNKNOWN, OSError("no route"))], di), 3)
+
+
 class RenderedAt390AndDesktop(Clocked):
 
     def test_rendered_zero_fails_at_390(self):

@@ -54,8 +54,12 @@ jobs:
           set +e
           python3 board_consistency.py --freshness
           echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Say so when the hourly read cap left the page NOT CHECKED
+        if: steps.page.outputs.code == '4'
+        run: |
+          echo "::warning::Page tiles NOT CHECKED this run, the shared hourly blog read cap refused the read (no request was sent). Not a pass, the next run checks."
       - name: Fail the run on a FAIL or UNKNOWN
-        if: steps.page.outputs.code != '0' || steps.fresh.outputs.code != '0'
+        if: (steps.page.outputs.code != '0' && steps.page.outputs.code != '4') || steps.fresh.outputs.code != '0'
         run: |
           echo "page=${{ steps.page.outputs.code }} freshness=${{ steps.fresh.outputs.code }} (1 = FAIL, alert sent; 3 = UNKNOWN)"
           exit 1

@@ -521,7 +521,25 @@ def render_main():
             + "\n\nRaised by .github/workflows/tracker-zeros-watch.yml.",
             dedupe_key="board-tiles-vs-query", what="tracker page consistency alert")
         return 1
-    return 3 if di.UNKNOWN in states else 0
+    return page_exit_code(report.results, di)
+
+
+#: Exit code when the ONLY reason the page checks are UNKNOWN is the shared
+#: hourly read cap (blog_read_cache): no request reached the site, so the page
+#: was NOT CHECKED. It is not a pass and not a failure, and a red run for it
+#: mailed the owner on 30 Nov and 1 Dec 2026 (same class as link_check.NOT_CHECKED).
+#: A real transport failure or any other UNKNOWN still exits 3.
+CAP_ONLY = 4
+
+
+def page_exit_code(results, di):
+    """0 all pass, 1 reserved for FAIL (handled by the caller), 3 UNKNOWN, 4 cap-only."""
+    unknown = [r for r in results if r.state == di.UNKNOWN]
+    if not unknown:
+        return 0
+    if all(isinstance(getattr(r, "error", None), blog_reads.ReadLimited) for r in unknown):
+        return CAP_ONLY
+    return 3
 
 
 if __name__ == "__main__":
