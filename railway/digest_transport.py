@@ -189,7 +189,8 @@ _STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
 # would delete) is refused.
 _DARK_ONLY_RE = re.compile(
     r":root\{color-scheme:light dark;supported-color-schemes:light dark;\}"
-    r"@media \(prefers-color-scheme: dark\)\{[^@{}]*(?:\{[^{}@]*\}[^@{}]*)*\}")
+    r"@media \(prefers-color-scheme: dark\)\{[^@{}]*(?:\{[^{}@]*\}[^@{}]*)*\}"
+    r"(?:\.et-card img\.goomoji\{[^{}@]*\})?")
 _TAG_RE = re.compile(r"<\s*(/?)([a-zA-Z][a-zA-Z0-9]*)")
 _ATTR_RE = re.compile(r"\b(src|srcset|background|poster|data-src)\s*=", re.I)
 _CSS_URL_RE = re.compile(r"url\s*\(", re.I)
