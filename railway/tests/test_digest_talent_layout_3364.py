@@ -60,8 +60,11 @@ class Layout(unittest.TestCase):
         # Figure rows (hiring, plans, job boards, open jobs) plus the biggest-plan row.
         self.assertEqual(glance.count('data-alt="glance-figure"'), 4)
         self.assertEqual(glance.count('<tr data-alt="glance-fact">'), 5)
-        block = self.text.split("At a glance (Nov 2-3)\n", 1)[1].split("Reported signals", 1)[0]
+        block = self.text.split("At a glance (Nov 2-3)\n", 1)[1].split("Hiring signals by region", 1)[0]
         self.assertEqual(re.findall(r"^  - ", block, re.M), ["  - "] * 5)
+        # Then the region breakdown (owner review 2026-12-01), same rows as the lists.
+        regional = self.html.split("Hiring signals by region", 1)[1].split("Reported signals", 1)[0]
+        self.assertGreaterEqual(regional.count('data-alt="label'), 1)
 
     def test_open_roles_slot_is_right_after_the_glance(self):
         h = self.html
@@ -104,14 +107,14 @@ class Layout(unittest.TestCase):
             self.assertTrue(line == "" or line == "Notes" or line.startswith("  - "), line)
         self.assertTrue(t.rstrip().endswith("talent-intelligence-tracker/"))
         h = self.html
-        self.assertLess(h.index('<h3><span aria-hidden="true">&#129518;</span> How we count</h3>'), h.index("Where the signals are"))
+        self.assertLess(h.index("Explore every signal"), h.index('<h3><span aria-hidden="true">&#129518;</span> How we count</h3>'))
         self.assertNotIn("<p", h.split('<h3><span aria-hidden="true">&#129518;</span> How we count</h3>', 1)[1])
 
     def test_relay_keeps_the_order_and_one_how_we_count(self):
         arranged = digest_layout.arrange_section(self.html, "Talent Intelligence Tracker")
         self.assertEqual(arranged.count("How we count"), 1)
         order = [arranged.index(s) for s in ("At a glance", "Announced hiring plans",
-                                             "Job-board changes", "How we count", "Where the signals are")]
+                                             "Job-board changes", "Explore every signal", "How we count")]
         self.assertEqual(order, sorted(order))
         self.assertTrue(arranged.rstrip().endswith("</ul>"))
 

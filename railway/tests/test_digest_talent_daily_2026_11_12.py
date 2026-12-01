@@ -141,7 +141,7 @@ class FeatureBar(unittest.TestCase):
         self.assertNotIn("Real Value Supermarket", plans)
         self.assertIn("Eswatini Air: 80 roles", plans)
         self.assertIn("ranked by roles the employer said it will add", plans)
-        self.assertIn("See more: all 6 announced plans", text)
+        self.assertIn("See all 6 hiring plans", text)
 
     def test_counts_say_when_they_were_taken(self):
         self.assertRegex(compose(fixture())["text"],

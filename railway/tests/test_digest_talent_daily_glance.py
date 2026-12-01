@@ -102,11 +102,49 @@ class Glance(unittest.TestCase):
 
     def test_all_shown_says_see_all(self):
         # Mondial Relay states no roles, so it is counted and not featured.
-        self.assertIn("See more: all 4 announced plans", self.text)
-        self.assertIn("See all 3 job-board changes and their sources", self.text)
+        self.assertIn("See all 4 hiring plans", self.text)
+        self.assertIn("See all 3 job-board changes", self.text)
 
     def test_house_style(self):
         self.assertNotRegex(self.text + self.html, "[–—]")
+
+
+@unittest.skipIf(PHP is None, "php is not on PATH. UNKNOWN, not a pass.")
+class OwnerReview20261201Round3(unittest.TestCase):
+    """Owner review of the 14:37 test: links land on the filtered view, the
+    method link opens the methodology, no platform names, hiring by region,
+    and How we count is the last block."""
+
+    def setUp(self):
+        self.out = compose(big_fixture())
+        self.html, self.text = self.out["html"], self.out["text"]
+
+    def test_see_all_links_land_on_the_filtered_tracker_view(self):
+        urls = re.findall(r"See all \d+ [a-z -]+: (\S+)", self.text)
+        self.assertEqual(len(urls), 2, urls)
+        for u in urls:
+            self.assertIn("direction=hiring", u)
+            self.assertTrue(u.endswith("#tit-active"), u)
+
+    def test_method_link_opens_the_methodology_and_is_last(self):
+        self.assertIn("/talent-intelligence-tracker/methodology/", self.html)
+        self.assertGreater(self.html.index("How we count"), self.html.index("Explore every signal"))
+        self.assertTrue(self.html.rstrip().endswith("</ul>"))
+
+    def test_no_job_board_platform_names_in_the_html(self):
+        for name in ("Lever", "Ashby", "Greenhouse"):
+            self.assertNotIn(name, self.html)
+        self.assertIn("View jobs", self.html)
+
+    def test_hiring_signals_are_broken_down_by_region_in_the_glance(self):
+        head = self.html.split("Hiring signals by region", 1)[1].split("Reported signals", 1)[0]
+        self.assertIn('data-alt="label', head)
+        self.assertNotIn("Where the signals are", self.html)
+
+    def test_plans_start_with_the_largest(self):
+        plans = self.text.split("\nAnnounced hiring plans\n", 1)[1].split("See all", 1)[0]
+        sizes = [int(x.replace(",", "")) for x in re.findall(r": ([\d,]+) roles, announced plan", plans)]
+        self.assertEqual(sizes[0], max(sizes), sizes)
 
 
 @unittest.skipIf(PHP is None, "php is not on PATH. UNKNOWN, not a pass.")
@@ -115,9 +153,9 @@ class TenFeatured(unittest.TestCase):
     def test_up_to_ten_lines_and_featured_count(self):
         text = compose(big_fixture())["text"]
         lines = re.findall(LINE, text, re.M)
-        # Up to eight per section (DK 2026-12-01), each with its own "See more".
-        self.assertEqual(len(lines), 16, lines)
-        self.assertEqual(text.count("See more: all"), 2)
+        # Ten plans and eight job-board lines (DK 2026-12-01), each with its own "See all".
+        self.assertEqual(len(lines), 18, lines)
+        self.assertEqual(text.count("See all"), 2)
 
 
 if __name__ == "__main__":
