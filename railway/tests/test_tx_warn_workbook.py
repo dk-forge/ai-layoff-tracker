@@ -12,6 +12,7 @@ sys.modules.
 """
 import io
 import sys
+import tempfile
 import unittest
 import urllib.parse
 from datetime import datetime
@@ -47,6 +48,9 @@ def _workbook():
     wb.save(buf)
     return buf.getvalue()
 
+
+_REAL_EMAIL_DIR = wc._TX_EMAIL_DIR
+wc._TX_EMAIL_DIR = tempfile.mkdtemp()   # the older tests assume no emailed workbooks
 
 class _Resp:
     def __init__(self, status=200, content=b"", payload=None):
@@ -251,3 +255,16 @@ class ChallengedTexasReadsTheArchiveCopy(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmailedWorkbookIsRead(unittest.TestCase):
+    """2026-12-02: TWC's WAF refuses every runner, so the workbook TWC itself
+    emails to the subscription is committed under data/tx_twc_email/ and read."""
+
+    def test_the_committed_emailed_workbook_yields_entries(self):
+        wc._TX_EMAIL_DIR = _REAL_EMAIL_DIR
+        self.addCleanup(setattr, wc, "_TX_EMAIL_DIR", tempfile.mkdtemp())
+        out = wc._tx_email_entries()
+        self.assertGreater(len(out), 100)
+        self.assertTrue(all(e["state"] == "TX" for e in out))
+        self.assertEqual(len({e["dedup_hash"] for e in out}), len(out))
