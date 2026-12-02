@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "wordfence-sync-500",
+   "date": "2026-12-02",
+   "version": "2.20.380",
+   "type": "Fix",
+   "area": "site",
+   "text": "Fixed a server error that Wordfence's background attack-data sync hit on every blog page load. No visible change for readers."
+  },
+  {
    "slug": "company-page-lede-379",
    "date": "2026-12-02",
    "version": "2.20.379",

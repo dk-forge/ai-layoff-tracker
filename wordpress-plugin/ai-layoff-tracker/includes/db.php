@@ -6534,7 +6534,9 @@ function alt_api_cleanup(WP_REST_Request $r) {
  *    its own config.
  */
 function alt_is_public_read_request() {
-    if (is_user_logged_in()) return false;
+    // Wordfence calls nocache_headers() while plugins load, before pluggable.php
+    // defines is_user_logged_in(): that fatal made ?wordfence_syncAttackData a 500.
+    if (!function_exists('is_user_logged_in') || is_user_logged_in()) return false;
     // HEAD mirrors GET cacheability (RFC 9110); everything else stays nocache.
     if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', array('GET', 'HEAD'), true)) return false;
     $uri = $_SERVER['REQUEST_URI'] ?? '';
