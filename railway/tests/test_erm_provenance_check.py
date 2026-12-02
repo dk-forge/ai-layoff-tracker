@@ -14,6 +14,8 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -184,6 +186,34 @@ class WiredIntoTheOneRegistry(unittest.TestCase):
         # contract tests it cannot satisfy.
         inv = next(i for i in di.INVARIANTS if i.key == "erm_provenance")
         self.assertFalse(inv.reads_live_data)
+
+
+class FilteredFetch(unittest.TestCase):
+    def test_pages_only_erm_and_uses_first_page_for_total(self):
+        rows = [_row(i, 10, "Spain", "Spain") for i in range(3)]
+        pages = [{"total": 3, "data": rows[:2]}, {"total": 3, "data": rows[2:]}]
+        with patch.object(epc, "PER_PAGE", 2), patch.object(epc, "_get", side_effect=pages) as get:
+            self.assertEqual(epc.fetch_rows(), rows)
+        queries = [parse_qs(urlsplit(call.args[0]).query) for call in get.call_args_list]
+        self.assertEqual([q["page"] for q in queries], [["1"], ["2"]])
+        self.assertTrue(all(q["sources"] == ["erm"] and q["per_page"] == ["2"] for q in queries))
+
+    def test_rejects_a_partial_page(self):
+        with patch.object(epc, "_get", return_value={"total": 2, "data": []}):
+            with self.assertRaisesRegex(RuntimeError, "incomplete ERM data"):
+                epc.fetch_rows()
+
+    def test_rejects_a_repeated_row_across_pages(self):
+        row = _row(1, 10, "Spain", "Spain")
+        with patch.object(epc, "PER_PAGE", 1), patch.object(epc, "_get", return_value={"total": 2, "data": [row]}):
+            with self.assertRaisesRegex(RuntimeError, "repeated row ID"):
+                epc.fetch_rows()
+
+    def test_rejects_a_response_that_ignored_the_filter(self):
+        rows = [_row(1, 10, "Spain", "Spain", source_type="news")]
+        with patch.object(epc, "_get", return_value={"total": 1, "data": rows}):
+            with self.assertRaisesRegex(RuntimeError, "non-ERM row"):
+                epc.fetch_rows()
 
 
 class MainOnAFetchFailure(unittest.TestCase):

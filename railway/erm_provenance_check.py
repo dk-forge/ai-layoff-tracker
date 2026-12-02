@@ -41,12 +41,10 @@ row. `--write` writes ONE local file, the committed measurement below.
 
 WHY THE DASHBOARD READS A COMMITTED MEASUREMENT AND NOT THIS SCAN
 -----------------------------------------------------------------
-/query has no source_type filter, so answering this question at all means
-paging the WHOLE published corpus — 63,620 rows at 200 a page, 319 requests,
-and MEASURED AT ~25 MINUTES against the live host on 2026-08-12. `check_all()`
-is on the critical path of every session's first command and is documented as
-about one round trip; putting a 25-minute scan inside it would stop anybody
-running ops_status, which is the one habit every other guard here depends on.
+The original unfiltered /query scan paged the whole corpus and took about
+25 minutes on 2026-08-12. The sources=erm filter restricts the scan to ERM,
+but it still needs about 100 requests for 19,559 rows. That scan belongs in
+the weekly workflow rather than the session-start ops_status check.
 
 So this follows the shape RecallFloorInvariant already uses for the same
 reason: a scheduled job re-measures and COMMITS the result, and
@@ -151,15 +149,31 @@ def _get(url, tries=4):
 
 
 def fetch_rows(site=SITE):
-    """Every published row, one page at a time. /query has no source_type filter."""
+    """Read the published ERM slice, rejecting partial or unfiltered scans."""
     base = site.rstrip("/") + "/wp-json/layoffs/v1/query?"
-    head = _get(base + urllib.parse.urlencode({"per_page": 1, "page": 1, "cb": "erm0"}))
-    total = int(head.get("total") or 0)
     out = []
-    for page in range(1, (total + PER_PAGE - 1) // PER_PAGE + 1):
-        d = _get(base + urllib.parse.urlencode(
-            {"per_page": PER_PAGE, "page": page, "cb": f"erm{page}"}))
-        out.extend(d.get("data") or [])
+    seen = set()
+    total = None
+    page = 1
+    while total is None or len(out) < total:
+        payload = _get(base + urllib.parse.urlencode(
+            {"sources": "erm", "per_page": PER_PAGE, "page": page, "cb": f"erm{page}"}))
+        reported = payload.get("total")
+        if type(reported) is not int or reported < 0 or (total is not None and reported != total):
+            raise RuntimeError(f"invalid or changed ERM total on page {page}")
+        total = reported
+        rows = payload.get("data")
+        if not isinstance(rows, list) or len(rows) != min(PER_PAGE, total - len(out)):
+            raise RuntimeError(f"incomplete ERM data on page {page}")
+        for row in rows:
+            if row.get("source_type") != "erm":
+                raise RuntimeError(f"non-ERM row in filtered results on page {page}")
+            row_id = row.get("id")
+            if row_id is None or row_id in seen:
+                raise RuntimeError(f"missing or repeated row ID on ERM page {page}")
+            seen.add(row_id)
+        out.extend(rows)
+        page += 1
     return out
 
 

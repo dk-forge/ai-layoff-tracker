@@ -9,15 +9,9 @@ name: ERM provenance check
 # It is the only thing in this repo that could have named the three rows behind
 # the 2026-08-08 US headline incident on the day it happened.
 #
-# WHY WEEKLY, AND WHY IT COMMITS. /query has no source_type filter, so the
-# question can only be answered by paging the whole published corpus: 319
-# requests, ~25 minutes measured against the live host on 2026-08-12. That is
-# far too heavy for data_integrity.check_all(), which every session runs at the
-# top of ops_status.py. So this job measures on a cadence it can actually meet
-# and COMMITS the result to railway/erm_provenance_measurement.json;
-# data_integrity.ErmProvenanceInvariant reads the committed file, and a stale
-# one reports UNKNOWN rather than a pass. The consequence is stated rather than
-# hidden: a silent re-scoring is caught within a week, not within a day.
+# The weekly scan pages only the ERM slice via /query?sources=erm. It still
+# takes about 100 requests, so it commits the result for the session-start
+# dashboard. A stale record reports UNKNOWN.
 #
 # Read-only against the site (public GETs only), stdlib only, no keys and no
 # pip install. The `contents: write` permission is for the committed
@@ -56,6 +50,7 @@ jobs:
           python3 railway/erm_provenance_check.py --write
           echo "rc=$?" >> "$GITHUB_OUTPUT"
       - name: Commit the measurement
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -77,5 +72,6 @@ jobs:
           case "$rc" in
             0) echo "every published ERM row still agrees with its own import-time excerpt" ;;
             3) echo "::error::ERM provenance could not be verified (exit 3). UNKNOWN is not a pass."; exit 3 ;;
-            *) echo "::error::published ERM rows disagree with the country they were imported with (exit $rc) - see the step above for the rows"; exit "$rc" ;;
+            2) echo "::error::published ERM rows disagree with the country they were imported with (exit $rc) - see the step above for the rows"; exit "$rc" ;;
+            *) echo "::error::ERM provenance check failed unexpectedly (exit ${rc:-missing})."; exit 1 ;;
           esac
