@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "company-page-lede-379",
+   "date": "2026-12-02",
+   "version": "2.20.379",
+   "type": "Change",
+   "area": "seo, company pages",
+   "text": "- Company pages: the headline now carries the year of the latest entry, and the first paragraph answers \"<company> layoffs <year>\" with the latest dated entry, its job count, date, location, evidence type and the employer's AI attribution, built only from fields the page already shows."
+  },
+  {
    "slug": "site-footer-heading-378",
    "date": "2026-12-01",
    "version": "2.20.378",

@@ -291,6 +291,52 @@ function alt_company_directory_has_warn($data) {
     return false;
 }
 
+/**
+ * Year the page's headline claims: the year of the latest dated entry, never
+ * today's year, so a company whose last record is 2023 reads "layoffs 2023"
+ * and not a year the data does not support. '' when no entry carries a date.
+ */
+function alt_company_directory_headline_year($data) {
+    $d = (string) ($data['last_date'] ?? '');
+    return preg_match('/^(\d{4})-/', $d, $m) ? $m[1] : '';
+}
+
+/**
+ * First-paragraph answer to "<company> layoffs <year>" (todo#3476 section B):
+ * the latest dated entry with its job count, date, location and evidence type,
+ * the total, and the employer's AI attribution when there is one. Built only
+ * from fields the rows carry; a missing field drops its clause, never a hedge.
+ * Returns PLAIN text; the template escapes it.
+ */
+function alt_company_directory_lede($data, $label) {
+    $latest = null;
+    foreach ((array) ($data['events'] ?? array()) as $row) {
+        // Greatest date, the same policy as last_date (and so the headline year):
+        // the rows arrive with future-effective notices sorted after past ones.
+        $d = (string) ($row['layoff_date'] ?? '');
+        if ($d !== '' && ($latest === null || $d > (string) $latest['layoff_date'])) $latest = $row;
+    }
+    $year = alt_company_directory_headline_year($data);
+    if ($latest === null || $year === '') return '';
+    $types = array('gold' => 'an SEC filing', 'warn' => 'a state WARN notice',
+                   'silver' => 'a press release', 'bronze' => 'a news report');
+    $jobs = (int) ($latest['job_count'] ?? 0);
+    $s = $label . ' layoffs ' . $year . ': the latest recorded entry is dated ' . $latest['layoff_date'];
+    if ($jobs > 0) $s .= ', ' . number_format($jobs) . ' jobs';
+    $loc = function_exists('alt_short_location') ? alt_short_location($latest['state'] ?? '', $latest['country'] ?? '') : '';
+    if ($loc !== '') $s .= ' in ' . $loc;
+    $type = $types[$latest['verification_level'] ?? ''] ?? '';
+    $s .= $type !== '' ? ', backed by ' . $type . ' with the source linked below.' : ', with the source linked below.';
+    $n = count((array) ($data['events'] ?? array()));
+    $s .= ' In total ' . number_format((int) ($data['total_jobs'] ?? 0)) . ' jobs across ' . $n . ' recorded '
+        . ($n === 1 ? 'entry' : 'entries') . '.';
+    $ai = (int) ($data['ai_events'] ?? 0);
+    if ($ai > 0) {
+        $s .= ' ' . $ai . ($ai === 1 ? ' entry is' : ' entries are') . ' attributed to AI by the employer in its own words.';
+    }
+    return $s;
+}
+
 /** The name as shown: proper-cased, legal suffix dropped (includes/seo-titles.php). */
 function alt_company_directory_name($data) {
     $raw = (string) $data['company']['display_name'];
