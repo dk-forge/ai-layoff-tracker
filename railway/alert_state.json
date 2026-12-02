@@ -87,11 +87,6 @@
       "last": 1795992282,
       "subject": "CI RED: ERM provenance check \u2014 ERM provenance could not be verified (exit 3). UNKNOWN is not a pass."
     },
-    "erm-provenance-check:main:e959632802090c95": {
-      "first": 1795625325,
-      "last": 1795625325,
-      "subject": "CI RED: ERM provenance check \u2014 published ERM rows disagree with the country they were imported with (exit 1) - see the step above for the rows"
-    },
     "finish-line-weekly:main:a4c9bb7cd8144f4a": {
       "first": 1795037055,
       "last": 1795037055,
@@ -198,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-02T10:23:22+00:00",
+  "updated_at": "2026-12-02T17:04:38+00:00",
   "version": 1
 }
