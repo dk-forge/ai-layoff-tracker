@@ -2163,13 +2163,9 @@ class ErmProvenanceInvariant:
     incident and then held back until the correction landed — which made it a
     check nobody ran, which is the same as no check.
 
-    WHY IT READS A FILE AND NOT THE LIVE API, like RecallFloorInvariant and
-    unlike everything else here: /query has no source_type filter, so the
-    measurement is a 319-request pass over the whole corpus that took ~25
-    minutes on 2026-08-12. ops_status is the first command of every session and
-    a dashboard that is slow stops being run. erm-provenance-check.yml
-    re-measures weekly and commits; the consequence is stated rather than
-    hidden — a silent re-scoring is caught within a week, not within a day.
+    WHY IT READS A FILE AND NOT THE LIVE API: even with /query?sources=erm,
+    the scan takes about 100 requests. The weekly workflow measures and
+    commits the result so ops_status can read it immediately.
 
     MISSING DATA. No measurement file, an unreadable one, one older than
     erm_provenance_check.MAX_MEASUREMENT_AGE_DAYS, or one with unparseable
