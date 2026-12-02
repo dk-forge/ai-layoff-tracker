@@ -18,10 +18,12 @@ try:
     import blog_read_cache as blog_reads
 except ModuleNotFoundError:
     from railway import blog_read_cache as blog_reads
+import glob
 import hashlib
 import html as _html
 import io
 import json
+import os
 import re
 import time
 
@@ -214,6 +216,27 @@ def _tx_archive_copy(url):
     return None, None
 
 
+# THE EMAILED WORKBOOK (2026-12-02). TWC mails the same warn-act-listings
+# workbook to the info@ subscription (GovDelivery, "WARN Update <date>"). That is
+# a copy TWC sent us, not a scripted fetch past its WAF, and it is newer than the
+# Archive capture. Each mail's attachment is committed here by the monthly
+# routine; every file is read on every run and unioned by dedup_hash.
+_TX_EMAIL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "tx_twc_email")
+
+
+def _tx_email_entries():
+    out = []
+    for path in sorted(glob.glob(os.path.join(_TX_EMAIL_DIR, "*.xlsx"))):
+        try:
+            with open(path, "rb") as fh:
+                out += _tx_rows_to_entries(_tx_workbook_rows(fh.read()), _TX_PAGE)
+        except Exception as exc:                           # noqa: BLE001
+            print(f"    TX emailed workbook {os.path.basename(path)}: parse failed ({exc})")
+    if out:
+        print(f"    TX: {len(out)} notice(s) from emailed TWC workbook(s)")
+    return out
+
+
 def _tx_workbook_entries():
     """Entries from TWC's current per-year workbooks; [] when not served."""
     import datetime as _dt
@@ -239,7 +262,7 @@ def _tx_workbook_entries():
             out += _tx_rows_to_entries(_tx_workbook_rows(content), _TX_PAGE)
         except Exception as exc:
             print(f"    TX {year} workbook: parse failed ({exc})")
-    return out
+    return out + _tx_email_entries()
 
 
 def tx_workbook_supplement(entries):
