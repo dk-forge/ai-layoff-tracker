@@ -311,7 +311,10 @@ function alt_company_directory_headline_year($data) {
 function alt_company_directory_lede($data, $label) {
     $latest = null;
     foreach ((array) ($data['events'] ?? array()) as $row) {
-        if ((string) ($row['layoff_date'] ?? '') !== '') { $latest = $row; break; }
+        // Greatest date, the same policy as last_date (and so the headline year):
+        // the rows arrive with future-effective notices sorted after past ones.
+        $d = (string) ($row['layoff_date'] ?? '');
+        if ($d !== '' && ($latest === null || $d > (string) $latest['layoff_date'])) $latest = $row;
     }
     $year = alt_company_directory_headline_year($data);
     if ($latest === null || $year === '') return '';

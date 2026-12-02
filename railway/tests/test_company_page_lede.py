@@ -58,6 +58,15 @@ class LedeTests(unittest.TestCase):
         _, lede = _run("array('last_date'=>'2026-01-02','total_jobs'=>0,'ai_events'=>0,'events'=>array(array('layoff_date'=>'2026-01-02','job_count'=>0)))")
         self.assertIn("dated 2026-01-02, with the source linked below.", lede)
 
+    def test_future_effective_entry_decides_both_year_and_entry(self):
+        # Rows arrive past-first, future-effective last; the lede must describe the
+        # entry the headline year comes from (Codex review finding on #753).
+        year, lede = _run("""array('last_date'=>'2027-01-15','total_jobs'=>1650,'ai_events'=>0,'events'=>array(
+            array('layoff_date'=>'2026-11-27','job_count'=>1600),
+            array('layoff_date'=>'2027-01-15','job_count'=>50)))""")
+        self.assertEqual(year, "2027")
+        self.assertIn("layoffs 2027: the latest recorded entry is dated 2027-01-15, 50 jobs", lede)
+
     def test_template_renders_year_in_h1_and_the_lede_escaped(self):
         self.assertIn("alt_company_directory_headline_year($alt_dir)", TEMPLATE)
         self.assertIn('<p class="alt-company-lede"><?php echo esc_html($alt_lede); ?></p>', TEMPLATE)
