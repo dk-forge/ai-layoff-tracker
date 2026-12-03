@@ -1,0 +1,51 @@
+name: Decide a held row (manual)
+
+# One human or agent decision on ONE held row, through the same API the two
+# referees use (railway/review_held.py -> POST /held/<id>). Use it for a row the
+# referees left held because a source was unreadable or they disagreed. Trash is
+# reversible in WordPress; release publishes the row (duplicate checks re-run).
+
+on:
+  workflow_dispatch:
+    inputs:
+      row_id:
+        description: "Held row id (digits only)"
+        required: true
+        type: string
+      action:
+        description: "release or trash"
+        required: true
+        type: choice
+        options: [trash, release]
+      reason:
+        description: "Why (recorded on the row, max 400 chars)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: held-decide
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 5
+    steps:
+      - name: Decide
+        env:
+          WP_SITE_URL: https://asktherecruiter.com/blog
+          WP_API_KEY: ${{ secrets.WP_API_KEY }}
+          ROW_ID: ${{ inputs.row_id }}
+          ACTION: ${{ inputs.action }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          case "$ROW_ID" in ''|*[!0-9]*) echo "row_id must be digits"; exit 1;; esac
+          case "$ACTION" in release|trash) ;; *) echo "bad action"; exit 1;; esac
+          body=$(python3 -c 'import json,os; print(json.dumps({"action": os.environ["ACTION"], "reason": ("manual decision: " + os.environ["REASON"])[:480]}))')
+          curl --fail-with-body -sS -X POST \
+            -H "X-Layoff-API-Key: $WP_API_KEY" -H "Content-Type: application/json" \
+            -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" \
+            -d "$body" "$WP_SITE_URL/wp-json/layoffs/v1/held/$ROW_ID"
