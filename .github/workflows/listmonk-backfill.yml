@@ -1,0 +1,54 @@
+name: Listmonk backfill
+
+# Manual only. Pages the keyed POST /layoffs/v1/listmonk-backfill route
+# (includes/listmonk-sync.php) from after_id=0 until next_after_id is null, which
+# mirrors every confirmed digest subscriber into the Listmonk lists. Idempotent:
+# a re-run re-upserts the same contacts.
+#
+# Prints COUNTS ONLY (processed/synced/failed/other per page, then totals and
+# the brevo_mirror.configured flag from /subscriber-stats). Never an address.
+# Any non-2xx fails the run (curl --fail-with-body); the route answers 503
+# "listmonk not configured" when the plugin has no Brevo key.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 20
+    env:
+      WP_API_KEY: ${{ secrets.WP_API_KEY }}
+      WP_SITE_URL: https://asktherecruiter.com/blog
+      UA: "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Page the backfill route
+        run: |
+          set -euo pipefail
+          [ -n "$WP_API_KEY" ] || { echo "::error::WP_API_KEY not set."; exit 1; }
+          after=0; page=0; tp=0; ts=0; tf=0; to=0
+          while :; do
+            page=$((page+1))
+            [ "$page" -le 500 ] || { echo "::error::more than 500 pages, stopping."; exit 1; }
+            curl -sS --fail-with-body -X POST \
+              "$WP_SITE_URL/wp-json/layoffs/v1/listmonk-backfill?after_id=${after}&limit=100" \
+              -H "X-Layoff-API-Key: $WP_API_KEY" -H "User-Agent: $UA" \
+              -o /tmp/bb.json || { echo "error body (no addresses, the route returns ok/reason/counts only):"; head -c 300 /tmp/bb.json; echo; exit 1; }
+            read -r p s f o nxt < <(python3 -c '
+          import json; d = json.load(open("/tmp/bb.json"))
+          n = d.get("next_after_id")
+          print(int(d.get("processed", 0)), int(d.get("synced", 0)), int(d.get("failed", 0)),
+                int(d.get("other", 0)), "done" if n is None else int(n))')
+            echo "page $page: processed=$p synced=$s failed=$f other=$o"
+            tp=$((tp+p)); ts=$((ts+s)); tf=$((tf+f)); to=$((to+o))
+            [ "$nxt" = "done" ] && break
+            [ "$nxt" -gt "$after" ] || { echo "::error::cursor did not advance."; exit 1; }
+            after=$nxt
+            sleep 2
+          done
+          echo "TOTAL: pages=$page processed=$tp synced=$ts failed=$tf other=$to"
+          rm -f /tmp/bb.json
+

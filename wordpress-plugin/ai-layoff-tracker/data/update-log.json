@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "listmonk-mirror-382",
+   "date": "2026-12-03",
+   "version": "2.20.382",
+   "type": "New",
+   "area": "digest",
+   "text": "- Confirmed digest subscribers are now also copied to Listmonk (Layoff Tracker, Talent Tracker and ATR Blog lists). Dormant until the Listmonk credentials are set in wp-config; no change for readers."
+  },
+  {
    "slug": "tracker-hub-seo-3476",
    "date": "2026-12-03",
    "version": "2.20.381",
