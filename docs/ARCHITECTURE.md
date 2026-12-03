@@ -179,11 +179,16 @@ automatable or licensed for reuse.
 - **Facet pages** (`includes/facet-pages.php`, added 2026-08-01): `/country-layoffs/{slug}/`,
   `/state-layoffs/{slug}/`, `/industry-layoffs/{slug}/`, sitemapped together at
   `/layoff-facets-sitemap.xml`. Built on the company-page pattern: rows through
-  `alt_api_query_compute()`, stats through `alt_api_aggregate_compute()`, ONE floor helper
-  (`alt_facet_indexable_floor()`, **10** source-linked canonical events) read by the page AND the
-  sitemap, `noindex, follow` below it rather than absent.
+  `alt_api_query_compute()` and stats through `alt_api_aggregate_compute()`. The event floor
+  for all facets is **10** source-linked canonical events.
   - **One population per page** — `sourced=1` + `exclude_supersets=1` for the headline, the floor and
     the rows alike, so a page cannot contradict itself.
+  - **Country indexing.** `alt_facet_country_summary()` applies the same quality bar to robots and
+    the sitemap. It requires **10** actual source-linked events in the visible list, **21** prose
+    words in the intro generated from local rows, and **2** distinct positive job counts from
+    those entries in the intro. Shared methodology, navigation and numbers such as dates do not
+    count toward the prose minimum. The sitemap checks grouped event counts before fetching
+    candidate rows. Pages below the bar remain available with `noindex, follow`.
   - **Country pages use the STRICT job-location basis, never `country_basis=any`.** The inclusive
     basis is correct where it is used and documented as intentional, but on a page titled "Layoffs in
     Germany" it would list rows whose own country reads "Multiple countries" and publish a figure no

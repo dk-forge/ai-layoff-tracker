@@ -10,9 +10,9 @@
  * This is the company-page build (includes/company-directory.php, 2.19.233-238)
  * applied to the remaining three dimensions, and it deliberately copies that
  * file's shape rather than inventing a second one: one rewrite rule per
- * dimension, rows through alt_api_query_compute(), ONE floor helper read by the
- * page AND the sitemap, robots/canonical/title/description repeated on both SEO
- * plugins' filters, Dataset + BreadcrumbList on indexable pages only, and a
+ * dimension, rows through alt_api_query_compute(), shared indexability checks
+ * for the page and sitemap, robots/canonical/title/description on both SEO
+ * plugins' filters, BreadcrumbList and (when indexable) Dataset, and a
  * self-served sitemap appended to whichever SEO plugin's index is active.
  *
  * WHY THERE ARE NO CITY PAGES. The brief asked for city pages "where the data
@@ -57,7 +57,8 @@ function alt_facet_dimensions() {
 }
 
 /**
- * THE THIN-CONTENT FLOOR: ten source-linked canonical events to be INDEXABLE.
+ * The minimum event count for facet pages. Country pages also check the
+ * actual sourced entries and the prose and figures drawn from them.
  *
  * Same SHAPE as alt_company_directory_indexable_floor() and deliberately not
  * the same NUMBER, because the two pages go thin for different reasons and the
@@ -277,11 +278,9 @@ function alt_timeline_by_year(array $points, $current_year) {
  * Per-value event counts for every facet, as dimension => value => events.
  *
  * ONE aggregate call over the same population as alt_facet_query_params(), so
- * the count that admits a page to the sitemap is the same count the page
- * itself prints. Cached against alt_data_ver: every data-changing write bumps
- * that option, so a longer TTL can never serve a number a write has superseded
- * (the reasoning alt_api_cached() already runs on), while a cold recompute is
- * three grouped queries rather than one per facet value.
+ * this count is the first sitemap check. Cached against alt_data_ver. Every
+ * data-changing write bumps that option, so the TTL cannot serve a superseded
+ * count. A cold recompute is three grouped queries, one per dimension.
  */
 function alt_facet_counts() {
     static $memo = null;
@@ -306,9 +305,8 @@ function alt_facet_count($dim, $value) {
 }
 
 /**
- * Every facet that clears the floor, as a flat list ready for the sitemap and
- * for the sibling navigation on each page. Ordered by event count so the
- * strongest pages are linked first.
+ * Every facet that clears the event floor, ordered by count for browse links.
+ * The sitemap also checks country page content before including a URL.
  */
 function alt_facet_index($dim = '') {
     $out = array();
@@ -332,6 +330,76 @@ function alt_facet_index($dim = '') {
     return $out;
 }
 
+/** Fetch the visible source-linked entries without the other page sections. */
+function alt_facet_events(array $base) {
+    // The country sitemap and page read the same versioned set of rows.
+    $cache_key = '';
+    if (isset($base['country'])) {
+        $cache_key = 'alt_facet_events_' . md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1) . '|' . $base['country']);
+        $cached = get_transient($cache_key);
+        if (is_array($cached)) return $cached;
+    }
+
+    $qr = new WP_REST_Request('GET');
+    $qr->set_query_params(array_merge($base, array(
+        'sort' => 'layoff_date', 'dir' => 'desc',
+        'per_page' => (string) alt_facet_visible_rows(), 'page' => '1',
+    )));
+    $q = alt_api_query_compute($qr);
+    $events = array();
+    foreach ((array) ($q['data'] ?? array()) as $row) {
+        $sources = function_exists('alt_company_directory_row_sources')
+            ? alt_company_directory_row_sources($row) : array();
+        if (!$sources) continue;
+        $row['sources'] = $sources;
+        $events[] = $row;
+    }
+    if ($cache_key !== '') set_transient($cache_key, $events, 30 * MINUTE_IN_SECONDS);
+    return $events;
+}
+
+/**
+ * Generate a country's introduction and decide indexability from the visible
+ * entries. Require ten source-linked events, 21 prose words in the generated
+ * intro and two distinct positive job counts from the entries cited there.
+ * Shared methodology and other boilerplate do not contribute to the word count.
+ */
+function alt_facet_country_summary($display, array $events) {
+    $place = alt_facet_phrase('country', $display);
+    $sentences = array();
+    $figures = array();
+    foreach ($events as $row) {
+        $name = trim((string) ($row['company_name'] ?? ''));
+        $jobs = (int) ($row['job_count'] ?? 0);
+        if ($name === '' || strcasecmp($name, 'Unknown Company') === 0 || $jobs <= 0 || isset($figures[$jobs])) continue;
+        $date = (string) ($row['layoff_date'] ?? '');
+        $lead = $sentences ? 'A separate entry for ' : 'In ' . $place . ', the record for ';
+        $sentences[] = $lead . $name . ' lists ' . number_format($jobs) . ($jobs === 1 ? ' job' : ' jobs')
+            . ($date !== '' ? ' and is dated ' . $date : '') . '.';
+        $figures[$jobs] = true;
+        if (count($figures) === 2) break;
+    }
+    $intro = implode(' ', $sentences);
+    if ($intro === '') {
+        $intro = $events
+            ? 'The tracker lists source-linked layoff entries in ' . $place . '.'
+            : 'No source-linked entries are available to show for ' . $place . '.';
+        $name = trim((string) ($events[0]['company_name'] ?? ''));
+        $date = (string) ($events[0]['layoff_date'] ?? '');
+        $record = ' The first entry shown';
+        if ($name !== '' && strcasecmp($name, 'Unknown Company') !== 0) {
+            $intro .= $record . ' covers ' . $name . ($date !== '' ? ' and is dated ' . $date : '') . '.';
+        } elseif ($date !== '') {
+            $intro .= $record . ' is dated ' . $date . '.';
+        }
+    }
+    $words = preg_match_all('/\p{L}+/u', $intro);
+    return array(
+        'intro' => $intro,
+        'indexable' => count($events) >= alt_facet_indexable_floor() && $words >= 21 && count($figures) >= 2,
+    );
+}
+
 /**
  * Everything one facet page renders. Null when the slug names nothing, or
  * names something with no source-linked event at all (no page, not an empty
@@ -341,7 +409,7 @@ function alt_facet_data($dim, $slug) {
     $resolved = alt_facet_resolve($dim, $slug);
     if (!$resolved) return null;
     $value = $resolved['value'];
-    $cache_key = 'alt_facet_' . md5((string) get_option('alt_data_ver', 1) . '|' . $dim . '|' . $value);
+    $cache_key = 'alt_facet_' . md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1) . '|' . $dim . '|' . $value);
     $cached = get_transient($cache_key);
     if (is_array($cached)) return $cached;
 
@@ -356,25 +424,10 @@ function alt_facet_data($dim, $slug) {
     $entries = (int) ($totals['entries'] ?? 0);
     if ($entries < 1) return null;
 
-    $qr = new WP_REST_Request('GET');
-    $qr->set_query_params(array_merge($base, array(
-        'sort' => 'layoff_date', 'dir' => 'desc',
-        'per_page' => (string) alt_facet_visible_rows(), 'page' => '1',
-    )));
-    $q = alt_api_query_compute($qr);
-
-    $events = array();
-    foreach ((array) ($q['data'] ?? array()) as $row) {
-        // The same source-assembly the company pages publish under, reused
-        // rather than reimplemented so "every row has a source" means one thing
-        // on both surfaces.
-        $sources = function_exists('alt_company_directory_row_sources')
-            ? alt_company_directory_row_sources($row) : array();
-        if (!$sources) continue;
-        $row['sources'] = $sources;
-        $row['company_url'] = function_exists('alt_company_directory_url_for_company')
+    $events = alt_facet_events($base);
+    foreach ($events as $i => $row) {
+        $events[$i]['company_url'] = function_exists('alt_company_directory_url_for_company')
             ? alt_company_directory_url_for_company((string) ($row['company_name'] ?? '')) : '';
-        $events[] = $row;
     }
 
     // Employers, as links into the company pages. Deliberately shows the ROUND
@@ -447,6 +500,7 @@ function alt_facet_data($dim, $slug) {
         'warn'       => ($dim === 'state' && function_exists('alt_state_warn_data'))
                         ? alt_state_warn_data($value) : null,
     );
+    if ($dim === 'country') $data = array_replace($data, alt_facet_country_summary($data['display'], $events));
     set_transient($cache_key, $data, 30 * MINUTE_IN_SECONDS);
     return $data;
 }
@@ -732,9 +786,19 @@ function alt_facet_sitemap_url() { return home_url('/layoff-facets-sitemap.xml')
  * ONE sitemap for all three dimensions rather than three files. The company
  * sitemap is its own file because it carries thousands of URLs; this one is
  * ~100 in total, and three sitemap-index entries for thirty URLs each is noise
- * in the index for no crawl benefit. Reads alt_facet_index(), which reads the
- * same floor the page does, so admission and rendering cannot disagree.
+ * in the index for no crawl benefit. The grouped counts prefilter candidates
+ * before the country gate reads the same visible rows as the page.
  */
+function alt_facet_sitemap_entries() {
+    foreach (alt_facet_index() as $entry) {
+        if ($entry['dim'] === 'country') {
+            $events = alt_facet_events(alt_facet_query_params('country', $entry['value']));
+            if (!alt_facet_country_summary($entry['display'], $events)['indexable']) continue;
+        }
+        yield $entry;
+    }
+}
+
 function alt_facet_render_sitemap() {
     if ((string) get_query_var('alt_facet_sitemap') === '') return;
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
@@ -743,7 +807,7 @@ function alt_facet_render_sitemap() {
     header('X-Robots-Tag: noindex, follow');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach (alt_facet_index() as $entry) {
+    foreach (alt_facet_sitemap_entries() as $entry) {
         $dates = alt_sitemap_lastmod_by($entry['dim']);
         echo alt_sitemap_url_line($entry['url'], $dates[$entry['value']] ?? '');
     }
@@ -753,8 +817,10 @@ function alt_facet_render_sitemap() {
 add_action('template_redirect', 'alt_facet_render_sitemap', 0);
 
 function alt_facet_sitemap_index_entry($xml) {
-    if (!alt_facet_index()) return $xml;
-    return $xml . '<sitemap><loc>' . esc_url(alt_facet_sitemap_url()) . '</loc></sitemap>' . "\n";
+    foreach (alt_facet_sitemap_entries() as $entry) {
+        return $xml . '<sitemap><loc>' . esc_url(alt_facet_sitemap_url()) . '</loc></sitemap>' . "\n";
+    }
+    return $xml;
 }
 add_filter('wpseo_sitemap_index', 'alt_facet_sitemap_index_entry');
 add_filter('rank_math/sitemap/index', 'alt_facet_sitemap_index_entry');
