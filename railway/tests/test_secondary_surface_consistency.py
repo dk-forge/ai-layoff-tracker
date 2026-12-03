@@ -760,6 +760,8 @@ class RenderedPageHeadingTests(unittest.TestCase):
         self.assertIsNotNone(m, "%s serves no <title>" % page)
         return plain(m.group(1))
 
+    REPORT_SUBTITLE = ": Verified Job Cuts"
+
     def test_the_browser_tab_says_what_the_heading_says(self):
         """The one check that reads the post title, which lives in the database.
 
@@ -780,6 +782,12 @@ class RenderedPageHeadingTests(unittest.TestCase):
                     "og:title and the WordPress editor all read the post title, "
                     "so the page is published under two names." % (page, heading, title))
                 rest = title[len(plain(heading)):]
+                # report/ is deliberately titled "<period> Layoffs Report:
+                # Verified Job Cuts" (report-seo.php, live since #762 when
+                # document_title_parts started serving it). Only that exact
+                # subtitle is allowed, only on that page.
+                if page == "report/" and rest.startswith(self.REPORT_SUBTITLE):
+                    rest = rest[len(self.REPORT_SUBTITLE):]
                 self.assertRegex(
                     rest, r"^(\s*[-|·]\s*\S.*)?$",
                     "%s appends %r to its own name, which is neither a separator "
