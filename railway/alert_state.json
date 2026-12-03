@@ -137,11 +137,6 @@
       "last": 1795206470,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: United States jobs, all time: OPEN INCIDENT, opened 0d ago (2026-11-20T17:36:36Z): Worldw"
     },
-    "live-surface-check:main:fff5d117b13d975d": {
-      "first": 1796308592,
-      "last": 1796308592,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: Regex didn't match: '^(\\\\s*[-|\u00b7]\\\\s*\\\\S.*)?$' not found in ': Verified Job Cuts' : report/ appends ': Verified Job Cuts' to its own nam"
-    },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1796288169,
       "last": 1796288169,
@@ -198,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-03T17:23:15+00:00",
+  "updated_at": "2026-12-03T20:34:42+00:00",
   "version": 1
 }
