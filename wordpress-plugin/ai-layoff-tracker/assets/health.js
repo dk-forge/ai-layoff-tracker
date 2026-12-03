@@ -156,13 +156,13 @@
   setInterval(function () { if (document.hidden) location.reload(); }, 600000);
   Promise.all(['quality-status', 'integrity-status', 'status', 'review-queue', null, 'benchmarks/recall', 'dataset-releases'].map(safeGet)).then(([q, i, s, r, c, rec, ledger]) => {
     q = q || { source_health: {}, workstreams: [], last_30_days_disclosed_changes: {} };
-    i = i || { canonical_events: 0, source_reports: 0, source_report_hashes_remaining: 0, metadata_completeness: {}, canonical_events_without_linked_source_reports: 0 };
     s = s || {}; r = r || {}; rec = rec || []; ledger = ledger || {};
     const h = q.source_health || {};
     const degraded = Object.values(h).filter(x => x.status === 'degraded').length;
-    const completeness = i.metadata_completeness || {};
+    const completeness = i?.metadata_completeness || {};
+    const integrityCount = value => Number.isFinite(value) ? value.toLocaleString() : 'Unavailable';
     $('alt-health-updated').textContent = `Pipeline: ${s.pipeline_phase || 'live'} · last data write ${fmt(s.last_updated)} · checked ${fmt(q.generated_at)}`;
-    $('alt-health-summary').innerHTML = `<div><b>${i.canonical_events.toLocaleString()}</b><span>canonical entries</span></div><div><b>${i.source_reports.toLocaleString()}</b><span>retained reports</span></div><div><b>${degraded}</b><span>degraded source${degraded === 1 ? '' : 's'}</span></div><div><b>${i.source_report_hashes_remaining.toLocaleString()}</b><span>evidence hashes pending</span></div>`;
+    $('alt-health-summary').innerHTML = `<div><b>${integrityCount(i?.canonical_events)}</b><span>canonical entries</span></div><div><b>${integrityCount(i?.source_reports)}</b><span>retained reports</span></div><div><b>${degraded}</b><span>degraded source${degraded === 1 ? '' : 's'}</span></div><div><b>${integrityCount(i?.source_report_hashes_remaining)}</b><span>evidence hashes pending</span></div>`;
     // Live collectors first; retired ones sink to the bottom so a reader sees
     // what is running before what we deliberately stood down.
     $('alt-health-sources').innerHTML = Object.entries(h)
@@ -173,7 +173,9 @@
     }).join('') || '<tr><td colspan="6">No collector reports yet.</td></tr>';
     $('alt-health-workstreams').innerHTML = (q.workstreams || []).map(x => `<p><span class="alt-health-status alt-health-${esc(x.status)}">${esc(x.status)}</span> <b>${esc(x.id.replaceAll('_', ' '))}</b><br>${esc(x.scope)}</p>`).join('');
     const last = Array.isArray(c) && c[0] ? c[0] : null;
-    $('alt-health-backlogs').innerHTML = `<p><b>Retained entry to source links:</b> ${Number(i.canonical_events_without_linked_source_reports || 0).toLocaleString()} canonical entr${Number(i.canonical_events_without_linked_source_reports || 0) === 1 ? 'y' : 'ies'} missing a linked retained-source record. This is a visible integrity gap in the entry to source graph; the canonical row may still have its own source URL.</p><p><b>Evidence hash backfill:</b> ${i.source_report_hashes_remaining.toLocaleString()} retained excerpts pending.</p><p><b>Industry metadata:</b> ${Number(completeness.rows_missing_industry || 0).toLocaleString()} rows remain blank rather than inferred.</p><p><b>US job-location state:</b> ${Number(completeness.us_rows_missing_job_location_state || 0).toLocaleString()} US rows are state-unspecified; headquarters and office footprint are never substituted.</p><p><b>Editorial review:</b> ${(r.total || 0).toLocaleString()} high-impact records queued.</p><p><b>Country recall:</b> ${(rec || []).length ? 'published sample available' : 'no current independently documented sample published'}.</p>`;
+    const integrityBacklogs = i ? `<p><b>Retained entry to source links:</b> ${Number(i.canonical_events_without_linked_source_reports || 0).toLocaleString()} canonical entr${Number(i.canonical_events_without_linked_source_reports || 0) === 1 ? 'y' : 'ies'} missing a linked retained-source record. This is a visible integrity gap in the entry to source graph; the canonical row may still have its own source URL.</p><p><b>Evidence hash backfill:</b> ${integrityCount(i?.source_report_hashes_remaining)} retained excerpts pending.</p><p><b>Industry metadata:</b> ${Number(completeness.rows_missing_industry || 0).toLocaleString()} rows remain blank rather than inferred.</p><p><b>US job-location state:</b> ${Number(completeness.us_rows_missing_job_location_state || 0).toLocaleString()} US rows are state-unspecified; headquarters and office footprint are never substituted.</p>`
+      : '<p>Integrity counts are unavailable. Please retry.</p>';
+    $('alt-health-backlogs').innerHTML = `${integrityBacklogs}<p><b>Editorial review:</b> ${(r.total || 0).toLocaleString()} high-impact records queued.</p><p><b>Country recall:</b> ${(rec || []).length ? 'published sample available' : 'no current independently documented sample published'}.</p>`;
     const releases = Array.isArray(ledger.releases) ? ledger.releases.slice().sort((a, b) => String(a.released_at).localeCompare(String(b.released_at))) : [];
     const first = releases[0], latest = releases[releases.length - 1];
     const changes = q.last_30_days_disclosed_changes || {};
