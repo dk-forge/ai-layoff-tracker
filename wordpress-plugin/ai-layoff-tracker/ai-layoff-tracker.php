@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.382
+ * Version:           2.20.384
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.382');
+define('ALT_VERSION', '2.20.384');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -261,6 +261,12 @@ if (is_readable($alt_subscriber_backup)) {
 $alt_brevo_sync = ALT_PLUGIN_DIR . 'includes/brevo-sync.php';
 if (is_readable($alt_brevo_sync)) {
     require_once $alt_brevo_sync;
+}
+// Listmonk contact mirror of confirmed digest subscribers (2026-12-03). GUARDED
+// like the Brevo one above; absent or unconfigured it is a silent no-op.
+$alt_listmonk_sync = ALT_PLUGIN_DIR . 'includes/listmonk-sync.php';
+if (is_readable($alt_listmonk_sync)) {
+    require_once $alt_listmonk_sync;
 }
 // Read-only, keyed access to the Rank Math 404 log and redirect table, so the
 // question "which links are dead and what is generating redirect traffic" can

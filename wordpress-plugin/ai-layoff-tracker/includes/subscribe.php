@@ -1234,8 +1234,13 @@ function alt_digest_store_partner_choice($id, $partners) {
 
 /** Mirror the row to Brevo if the mirror is deployed. Never breaks the flow. */
 function alt_digest_mirror($email) {
-    if (!function_exists('alt_brevo_sync_email')) return;
-    try { alt_brevo_sync_email($email); } catch (Throwable $e) { /* mirror only */ }
+    if (function_exists('alt_brevo_sync_email')) {
+        try { alt_brevo_sync_email($email); } catch (Throwable $e) { /* mirror only */ }
+    }
+    // Listmonk mirror (2026-12-03): same rule, independent of the Brevo one.
+    if (function_exists('alt_listmonk_sync_email')) {
+        try { alt_listmonk_sync_email($email); } catch (Throwable $e) { /* mirror only */ }
+    }
 }
 
 /**
