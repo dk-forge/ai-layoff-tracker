@@ -4,7 +4,11 @@ name: Listmonk config
 # plugin's keyed POST /layoffs/v1/listmonk-config route (stored as a
 # non-autoloaded option; wp-config constants, if set, win). The route and this
 # job NEVER print the values: the answer is a configured flag only.
-# Secrets: LISTMONK_URL, LISTMONK_API_USER, LISTMONK_API_TOKEN, WP_API_KEY.
+# Runs on the Box 1 runner, which holds the credentials in
+# /opt/apps/listmonk/api-trackers.env (LISTMONK_URL, LISTMONK_USER,
+# LISTMONK_TOKEN; mode 600). Falls back to repo secrets LISTMONK_URL,
+# LISTMONK_API_USER, LISTMONK_API_TOKEN when the file is not readable.
+# WP_API_KEY (repo secret) authorises the route.
 on:
   workflow_dispatch:
 
@@ -13,7 +17,7 @@ permissions:
 
 jobs:
   push:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: [self-hosted, linux, contabo, box1]
     timeout-minutes: 5
     env:
       WP_API_KEY: ${{ secrets.WP_API_KEY }}
@@ -25,6 +29,17 @@ jobs:
       - name: Store credentials in the plugin
         run: |
           set -euo pipefail
+          f=/opt/apps/listmonk/api-trackers.env
+          if [ -r "$f" ]; then
+            # shellcheck disable=SC1090
+            set -a; . "$f"; set +a
+            LISTMONK_API_USER="${LISTMONK_USER:-$LISTMONK_API_USER}"
+            LISTMONK_API_TOKEN="${LISTMONK_TOKEN:-$LISTMONK_API_TOKEN}"
+            export LISTMONK_API_USER LISTMONK_API_TOKEN LISTMONK_URL
+            echo "credentials read from the Box 1 env file"
+          else
+            echo "env file not readable, using repo secrets"
+          fi
           for v in WP_API_KEY LISTMONK_URL LISTMONK_API_USER LISTMONK_API_TOKEN; do
             [ -n "${!v}" ] || { echo "::error::secret $v not set."; exit 1; }
           done
