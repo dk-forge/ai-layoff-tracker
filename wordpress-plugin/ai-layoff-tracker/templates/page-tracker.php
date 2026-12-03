@@ -1743,7 +1743,8 @@ $alt_hero_basis  = 'counted by filing date';
     // same numbers the destination prints, including the strict job-location
     // basis the country pages use and explain.
     $alt_browse = function_exists('alt_facet_index') ? alt_facet_index() : array();
-    if ($alt_browse) :
+    $alt_emp_counts = function_exists('alt_company_index_counts') ? alt_company_index_counts() : array();
+    if ($alt_browse || array_sum($alt_emp_counts) > 0) :
         $alt_browse_groups = array();
         foreach ($alt_browse as $alt_f) { $alt_browse_groups[$alt_f['dim']][] = $alt_f; }
         $alt_browse_labels = array(
@@ -1754,7 +1755,9 @@ $alt_hero_basis  = 'counted by filing date';
     ?>
     <section class="alt-browse" aria-labelledby="alt-browse-title">
         <h2 id="alt-browse-title" class="alt-browse-title">Browse the record</h2>
+        <?php if ($alt_browse_groups) : ?>
         <p class="alt-browse-intro">Every page below lists the source-linked entries behind its own figure. Counts are entries, not jobs.</p>
+        <?php endif; ?>
         <?php foreach ($alt_browse_labels as $alt_dim => $alt_label) :
             if (empty($alt_browse_groups[$alt_dim])) continue; ?>
             <div class="alt-browse-group">
@@ -1778,7 +1781,6 @@ $alt_hero_basis  = 'counted by filing date';
         //
         // Keep the full A-Z routes and sample the first populated bucket for
         // direct links to canonical, indexable company pages.
-        $alt_emp_counts = function_exists('alt_company_index_counts') ? alt_company_index_counts() : array();
         if (array_sum($alt_emp_counts) > 0) : ?>
             <div class="alt-browse-group">
                 <h3 class="alt-browse-heading">By employer</h3>

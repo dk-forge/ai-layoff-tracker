@@ -573,15 +573,16 @@ function alt_facet_title($data) {
     if ($data['dim'] === 'state' && !empty($data['warn']['notices'])) {
         // Starts with the page's own H1 ("<state> layoffs and WARN notices")
         // so the tab, the search snippet and the heading agree (2026-10-13).
-        return $data['display'] . ' layoffs and WARN notices ' . (int) $data['warn']['year']
-             . ': top employers and cities';
+        return $data['display'] . ' layoffs and WARN notices ' . (int) $data['warn']['year'];
     }
     // Industry pages (2.20.292): the same query-led shape as company pages.
     if ($data['dim'] === 'industry' && function_exists('alt_seo_layoff_title')) {
         return alt_seo_layoff_title($data['display'], (string) $data['max_date'], (int) $data['jobs'], false, time(),
             alt_seo_year_jobs($data['timeline'] ?? array(), (int) gmdate('Y')), (string) $data['min_date']);
     }
-    return alt_facet_heading($data) . ': source-linked record of every entry we hold';
+    $heading = alt_facet_heading($data);
+    $title = $heading . ': dates and sources';
+    return mb_strlen($title, 'UTF-8') < 60 ? $title : $heading;
 }
 
 /**
@@ -592,7 +593,7 @@ function alt_facet_description($data) {
     if ($data['dim'] === 'industry' && function_exists('alt_seo_layoff_description')) {
         $n = (int) $data['companies'];
         return alt_seo_layoff_description($data['display'], (int) $data['entries'], (int) $data['jobs'],
-            (string) $data['max_date'], true, (int) $data['ai_entries'], time(),
+            (string) $data['max_date'], false, (int) $data['ai_entries'], time(),
             $n > 0 ? ' at ' . number_format($n) . ($n === 1 ? ' employer' : ' employers') : '',
             alt_seo_year_jobs($data['timeline'] ?? array(), (int) gmdate('Y')), (string) $data['min_date']);
     }
@@ -648,7 +649,7 @@ add_filter('rank_math/frontend/canonical', 'alt_facet_canonical_filter');
 
 add_filter('document_title_parts', function ($parts) {
     $data = alt_facet_current();
-    if ($data) $parts['title'] = alt_facet_title($data);
+    if ($data) return array('title' => alt_facet_title($data));
     return $parts;
 }, 5);
 function alt_facet_seo_title($title) {
@@ -660,7 +661,7 @@ add_filter('rank_math/frontend/title', 'alt_facet_seo_title', 5);
 
 function alt_facet_seo_description($desc) {
     $data = alt_facet_current();
-    return $data ? alt_seo_cap_description(alt_facet_description($data)) : $desc;
+    return $data ? alt_seo_cap_description(alt_facet_description($data), 154) : $desc;
 }
 add_filter('wpseo_metadesc', 'alt_facet_seo_description', 5);
 add_filter('rank_math/frontend/description', 'alt_facet_seo_description', 5);
@@ -670,7 +671,7 @@ function alt_facet_head_fallback() {
     $data = alt_facet_current();
     if (!$data) return;
     if (defined('WPSEO_VERSION') || class_exists('RankMath')) return;
-    echo '<meta name="description" content="' . esc_attr(alt_facet_description($data)) . '" />' . "\n";
+    echo '<meta name="description" content="' . esc_attr(alt_facet_seo_description('')) . '" />' . "\n";
     if ($data['indexable']) {
         echo '<link rel="canonical" href="' . esc_url($data['url']) . '" />' . "\n";
     } else {

@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.383
+ * Version:           2.20.384
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.383');
+define('ALT_VERSION', '2.20.384');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -671,12 +671,15 @@ add_action('init', 'alt_serve_indexnow_key', 0);
 /** The public surfaces whose CONTENT changes when new layoffs land. */
 function alt_indexnow_urls() {
     $t = home_url('/ai-layoff-tracker/');
-    $urls = array($t, $t . 'report/', $t . 'press/', $t . 'sources/',
+    $urls = array($t, $t . 'press/', $t . 'sources/',
                   $t . 'ai-quotes/', $t . 'ai-tracker-health/', $t . 'us-warn-registry/');
     // The latest complete monthly reports (2.20.267): /report/2026-09/ was
     // unknown to Google two weeks after it closed. function_exists: FTP race.
     if (function_exists('alt_report_latest_months')) {
-        foreach (alt_report_latest_months(2) as $r) $urls[] = $r[0];
+        $months = alt_sitemap_lastmod_by('month');
+        foreach (alt_report_latest_months(2) as $r) {
+            if (isset($months[basename($r[0])])) $urls[] = $r[0];
+        }
     }
     return $urls;
 }
@@ -2032,8 +2035,8 @@ function alt_seo_head() {
     if (!$on_tracker) return;
 
     $page_url = $alt_tracker_url;
-    $title = 'AI Layoff Tracker: Live Data on Jobs Lost to AI & Automation';
-    $desc  = 'A continuously updated tracker of verified layoffs worldwide, all industries and causes, flagging which ones companies attribute to AI. Filter by country, US state, industry, or period. Sourced from SEC filings, state WARN notices, and credible news globally, with the exact quote and a link to the source behind every entry.';
+    $title = alt_tracker_title_text();
+    $desc  = 'Verified layoffs worldwide from SEC filings, state WARN notices and news reports, with source links. Filter by employer, location, industry or period and see which cuts employers attribute to AI.';
 
     $schema = array(
         '@context'            => 'https://schema.org',
@@ -2101,6 +2104,9 @@ function alt_seo_head() {
     $alt_seo_plugin = defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')
         || defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION')
         || class_exists('The_SEO_Framework\\Load');
+    if (!$alt_seo_plugin) {
+        echo '<meta name="description" content="' . esc_attr(alt_tracker_meta_description('')) . '">' . "\n";
+    }
     if (apply_filters('alt_output_og_tags', !$alt_seo_plugin)) {
         echo '<meta property="og:type" content="website">' . "\n";
         echo '<meta property="og:title" content="' . esc_attr($title) . '">' . "\n";
@@ -2151,6 +2157,9 @@ function alt_tracker_seo_title($title) {
 }
 add_filter('rank_math/frontend/title', 'alt_tracker_seo_title', 5);
 add_filter('wpseo_title', 'alt_tracker_seo_title', 5);
+add_filter('document_title_parts', function ($parts) {
+    return is_page('ai-layoff-tracker') ? array('title' => alt_tracker_title_text()) : $parts;
+}, 5);
 add_filter('rank_math/opengraph/facebook/og_title', 'alt_tracker_seo_title', 5);
 add_filter('rank_math/opengraph/twitter/twitter_title', 'alt_tracker_seo_title', 5);
 // Keep the social-card copy identical to the SERP copy.

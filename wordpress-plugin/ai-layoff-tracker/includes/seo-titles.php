@@ -91,7 +91,7 @@ function alt_seo_layoff_parts($name, $last_date, $jobs, $now_ts, $ytd_jobs, $fir
 }
 
 /**
- * The title, at most 60 characters. Tightens in steps; every step still
+ * The title, under 60 characters. Tightens in steps; every step still
  * leads with "<name> layoffs".
  */
 function alt_seo_layoff_title($name, $last_date, $jobs, $has_warn, $now_ts, $ytd_jobs = 0, $first_date = '') {
@@ -106,14 +106,13 @@ function alt_seo_layoff_title($name, $last_date, $jobs, $has_warn, $now_ts, $ytd
     $cands[] = $head . $sep . $docs;
     $cands[] = $head;
     foreach ($cands as $c) {
-        if (mb_strlen($c, 'UTF-8') <= 60) return $c;
+        if (mb_strlen($c, 'UTF-8') < 60) return $c;
     }
-    $short = $name . ' layoffs';
-    return mb_strlen($short, 'UTF-8') <= 60 ? $short : rtrim(mb_substr($name, 0, 52, 'UTF-8')) . ' layoffs';
+    return rtrim(mb_substr($name, 0, 51, 'UTF-8')) . ' layoffs';
 }
 
 /**
- * The meta description, at most 155 characters, built only from what the
+ * The meta description, under 155 characters, built only from what the
  * page shows: a figure that is missing is left out, never printed as zero.
  * All-time figures always carry "since <first year>" or no year at all.
  */
@@ -145,8 +144,8 @@ function alt_seo_layoff_description($name, $count, $jobs, $last_date, $has_warn,
     foreach (array($ai, '') as $a) {
         foreach ($tails as $t) {
             $c = $lead . $a . $t;
-            if (mb_strlen($c, 'UTF-8') <= 155) return $c;
+            if (mb_strlen($c, 'UTF-8') < 155) return $c;
         }
     }
-    return mb_substr($lead, 0, 155, 'UTF-8');
+    return rtrim(mb_substr($name, 0, 117, 'UTF-8')) . ' layoffs, dates and source records.';
 }
