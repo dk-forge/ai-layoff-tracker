@@ -3,7 +3,8 @@
  * Article JSON-LD for the indexable dated reports (month, quarter, year), so the
  * monthly roundup is read as an article built on the tracker's dataset. The
  * headline repeats the page title (alt_report_seo_title) because the report
- * covers every verified job cut, not only AI-attributed ones. Week and invalid periods are noindex and get nothing.
+ * covers every verified job cut, not only AI-attributed ones. Only canonical
+ * worldwide reports with indexable periods emit this schema.
  *
  * Dates are honest: datePublished is the first day the period covers (the page
  * exists and fills from then), dateModified is the latest entry date inside the
@@ -35,7 +36,10 @@ function alt_report_article_node($kind, $slug, $label, $url, $modified) {
 
 function alt_report_article_schema() {
     if (!function_exists('alt_report_is_report_page') || !alt_report_is_report_page()) return;
+    if (($_GET['scope'] ?? '') === 'us') return;
     $id = alt_report_period_identity();
+    if (!in_array($id['kind'], array('month', 'quarter', 'year'), true)) return;
+    if (function_exists('alt_report_is_noindex') && alt_report_is_noindex($id)) return;
     $url = alt_report_canonical_url();
     $mod = '';
     if (function_exists('alt_sitemap_lastmod_by') && function_exists('alt_report_url_lastmod')) {

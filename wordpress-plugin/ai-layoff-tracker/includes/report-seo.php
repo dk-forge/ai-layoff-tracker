@@ -104,8 +104,13 @@ function alt_report_canonical_url() {
         case 'year':
         case 'quarter':
         case 'month':   return alt_report_clean_url($id['kind'], $id['slug']);
-        default:        return $base;   // current, week, invalid
+        case 'current': return alt_report_clean_url('month', alt_report_default_month());
+        default:        return $base;   // week, invalid
     }
+}
+
+function alt_report_default_month() {
+    return gmdate('Y-m', strtotime(gmdate('Y-m-01') . ' -1 day UTC'));
 }
 
 /**
@@ -179,11 +184,23 @@ function alt_report_filter_canonical($canonical) {
 }
 add_filter('wpseo_canonical', 'alt_report_filter_canonical');
 add_filter('rank_math/frontend/canonical', 'alt_report_filter_canonical');
+add_filter('get_canonical_url', function ($canonical, $post) {
+    return (int) $post->ID === (int) get_queried_object_id()
+        ? alt_report_filter_canonical($canonical) : $canonical;
+}, 10, 2);
+
+/** A calendar slot needs at least one dated event before it can enter the index. */
+function alt_report_is_noindex($id, $months = null) {
+    if ($id['kind'] === 'week' || $id['kind'] === 'invalid') return true;
+    if ($id['kind'] !== 'month' && $id['kind'] !== 'current') return false;
+    $months = $months ?? alt_sitemap_lastmod_by('month');
+    $slug = $id['kind'] === 'current' ? alt_report_default_month() : $id['slug'];
+    return !isset($months[$slug]);
+}
 
 function alt_report_filter_robots($robots) {
     if (!alt_report_is_report_page()) return $robots;
-    $kind = alt_report_period_identity()['kind'];
-    if ($kind === 'week' || $kind === 'invalid') {
+    if (alt_report_is_noindex(alt_report_period_identity())) {
         return array('noindex' => 'noindex', 'follow' => 'follow');
     }
     return $robots;
@@ -192,23 +209,25 @@ add_filter('rank_math/frontend/robots', 'alt_report_filter_robots');
 // Yoast passes a plain string here, not Rank Math's keyed array.
 add_filter('wpseo_robots', function ($robots) {
     if (!alt_report_is_report_page()) return $robots;
-    $kind = alt_report_period_identity()['kind'];
-    return ($kind === 'week' || $kind === 'invalid') ? 'noindex, follow' : $robots;
+    return alt_report_is_noindex(alt_report_period_identity()) ? 'noindex, follow' : $robots;
+});
+add_filter('wp_robots', function ($robots) {
+    if (!alt_report_is_report_page() || !alt_report_is_noindex(alt_report_period_identity())) return $robots;
+    unset($robots['index'], $robots['nofollow']);
+    $robots['noindex'] = true;
+    $robots['follow'] = true;
+    return $robots;
 });
 
 /**
- * Fallback for installs with no SEO plugin: emit the canonical (and a robots
- * meta when the period must stay out of the index) ourselves. Guarded so we
- * never print a second canonical alongside an SEO plugin's own.
+ * Core owns the canonical and robots tags. Supply the missing description
+ * when neither supported SEO plugin owns the head.
  */
 function alt_report_head_fallback() {
     if (!alt_report_is_report_page()) return;
     if (defined('WPSEO_VERSION') || class_exists('RankMath')) return;
-    echo '<link rel="canonical" href="' . esc_url(alt_report_canonical_url()) . '" />' . "\n";
-    $kind = alt_report_period_identity()['kind'];
-    if ($kind === 'week' || $kind === 'invalid') {
-        echo '<meta name="robots" content="noindex, follow" />' . "\n";
-    }
+    $desc = alt_report_seo_description('');
+    if ($desc !== '') echo '<meta name="description" content="' . esc_attr($desc) . '" />' . "\n";
 }
 add_action('wp_head', 'alt_report_head_fallback', 1);
 
@@ -238,6 +257,7 @@ function alt_report_period_label($id) {
 function alt_report_seo_title($title) {
     if (!alt_report_is_report_page()) return $title;
     $id = alt_report_period_identity();
+    if ($id['kind'] === 'current') $id = array('kind' => 'month', 'slug' => alt_report_default_month());
     $us = (isset($_GET['scope']) && $_GET['scope'] === 'us') ? 'US ' : '';
     $label = alt_report_period_label($id);
     switch ($id['kind']) {
@@ -255,18 +275,24 @@ function alt_report_seo_title($title) {
 }
 add_filter('rank_math/frontend/title', 'alt_report_seo_title', 5);
 add_filter('wpseo_title', 'alt_report_seo_title', 5);
+add_filter('document_title_parts', function ($parts) {
+    $title = alt_report_seo_title('');
+    return $title === '' ? $parts : array('title' => $title);
+}, 5);
 
 function alt_report_seo_description($desc) {
     if (!alt_report_is_report_page()) return $desc;
     $id = alt_report_period_identity();
+    if ($id['kind'] === 'current') $id = array('kind' => 'month', 'slug' => alt_report_default_month());
     $label = alt_report_period_label($id);
     if ($id['kind'] === 'archive') {
         return 'Every AskTheRecruiter job cuts report by month, quarter and year: '
              . 'citable pages built from verified layoffs, each figure linked to its source.';
     }
     if ($label === '') return $desc;
-    return alt_seo_cap_description('Verified job cuts in ' . $label . ' by company, industry, '
-         . 'country and US state, plus AI-attributed layoffs. Every figure links to its source.');
+    $scope = (($_GET['scope'] ?? '') === 'us') ? 'US ' : '';
+    return alt_seo_cap_description('Verified ' . $scope . 'job cuts in ' . $label
+         . ' by company and industry, plus AI-attributed layoffs. Follow each figure to the records behind it.', 154);
 }
 add_filter('rank_math/frontend/description', 'alt_report_seo_description', 5);
 add_filter('wpseo_metadesc', 'alt_report_seo_description', 5);
@@ -296,11 +322,11 @@ function alt_report_latest_months($n = 3, $now = null) {
 }
 
 /**
- * Every report URL worth indexing: the archive hub, each year, each COMPLETE
- * quarter and month. Weeks are excluded on purpose (see the file header).
+ * Indexable report URLs: the archive hub, each year, elapsed quarters and
+ * months with data. Weeks are excluded on purpose (see the file header).
  * 2023 is the floor because that is where the archive UI itself starts.
  */
-function alt_report_indexable_urls() {
+function alt_report_indexable_urls($months) {
     $urls = array(alt_report_clean_url('archive'));
     $now_y = (int) gmdate('Y');
     $now_m = (int) gmdate('n');
@@ -314,7 +340,10 @@ function alt_report_indexable_urls() {
             $urls[] = alt_report_clean_url('quarter', sprintf('%04d-Q%d', $y, $q));
         }
         for ($m = 1; $m <= $m_hi; $m++) {
-            $urls[] = alt_report_clean_url('month', sprintf('%04d-%02d', $y, $m));
+            $slug = sprintf('%04d-%02d', $y, $m);
+            if (!alt_report_is_noindex(array('kind' => 'month', 'slug' => $slug), $months)) {
+                $urls[] = alt_report_clean_url('month', $slug);
+            }
         }
     }
     return $urls;
@@ -363,7 +392,7 @@ function alt_report_render_sitemap() {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     $months = alt_sitemap_lastmod_by('month');
-    foreach (alt_report_indexable_urls() as $url) {
+    foreach (alt_report_indexable_urls($months) as $url) {
         echo alt_sitemap_url_line($url, alt_report_url_lastmod($url, $months));
     }
     echo '</urlset>';

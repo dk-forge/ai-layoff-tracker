@@ -345,7 +345,7 @@ function alt_company_directory_name($data) {
 }
 
 /**
- * Meta description (2.20.292): built only from what the page shows, at most
+ * Meta description (2.20.292): built only from what the page shows, under
  * 155 characters, via alt_seo_layoff_description().
  */
 function alt_company_directory_description($data, $now_ts = null) {
@@ -460,7 +460,10 @@ function alt_company_directory_title_text($data, $now_ts = null) {
         (int) $data['total_jobs'], alt_company_directory_has_warn($data), $ts = ($now_ts === null ? time() : (int) $now_ts),
         alt_seo_year_jobs($data['timeline'] ?? array(), (int) gmdate('Y', $ts)), (string) $data['first_date']);
 }
-function alt_company_directory_title($parts) { $data = alt_company_directory_current(); if ($data) $parts['title'] = alt_company_directory_title_text($data); return $parts; }
+function alt_company_directory_title($parts) {
+    $data = alt_company_directory_current();
+    return $data ? array('title' => alt_company_directory_title_text($data)) : $parts;
+}
 add_filter('document_title_parts', 'alt_company_directory_title', 5);
 function alt_company_directory_seo_title($title) { $data = alt_company_directory_current(); return $data ? alt_company_directory_title_text($data) : $title; }
 add_filter('wpseo_title', 'alt_company_directory_seo_title', 5);

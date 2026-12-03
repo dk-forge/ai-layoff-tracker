@@ -117,9 +117,14 @@ class CleanReportUrls(unittest.TestCase):
 
     def test_sitemap_lists_no_query_urls(self):
         body = _fn(REPORT, "alt_report_indexable_urls")
-        out = _php(_report_fns() + body + "echo implode(\"\\n\", alt_report_indexable_urls());")
+        out = _php(_report_fns() + _fn(REPORT, "alt_report_is_noindex") + body +
+                   "$months = []; for ($y=2023; $y <= (int)gmdate('Y'); $y++) {"
+                   "for ($m=1; $m<=12; $m++) $months[sprintf('%04d-%02d',$y,$m)] = '2025-01-01'; }"
+                   "unset($months['2023-02']); echo implode(\"\\n\", alt_report_indexable_urls($months));")
         urls = out.split()
         self.assertGreater(len(urls), 30)
+        self.assertIn("https://example.org/blog/ai-layoff-tracker/report/2023-01/", urls)
+        self.assertNotIn("https://example.org/blog/ai-layoff-tracker/report/2023-02/", urls)
         for u in urls:
             self.assertNotIn("?", u)
             self.assertNotIn("&", u)

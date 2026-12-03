@@ -186,6 +186,17 @@ $alt_verif = array(
           if (function_exists('alt_company_index_url')) : ?>
         <p class="alt-company-index-link"><a href="<?php echo esc_url(alt_company_index_url()); ?>">Browse
         all employers with layoff records</a></p>
+        <?php if (function_exists('alt_company_index_entries')) :
+            $alt_peers = array();
+            foreach (alt_company_index_entries(alt_company_index_bucket($alt_company['slug'])) as $alt_peer) {
+                if ($alt_peer['slug'] === $alt_company['slug']) continue;
+                $alt_peers[] = '<a href="' . esc_url($alt_peer['url']) . '">' . esc_html($alt_peer['name']) . '</a>';
+                if (count($alt_peers) === 3) break;
+            }
+            if ($alt_peers) : ?>
+                <p class="alt-company-index-link">More employer records: <?php echo implode(', ', $alt_peers); ?>.</p>
+            <?php endif;
+        endif; ?>
     <?php endif; ?>
 
     <?php // Two-question FAQ + FAQPage JSON-LD (includes/company-faq.php). function_exists: FTP race guard.

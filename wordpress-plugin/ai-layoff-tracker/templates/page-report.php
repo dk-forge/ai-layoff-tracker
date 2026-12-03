@@ -95,8 +95,9 @@ if (preg_match('/^(\d{4})-W(\d{1,2})$/i', $alt_p, $mm)) {
 } elseif (preg_match('/^(\d{4})$/', $alt_p, $mm)) {
     $alt_is_year = true; $alt_y = (int) $mm[1];
 } else {
-    $alt_last = strtotime(gmdate('Y-m-01') . ' -1 day');
-    $alt_y = (int) gmdate('Y', $alt_last); $alt_mo = (int) gmdate('n', $alt_last);
+    $alt_last = function_exists('alt_report_default_month')
+        ? alt_report_default_month() : gmdate('Y-m', strtotime(gmdate('Y-m-01') . ' -1 day UTC'));
+    list($alt_y, $alt_mo) = array_map('intval', explode('-', $alt_last));
 }
 if ($alt_y < 2015 || $alt_y > (int) gmdate('Y') + 1) { $alt_y = (int) gmdate('Y'); }
 
