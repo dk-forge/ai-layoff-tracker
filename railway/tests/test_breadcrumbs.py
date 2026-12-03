@@ -62,6 +62,10 @@ class Trail(unittest.TestCase):
             for c in json.loads(out)[:-1]:
                 self.assertNotRegex(c["url"], r"/(state|country|industry)-layoffs/")
 
+    def test_company_trail_links_to_tracker_with_search_anchor(self):
+        out = _php("echo alt_breadcrumbs_html(alt_breadcrumbs_company_trail('Acme layoffs', 'u'));")
+        self.assertIn('<a href="https://example.org/blog/ai-layoff-tracker/">AI layoff tracker</a>', out)
+
     def test_escapes(self):
         out = _php("echo alt_breadcrumbs_html(alt_breadcrumbs_company_trail('<b>A&B</b> layoffs', 'u'));")
         self.assertIn("&lt;b&gt;A&amp;B&lt;/b&gt;", out)

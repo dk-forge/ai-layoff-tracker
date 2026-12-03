@@ -214,6 +214,12 @@ function alt_drop_theme_post_title($block_content, $block) {
     if (!is_singular()) return $block_content;
     $post = get_post();
     if (!$post || (int) $post->ID !== (int) get_queried_object_id()) return $block_content;
+    if (function_exists('alt_tracker_title_text')
+        && is_page('ai-layoff-tracker') && has_shortcode($post->post_content, 'alt_tracker')) {
+        return preg_replace_callback('#(<h1\b[^>]*>).*?(</h1>)#is', function ($heading) {
+            return $heading[1] . esc_html(alt_tracker_title_text()) . $heading[2];
+        }, $block_content, 1);
+    }
     if (!alt_page_supplies_its_own_h1($post)) return $block_content;
     return '';
 }

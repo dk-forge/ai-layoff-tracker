@@ -3130,6 +3130,7 @@ figure.alt-soundbite figcaption.alt-sb-actions,
   list-style: none; margin: 0; padding: 0;
   display: flex; flex-wrap: wrap; gap: 6px;
 }
+.alt-browse-list + .alt-browse-list { margin-top: 8px; }
 .alt-browse-list > li { margin: 0; }
 .alt-browse-list a {
   display: inline-flex; align-items: baseline; gap: 6px;

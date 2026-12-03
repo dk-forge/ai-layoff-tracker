@@ -128,10 +128,67 @@ class Titles(unittest.TestCase):
         y = _seo("alt_seo_year_jobs([['year'=>2025,'jobs'=>5],['year'=>2026,'jobs'=>7]], 2026)")
         self.assertEqual(y, 7)
 
-    def test_hub_title(self):
-        t = _php(_fn(MAIN, "alt_tracker_title_text") + "echo json_encode(alt_tracker_title_text(2026));")
-        self.assertEqual(t, "AI Layoffs Tracker 2026: Live Job Cuts Tied to AI")
-        self.assertLessEqual(len(t), 60)
+    def test_hub_title_heading_and_intro_target_both_queries(self):
+        shortcodes = (PLUGIN / "includes" / "shortcodes.php").read_text()
+        intro = re.search(r'<p class="alt-intro">.*?</p>', TRACKER, re.S).group(0)
+        code = """
+            $page = 'ai-layoff-tracker';
+            function is_page($slug) { return $GLOBALS['page'] === $slug; }
+            function is_singular() { return true; }
+            function get_post() { return (object) ['ID' => 1, 'post_content' => '[alt_tracker]']; }
+            function get_queried_object_id() { return 1; }
+            function has_shortcode($content, $shortcode) { return $content === "[$shortcode]"; }
+            function esc_html($text) { return htmlspecialchars($text); }
+        """
+        code += "".join(_fn(MAIN, name) for name in ("alt_tracker_title_text", "alt_tracker_seo_title"))
+        code += "".join(_fn(shortcodes, name) for name in (
+            "alt_drop_theme_post_title", "alt_page_supplies_its_own_h1", "alt_own_h1_shortcodes",
+        ))
+        code += (
+            "$block = ['blockName' => 'core/post-title'];"
+            """$heading = '<h1 class="wp-block-post-title">Old heading</h1>';"""
+            "$title = alt_tracker_seo_title('Original title');"
+            "$rendered = alt_drop_theme_post_title($heading, $block);"
+            "ob_start(); ?>" + intro + "<?php $intro = ob_get_clean();"
+            "$page = 'other-page';"
+            "echo json_encode([$title, $rendered, strip_tags($intro),"
+            " alt_tracker_seo_title('Original title'), alt_drop_theme_post_title($heading, $block)]);"
+        )
+        title, heading, intro, other_title, other_heading = _php(code)
+        self.assertLess(len(title), 60)
+        self.assertEqual(heading, f'<h1 class="wp-block-post-title">{title}</h1>')
+        for text in (title, heading, " ".join(intro.split()[:100])):
+            self.assertIn("ai layoff tracker", text.lower())
+            self.assertIn("layoffs tracker", text.lower())
+            self.assertNotIn("—", text)
+        self.assertIn("employers attribute to AI", intro)
+        self.assertEqual(other_title, "Original title")
+        self.assertEqual(other_heading, '<h1 class="wp-block-post-title">Old heading</h1>')
+
+    def test_hub_description_handles_live_and_missing_figures(self):
+        code = """
+            $page = 'ai-layoff-tracker';
+            function is_page($slug) { return $GLOBALS['page'] === $slug; }
+            function alt_live_numbers() { return $GLOBALS['numbers']; }
+            $numbers = ['jobs' => 62000, 'jobs_filed' => 58000, 'ai_jobs' => 9200,
+                        'ai_jobs_filed' => 7100, 'y' => 2026];
+        """
+        code += _fn(MAIN, "alt_tracker_meta_description")
+        code += """
+            $live = alt_tracker_meta_description('Previous description');
+            $numbers = [];
+            $fallback = alt_tracker_meta_description('Previous description');
+            $page = 'other-page';
+            echo json_encode([$live, $fallback, alt_tracker_meta_description('Previous description')]);
+        """
+        live, fallback, other = _php(code)
+        self.assertIn("50,000+ jobs cut in 2026, including 7,000+", live)
+        for description in (live, fallback):
+            self.assertLess(len(description), 155, description)
+            self.assertIn("employers attribute to AI", description)
+            for source in ("SEC 8-K", "US state WARN", "worldwide news"):
+                self.assertIn(source, description)
+        self.assertEqual(other, "Previous description")
 
     def test_latest_months_are_complete_months_newest_first(self):
         code = ("function alt_report_clean_url($k,$s){return '/report/'.$s.'/';}"

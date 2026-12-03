@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.380
+ * Version:           2.20.381
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.380');
+define('ALT_VERSION', '2.20.381');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2107,30 +2107,13 @@ function alt_seo_head() {
 }
 add_action('wp_head', 'alt_seo_head', 20);
 
-/**
- * SERP meta description for the main tracker page, with LIVE numbers.
- *
- * Evidence (2026-07 SERP research, TECHLOG): every data-page competitor winning
- * our head terms leads with an imperative verb + a live figure + the current
- * year + a freshness cue; Google truncates by pixels (~155 desktop / ~120
- * mobile) and rewrites ~65% of descriptions, but keeps ones that match on-page
- * content, and explicitly ENCOURAGES programmatic page-specific descriptions
- * for data sites. So: numbers first (inside the mobile window), our unique
- * primary-source claim as the payload, figures from the same hour-cached
- * alt_live_numbers() the on-page FAQ quotes (description matches body = fewer
- * rewrites), rounded DOWN so the claim can never overstate or go stale upward.
- *
- * Rank Math owns the description tag site-wide; we feed copy through its
- * filter instead of emitting a second tag (the 2.19.133 duplicate-OG lesson).
- * If Rank Math is inactive these filters simply never fire.
- */
+/** SERP description for the hub. Use live figures when they fit the snippet. */
 function alt_tracker_meta_description($desc) {
     if (!is_page('ai-layoff-tracker')) return $desc;
-    if (!function_exists('alt_live_numbers')) return $desc;
+    $summary = 'AI layoff tracker for verified layoffs from SEC 8-K filings, US state WARN notices and worldwide news. See which cuts employers attribute to AI.';
+    if (!function_exists('alt_live_numbers')) return $summary;
     $n = alt_live_numbers();
-    // Early-year guard: with small totals the injected line reads worse than
-    // the static field, so only take over once the figures carry weight.
-    if (empty($n['jobs']) || (int) $n['jobs'] < 50000 || (int) $n['ai_jobs'] < 5000) return $desc;
+    if (empty($n['jobs']) || (int) $n['jobs'] < 50000 || (int) $n['ai_jobs'] < 5000) return $summary;
     // Round DOWN, and round down from the SMALLER of the two bases. A "N+"
     // claim is only defensible if it sits under every figure on the page it
     // describes, and the page publishes its totals on the filing basis while
@@ -2143,23 +2126,22 @@ function alt_tracker_meta_description($desc) {
         ? min((int) $n['ai_jobs'], (int) $n['ai_jobs_filed']) : (int) $n['ai_jobs'];
     $jobs = (int) (floor($jobs_basis / 10000) * 10000);
     $ai   = (int) (floor($ai_basis / 1000) * 1000);
-    return sprintf(
-        'Layoff tracker, updated daily: %s+ jobs cut in %d, %s+ tied to AI. Every number links to an SEC filing, WARN notice, or news report. Free.',
+    if ($jobs === 0 || $ai === 0) return $summary;
+    $with_figures = sprintf(
+        'AI layoff tracker: %s+ jobs cut in %d, including %s+ jobs employers attribute to AI. SEC 8-K, US state WARN and worldwide news.',
         number_format($jobs), (int) $n['y'], number_format($ai));
+    return strlen($with_figures) < 155 ? $with_figures : $summary;
 }
 add_filter('rank_math/frontend/description', 'alt_tracker_meta_description', 20);
+add_filter('wpseo_metadesc', 'alt_tracker_meta_description', 20);
 
-/**
- * PURE. The hub's SERP title (2.20.267). Search Console, 2026-10-15: the hub
- * does not rank for "ai layoffs" or "ai layoff tracker". The old Rank Math
- * title led with the brand-like name and buried the plural query; this one
- * carries both phrasings once each and the current year, under 60 characters.
- */
-function alt_tracker_title_text($year) {
-    return 'AI Layoffs Tracker ' . (int) $year . ': Live Job Cuts Tied to AI';
+/** Search title and visible heading for the tracker hub. */
+function alt_tracker_title_text() {
+    return 'AI Layoff Tracker: Worldwide Layoffs Tracker';
 }
+
 function alt_tracker_seo_title($title) {
-    return is_page('ai-layoff-tracker') ? alt_tracker_title_text(gmdate('Y')) : $title;
+    return is_page('ai-layoff-tracker') ? alt_tracker_title_text() : $title;
 }
 add_filter('rank_math/frontend/title', 'alt_tracker_seo_title', 5);
 add_filter('wpseo_title', 'alt_tracker_seo_title', 5);
