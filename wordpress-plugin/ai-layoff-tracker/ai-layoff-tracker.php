@@ -2128,7 +2128,7 @@ function alt_tracker_meta_description($desc) {
     $ai   = (int) (floor($ai_basis / 1000) * 1000);
     if ($jobs === 0 || $ai === 0) return $summary;
     $with_figures = sprintf(
-        'AI layoff tracker: %s+ jobs cut in %d, including %s+ employers attribute to AI. Sources: SEC 8-K, US state WARN and worldwide news.',
+        'AI layoff tracker: %s+ jobs cut in %d, including %s+ jobs employers attribute to AI. SEC 8-K, US state WARN and worldwide news.',
         number_format($jobs), (int) $n['y'], number_format($ai));
     return strlen($with_figures) < 155 ? $with_figures : $summary;
 }
