@@ -1,0 +1,42 @@
+name: Listmonk config
+
+# Manual only. Pushes the Listmonk API credentials from repo secrets to the
+# plugin's keyed POST /layoffs/v1/listmonk-config route (stored as a
+# non-autoloaded option; wp-config constants, if set, win). The route and this
+# job NEVER print the values: the answer is a configured flag only.
+# Secrets: LISTMONK_URL, LISTMONK_API_USER, LISTMONK_API_TOKEN, WP_API_KEY.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 5
+    env:
+      WP_API_KEY: ${{ secrets.WP_API_KEY }}
+      LISTMONK_URL: ${{ secrets.LISTMONK_URL }}
+      LISTMONK_API_USER: ${{ secrets.LISTMONK_API_USER }}
+      LISTMONK_API_TOKEN: ${{ secrets.LISTMONK_API_TOKEN }}
+      WP_SITE_URL: https://asktherecruiter.com/blog
+    steps:
+      - name: Store credentials in the plugin
+        run: |
+          set -euo pipefail
+          for v in WP_API_KEY LISTMONK_URL LISTMONK_API_USER LISTMONK_API_TOKEN; do
+            [ -n "${!v}" ] || { echo "::error::secret $v not set."; exit 1; }
+          done
+          echo "::add-mask::$LISTMONK_API_TOKEN"
+          python3 - <<'PY'
+          import json, os, urllib.request
+          body = json.dumps({"url": os.environ["LISTMONK_URL"], "user": os.environ["LISTMONK_API_USER"],
+                             "token": os.environ["LISTMONK_API_TOKEN"]}).encode()
+          req = urllib.request.Request(os.environ["WP_SITE_URL"] + "/wp-json/layoffs/v1/listmonk-config",
+              data=body, method="POST", headers={"X-Layoff-API-Key": os.environ["WP_API_KEY"],
+              "Content-Type": "application/json", "User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"})
+          d = json.load(urllib.request.urlopen(req, timeout=30))
+          print("ok =", d.get("ok"), "configured =", d.get("configured"), "source =", d.get("source"))
+          assert d.get("ok") and d.get("configured"), "not configured"
+          PY

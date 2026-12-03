@@ -23,8 +23,9 @@
  *     an HTTP code only, never an address.
  *   - Not configured (no constants) is a silent no-op with a marker.
  *
- * Credentials are WordPress constants (wp-config.php), never GitHub secrets:
- *   ALT_LISTMONK_URL, ALT_LISTMONK_API_USER, ALT_LISTMONK_API_TOKEN.
+ * Credentials: wp-config constants ALT_LISTMONK_URL, ALT_LISTMONK_API_USER,
+ * ALT_LISTMONK_API_TOKEN win; else the keyed listmonk-config route stores them
+ * in an option (workflow listmonk-config.yml, from repo secrets).
  * The API user holds only subscribers:manage on the three lists below.
  *
  * Lists are addressed by ID: the API user cannot read the lists endpoint.
@@ -55,16 +56,46 @@ function alt_listmonk_list_ids() {
     return $ids;
 }
 
-/** Credentials from wp-config. Returns array(url,user,token) or null. */
+/**
+ * Credentials. wp-config constants WIN; otherwise the `alt_listmonk_credentials`
+ * option (autoload off), written only through the keyed REST route below.
+ * Returns array(url,user,token) or null.
+ */
 function alt_listmonk_config() {
-    if (!defined('ALT_LISTMONK_URL') || !defined('ALT_LISTMONK_API_USER') || !defined('ALT_LISTMONK_API_TOKEN')) {
-        return null;
+    $url = $user = $token = '';
+    if (defined('ALT_LISTMONK_URL') && defined('ALT_LISTMONK_API_USER') && defined('ALT_LISTMONK_API_TOKEN')) {
+        $url = (string) ALT_LISTMONK_URL; $user = (string) ALT_LISTMONK_API_USER; $token = (string) ALT_LISTMONK_API_TOKEN;
+    } else {
+        $o = get_option('alt_listmonk_credentials', array());
+        if (is_array($o)) {
+            $url = (string) ($o['url'] ?? ''); $user = (string) ($o['user'] ?? ''); $token = (string) ($o['token'] ?? '');
+        }
     }
-    $url = rtrim(trim((string) ALT_LISTMONK_URL), '/');
-    $user = trim((string) ALT_LISTMONK_API_USER);
-    $token = trim((string) ALT_LISTMONK_API_TOKEN);
+    $url = rtrim(trim($url), '/'); $user = trim($user); $token = trim($token);
     if ($url === '' || $user === '' || $token === '') return null;
+    if (strpos($url, 'https://') !== 0) return null;   // the token never travels in clear
     return array('url' => $url, 'user' => $user, 'token' => $token);
+}
+
+/**
+ * REST: POST /layoffs/v1/listmonk-config {url,user,token}, API-key gated.
+ * Stores the credentials in the option. NEVER returns them: the answer is a
+ * configured flag only. GET answers the same flag, no values.
+ */
+function alt_api_listmonk_config($request) {
+    if ($request->get_method() === 'POST') {
+        $b = json_decode((string) $request->get_body(), true);
+        $b = is_array($b) ? $b : array();
+        $url = rtrim(trim((string) ($b['url'] ?? '')), '/');
+        $user = trim((string) ($b['user'] ?? ''));
+        $token = trim((string) ($b['token'] ?? ''));
+        if (strpos($url, 'https://') !== 0 || $user === '' || $token === '') {
+            return new WP_REST_Response(array('ok' => false, 'reason' => 'url (https), user and token required'), 400);
+        }
+        update_option('alt_listmonk_credentials', array('url' => $url, 'user' => $user, 'token' => $token), false);
+    }
+    return new WP_REST_Response(array('ok' => true, 'configured' => alt_listmonk_config() !== null,
+        'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option'), 200);
 }
 
 /**
@@ -300,6 +331,11 @@ function alt_api_listmonk_backfill($request) {
 }
 
 function alt_listmonk_register_routes() {
+    register_rest_route('layoffs/v1', '/listmonk-config', array(
+        'methods'             => array('GET', 'POST'),
+        'callback'            => 'alt_api_listmonk_config',
+        'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
+    ));
     register_rest_route('layoffs/v1', '/listmonk-backfill', array(
         'methods'             => 'POST',
         'callback'            => 'alt_api_listmonk_backfill',

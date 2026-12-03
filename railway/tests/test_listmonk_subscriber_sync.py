@@ -107,5 +107,34 @@ class NoConfig(unittest.TestCase):
         self.assertEqual(out.stdout, "unconfiguredunconfigured", out.stderr)
 
 
+@unittest.skipUnless(PHP, "php not installed")
+class ConfigRoute(unittest.TestCase):
+    def _run(self, body):
+        code = ("define('ABSPATH','/x');function add_action(){}"
+                "$GLOBALS['o']=array();"
+                "function get_option($k,$d=false){return $GLOBALS['o'][$k]??$d;}"
+                "function update_option($k,$v,$a=false){$GLOBALS['o'][$k]=$v;}"
+                "class WP_REST_Response{public $data;public $status;function __construct($d,$s){$this->data=$d;$this->status=$s;}}"
+                "class Req{function get_method(){return 'POST';}function get_body(){return %s;}}"
+                "require '%s';$r=alt_api_listmonk_config(new Req());"
+                "echo json_encode(array($r->status,$r->data,alt_listmonk_config()!==null));"
+                % (json.dumps(body), os.path.join(INC, "listmonk-sync.php")))
+        out = subprocess.run([PHP, "-r", code], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out.stdout, json.loads(out.stdout)
+
+    def test_valid_credentials_are_stored_and_never_echoed(self):
+        raw, (status, data, configured) = self._run(
+            json.dumps({"url": "https://email.example.test/", "user": "u", "token": "tok-123"}))
+        self.assertEqual((status, data["ok"], data["configured"], configured), (200, True, True, True))
+        self.assertNotIn("tok-123", raw)
+
+    def test_http_url_or_missing_token_is_refused(self):
+        for body in ({"url": "http://email.example.test", "user": "u", "token": "t"},
+                     {"url": "https://email.example.test", "user": "u", "token": ""}):
+            _, (status, data, configured) = self._run(json.dumps(body))
+            self.assertEqual((status, data["ok"], configured), (400, False, False))
+
+
 if __name__ == "__main__":
     unittest.main()
