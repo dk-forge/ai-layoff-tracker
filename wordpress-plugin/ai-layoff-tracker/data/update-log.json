@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "tracker-hub-seo-3476",
+   "date": "2026-12-03",
+   "version": "2.20.381",
+   "type": "Change",
+   "area": "seo, tracker hub",
+   "text": "- Clarified the AI layoff tracker title, heading, search description and introduction. Company breadcrumbs link to the hub, which now links directly to a sample of company records."
+  },
+  {
    "slug": "wordfence-sync-500",
    "date": "2026-12-02",
    "version": "2.20.380",

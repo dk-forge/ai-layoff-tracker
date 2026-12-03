@@ -432,7 +432,7 @@ $alt_hero_basis  = 'counted by filing date';
                  nothing here can bleed sideways at 375px. Placed AFTER the hero,
                  not under the ribbon: there it pushed the digest route below the
                  first phone screen (test_digest_route_is_findable). */ ?>
-        <p class="alt-intro">This AI layoffs tracker records verified job cuts worldwide, updated daily, and flags the ones employers attribute to AI.<?php
+        <p class="alt-intro">The AI layoff tracker records verified layoffs from SEC 8-K filings, US state WARN notices and worldwide news reports. Use the layoffs tracker to explore job cuts by employer, location or industry and see which ones employers attribute to AI.<?php
             if (function_exists('alt_report_latest_months')) {
                 $alt_latest = alt_report_latest_months(3);
                 if ($alt_latest) {
@@ -1776,10 +1776,8 @@ $alt_hero_basis  = 'counted by filing date';
         // fix: of the 7,500 indexable company pages, 5,961 were linked from no
         // page on this site, and this page linked to none of them at all.
         //
-        // A-Z rather than a list of employers: 7,500 will not render, and any
-        // shortlist would be an editorial pick of whose page gets the link.
-        // The letters are the whole set, evenly, in 27 links. Counts are the
-        // real per-letter counts, from the same transient the index renders.
+        // Keep the full A-Z routes and sample the first populated bucket for
+        // direct links to canonical, indexable company pages.
         $alt_emp_counts = function_exists('alt_company_index_counts') ? alt_company_index_counts() : array();
         if (array_sum($alt_emp_counts) > 0) : ?>
             <div class="alt-browse-group">
@@ -1793,6 +1791,17 @@ $alt_hero_basis  = 'counted by filing date';
                         echo esc_html(number_format($alt_bn)); ?></span></a></li>
                 <?php endforeach; ?>
                 </ul>
+                <?php if (function_exists('alt_company_index_entries')) :
+                    $alt_sample_bucket = array_key_first(array_filter($alt_emp_counts));
+                    $alt_samples = array_slice(alt_company_index_entries($alt_sample_bucket), 0, 3);
+                    if ($alt_samples) : ?>
+                        <ul class="alt-browse-list">
+                        <?php foreach ($alt_samples as $alt_sample) : ?>
+                            <li><a href="<?php echo esc_url($alt_sample['url']); ?>"><?php echo esc_html($alt_sample['name']); ?></a></li>
+                        <?php endforeach; ?>
+                        </ul>
+                    <?php endif;
+                endif; ?>
                 <p class="alt-browse-note"><a href="<?php echo esc_url(alt_company_index_url()); ?>">All
                 <?php echo esc_html(number_format(array_sum($alt_emp_counts))); ?> employers, A to Z</a></p>
             </div>

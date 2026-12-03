@@ -42,9 +42,11 @@ function alt_breadcrumbs_facet_trail($data, $heading) {
     ));
 }
 
-/** Company page trail: Blog > AI Layoff Tracker > Companies > Acme layoffs. */
+/** Company page trail: Blog > AI layoff tracker > Companies > Acme layoffs. */
 function alt_breadcrumbs_company_trail($name, $url) {
-    return array_merge(alt_breadcrumbs_root(), array(
+    $trail = alt_breadcrumbs_root();
+    $trail[1]['name'] = 'AI layoff tracker';
+    return array_merge($trail, array(
         array('name' => 'Companies', 'url' => home_url('/company-layoffs/')),
         array('name' => (string) $name, 'url' => (string) $url),
     ));
