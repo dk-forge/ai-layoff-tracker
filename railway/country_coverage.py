@@ -1049,6 +1049,13 @@ ACKNOWLEDGED_BACKLOG = {
     "Samoa": ("2026-11-19",
               "in the corpus, surfaced 2026-11-19; the Labour and Employment "
               "Relations Act 2013 has not been read, so no class is asserted"),
+    # Arrived in the corpus unnoticed; failed test_every_corpus_country_declared
+    # on main (Tests run 47183172300, 2026-12-03). Acknowledged as dated
+    # outstanding work, NOT classified: no Guatemalan labour statute or aggregate
+    # source has been read, so no regime is asserted.
+    "Guatemala": ("2026-12-03",
+                  "in the corpus, surfaced 2026-12-03; the Codigo de Trabajo "
+                  "dismissal provisions have not been read, so no class is asserted"),
 }
 
 # The date is the FIRST element so `min()` over the backlog gives the oldest
