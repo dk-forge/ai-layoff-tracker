@@ -167,11 +167,6 @@
       "last": 1795245639,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0195; 1 row(s) left held"
     },
-    "self-heal:main:8e413f66cc489e0b": {
-      "first": 1796308920,
-      "last": 1796308920,
-      "subject": "CI RED: Self-heal \u2014 error: IntegrityCheckFailed extracting tarball from @actions/core"
-    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -203,6 +198,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-03T17:20:31+00:00",
+  "updated_at": "2026-12-03T17:23:15+00:00",
   "version": 1
 }
