@@ -98,6 +98,7 @@ function alt_sbk_columns() {
         // Open roles country and topic (2026-11-13): reader choices, exported
         // like every other column. NULL means "All".
         'talent_country', 'talent_family',
+        'brevo_unlink_pending',
     );
 }
 

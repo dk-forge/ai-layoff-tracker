@@ -10,6 +10,7 @@
 define('ALT_HARNESS_STUBS_ONLY', true);
 $GLOBALS['__brevo_calls'] = array();
 $GLOBALS['__brevo_fail'] = false;
+$GLOBALS['__brevo_membership'] = array();
 
 class WP_Error {}
 function is_wp_error($x) { return $x instanceof WP_Error; }
@@ -18,7 +19,21 @@ function wp_remote_request($url, $args) {
         'body' => json_decode($args['body'], true), 'timeout' => $args['timeout']);
     if ($GLOBALS['__brevo_fail'] === 'transport') return new WP_Error();
     if ($GLOBALS['__brevo_fail'] === 'throw') throw new RuntimeException('boom reader@example.com');
-    return array('code' => $GLOBALS['__brevo_fail'] ? 500 : ($args['method'] === 'POST' ? 201 : 204));
+    if ($GLOBALS['__brevo_fail']) {
+        return array('code' => is_int($GLOBALS['__brevo_fail']) ? $GLOBALS['__brevo_fail'] : 500);
+    }
+    $body = json_decode($args['body'], true);
+    $membership = &$GLOBALS['__brevo_membership'];
+    if ($args['method'] === 'POST') {
+        $email = $body['email'];
+        $membership[$email] = array_values(array_unique(array_merge(
+            $membership[$email] ?? array(), $body['listIds'] ?? array())));
+        return array('code' => 201);
+    }
+    $email = rawurldecode(basename($url));
+    if (!isset($membership[$email])) return array('code' => 404);
+    $membership[$email] = array_values(array_diff($membership[$email], $body['unlinkListIds']));
+    return array('code' => 204);
 }
 function wp_remote_retrieve_response_code($r) { return $r['code']; }
 
@@ -50,6 +65,14 @@ function unsub_as($email) {
     $_POST = array('alt_unsub_confirm' => '1');
     $_SERVER['REQUEST_METHOD'] = 'POST';
     return drive('alt_digest_unsubscribe');
+}
+function one_click_as($email, $method = 'POST') {
+    $_REQUEST = array('t' => row($email)['unsub_token']);
+    $_POST = array('List-Unsubscribe' => 'One-Click');
+    $_SERVER['REQUEST_METHOD'] = $method;
+    try { alt_digest_unsubscribe(); }
+    catch (AltDie $e) { return $e->getCode(); }
+    catch (AltRedirect $e) { return 302; }
 }
 
 $out = array();
@@ -113,7 +136,7 @@ $out['nokey_calls'] = calls();
 $out['nokey_status'] = get_option('alt_brevo_sync_status')['last_result'];
 $GLOBALS['__options']['sib_main_option'] = array('access_key' => 'xkeysib-test-0000');
 
-// 8. Backfill: confirmed rows only, in batches, idempotent shape.
+// 8. Backfill: confirmed rows in batches, skipping the settled opt-out.
 calls_reset();
 $b1 = alt_brevo_backfill_batch(0, 2);
 $b2 = alt_brevo_backfill_batch((int) $b1['next_after_id'], 2);
@@ -151,4 +174,66 @@ foreach (array('daily', 'weekly') as $f) {
 }
 
 $out['logs_have_address'] = strpos(json_encode(get_option('alt_brevo_sync_status')), '@') !== false;
+
+// Each recovery path starts with an independent, confirmed contact and a 503.
+foreach (array('repeat', 'backfill', 'scheduled') as $path) {
+    $email = "$path@example.com";
+    signup_as($email, array('layoff'));
+    confirm_as($email);
+    $id = (int) row($email)['id'];
+    calls_reset();
+    $GLOBALS['__brevo_fail'] = 503;
+    $first = one_click_as($email);
+    $first_calls = calls();
+    $local = row($email)['status'];
+    $after_failure = $GLOBALS['__brevo_membership'][$email];
+    if ($path === 'repeat') {
+        calls_reset();
+        $out['during_outage'] = array(one_click_as($email), calls());
+    }
+    $GLOBALS['__brevo_fail'] = false;
+    calls_reset();
+    one_click_as($email, 'GET');
+    $get_calls = calls();
+    $response = null;
+    if ($path === 'repeat') {
+        $response = one_click_as($email);
+    } elseif ($path === 'backfill') {
+        $response = alt_brevo_backfill_batch($id - 1, 1);
+    } elseif (function_exists('alt_brevo_retry_optouts')) {
+        alt_brevo_retry_optouts();
+    }
+    $retry_calls = calls();
+    $after_retry = $GLOBALS['__brevo_membership'][$email];
+    calls_reset();
+    $last = one_click_as($email);
+    $out['retry_' . $path] = compact('first', 'first_calls', 'local', 'after_failure',
+        'get_calls', 'response', 'retry_calls', 'after_retry', 'last');
+    $out['retry_' . $path]['settled_calls'] = calls();
+}
+
+// A retained pre-upgrade unsubscribe can be recovered without a retry marker.
+$email = 'legacy@example.com';
+signup_as($email, array('layoff'));
+confirm_as($email);
+$GLOBALS['wpdb']->update(alt_subscribers_table(), array('status' => 'unsubscribed'), array('email' => $email));
+calls_reset();
+if (function_exists('alt_brevo_retry_optouts')) alt_brevo_retry_optouts();
+$out['legacy_optout'] = array(calls(), $GLOBALS['__brevo_membership'][$email]);
+
+// An unconfirmed re-signup does not cancel a pending unlink. Confirmation
+// after the unlink can add the contact to the newly requested list.
+$email = 'resubscribe@example.com';
+signup_as($email, array('layoff'));
+confirm_as($email);
+$GLOBALS['__brevo_fail'] = 503;
+one_click_as($email);
+signup_as($email, array('talent'));
+$GLOBALS['__brevo_fail'] = false;
+calls_reset();
+if (function_exists('alt_brevo_retry_optouts')) alt_brevo_retry_optouts();
+$out['pending_resubscribe'] = array(row($email)['status'], calls(), $GLOBALS['__brevo_membership'][$email]);
+confirm_as($email);
+$out['confirmed_resubscribe'] = $GLOBALS['__brevo_membership'][$email];
+
 echo json_encode($out), "\n";

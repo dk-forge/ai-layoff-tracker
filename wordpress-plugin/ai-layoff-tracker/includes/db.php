@@ -339,6 +339,7 @@ function alt_db_install_side_tables() {
         created_at DATETIME NOT NULL,
         confirmed_at DATETIME NULL,
         unsubscribed_at DATETIME NULL,
+        brevo_unlink_pending TINYINT(1) NULL DEFAULT NULL,
         last_sent_at DATETIME NULL,
         last_sent_daily DATETIME NULL,
         last_sent_weekly DATETIME NULL,
