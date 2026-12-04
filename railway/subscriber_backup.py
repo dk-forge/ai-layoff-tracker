@@ -99,7 +99,7 @@ COLUMNS = [
     # includes/subscriber-backup.php alt_sbk_columns().
     "consent_partners", "partners_consent_at",
     # Open roles country and topic (2026-11-13), mirrored likewise. NULL = All.
-    "talent_country", "talent_family",
+    "talent_country", "talent_family", "signup_places",
 ]
 
 
@@ -262,7 +262,8 @@ def verify_structure(header: dict, *, expect_fingerprint: str = "") -> list:
             faults.append("the header claims rows but the ciphertext is empty")
     except binascii.Error:
         pass
-    if list(header["columns"]) != COLUMNS:
+    # The only earlier layout lacks signup_places and remains restorable.
+    if list(header["columns"]) not in (COLUMNS, COLUMNS[:-1]):
         faults.append("the container's column list is not the one this build pins")
     if expect_fingerprint and header["key_fingerprint"] != expect_fingerprint:
         # The important one. A host persuaded to seal to a different recipient
@@ -323,7 +324,7 @@ def open_container(header: dict, private_key_path: Path) -> bytes:
     return gzip.decompress(gz)
 
 
-def count_rows(plaintext: bytes) -> int:
+def count_rows(plaintext: bytes, columns=COLUMNS) -> int:
     """Parse every line. A line that will not parse is a fault, not a skip."""
     n = 0
     for i, line in enumerate(plaintext.splitlines(), 1):
@@ -333,7 +334,7 @@ def count_rows(plaintext: bytes) -> int:
             row = json.loads(line)
         except json.JSONDecodeError:
             raise ContainerError(f"line {i} of the restored payload is not JSON")
-        if list(row.keys()) != COLUMNS:
+        if list(row.keys()) != columns:
             raise ContainerError(f"line {i} of the restored payload has an unexpected column set")
         n += 1
     return n
@@ -470,8 +471,11 @@ def cmd_verify(path: Path) -> int:
 
 def cmd_open(path: Path, private_key: Path, out: Path | None) -> int:
     header = json.loads(path.read_text())
+    columns = header["columns"]
+    if columns not in (COLUMNS, COLUMNS[:-1]):
+        raise ContainerError("the container has an unexpected column set")
     plaintext = open_container(header, private_key)
-    rows = count_rows(plaintext)
+    rows = count_rows(plaintext, columns)
     claimed = int(header["rows"])
     facts = _facts_from_container(header)
     facts.update({"mode": "open", "verdict": PASS if rows == claimed else FAIL, "rows": rows})
@@ -519,7 +523,7 @@ def _synthetic_rows(n=SELFTEST_ROWS):
             "last_sent_at": None, "last_sent_daily": None,
             "last_sent_weekly": None, "last_sent_monthly": None,
             "consent_partners": 0, "partners_consent_at": None,
-            "talent_country": None, "talent_family": None,
+            "talent_country": None, "talent_family": None, "signup_places": None,
         })
     return out
 

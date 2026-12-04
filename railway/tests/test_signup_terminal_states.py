@@ -221,7 +221,7 @@ class TheConfirmationSaysWhatTheyActuallyGet(unittest.TestCase):
 
     def test_it_offers_both_ways_to_change_their_mind(self):
         html = body_of(self.r["confirmed"])
-        self.assertIn("Change your choices", html)
+        self.assertIn("Use Manage preferences in your digest", html)
         self.assertIn(">Unsubscribe<", html)
         # Asserted as "a URL that carries a token and names the action",
         # not as one spelling of it. This pinned `alt_digest_unsub`, the
@@ -477,7 +477,7 @@ class EveryPanelControlIsStillAControl(_RenderedStates):
             "they take the height in full:\n  %s"
             % (len(bad), TAP_MIN, TAP_MIN, "\n  ".join(bad)))
 
-    def test_change_and_unsubscribe_are_not_a_mis_tap_apart(self):
+    def test_confirmation_controls_are_not_a_mis_tap_apart(self):
         bad = []
         for width in WIDTHS:
             rows = [r for r in self.rendered(
@@ -491,8 +491,7 @@ class EveryPanelControlIsStillAControl(_RenderedStates):
         self.assertEqual(
             [], bad,
             "two neighbouring controls in the confirmation panel are under "
-            "%.0fpx apart. 'Change your choices' and 'Unsubscribe' are the "
-            "worst pair on this site to take a wrong tap between:\n  %s"
+            "%.0fpx apart:\n  %s"
             % (GAP_MIN, "\n  ".join(bad)))
 
     def test_no_panel_bleeds_sideways(self):

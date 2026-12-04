@@ -119,9 +119,10 @@ class PreferencesPage(unittest.TestCase):
         o = run()
         html = page(o["prefs_get"])
         self.assertTrue(o["prefs_get_row_unchanged"])
-        self.assertIn('<form method="post"', html)
-        self.assertIn("<legend>Lists</legend>", html)
-        self.assertIn("<legend>How often</legend>", html)
+        self.assertRegex(html, r'<form[^>]+method="post"')
+        self.assertIn("<legend>Lists and frequency</legend>", html)
+        for name in ("layoff", "talent", "articles"):
+            self.assertIn(f'name="alt_freq_{name}"', html)
         # Every control sits inside its label.
         self.assertEqual(html.count("<input type=\"checkbox\""), html.count("<label><input type=\"checkbox\""))
         self.assertIn(":focus-visible", html)

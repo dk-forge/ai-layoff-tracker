@@ -3009,7 +3009,12 @@ an empty string and the failure names the wrong cause.
 dashboard. That is unverifiable from inside this repo, permanently, and the
 constants say so in their own comments.
 
-#### The confirmation email cannot be exempted, and that was checked
+#### Why the old Brevo confirmation path could not be exempted
+
+Brief 08 sends signup and preference confirmations through the local host
+mail transport. This section records the earlier Brevo behaviour. See
+[the signup and confirmation runbook](RUNBOOK_GROWTH.md#digest-signup-and-confirmation)
+for the current path.
 
 **Measured 2026-08-17** on a real send from the live form: the received message
 carried Brevo's open pixel twice (an `<!--[if mso]>` variant and a

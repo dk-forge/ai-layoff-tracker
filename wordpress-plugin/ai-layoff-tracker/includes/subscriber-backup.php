@@ -97,7 +97,7 @@ function alt_sbk_columns() {
         'consent_partners', 'partners_consent_at',
         // Open roles country and topic (2026-11-13): reader choices, exported
         // like every other column. NULL means "All".
-        'talent_country', 'talent_family',
+        'talent_country', 'talent_family', 'signup_places',
     );
 }
 
