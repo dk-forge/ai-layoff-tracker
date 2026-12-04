@@ -623,6 +623,15 @@ function alt_digest_state_panel($code, $receipt) {
     return $out . '</div>';
 }
 
+function alt_digest_listmonk_signup_disclosure() {
+    ?>
+    <p class="alt-digest-tracking">
+        Listmonk uses your email address to confirm and deliver the weekly digest.
+        Use the link in a digest to unsubscribe, or <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact us</a> to request deletion.
+    </p>
+    <?php
+}
+
 /**
  * Render the subscription form. The Talent plugin calls this through
  * function_exists(), so the signature must stay stable.
@@ -635,6 +644,7 @@ function alt_digest_state_panel($code, $receipt) {
  */
 function alt_digest_subscribe_form($context = '') {
     $context = sanitize_key((string) $context);
+    $listmonk = $context === 'layoff' && alt_digest_listmonk_signup_enabled();
     $lead = alt_digest_context_lead($context);
     $notice = isset($_GET['alt_dg']) ? sanitize_key($_GET['alt_dg']) : '';
     $receipt = alt_digest_read_receipt(isset($_GET['alt_r']) ? (string) $_GET['alt_r'] : '');
@@ -655,6 +665,10 @@ function alt_digest_subscribe_form($context = '') {
         'spam'         => array('err', 'That looked like an automated submission. Please try again.'),
         'mail'         => array('err', 'The confirmation email could not be sent. Please try again later.'),
     );
+    if ($listmonk) {
+        $messages['listmonk-check'] = array('ok', 'Check your inbox for a confirmation link. Your subscription starts after you confirm.');
+        $messages['mail'] = array('err', 'We could not submit your subscription. Please try again later.');
+    }
     ob_start();
     ?>
     <?php /* Self-carried styles: this form renders on BOTH tracker pages and
@@ -958,7 +972,8 @@ function alt_digest_subscribe_form($context = '') {
                  The panel is built in PHP rather than written inline here so
                  that stripping PHP out of this file leaves exactly ONE branch
                  - the form - which is what the rendered tests measure. */ ?>
-        <?php if ($panel !== '') : echo $panel; else : ?>
+        <?php if ($panel !== '') : echo $panel;
+              elseif (!$listmonk || $notice !== 'listmonk-check') : ?>
         <?php /* WHAT THIS PARAGRAPH IS ALLOWED TO CARRY, AND WHY IT IS SHORT.
                  It is the only prose inside the phone-fold budget. Everything
                  from the heading to the Subscribe button has to fit one 812px
@@ -985,10 +1000,17 @@ function alt_digest_subscribe_form($context = '') {
                  button. Anything added back here is paid for in pixels from
                  the one screen a reader gets, so measure before you write:
                  python3 railway/signup_fold.py */ ?>
+        <?php if (!$listmonk) : ?>
         <p class="alt-digest-intro"><?php if ($lead !== '') echo esc_html($lead) . ' '; ?>A plain email summary of what changed on these trackers:
             headline numbers, the largest new entries, and links to the sources. You confirm your address
             by clicking a link we email you, and one click unsubscribes.
             Already subscribed? Use this form to change what you get. The boxes replace what you had.</p>
+        <?php else :
+            echo '<p class="alt-digest-intro">Sign up for the weekly AI Layoff Tracker digest. '
+               . 'Confirm your address using the link we email you. '
+               . '<a href="' . esc_url(home_url('/ai-layoff-tracker/editions/') . '#alt-digest')
+               . '">Other signup options and preferences for Brevo subscribers</a>.</p>';
+        endif; ?>
         <?php /* The context rides on the FORM, not on the <section>. The
                  section's opening tag is matched by a regex in
                  tests/test_digest_route_is_findable.py that reads the signup's
@@ -998,7 +1020,8 @@ function alt_digest_subscribe_form($context = '') {
         <form class="alt-digest-form" id="<?php echo esc_attr($alt_dg_form_id); ?>" data-alt-context="<?php echo esc_attr($context); ?>"
               method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <input type="hidden" name="action" value="alt_digest_subscribe">
-            <?php wp_nonce_field('alt_digest_subscribe', 'alt_digest_nonce'); ?>
+            <?php if ($listmonk) echo '<input type="hidden" name="alt_digest_listmonk" value="1">'; ?>
+            <?php wp_nonce_field($listmonk ? 'alt_digest_subscribe_listmonk' : 'alt_digest_subscribe', 'alt_digest_nonce'); ?>
             <input type="hidden" name="alt_ts" value="<?php echo esc_attr(time()); ?>">
             <?php /* honeypot: humans never see or fill this */ ?>
             <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden;"><label>Website<input type="text" name="alt_website" tabindex="-1" autocomplete="off"></label></div>
@@ -1008,12 +1031,15 @@ function alt_digest_subscribe_form($context = '') {
                 <?php /* All three start unticked, always. Pre-ticked consent is not consent. */ ?>
                 <label><input type="checkbox" name="alt_list_layoff" value="1">
                     AI Layoff Tracker digest: verified layoffs, headline totals, largest new entries.</label>
+                <?php if (!$listmonk) : ?>
                 <label><input type="checkbox" name="alt_list_talent" value="1">
                     Talent Intelligence Tracker digest: hiring, leadership and compensation signals.</label>
                 <label><input type="checkbox" name="alt_list_articles" value="1">
                     Occasional articles and product news.</label>
+                <?php endif; ?>
             </fieldset>
 
+            <?php if (!$listmonk) : ?>
             <fieldset class="alt-digest-freq">
                 <legend>How often for the digests?</legend>
                 <label><input type="radio" name="alt_freq" value="weekly" checked> Weekly</label>
@@ -1031,6 +1057,7 @@ function alt_digest_subscribe_form($context = '') {
                 <label><input type="radio" name="alt_freq" value="monthly"> Monthly</label>
                 <?php endif; ?>
             </fieldset>
+            <?php endif; ?>
 
             <div class="alt-digest-row">
                 <label for="alt-digest-email">Your email</label>
@@ -1039,6 +1066,7 @@ function alt_digest_subscribe_form($context = '') {
                 <button type="submit" class="alt-digest-submit">Subscribe</button>
             </div>
         </form>
+        <?php if (!$listmonk) : ?>
         <?php /* PARTNER OFFERS: a separate consent, UNTICKED by default,
                  never implied by a digest box. It sits AFTER </form> and joins
                  the form through the HTML form="" attribute, so it is submitted
@@ -1049,6 +1077,9 @@ function alt_digest_subscribe_form($context = '') {
         <label class="alt-digest-partners"><input type="checkbox" name="alt_partners" value="1" form="<?php echo esc_attr($alt_dg_form_id); ?>">
             Also send me occasional offers from Ask The Recruiter and selected partners.</label>
         <?php endif; ?>
+        <?php endif; ?>
+
+        <?php if ($listmonk) : alt_digest_listmonk_signup_disclosure(); else : ?>
 
         <?php /* THE TRACKING DISCLOSURE, IN THE FLOW AND OUT OF THE BUDGET.
                  It carries the two facts a reader has to be told before they
@@ -1151,6 +1182,7 @@ function alt_digest_subscribe_form($context = '') {
                 confirmed, are hard-deleted automatically after <?php echo (int) ALT_DIGEST_RETENTION_DAYS; ?> days.
                 You can also ask via the <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>.</p>
         </details>
+        <?php endif; ?>
     </section>
     <?php
     return ob_get_clean();
@@ -1179,10 +1211,48 @@ function alt_digest_redirect($code, $receipt = '') {
     exit;
 }
 
+function alt_digest_listmonk_signup_enabled() {
+    return defined('ALT_DIGEST_SIGNUP_USE_LISTMONK') && ALT_DIGEST_SIGNUP_USE_LISTMONK === true;
+}
+
+function alt_digest_subscribe_listmonk($email) {
+    $uuid = defined('ALT_DIGEST_LISTMONK_LIST_UUID') ? ALT_DIGEST_LISTMONK_LIST_UUID : '';
+    if (!is_string($uuid) || !preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/i', $uuid)) {
+        return false;
+    }
+
+    $throttle = 'alt_digest_listmonk_confirm_' . md5($email);
+    if (get_transient($throttle)) return true;
+
+    // The public API on the configured double opt-in list owns confirmation.
+    // This signup creates no WordPress subscriber and uses no mirror credentials.
+    $response = wp_safe_remote_post('https://email.dakotta.com/api/public/subscription', array(
+        'timeout'     => 5,
+        'redirection' => 0,
+        'headers'     => array(
+            'Accept'       => 'application/json',
+            'Content-Type' => 'application/json',
+            'User-Agent'   => 'Mozilla/5.0 (compatible; ATR-Digest-Signup/1.0; +https://asktherecruiter.com)',
+        ),
+        'body' => wp_json_encode(array('email' => $email, 'list_uuids' => array(strtolower($uuid)))),
+    ));
+    if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) return false;
+    $result = json_decode(wp_remote_retrieve_body($response), true);
+    $data = $result['data'] ?? null;
+    // Older Listmonk versions return true without reporting the list's opt-in setting.
+    if ($data !== true && ($data['has_optin'] ?? null) !== true) return false;
+
+    set_transient($throttle, 1, 15 * MINUTE_IN_SECONDS);
+    return true;
+}
+
 function alt_digest_subscribe_submit() {
     $fail = function ($code) { alt_digest_redirect($code); };
 
-    if (!isset($_POST['alt_digest_nonce']) || !wp_verify_nonce($_POST['alt_digest_nonce'], 'alt_digest_subscribe')) {
+    $listmonk = ($_POST['alt_digest_listmonk'] ?? '') === '1';
+    if ($listmonk && !alt_digest_listmonk_signup_enabled()) $fail('expired');
+    $action = $listmonk ? 'alt_digest_subscribe_listmonk' : 'alt_digest_subscribe';
+    if (!isset($_POST['alt_digest_nonce']) || !wp_verify_nonce($_POST['alt_digest_nonce'], $action)) {
         $fail('expired');
     }
     // Honeypot filled or submitted inhumanly fast: a bot.
@@ -1202,6 +1272,12 @@ function alt_digest_subscribe_submit() {
 
     $prefs = alt_digest_prefs_from_post($_POST);
     if ($prefs === null) $fail('lists');   // zero boxes ticked: politely refused
+
+    if ($listmonk) {
+        if (!$prefs['consent_layoff'] || $prefs['consent_talent'] || $prefs['consent_articles']
+            || $prefs['freq_layoff'] !== 'weekly' || alt_digest_partner_choice($_POST)) $fail('lists');
+        $fail(alt_digest_subscribe_listmonk(strtolower($email)) ? 'listmonk-check' : 'mail');
+    }
 
     $ok = alt_digest_signup($email, $prefs, alt_digest_partner_choice($_POST));
     $fail($ok ? 'check' : 'mail');
