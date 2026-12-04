@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.384
+ * Version:           2.20.385
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.384');
+define('ALT_VERSION', '2.20.385');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -83,6 +83,10 @@ if (is_readable(ALT_PLUGIN_DIR . 'includes/company-lei.php')) {
 require_once ALT_PLUGIN_DIR . 'includes/facet-pages.php';
 require_once ALT_PLUGIN_DIR . 'includes/page-freshness.php';
 require_once ALT_PLUGIN_DIR . 'includes/report-seo.php';
+// Guard the new feed while FTPS is still uploading its files.
+if (is_readable(ALT_PLUGIN_DIR . 'includes/daily-scorecard.php')) {
+    require_once ALT_PLUGIN_DIR . 'includes/daily-scorecard.php';
+}
 require_once ALT_PLUGIN_DIR . 'includes/report-article.php';
 require_once ALT_PLUGIN_DIR . 'includes/shortcodes.php';
 require_once ALT_PLUGIN_DIR . 'includes/export.php';
