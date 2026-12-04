@@ -277,6 +277,23 @@ additive `applied_filters` key, plus the received-but-unrecognised names), so a 
 filter was dropped instead of trusting a number. That is not built yet; until it is, this table is
 the contract. `tests/test_filter_param_contract.py` pins it to the code.
 
+## Daily scorecard feed
+
+`GET /blog/wp-json/layoffs/v1/daily-scorecard` returns JSON for the morning
+scorecard in `dk-forge/todo`. It accepts no filters and requires no credentials.
+Send the tracker User-Agent `AiLayoffTracker/1.0 (+https://asktherecruiter.com)`.
+
+| Field | Meaning |
+|---|---|
+| `pages_per_type` | Counts of canonical company, country, US state, and industry pages with entries, plus all monthly report slots from January 2023 through the current UTC month. Includes thin pages. The keys are `company`, `country`, `state`, `industry`, and `month`. |
+| `indexable_pages` | Total across those five types that meet the tracker’s sitemap eligibility rules. |
+| `newest_data_date` | UTC date of the last dataset write, in `YYYY-MM-DD` format, or `null` if no write has been recorded. |
+| `top_pages_by_entries` | Up to ten indexable pages as `{type, url, entries}`, sorted by descending entry count and then by URL. Counts use source-linked canonical company events, sourced facet entries, or monthly report entries by effective date. |
+
+The server caches successful snapshots for up to 15 minutes by plugin
+version, data version, and UTC month. The response permits a five-minute
+HTTP cache. Retry a 503 without replacing the previous snapshot with zeros.
+
 ## Caching layers
 Request chain for `/blog/*` (updated after the 2026-09-08 migration):
 **Cloudflare → Railway root app (reverse-proxies `/blog`) → ChemiCloud Apache/PHP**.
