@@ -52,7 +52,7 @@ if (is_readable($alt_sbk_seal_file)) {
  * know about. It is recorded inside the container AND covered by its MAC, so a
  * file opened in three years can say whether it predates a change.
  */
-if (!defined('ALT_SUBSCRIBER_BACKUP_SCHEMA')) define('ALT_SUBSCRIBER_BACKUP_SCHEMA', 1);
+if (!defined('ALT_SUBSCRIBER_BACKUP_SCHEMA')) define('ALT_SUBSCRIBER_BACKUP_SCHEMA', 2);
 
 /**
  * Where the recipient PUBLIC key lives once the owner arms this.
@@ -98,6 +98,7 @@ function alt_sbk_columns() {
         // Open roles country and topic (2026-11-13): reader choices, exported
         // like every other column. NULL means "All".
         'talent_country', 'talent_family',
+        'brevo_unlink_token',
     );
 }
 

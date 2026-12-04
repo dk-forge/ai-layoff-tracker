@@ -10,6 +10,7 @@
 define('ALT_HARNESS_STUBS_ONLY', true);
 $GLOBALS['__brevo_calls'] = array();
 $GLOBALS['__brevo_fail'] = false;
+$GLOBALS['__brevo_membership'] = array();
 
 class WP_Error {}
 function is_wp_error($x) { return $x instanceof WP_Error; }
@@ -18,13 +19,38 @@ function wp_remote_request($url, $args) {
         'body' => json_decode($args['body'], true), 'timeout' => $args['timeout']);
     if ($GLOBALS['__brevo_fail'] === 'transport') return new WP_Error();
     if ($GLOBALS['__brevo_fail'] === 'throw') throw new RuntimeException('boom reader@example.com');
-    return array('code' => $GLOBALS['__brevo_fail'] ? 500 : ($args['method'] === 'POST' ? 201 : 204));
+    if ($GLOBALS['__brevo_fail']) {
+        return array('code' => is_int($GLOBALS['__brevo_fail']) ? $GLOBALS['__brevo_fail'] : 500);
+    }
+    $body = json_decode($args['body'], true);
+    if ($args['method'] === 'POST') {
+        $email = $body['email'];
+        $GLOBALS['__brevo_membership'][$email] = array_unique(array_merge(
+            $GLOBALS['__brevo_membership'][$email] ?? array(), $body['listIds'] ?? array()));
+        return array('code' => 201);
+    }
+    $email = rawurldecode(basename($url));
+    if (!isset($GLOBALS['__brevo_membership'][$email])) return array('code' => 404);
+    $GLOBALS['__brevo_membership'][$email] = array_values(array_diff(
+        $GLOBALS['__brevo_membership'][$email], $body['unlinkListIds']));
+    return array('code' => 204);
 }
 function wp_remote_retrieve_response_code($r) { return $r['code']; }
 
 $brevo = $argv[3];
 require __DIR__ . '/digest_harness.php';
 require $brevo;
+$GLOBALS['wpdb'] = new class extends FakeWpdb {
+    public function get_var($sql) {
+        if ($sql === "SHOW COLUMNS FROM wp_alt_subscribers LIKE 'brevo_unlink_token'") {
+            $columns = $this->pdo->query('PRAGMA table_info(wp_alt_subscribers)')->fetchAll(PDO::FETCH_ASSOC);
+            return in_array('brevo_unlink_token', array_column($columns, 'name'), true)
+                ? 'brevo_unlink_token' : null;
+        }
+        return parent::get_var($sql);
+    }
+};
+alt_brevo_ensure_unlink_column();
 
 function calls_reset() { $GLOBALS['__brevo_calls'] = array(); }
 function calls() { return $GLOBALS['__brevo_calls']; }
@@ -50,6 +76,17 @@ function unsub_as($email) {
     $_POST = array('alt_unsub_confirm' => '1');
     $_SERVER['REQUEST_METHOD'] = 'POST';
     return drive('alt_digest_unsubscribe');
+}
+function one_click_unsub_as($email) {
+    $_REQUEST = array('t' => row($email)['unsub_token']);
+    $_POST = array('List-Unsubscribe' => 'One-Click');
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    try {
+        alt_digest_unsubscribe();
+    } catch (AltDie $e) {
+        return $e->getCode();
+    }
+    return null;
 }
 
 $out = array();
@@ -151,4 +188,63 @@ foreach (array('daily', 'weekly') as $f) {
 }
 
 $out['logs_have_address'] = strpos(json_encode(get_option('alt_brevo_sync_status')), '@') !== false;
+
+// Keep each retry scenario isolated so a confirmed-row backfill cannot hide a missed removal.
+foreach (array('repeat', 'backfill') as $path) {
+    $wpdb->pdo->exec('DELETE FROM wp_alt_subscribers');
+    $email = "$path@example.com";
+    signup_as($email, array('layoff'), 'daily');
+    confirm_as($email);
+    $GLOBALS['__brevo_fail'] = 503;
+    calls_reset();
+    $code = one_click_unsub_as($email);
+    $out[$path . '_failed'] = array($code, row($email)['status'], calls(), $GLOBALS['__brevo_membership'][$email]);
+
+    $GLOBALS['__brevo_fail'] = false;
+    calls_reset();
+    if ($path === 'repeat') {
+        $out['repeat_code'] = one_click_unsub_as($email);
+    } else {
+        $out['backfill_retry'] = alt_brevo_backfill_batch(0, 2);
+    }
+    $out[$path . '_retry_calls'] = calls();
+    $out[$path . '_remaining'] = $GLOBALS['__brevo_membership'][$email];
+
+    calls_reset();
+    one_click_unsub_as($email);
+    alt_brevo_backfill_batch(0, 2);
+    $out[$path . '_after_success_calls'] = calls();
+}
+
+// A returning reader has not opted back in until they confirm. The worker
+// must keep retrying while the provider fails, even after a pending signup.
+$wpdb->pdo->exec('DELETE FROM wp_alt_subscribers');
+$email = 'returning@example.com';
+signup_as($email, array('layoff'), 'daily');
+confirm_as($email);
+$GLOBALS['__brevo_fail'] = 503;
+one_click_unsub_as($email);
+signup_as($email, array('layoff'), 'daily');
+calls_reset();
+alt_brevo_retry_optouts();
+$out['cron_failure_calls'] = calls();
+$out['cron_failed_membership'] = $GLOBALS['__brevo_membership'][$email];
+$GLOBALS['__brevo_fail'] = false;
+calls_reset();
+alt_brevo_retry_optouts();
+$out['cron_retry_calls'] = calls();
+$out['cron_remaining'] = $GLOBALS['__brevo_membership'][$email];
+$out['cron_status'] = row($email)['status'];
+
+// An older unsubscribe is eligible for reconciliation. A 404 means the
+// contact is already absent, so a later run must leave it alone.
+$wpdb->pdo->exec("UPDATE wp_alt_subscribers SET status = 'unsubscribed', brevo_unlink_token = NULL");
+unset($GLOBALS['__brevo_membership'][$email]);
+calls_reset();
+$out['legacy_backfill'] = alt_brevo_backfill_batch();
+$out['legacy_calls'] = calls();
+calls_reset();
+alt_brevo_retry_optouts();
+$out['legacy_after_404_calls'] = calls();
+
 echo json_encode($out), "\n";

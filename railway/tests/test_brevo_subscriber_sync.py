@@ -83,6 +83,40 @@ class BrevoMirror(unittest.TestCase):
         self.assertFalse([c for c in calls if c["method"] == "POST"])
         self.assertEqual(_unlinked(calls), ALL)
 
+    def assert_optout_retried(self, path):
+        code, status, calls, membership = self.o[path + "_failed"]
+        self.assertEqual((code, status, membership), (200, "unsubscribed", [LAYOFF_DAILY]))
+        self.assertEqual([call["method"] for call in calls], ["PUT"])
+        self.assertEqual(_unlinked(calls), ALL)
+        retry = self.o[path + "_retry_calls"]
+        self.assertEqual([call["method"] for call in retry], ["PUT"])
+        self.assertEqual(_unlinked(retry), ALL)
+        self.assertEqual(self.o[path + "_remaining"], [])
+        self.assertEqual(self.o[path + "_after_success_calls"], [])
+
+    def test_one_click_retries_a_failed_unlink(self):
+        self.assertEqual(self.o["repeat_code"], 200)
+        self.assert_optout_retried("repeat")
+
+    def test_backfill_retries_a_failed_unlink_without_another_click(self):
+        self.assert_optout_retried("backfill")
+        self.assertEqual(self.o["backfill_retry"]["processed"], 1)
+        self.assertEqual(self.o["backfill_retry"]["unlinked"], 1)
+
+    def test_scheduled_retry_survives_another_503_and_unconfirmed_signup(self):
+        for key in ("cron_failure_calls", "cron_retry_calls"):
+            calls = self.o[key]
+            self.assertEqual([call["method"] for call in calls], ["PUT"])
+            self.assertEqual(_unlinked(calls), ALL)
+        self.assertEqual(self.o["cron_failed_membership"], [LAYOFF_DAILY])
+        self.assertEqual(self.o["cron_remaining"], [])
+        self.assertEqual(self.o["cron_status"], "pending")
+
+    def test_backfill_treats_an_absent_legacy_contact_as_complete(self):
+        self.assertEqual([call["method"] for call in self.o["legacy_calls"]], ["PUT"])
+        self.assertEqual(self.o["legacy_backfill"]["unlinked"], 1)
+        self.assertEqual(self.o["legacy_after_404_calls"], [])
+
     def test_api_failure_never_breaks_the_flow(self):
         for name in ("http", "transport", "throw"):
             self.assertEqual(self.o["fail_" + name], ["confirmed", "confirmed"], name)
