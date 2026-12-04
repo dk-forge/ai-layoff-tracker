@@ -6523,7 +6523,7 @@
     function embedSnippet(id) {
         var f = qs(currentParams());
         var src = shareBase() + '?alt_chart_embed=1&chart=' + encodeURIComponent(id) + (f ? '&' + f : '');
-        var h = id === 'alt-chart-aimap' ? 470 : 360;
+        var h = id === 'alt-chart-aimap' ? 500 : 400;
         // THE ATTRIBUTION TRAVELS OUTSIDE THE FRAME. A link inside the iframe
         // sits on our page, not the host's, so the credit CC BY 4.0 asks for is
         // a plain, followed link under it (tests/test_embed_attribution.py).

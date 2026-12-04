@@ -60,7 +60,9 @@ alt_render_page_header();
 .alt-ed-section td[data-alt="pair-left"],.alt-ed-section td[data-alt="pair-right"]{display:block;width:100%!important;padding-right:0}
 .alt-ed-wrap{padding:0 14px}}
 </style>
+<?php $alt_edition_campaign = $alt_ed ? 'edition' : 'editions'; ?>
 <main class="alt-wrap alt-ed-wrap">
+<?php if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html($alt_edition_campaign); ?>
 <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_breadcrumbs_edition_trail($alt_ed, $alt_ed ? alt_edition_label($alt_ed) : '')); ?>
 <?php if ($alt_ed) :
     $alt_all = alt_edition_all();
@@ -177,7 +179,7 @@ alt_render_page_header();
     <p><a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">Back to the live tracker</a>
        &middot; <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">Methodology</a></p>
 
-    <?php if (function_exists('alt_digest_placement')) echo alt_digest_placement('editions'); ?>
 <?php endif; ?>
+    <?php if (function_exists('alt_digest_placement')) echo alt_digest_placement($alt_edition_campaign); ?>
 </main>
 <?php alt_render_page_footer(); ?>

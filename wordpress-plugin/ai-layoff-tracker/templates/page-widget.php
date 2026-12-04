@@ -44,6 +44,9 @@ $alt_widget_config = array(
     <?php if (function_exists('alt_atr_cta_url')) : ?>
     <a class="alt-widget-cta" href="<?php echo esc_url(alt_atr_cta_url('widget')); ?>" target="_blank" rel="noopener noreferrer nofollow">Check my match, free</a>
     <?php endif; ?>
+    <?php if (function_exists('alt_digest_signup_url')) : ?>
+    <a class="alt-widget-link" href="<?php echo esc_url(alt_digest_signup_url('widget')); ?>" target="_blank" rel="noopener">Sign up for the newsletter</a>
+    <?php endif; ?>
 </main>
 <?php // Hex flags, for the same reason page-chart-embed.php now has them: this is
       // the other bootstrap that ships to a third-party page. ?>

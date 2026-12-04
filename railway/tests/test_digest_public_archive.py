@@ -200,8 +200,8 @@ class ArchiveMatchCheck(unittest.TestCase):
         self.assertLess(page.index("This is the public copy of the email.</p>"), page.index(page_call))
         self.assertLess(page.index(page_call), page.index("alt_digest_pub_edition_ref("))
         self.assertLess(page.index(page_call), page.index("alt_digest_pub_body("))
-        self.assertIn("alt_digest_pub_signup_line()", hub)
-        self.assertIn("alt_digest_pub_signup_line()", page)
+        self.assertEqual(hub.count("alt_digest_pub_signup_line('digest_hub')"), 1)
+        self.assertEqual(page.count("alt_digest_pub_signup_line('digest_edition')"), 1)
 
     def test_standalone_styles_keep_the_line_visible_and_link_sized(self):
         css = php("alt_digest_pub_css()")

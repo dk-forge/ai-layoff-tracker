@@ -23,6 +23,7 @@ function alt_quarterly_report_table($rows, $label) {
 }
 ?>
 <main class="alt-wrap alt-quarterly-report" id="alt-quarterly-report">
+  <?php if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html('report_snapshot'); ?>
 <?php if (!$report): ?>
   <header class="alt-report-hero"><p class="alt-eyebrow">AskTheRecruiter · original research</p><h1>State of Layoffs</h1><p>The first quarterly, query-backed report has not been published yet.</p></header>
   <p class="alt-report-note">When published, each report will preserve its own source-scoped data snapshot, coverage status and dataset revision. The live tracker remains available for current records.</p>
@@ -67,4 +68,5 @@ function alt_quarterly_report_table($rows, $label) {
   </section>
   <section><h2>Methods and limits</h2><p><?php echo esc_html($report['revision_notice']); ?></p><p>Country is affected-job location; it is not employer headquarters. Fields without source support remain blank. A listed source can be a government notice list rather than an individual notice URL, and the live tracker labels that distinction.</p></section>
 <?php endif; ?>
+  <?php if (function_exists('alt_digest_placement')) echo alt_digest_placement('report_snapshot'); ?>
 </main>

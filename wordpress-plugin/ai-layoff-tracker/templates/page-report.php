@@ -44,6 +44,7 @@ if (isset($_GET['view']) && $_GET['view'] === 'archive') :
     $alt_wk_slug = $alt_wk->format('o-\WW');
     ?>
     <main class="alt-wrap alt-report-page">
+      <?php if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html('report_archive'); ?>
   <?php /* Dataset JSON-LD handled by alt_seo_head(); duplicate removed (audit 2026-07-28). */ ?>
       <nav class="alt-report-tabs" aria-label="Report views">
         <div class="alt-report-tabrow">
@@ -76,6 +77,7 @@ if (isset($_GET['view']) && $_GET['view'] === 'archive') :
           <p><b>Cite as:</b> "AskTheRecruiter.com Job Cuts Report, [period]." · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">Live tracker</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data sources</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/press/')); ?>">Press kit and soundbites</a></p>
         </footer>
       </article>
+      <?php if (function_exists('alt_digest_placement')) echo alt_digest_placement('report_archive'); ?>
     </main>
     <?php
     return; // archive mode is self-contained
@@ -245,7 +247,9 @@ $alt_thisweek = (new DateTime('now', new DateTimeZone('UTC')))->format('o-\WW');
 $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_updated_label() : '')
     ?: (new DateTime('now', new DateTimeZone('America/New_York')))->format('M j, Y · g:i A T');
 ?>
+<?php $alt_report_campaign = $alt_is_week ? 'report_week' : ($alt_is_quarter ? 'report_quarter' : ($alt_is_year ? 'report_year' : 'report_month')); ?>
 <main class="alt-wrap alt-report-page">
+  <?php if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html($alt_report_campaign); ?>
   <?php /* Dataset JSON-LD handled by alt_seo_head(); duplicate removed (audit 2026-07-28). */ ?>
   <nav class="alt-report-tabs" aria-label="Report period">
     <div class="alt-report-tabrow">
@@ -299,8 +303,6 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
       <span class="alt-op-asof">Data as of <?php echo esc_html($alt_stamp); ?> · AskTheRecruiter.com</span>
     </header>
 
-    <?php // Sign-up path in the report hero (owner 2026-11-17), one campaign per report type.
-    if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html($alt_is_week ? 'report_week' : ($alt_is_quarter ? 'report_quarter' : ($alt_is_year ? 'report_year' : 'report_month'))); ?>
     <div class="alt-op-headline">
       <div class="alt-op-twobox">
         <div class="alt-op-box alt-op-box-overall">
@@ -485,4 +487,5 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
   <?php if (function_exists('alt_resume_cta_html')) echo alt_resume_cta_html('report', $alt_slug); ?>
   <?php // Author box (includes/author-box.php): renders nothing until the owner fills ALT_AUTHOR_PROFILE.
       if (function_exists('alt_author_box')) echo alt_author_box(); ?>
+  <?php if (function_exists('alt_digest_placement')) echo alt_digest_placement($alt_report_campaign); ?>
 </main>
