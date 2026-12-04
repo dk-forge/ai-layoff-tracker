@@ -77,6 +77,21 @@ class Container(unittest.TestCase):
     def test_a_missing_field_is_a_fault(self):
         self.assertTrue(sb.verify_structure({"format": sb.FORMAT}))
 
+    def test_pre_retry_backup_remains_readable_with_its_original_columns(self):
+        columns = [name for name in sb.COLUMNS if name != "brevo_unlink_pending"]
+        row = dict.fromkeys(columns)
+        payload = json.dumps(row).encode()
+        header = {
+            "format": sb.FORMAT, "created_at": "2026-09-06T00:00:00Z",
+            "schema_version": 1, "rows": 1, "columns": columns,
+            "key_fingerprint": "aa" * 32, "wrapped_key": "AAAA", "iv": "AAAA",
+            "ciphertext": "A" * 22 + "==", "mac": "AAAA",
+        }
+        self.assertEqual(sb.verify_structure(header), [])
+        self.assertEqual(sb.count_rows(payload, header["columns"]), 1)
+        with self.assertRaises(sb.ContainerError):
+            sb.count_rows(payload, sb.COLUMNS)
+
     def test_a_foreign_recipient_is_a_fault(self):
         header = {
             "format": sb.FORMAT, "created_at": "2026-09-06T00:00:00Z",

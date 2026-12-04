@@ -83,6 +83,42 @@ class BrevoMirror(unittest.TestCase):
         self.assertFalse([c for c in calls if c["method"] == "POST"])
         self.assertEqual(_unlinked(calls), ALL)
 
+    def test_failed_one_click_unlink_is_retried_until_it_succeeds(self):
+        outage_status, outage_calls = self.o["during_outage"]
+        self.assertEqual(outage_status, 200)
+        self.assertEqual(_unlinked(outage_calls), ALL)
+        for path in ("repeat", "backfill", "scheduled"):
+            with self.subTest(path=path):
+                result = self.o["retry_" + path]
+                self.assertEqual(result["first"], 200)
+                self.assertEqual(result["local"], "unsubscribed")
+                self.assertEqual(_unlinked(result["first_calls"]), ALL)
+                self.assertEqual(result["after_failure"], [LAYOFF_WEEKLY])
+                self.assertEqual(result["get_calls"], [])
+                if path == "repeat":
+                    self.assertEqual(result["response"], 200)
+                if path == "backfill":
+                    self.assertEqual(result["response"]["processed"], 1)
+                self.assertEqual([call["method"] for call in result["retry_calls"]], ["PUT"])
+                self.assertEqual(_unlinked(result["retry_calls"]), ALL)
+                self.assertEqual(result["after_retry"], [])
+                self.assertEqual(result["last"], 200)
+                self.assertEqual(result["settled_calls"], [])
+
+    def test_scheduled_retry_recovers_a_retained_legacy_optout(self):
+        calls, membership = self.o["legacy_optout"]
+        self.assertEqual([call["method"] for call in calls], ["PUT"])
+        self.assertEqual(_unlinked(calls), ALL)
+        self.assertEqual(membership, [])
+
+    def test_pending_resubscribe_keeps_retry_until_consent_is_confirmed(self):
+        status, calls, membership = self.o["pending_resubscribe"]
+        self.assertEqual(status, "pending")
+        self.assertEqual([call["method"] for call in calls], ["PUT"])
+        self.assertEqual(_unlinked(calls), ALL)
+        self.assertEqual(membership, [])
+        self.assertEqual(self.o["confirmed_resubscribe"], [TALENT_WEEKLY])
+
     def test_api_failure_never_breaks_the_flow(self):
         for name in ("http", "transport", "throw"):
             self.assertEqual(self.o["fail_" + name], ["confirmed", "confirmed"], name)
@@ -95,9 +131,10 @@ class BrevoMirror(unittest.TestCase):
         self.assertEqual(self.o["nokey_calls"], [])
         self.assertEqual(self.o["nokey_status"], "unconfigured")
 
-    def test_backfill_is_confirmed_only_and_batched(self):
+    def test_backfill_batches_confirmed_rows_and_skips_settled_optouts(self):
         b1, b2 = self.o["backfill"]
         self.assertEqual(b1["processed"], 2)
+        self.assertEqual(b1["synced"], b1["processed"])
         self.assertIsNotNone(b1["next_after_id"])
         self.assertGreater(b2["next_after_id"] or 10**9, b1["next_after_id"])
         self.assertEqual(self.o["backfill_posts"], b1["synced"] + b2["synced"])

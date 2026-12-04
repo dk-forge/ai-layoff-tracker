@@ -235,6 +235,7 @@ class FakeWpdb {
             created_at TEXT NOT NULL,
             confirmed_at TEXT NULL,
             unsubscribed_at TEXT NULL,
+            brevo_unlink_pending INTEGER NULL,
             last_sent_at TEXT NULL,
             last_sent_daily TEXT NULL,
             last_sent_weekly TEXT NULL)');
@@ -266,6 +267,10 @@ class FakeWpdb {
         }, $sql);
     }
     public function get_var($sql) {
+        if (preg_match("/SHOW COLUMNS FROM (\w+) LIKE '([\w]+)'/", $sql, $m)) {
+            $columns = $this->pdo->query("PRAGMA table_info($m[1])")->fetchAll(PDO::FETCH_ASSOC);
+            return in_array($m[2], array_column($columns, 'name'), true) ? $m[2] : null;
+        }
         if (preg_match("/SHOW TABLES LIKE '(.+)'/", $sql, $m)) {
             $st = $this->pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name=" . $this->pdo->quote($m[1]));
             $r = $st->fetchColumn();
@@ -299,7 +304,7 @@ class FakeWpdb {
     public function update($table, $data, $where) {
         $set = array(); $cond = array();
         foreach ($data as $k => $v) $set[] = "$k = " . ($v === null ? 'NULL' : $this->pdo->quote((string) $v));
-        foreach ($where as $k => $v) $cond[] = "$k = " . $this->pdo->quote((string) $v);
+        foreach ($where as $k => $v) $cond[] = $v === null ? "$k IS NULL" : "$k = " . $this->pdo->quote((string) $v);
         return $this->pdo->exec("UPDATE $table SET " . implode(',', $set) . ' WHERE ' . implode(' AND ', $cond));
     }
 }
