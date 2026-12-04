@@ -98,6 +98,8 @@ function alt_public_log_shell($title, $desc, $canonical, $body_html) {
         // header, so they carry the sign-up line themselves (finish line 2026-11-18).
         . (function_exists('alt_atr_cta_line_html') ? alt_atr_cta_line_html('public_log') : '')
         . '<div class="card">' . $body_html . '</div>'
+        . (function_exists('alt_digest_signup_url') ? '<p><a href="'
+            . esc_url(alt_digest_signup_url('public_log')) . '">Sign up for the AI Layoff Tracker newsletter</a></p>' : '')
         . '<p class="muted">Spotted something off? Send it through the <a href="'
         . esc_url(home_url('/contact/')) . '">contact page</a> and corrections get priority.</p>'
         . '</div>'

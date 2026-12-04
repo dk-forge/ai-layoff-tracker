@@ -75,7 +75,8 @@ var AltReach = (function () {
     d.addEventListener('submit', function (e) {
         var f = e.target;
         if (closest(f, 'form.alt-digest-form')) {
-            AltReach.send('digest_signup', { surface: f.getAttribute('data-alt-context') || '', page_type: pageType });
+            AltReach.send('digest_signup', { surface: f.getAttribute('data-alt-context') || '',
+                page_type: pageType, campaign: AltReach.resumeCampaign(f.action) });
         } else if (closest(f, '.alt-follow form')) {
             var k = f.querySelector('input[name="alt_follow_kind"]');
             AltReach.send('follow', { kind: k ? k.value : '', page_type: pageType });

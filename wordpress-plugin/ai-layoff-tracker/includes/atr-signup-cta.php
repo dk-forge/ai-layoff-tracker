@@ -5,8 +5,8 @@
  * Owner request 2026-11-17: the employer index (/company-layoffs/) and the
  * company pages are read by people who have often just lost a job, and the
  * only route to the product was the header button, which blog-legacy-css.php
- * hides under 600px. So one plain line near the top of each, and on phones a
- * small closable bar. tests/test_atr_signup_cta.py pins the copy and the tags.
+ * hides under 600px. The inline CTA works at every width, with a closable
+ * phone bar as a fallback on pages without an inline CTA.
  *
  * Destination: the free match check (/resume-score). It costs nothing at
  * every free-tier dial setting, because the score is computed with no model
@@ -31,6 +31,7 @@ function alt_atr_cta_url($campaign, $content = '') {
 }
 
 function alt_atr_cta_line_html($campaign, $company = '') {
+    $GLOBALS['alt_atr_inline_cta_rendered'] = true;
     $company = trim((string) $company);
     $lead = $company !== ''
         ? 'Affected by a layoff at ' . esc_html($company) . '?'
@@ -79,6 +80,7 @@ function alt_layoff_resume_copy($company) {
 
 /** On a company page: the same box as the other sign-up lines. */
 function alt_layoff_resume_line_html($company, $slug = '') {
+    $GLOBALS['alt_atr_inline_cta_rendered'] = true;
     list($lead, $link) = alt_layoff_resume_copy($company);
     return '<p class="alt-atr-cta alt-layoff-resume" data-alt="layoff-resume">'
         . '<b>' . esc_html($lead) . '</b> '
@@ -103,6 +105,7 @@ function alt_layoff_resume_email_parts($company) {
  * the promise stay the same, and the facet rides in utm_content.
  */
 function alt_atr_cta_facet_html($dim, $display) {
+    $GLOBALS['alt_atr_inline_cta_rendered'] = true;
     $dim = in_array($dim, array('country', 'state', 'industry'), true) ? $dim : 'country';
     $where = 'in ' . esc_html($display);
     $url = add_query_arg('utm_content', sanitize_title((string) $display), alt_atr_cta_url('facet_' . $dim));
@@ -156,13 +159,13 @@ function alt_atr_cta_blog_url() {
 }
 
 /**
- * Phones only (the header button is visible above 600px). The bar sits in the
- * page's own flow space: body gets padding-bottom equal to the bar, so the last
- * line of content is never covered. Closing it is remembered per browser; the
- * storage call is wrapped because private windows throw.
+ * Phone fallback for pages without an in-flow CTA. Closing it is remembered
+ * per browser; the storage call is wrapped because private windows throw.
  */
 function alt_atr_cta_sticky_bar() {
-    if (alt_atr_cta_is_tracker_page()) {
+    if (!empty($GLOBALS['alt_atr_inline_cta_rendered'])) {
+        $url = '';
+    } elseif (alt_atr_cta_is_tracker_page()) {
         $url = alt_atr_cta_url('sticky_bar', 'sticky_bar');
     } elseif (alt_atr_cta_is_blog_page()) {
         $url = alt_atr_cta_blog_url();
@@ -172,7 +175,7 @@ function alt_atr_cta_sticky_bar() {
     ?>
 <style id="alt-atr-bar-css">
 .alt-atr-cta{margin:1rem 0;padding:.7rem .9rem;border:1px solid currentColor;border-color:rgba(127,127,127,.4);border-radius:8px;line-height:1.5}
-.alt-atr-cta a{font-weight:600;text-decoration:underline}
+.alt-atr-cta a{display:inline-block;font-weight:600;text-decoration:underline}
 .alt-atr-bar{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;align-items:center;gap:.5rem;padding:.5rem 16px calc(.5rem + env(safe-area-inset-bottom));background:#0f2b46;color:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.2);transition:transform .2s ease}
 .alt-atr-bar a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;background:#fff;color:#0f2b46;font-weight:700;text-decoration:none}
 .alt-atr-bar a:focus-visible,.alt-atr-bar button:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
@@ -185,10 +188,12 @@ body.alt-atr-bar-on .alt-roo-dialog{bottom:calc(132px + env(safe-area-inset-bott
 @media (prefers-reduced-motion:reduce){.alt-atr-bar{transition:none}}
 @media print{.alt-atr-bar{display:none}}
 </style>
+<?php if ($url !== '') : ?>
 <div class="alt-atr-bar" id="alt-atr-bar" role="region" aria-label="Resume help" hidden>
     <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener nofollow">Adapt my resume, free</a>
     <button type="button" aria-label="Close" id="alt-atr-bar-close">&times;</button>
 </div>
+<?php endif; ?>
     <?php
 }
 // Priority 5: before WordPress prints footer scripts at 20, so the bar exists when atr-bar.js runs.

@@ -39,6 +39,7 @@ function alt_company_index_strip($current, array $counts) {
 }
 }
 ?>
+<?php $alt_index_campaign = $alt_cur === 'hub' ? 'directory' : 'directory_letter'; ?>
 <main class="alt-wrap alt-company-index">
 <?php if ($alt_cur === 'hub') : ?>
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(array_merge(alt_breadcrumbs_root(), array(array('name' => 'Companies', 'url' => alt_company_index_url())))); ?>
@@ -93,6 +94,7 @@ function alt_company_index_strip($current, array $counts) {
         each with source-linked layoff records.
     </p>
 
+    <?php if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html('directory_letter'); ?>
     <?php alt_company_index_strip($alt_cur, $alt_counts); ?>
 
     <ul class="alt-company-index-list">
@@ -107,5 +109,6 @@ function alt_company_index_strip($current, array $counts) {
 
     <p>See the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">tracker methodology</a>
     and <a href="<?php echo esc_url(home_url('/contact/')); ?>">submit a correction</a>.</p>
+    <?php if (function_exists('alt_digest_placement')) echo alt_digest_placement($alt_index_campaign); ?>
 </main>
 <?php alt_render_page_footer(); ?>

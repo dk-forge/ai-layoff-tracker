@@ -65,11 +65,11 @@ $alt_need_geo = ($alt_chart === 'alt-chart-aimap');
 <link rel="stylesheet" href="<?php echo esc_url(ALT_PLUGIN_URL . 'assets/layoffs.css?ver=' . ALT_VERSION); ?>">
 <style>
   html,body{margin:0;background:var(--alt-page)}
-  .alt-embed-shell{padding:10px 12px 30px;box-sizing:border-box}
+  .alt-embed-shell{padding:10px 12px 0;box-sizing:border-box}
   .alt-embed-shell .alt-chart-card{border:1px solid var(--alt-border);border-radius:12px;padding:12px 14px;box-shadow:none}
   .alt-embed-shell .alt-chart-box{height:300px}
-  .alt-embed-foot{position:fixed;bottom:0;left:0;right:0;font:600 11px system-ui,-apple-system,sans-serif;
-    text-align:center;padding:5px;background:var(--alt-surface);border-top:1px solid var(--alt-border)}
+  .alt-embed-foot{font:600 11px system-ui,-apple-system,sans-serif;
+    text-align:center;margin:0;padding:5px;background:var(--alt-surface);border-top:1px solid var(--alt-border)}
   .alt-embed-foot a{color:var(--alt-accent);text-decoration:none}
   .alt-chart-head .alt-chart-h{min-width:0}
   @media (max-width:560px){
@@ -148,6 +148,7 @@ $alt_need_geo = ($alt_chart === 'alt-chart-aimap');
 </div>
 <p class="alt-embed-foot">Source: <a href="<?php echo esc_url($alt_tracker_url); ?>" target="_top">AI Layoff Tracker · AskTheRecruiter.com &#8599;</a>
   · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener">CC BY 4.0</a>
+  <?php if (function_exists('alt_digest_signup_url')) : ?>· <a href="<?php echo esc_url(alt_digest_signup_url('embed')); ?>" target="_top">Sign up for the newsletter</a><?php endif; ?>
   <?php if (function_exists('alt_resume_cta_url')) : ?>· <a href="<?php echo esc_url(alt_resume_cta_url('embed')); ?>" target="_blank" rel="noopener nofollow">Tailor your resume to the role</a><?php endif; ?></p>
 <?php // Same hex flags page-tracker.php uses on its own bootstrap. Without them a
       // value containing "</script>" ends the block early and the rest of the

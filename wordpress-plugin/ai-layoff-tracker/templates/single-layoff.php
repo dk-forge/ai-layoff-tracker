@@ -34,6 +34,7 @@ $cite = sprintf(
     </h1>
     <div class="alt-single-stat"><?php echo esc_html(number_format_i18n((int) ($e['job_count'] ?? 0))); ?> jobs cut &middot; <?php echo esc_html($e['layoff_date'] ?: 'date unknown'); ?></div>
 
+    <?php if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html('entry'); ?>
     <div class="alt-single-meta">
         <?php if (!empty($e['industry'])) : ?><span><b>Industry:</b> <?php echo esc_html($e['industry']); ?></span><?php endif; ?>
         <?php if (!empty($e['country'])) : ?><span><b>Country:</b> <?php echo esc_html($e['country']); ?></span><?php endif; ?>

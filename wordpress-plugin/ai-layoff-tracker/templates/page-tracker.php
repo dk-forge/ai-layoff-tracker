@@ -248,7 +248,7 @@ $alt_hero_basis  = 'counted by filing date';
                   // headline figure; above it, because the figure block alone is ~250px
                   // tall there. CSS hides it above 600px, where the full line is in view.
             if (function_exists('alt_atr_cta_url')) : ?>
-            <p class="alt-hero-cta-m"><a href="<?php echo esc_url(alt_atr_cta_url('tracker_home_fold')); ?>" target="_blank" rel="noopener nofollow">Check my resume, free</a></p>
+            <p class="alt-hero-cta-m"><a href="<?php echo esc_url(alt_atr_cta_url('tracker_home', 'hero_mobile')); ?>" target="_blank" rel="noopener nofollow">Check my resume, free</a></p>
             <?php endif; ?>
             <?php if ($alt_sv !== null) : ?>
             <p class="alt-hero-figure">

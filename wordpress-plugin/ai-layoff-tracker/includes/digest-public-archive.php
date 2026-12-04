@@ -380,9 +380,10 @@ function alt_digest_pub_cta_html($campaign) {
     return function_exists('alt_atr_cta_line_html') ? alt_atr_cta_line_html($campaign) : '';
 }
 
-function alt_digest_pub_signup_line() {
-    return '<p class="muted">Get the digest by email, free: <a href="'
-        . esc_url(home_url('/ai-layoff-tracker/#alt-digest')) . '">sign up on the tracker</a>.</p>';
+function alt_digest_pub_signup_line($campaign) {
+    $url = function_exists('alt_digest_signup_url')
+        ? alt_digest_signup_url($campaign) : home_url('/ai-layoff-tracker/#alt-digest');
+    return '<p class="muted"><a href="' . esc_url($url) . '">Sign up for the AI Layoff Tracker newsletter</a></p>';
 }
 
 function alt_digest_pub_render_page($row) {
@@ -420,7 +421,7 @@ function alt_digest_pub_render_page($row) {
     if ($older) echo '<a href="' . esc_url(alt_digest_pub_url($older['edition_date'])) . '">Older: ' . esc_html($older['edition_date']) . '</a>';
     echo '</span><span>';
     if ($newer) echo '<a href="' . esc_url(alt_digest_pub_url($newer['edition_date'])) . '">Newer: ' . esc_html($newer['edition_date']) . '</a>';
-    echo '</span></p>' . alt_digest_pub_signup_line() . '</div></body></html>';
+    echo '</span></p>' . alt_digest_pub_signup_line('digest_edition') . '</div></body></html>';
 }
 
 function alt_digest_pub_render_hub() {
@@ -456,7 +457,7 @@ function alt_digest_pub_render_hub() {
         }
         echo '</ul>';
     }
-    echo '</div>' . alt_digest_pub_signup_line() . '</div></body></html>';
+    echo '</div>' . alt_digest_pub_signup_line('digest_hub') . '</div></body></html>';
 }
 
 add_action('template_redirect', function () {

@@ -415,11 +415,70 @@ function alt_digest_context_lead($context) {
         // pays for on the OTHER surfaces too (railway/signup_fold.py
         // hashes the longest one). So this list's entry is silence.
         'editions' => '',
+        'edition'  => '',
+        'directory' => '',
         // The quote wall's own footer says what the tracker is, in the
         // paragraph directly above this form. Silence, for the same reason.
         'quotes'   => '',
     );
     return isset($leads[$context]) ? $leads[$context] : '';
+}
+
+function alt_digest_signup_utm($campaign) {
+    return array(
+        'utm_source' => 'ai-layoff-tracker',
+        'utm_medium' => 'referral',
+        'utm_campaign' => $campaign,
+        'utm_content' => 'newsletter',
+    );
+}
+
+/** Standalone publications send readers to the hub form. */
+function alt_digest_signup_url($campaign) {
+    return add_query_arg(alt_digest_signup_utm($campaign), home_url('/ai-layoff-tracker/')) . '#alt-digest';
+}
+
+function alt_digest_signup_campaign($context) {
+    switch ($context) {
+        case 'layoff':
+            // Only our standalone signup links can override the hub campaign.
+            if (($_GET['utm_source'] ?? '') === 'ai-layoff-tracker'
+                && ($_GET['utm_medium'] ?? '') === 'referral'
+                && ($_GET['utm_content'] ?? '') === 'newsletter'
+                && in_array($_GET['utm_campaign'] ?? '', array(
+                    'digest_hub', 'digest_edition', 'public_log', 'widget', 'embed',
+                ), true)) {
+                return $_GET['utm_campaign'];
+            }
+            return 'tracker_home';
+        case 'facet':
+            $dim = get_query_var('alt_facet_dim');
+            return in_array($dim, array('country', 'state', 'industry'), true) ? 'facet_' . $dim : 'facet';
+        case 'quotes':
+            return 'ai_quotes';
+        case 'company':
+            return 'company-page';
+        case 'entry':
+        case 'directory':
+        case 'directory_letter':
+        case 'report_week':
+        case 'report_month':
+        case 'report_quarter':
+        case 'report_year':
+        case 'report_snapshot':
+        case 'report_archive':
+        case 'editions':
+        case 'edition':
+            return $context;
+        default:
+            return '';
+    }
+}
+
+function alt_digest_form_action($context) {
+    $action = admin_url('admin-post.php');
+    $campaign = alt_digest_signup_campaign($context);
+    return $campaign === '' ? $action : add_query_arg(alt_digest_signup_utm($campaign), $action);
 }
 
 /* ------------------------------------------------------------------ */
@@ -996,7 +1055,7 @@ function alt_digest_subscribe_form($context = '') {
                  cannot survive a PHP echo, whose `?>` is a literal `>`. */ ?>
         <?php static $alt_dg_form_n = 0; $alt_dg_form_id = 'alt-digest-form-' . (++$alt_dg_form_n); ?>
         <form class="alt-digest-form" id="<?php echo esc_attr($alt_dg_form_id); ?>" data-alt-context="<?php echo esc_attr($context); ?>"
-              method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+              method="post" action="<?php echo esc_url(alt_digest_form_action($context)); ?>">
             <input type="hidden" name="action" value="alt_digest_subscribe">
             <?php wp_nonce_field('alt_digest_subscribe', 'alt_digest_nonce'); ?>
             <input type="hidden" name="alt_ts" value="<?php echo esc_attr(time()); ?>">

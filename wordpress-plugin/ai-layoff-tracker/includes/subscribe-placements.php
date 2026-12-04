@@ -14,7 +14,7 @@
  * search actually lands people, and the site publishes articles that the
  * plugin styles (includes/blog-typography.php) and never offered anything on.
  *
- * THE FOUR SURFACES, and why each one and not another:
+ * Common surfaces:
  *
  *   post     single blog posts, appended to the article by the_content. Gated
  *            exactly as includes/blog-typography.php gates its stylesheet, on
@@ -30,11 +30,8 @@
  *            carried no signup at all, which is the first reason the digest
  *            lists stood at three subscribers.
  *
- * DELIBERATELY NOT ADDED: the methodology, sources, health, press, report,
- * dashboard and quarterly pages. Those are tracker sub-pages reached from the
- * tracker, which already carries the signup and a hero button pointing at it,
- * and a signup on every page of one site section is the pattern this project
- * would call spam if a competitor shipped it.
+ * The employer index, generated reports and digest editions also offer the
+ * shared form. Methodology, sources, health and press are reference pages.
  *
  * ONE PLACEMENT PER PAGE. A request renders one of these surfaces, never two,
  * so the counter below is a backstop rather than the mechanism: the real
@@ -62,7 +59,11 @@ if (!defined('ABSPATH')) exit;
  * them. Read by the tests, so the list cannot drift from what ships.
  */
 function alt_digest_placement_contexts() {
-    return array('post', 'company', 'facet', 'entry', 'editions', 'quotes');
+    return array(
+        'post', 'company', 'facet', 'entry', 'editions', 'edition', 'quotes',
+        'directory', 'directory_letter', 'report_week', 'report_month',
+        'report_quarter', 'report_year', 'report_snapshot', 'report_archive',
+    );
 }
 
 /**
