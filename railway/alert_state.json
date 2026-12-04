@@ -127,11 +127,6 @@
       "last": 1795418632,
       "subject": "CI RED: Review held rows (two referees) \u2014 urllib.error.HTTPError: HTTP Error 500: Internal Server Error"
     },
-    "review-held-rows-two-referees:main:3b0a4a7721dfc40b": {
-      "first": 1795245639,
-      "last": 1795245639,
-      "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0195; 1 row(s) left held"
-    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -163,6 +158,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-04T08:53:00+00:00",
+  "updated_at": "2026-12-04T09:22:29+00:00",
   "version": 1
 }
