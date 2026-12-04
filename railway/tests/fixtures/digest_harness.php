@@ -25,7 +25,9 @@ class AltDie extends Exception {
     public function __construct($body, $code) { parent::__construct($body, $code); $this->body = $body; }
 }
 
-function add_action(...$a) {}
+function add_action($hook, $callback, ...$args) {
+    if (isset($GLOBALS['__signup_hooks'])) $GLOBALS['__signup_hooks'][$hook] = $callback;
+}
 function add_shortcode(...$a) {}
 function wp_schedule_event(...$a) {}
 function wp_next_scheduled(...$a) { return time(); }
@@ -53,8 +55,14 @@ function wp_get_referer() {
     $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
     return $ref !== '' ? $ref : 'https://example.test/blog/ai-layoff-tracker/';
 }
-function wp_nonce_field(...$a) { echo ''; }
-function wp_verify_nonce($n, $a) { return $n === 'good-nonce'; }
+function wp_nonce_field($action, $name) {
+    if (isset($GLOBALS['__signup_hooks'])) {
+        echo '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr('nonce-' . $action) . '">';
+    }
+}
+function wp_verify_nonce($n, $a) {
+    return $n === (isset($GLOBALS['__signup_hooks']) ? 'nonce-' . $a : 'good-nonce');
+}
     /*
       DROPS THE `=` ON AN EMPTY VALUE, because the real one does. Observed in
       a live preview on 2026-08-17: a caller passing '' got `&years&quarters`
