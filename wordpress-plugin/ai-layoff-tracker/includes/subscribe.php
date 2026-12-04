@@ -1713,13 +1713,21 @@ function alt_digest_unsubscribe() {
     }
 
     if ($row && $row['status'] !== 'unsubscribed') {
-        $wpdb->update(alt_subscribers_table(), array(
+        $changes = array(
             'status'          => 'unsubscribed',
             'unsubscribed_at' => gmdate('Y-m-d H:i:s'),
             'pending_prefs'   => null,
             'confirm_token'   => null,
-        ), array('id' => $row['id']));
+        );
+        if (array_key_exists('brevo_unlink_token', $row)) {
+            // Persist the unlink in the same write as the opt-out. A fresh
+            // token prevents an older provider response clearing a newer opt-out.
+            $changes['brevo_unlink_token'] = alt_digest_new_token();
+        }
+        $wpdb->update(alt_subscribers_table(), $changes, array('id' => $row['id']));
         alt_digest_mirror($row['email']);
+    } elseif ($row && function_exists('alt_brevo_sync_email')) {
+        alt_brevo_sync_email($row['email'], true);
     }
 
     // THE MACHINE CASE IS ANSWERED FIRST, AND THAT ORDER IS THE POINT.

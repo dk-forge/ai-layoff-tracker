@@ -83,6 +83,7 @@ def _poisoned_rows():
             "last_sent_daily": None, "last_sent_weekly": None, "last_sent_monthly": None,
             "consent_partners": 0, "partners_consent_at": None,
             "talent_country": None, "talent_family": None,
+            "brevo_unlink_token": POISON[3],
         })
     return rows
 

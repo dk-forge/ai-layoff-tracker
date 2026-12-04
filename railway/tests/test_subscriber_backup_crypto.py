@@ -80,12 +80,24 @@ class Container(unittest.TestCase):
     def test_a_foreign_recipient_is_a_fault(self):
         header = {
             "format": sb.FORMAT, "created_at": "2026-09-06T00:00:00Z",
-            "schema_version": 1, "rows": 1, "columns": list(sb.COLUMNS),
+            "schema_version": 2, "rows": 1, "columns": list(sb.COLUMNS),
             "key_fingerprint": "aa" * 32, "wrapped_key": "AAAA", "iv": "AAAA",
-            "ciphertext": "A" * 24, "mac": "AAAA",
+            "ciphertext": "A" * 22 + "==", "mac": "AAAA",
         }
         faults = sb.verify_structure(header, expect_fingerprint="bb" * 32)
-        self.assertTrue(any("does not vouch" in f for f in faults), faults)
+        self.assertEqual(faults, ["sealed to a key this repository does not vouch for"])
+
+    def test_legacy_columns_are_accepted_only_with_the_legacy_schema(self):
+        header = {
+            "format": sb.FORMAT, "created_at": "2026-09-06T00:00:00Z",
+            "schema_version": 1, "rows": 1, "columns": list(sb.COLUMNS_V1),
+            "key_fingerprint": "aa" * 32, "wrapped_key": "AAAA", "iv": "AAAA",
+            "ciphertext": "A" * 22 + "==", "mac": "AAAA",
+        }
+        self.assertEqual(sb.verify_structure(header), [])
+        row = json.dumps(dict.fromkeys(sb.COLUMNS_V1)).encode()
+        self.assertEqual(sb.count_rows(row, header["columns"]), 1)
+        self.assertTrue(sb.verify_structure(dict(header, schema_version=2)))
 
     def test_the_mac_covers_every_field_a_restore_depends_on(self):
         """A field outside the MAC is a field an attacker may rewrite. The

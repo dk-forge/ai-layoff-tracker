@@ -182,6 +182,39 @@ function alt_brevo_is_marketing_optout($email) {
 }
 
 /**
+ * NULL means an older row whose unlink outcome was never stored. An empty
+ * string records completion. A token survives a signup awaiting confirmation.
+ */
+function alt_brevo_needs_unlink($row) {
+    if (!array_key_exists('brevo_unlink_token', $row)) return false;
+    $token = $row['brevo_unlink_token'];
+    return ($row['status'] === 'unsubscribed' && $token === null)
+        || ($row['status'] !== 'confirmed' && $token !== null && $token !== '');
+}
+
+function alt_brevo_unlink_condition() {
+    return "((status = 'unsubscribed' AND brevo_unlink_token IS NULL)
+          OR (status <> 'confirmed' AND brevo_unlink_token <> ''))";
+}
+
+function alt_brevo_unlink_column_ready() {
+    global $wpdb;
+    $table = alt_subscribers_table();
+    return (bool) $wpdb->get_var("SHOW COLUMNS FROM $table LIKE 'brevo_unlink_token'");
+}
+
+function alt_brevo_ensure_unlink_column() {
+    global $wpdb;
+    if (get_option('alt_brevo_unlink_schema') === '1' || !alt_subscribers_table_ready()) return;
+    if (!alt_brevo_unlink_column_ready()) {
+        $table = alt_subscribers_table();
+        $wpdb->query("ALTER TABLE $table ADD COLUMN brevo_unlink_token CHAR(64) NULL");
+    }
+    if (alt_brevo_unlink_column_ready()) update_option('alt_brevo_unlink_schema', '1', false);
+}
+add_action('init', 'alt_brevo_ensure_unlink_column', 20);
+
+/**
  * Mirror one subscriber row. Returns 'synced', 'unlinked', 'skipped',
  * 'unconfigured' or 'failed'. Never throws.
  */
@@ -221,7 +254,7 @@ function alt_brevo_sync_row($row) {
             alt_brevo_record('synced', $code);
             return 'synced';
         }
-        if (($row['status'] ?? '') === 'pending') return 'skipped';   // consented to nothing yet
+        if (($row['status'] ?? '') === 'pending' && !alt_brevo_needs_unlink($row)) return 'skipped';
         // Left: unlink everything, and never create a contact to do it. A 404
         // means Brevo never had them, which is the outcome asked for.
         $code = $plan['unlink'] ? alt_brevo_call('PUT', $enc, array('unlinkListIds' => $plan['unlink']), $key) : 204;
@@ -238,15 +271,34 @@ function alt_brevo_sync_row($row) {
     }
 }
 
-/** Mirror whatever the table now says about this address. Never throws. */
-function alt_brevo_sync_email($email) {
+/** Re-read consent under the per-contact lock before issuing provider calls. */
+function alt_brevo_sync_email($email, $unlink_only = false) {
+    global $wpdb;
+    $lock = null;
     try {
         if (!function_exists('alt_digest_get_by_email')) return 'skipped';
+        if (function_exists('alt_named_lock')) {
+            $lock = alt_named_lock(alt_subscribers_table() . '|brevo|' . alt_brevo_optout_hash($email),
+                $unlink_only ? 1 : 10);
+            if ($lock === false) return 'failed';
+        }
         $row = alt_digest_get_by_email($email);
-        if (!$row) return 'skipped';
-        return alt_brevo_sync_row($row);
+        if (!$row || ($unlink_only && !alt_brevo_needs_unlink($row))) return 'skipped';
+        $result = alt_brevo_sync_row($row);
+        if ($result === 'unlinked' && alt_brevo_needs_unlink($row)) {
+            $token = $row['brevo_unlink_token'];
+            $match = $token === null ? 'brevo_unlink_token IS NULL'
+                : $wpdb->prepare('brevo_unlink_token = %s', $token);
+            $cleared = $wpdb->query($wpdb->prepare(
+                'UPDATE ' . alt_subscribers_table()
+                . " SET brevo_unlink_token = '' WHERE id = %d AND " . $match, (int) $row['id']));
+            if ($cleared === false) return 'failed';
+        }
+        return $result;
     } catch (Throwable $e) {
         return 'failed';
+    } finally {
+        if (is_string($lock)) alt_named_unlock($lock);
     }
 }
 
@@ -266,31 +318,33 @@ function alt_brevo_campaign_unsubscribed($email) {
         $set[alt_brevo_optout_hash($email)] = gmdate('Y-m-d');
         update_option('alt_brevo_marketing_optout', $set, false);
         $row = function_exists('alt_digest_get_by_email') ? alt_digest_get_by_email($email) : null;
-        if (!$row) $row = array('email' => $email, 'status' => 'unsubscribed');
-        return alt_brevo_sync_row($row);
+        if ($row) return alt_brevo_sync_email($email);
+        return alt_brevo_sync_row(array('email' => $email, 'status' => 'unsubscribed'));
     } catch (Throwable $e) {
         return 'failed';
     }
 }
 
 /**
- * One batch of the backfill: confirmed rows by id, idempotent (POST with
- * updateEnabled plus unlink is a set operation, so a rerun changes nothing).
+ * One batch of the backfill: confirmed rows and outstanding opt-outs by id.
  * Returns counts and the next cursor; next_after_id null means done.
  */
 function alt_brevo_backfill_batch($after_id = 0, $limit = 100) {
     global $wpdb;
     $limit = max(1, min(200, (int) $limit));
-    $out = array('processed' => 0, 'synced' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
+    $out = array('processed' => 0, 'synced' => 0, 'unlinked' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
     if (!function_exists('alt_subscribers_table')) return $out;
+    $eligible = "status = 'confirmed'";
+    if (alt_brevo_unlink_column_ready()) $eligible .= ' OR ' . alt_brevo_unlink_condition();
     $rows = $wpdb->get_results($wpdb->prepare(
         'SELECT * FROM ' . alt_subscribers_table()
-        . " WHERE status = 'confirmed' AND id > %d ORDER BY id ASC LIMIT %d",
+        . " WHERE ($eligible) AND id > %d ORDER BY id ASC LIMIT %d",
         (int) $after_id, $limit), ARRAY_A);
     foreach ((array) $rows as $row) {
-        $r = alt_brevo_sync_row($row);
+        $r = alt_brevo_sync_email($row['email'], $row['status'] !== 'confirmed');
         $out['processed']++;
         if ($r === 'synced') $out['synced']++;
+        elseif ($r === 'unlinked') $out['unlinked']++;
         elseif ($r === 'failed') $out['failed']++;
         else $out['other']++;
         $out['next_after_id'] = (int) $row['id'];
@@ -298,6 +352,31 @@ function alt_brevo_backfill_batch($after_id = 0, $limit = 100) {
     if (count((array) $rows) < $limit) $out['next_after_id'] = null;
     return $out;
 }
+
+/** Retry a bounded batch independently of digest delivery. */
+function alt_brevo_retry_optouts() {
+    global $wpdb;
+    if (alt_brevo_api_key() === '' || !alt_brevo_unlink_column_ready()) return;
+    $after = (int) get_option('alt_brevo_unlink_cursor', 0);
+    $limit = 5;
+    $rows = $wpdb->get_results($wpdb->prepare(
+        'SELECT id, email FROM ' . alt_subscribers_table() . ' WHERE ' . alt_brevo_unlink_condition()
+        . ' AND id > %d ORDER BY id ASC LIMIT %d', $after, $limit), ARRAY_A);
+    foreach ((array) $rows as $row) {
+        alt_brevo_sync_email($row['email'], true);
+        $after = (int) $row['id'];
+    }
+    // Walk past failures so one bad contact cannot starve the rest.
+    update_option('alt_brevo_unlink_cursor', count((array) $rows) === $limit ? $after : 0, false);
+}
+add_action('alt_brevo_retry_optouts', 'alt_brevo_retry_optouts');
+
+function alt_brevo_schedule_optout_retry() {
+    if (!wp_next_scheduled('alt_brevo_retry_optouts')) {
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'hourly', 'alt_brevo_retry_optouts');
+    }
+}
+add_action('init', 'alt_brevo_schedule_optout_retry');
 
 /** REST: POST /layoffs/v1/brevo-backfill?after_id=0&limit=100, API-key gated. */
 function alt_api_brevo_backfill($request) {
@@ -319,15 +398,17 @@ function alt_brevo_register_routes() {
 add_action('rest_api_init', 'alt_brevo_register_routes');
 
 if (defined('WP_CLI') && WP_CLI) {
-    /** wp alt-brevo-backfill [--batch=100] : mirror every confirmed subscriber. */
+    /** wp alt-brevo-backfill [--batch=100] : mirror confirmed rows and retry opt-outs. */
     WP_CLI::add_command('alt-brevo-backfill', function ($args, $assoc) {
-        $after = 0; $tot = array('processed' => 0, 'synced' => 0, 'failed' => 0);
+        $after = 0; $tot = array('processed' => 0, 'synced' => 0, 'unlinked' => 0, 'failed' => 0);
         do {
             $b = alt_brevo_backfill_batch($after, (int) ($assoc['batch'] ?? 100));
             foreach ($tot as $k => $v) $tot[$k] += $b[$k];
             $after = $b['next_after_id'];
         } while ($after !== null);
-        WP_CLI::success(sprintf('processed %d, synced %d, failed %d',
-            $tot['processed'], $tot['synced'], $tot['failed']));
+        $summary = sprintf('processed %d, synced %d, unlinked %d, failed %d',
+            $tot['processed'], $tot['synced'], $tot['unlinked'], $tot['failed']);
+        if ($tot['failed'] > 0) WP_CLI::error($summary);
+        WP_CLI::success($summary);
     });
 }

@@ -1,0 +1,60 @@
+diff --git a/.github/workflows/brevo-backfill.yml b/.github/workflows/brevo-backfill.yml
+index 9cb2743..859b019 100644
+--- a/.github/workflows/brevo-backfill.yml
++++ b/.github/workflows/brevo-backfill.yml
+@@ -2,12 +2,11 @@ name: Brevo backfill
+ 
+ # Manual only. Pages the keyed POST /layoffs/v1/brevo-backfill route
+ # (includes/brevo-sync.php) from after_id=0 until next_after_id is null, which
+-# mirrors every confirmed digest subscriber into the Brevo lists. Idempotent:
+-# a re-run re-upserts the same contacts.
++# mirrors confirmed digest subscribers and retries pending campaign-list unlinks.
+ #
+-# Prints COUNTS ONLY (processed/synced/failed/other per page, then totals and
++# Prints COUNTS ONLY (processed/synced/unlinked/failed/other per page, then totals and
+ # the brevo_mirror.configured flag from /subscriber-stats). Never an address.
+-# Any non-2xx fails the run (curl --fail-with-body); the route answers 503
++# A failed row or a non-2xx response fails the run; the route answers 503
+ # "brevo api key not configured" when the plugin has no Brevo key.
+ on:
+   workflow_dispatch:
+@@ -29,7 +28,7 @@ jobs:
+         run: |
+           set -euo pipefail
+           [ -n "$WP_API_KEY" ] || { echo "::error::WP_API_KEY not set."; exit 1; }
+-          after=0; page=0; tp=0; ts=0; tf=0; to=0
++          after=0; page=0; tp=0; ts=0; tu=0; tf=0; to=0
+           while :; do
+             page=$((page+1))
+             [ "$page" -le 500 ] || { echo "::error::more than 500 pages, stopping."; exit 1; }
+@@ -37,20 +36,24 @@ jobs:
+               "$WP_SITE_URL/wp-json/layoffs/v1/brevo-backfill?after_id=${after}&limit=100" \
+               -H "X-Layoff-API-Key: $WP_API_KEY" -H "User-Agent: $UA" \
+               -o /tmp/bb.json || { echo "error body (no addresses, the route returns ok/reason/counts only):"; head -c 300 /tmp/bb.json; echo; exit 1; }
+-            read -r p s f o nxt < <(python3 -c '
++            read -r p s u f o nxt < <(python3 -c '
+           import json; d = json.load(open("/tmp/bb.json"))
+           n = d.get("next_after_id")
+-          print(int(d.get("processed", 0)), int(d.get("synced", 0)), int(d.get("failed", 0)),
+-                int(d.get("other", 0)), "done" if n is None else int(n))')
+-            echo "page $page: processed=$p synced=$s failed=$f other=$o"
+-            tp=$((tp+p)); ts=$((ts+s)); tf=$((tf+f)); to=$((to+o))
++          print(int(d.get("processed", 0)), int(d.get("synced", 0)), int(d.get("unlinked", 0)),
++                int(d.get("failed", 0)), int(d.get("other", 0)), "done" if n is None else int(n))')
++            echo "page $page: processed=$p synced=$s unlinked=$u failed=$f other=$o"
++            tp=$((tp+p)); ts=$((ts+s)); tu=$((tu+u)); tf=$((tf+f)); to=$((to+o))
+             [ "$nxt" = "done" ] && break
+             [ "$nxt" -gt "$after" ] || { echo "::error::cursor did not advance."; exit 1; }
+             after=$nxt
+             sleep 2
+           done
+-          echo "TOTAL: pages=$page processed=$tp synced=$ts failed=$tf other=$to"
++          echo "TOTAL: pages=$page processed=$tp synced=$ts unlinked=$tu failed=$tf other=$to"
+           rm -f /tmp/bb.json
++          if [ "$tf" -ne 0 ]; then
++            echo "::error::Brevo backfill reported failed rows."
++            exit 1
++          fi
+ 
+       - name: Brevo mirror status (counts only)
+         run: |
