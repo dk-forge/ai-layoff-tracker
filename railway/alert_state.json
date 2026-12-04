@@ -122,11 +122,6 @@
       "last": 1796318430,
       "subject": "CI RED: Per-country coverage register \u2014 the per-country register is UNVERIFIED (exit 3). UNKNOWN is not a pass - read the verdict above; it names the country."
     },
-    "review-held-rows-two-referees:main:0502244882b4ec52": {
-      "first": 1795418632,
-      "last": 1795418632,
-      "subject": "CI RED: Review held rows (two referees) \u2014 urllib.error.HTTPError: HTTP Error 500: Internal Server Error"
-    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -158,6 +153,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-04T09:22:29+00:00",
+  "updated_at": "2026-12-04T09:22:31+00:00",
   "version": 1
 }
