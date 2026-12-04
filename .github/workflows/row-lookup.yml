@@ -1,0 +1,34 @@
+name: Look up rows by company (read-only)
+
+# Read-only: prints the stored rows for one company from the public /query
+# endpoint, as a reader sees them. For a cloud session that cannot reach the
+# site. Writes nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      company:
+        description: "Company name text (letters, digits, spaces, . & - only)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  lookup:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 5
+    steps:
+      - name: Query
+        env:
+          COMPANY: ${{ inputs.company }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$COMPANY" in *[!A-Za-z0-9\ .\&-]*|'') echo "bad company text"; exit 1;; esac
+          curl --fail-with-body -sS -G \
+            -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" \
+            --data-urlencode "company=$COMPANY" --data-urlencode "per_page=50" \
+            "https://asktherecruiter.com/blog/wp-json/layoffs/v1/query" \
+          | python3 -c 'import json,sys; d=json.load(sys.stdin); rows=d.get("rows") or d.get("data") or d.get("items") or d; print(json.dumps(rows, indent=1)[:12000])'
