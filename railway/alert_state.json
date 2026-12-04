@@ -127,11 +127,6 @@
       "last": 1795530661,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: could not reach the live site (blog read already attempted in this hour;"
     },
-    "live-surface-check:live.data:c013f474c38560e8": {
-      "first": 1795357663,
-      "last": 1795357663,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: could not reach the live site (The read operation timed out) \u2014 this head"
-    },
     "live-surface-check:live.data:ed2b7d92e283d6b7": {
       "first": 1795401078,
       "last": 1795401078,
@@ -193,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-04T02:33:01+00:00",
+  "updated_at": "2026-12-04T02:33:03+00:00",
   "version": 1
 }
