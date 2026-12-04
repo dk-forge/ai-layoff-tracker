@@ -568,7 +568,7 @@ class TheManageLinkPromisesWhatTheReaderWillActuallyGet(unittest.TestCase):
         """Since 2026-09-27 (owner decision) the link IS a preferences page,
         the reader's own, so the footer may and must say so, and link it."""
         for part in self._parts():
-            self.assertIn("your preferences page", " ".join(part.split()))
+            self.assertIn("Manage preferences", " ".join(part.split()))
             self.assertIn(MANAGE, part)
 
     def test_it_warns_that_nothing_changes_until_they_confirm(self):
@@ -577,33 +577,26 @@ class TheManageLinkPromisesWhatTheReaderWillActuallyGet(unittest.TestCase):
         submits and is not told that believes the change already landed."""
         for part in self._parts():
             # Shortened 2026-11-03, same promise.
-            self.assertIn("adding mail needs an email confirmation",
+            self.assertIn("Adding mail needs an email confirmation",
                           " ".join(part.split()))
 
     def test_the_landing_page_acknowledges_the_reader_who_followed_it(self):
-        """THE OTHER HALF, AND THE REASON THIS TEST REACHES INTO THE PLUGIN.
-
-        Honest footer copy pointing at a page that still reads as a pure
-        signup form is half a fix. The form's own intro has to say that this
-        is where a subscription is CHANGED, or the reader arrives and concludes
-        they are in the wrong place, which is exactly what happened.
-        """
+        """Existing readers arriving at a signup surface are directed to their signed link."""
         src = open(os.path.normpath(self.PLUGIN), encoding="utf-8").read()
         start = src.find('<p class="alt-digest-intro"')
         intro = " ".join(src[start:src.find("</p>", start)].split())
         self.assertGreater(start, 0, "the signup intro moved or was renamed")
         self.assertIn("Already subscribed?", intro)
-        self.assertIn("change what you get", intro)
+        self.assertIn("Use Manage preferences in your digest.", intro)
 
-    def test_the_landing_page_warns_that_the_boxes_replace(self):
-        """alt_digest_prefs_from_post() builds the WHOLE preference set from
-        the ticked boxes. A subscriber on three lists who ticks only one
-        intending to add it loses the other two, silently. Unwarned, that is a
-        footgun; this sentence is the warning and it is not decoration."""
+    def test_the_confirmation_warns_that_signup_replaces_existing_lists(self):
+        """Anyone who resubmits still sees an itemised removal before it can apply."""
         src = open(os.path.normpath(self.PLUGIN), encoding="utf-8").read()
-        start = src.find('<p class="alt-digest-intro"')
-        intro = " ".join(src[start:src.find("</p>", start)].split())
-        self.assertIn("boxes replace", intro)
+        start = src.index("function alt_digest_confirm_body(")
+        end = src.index("function alt_digest_deliver_confirmation(", start)
+        body = src[start:end]
+        self.assertIn("The signup form replaces your choices", body)
+        self.assertIn("you did not tick is in the stopping section above", body)
 
     def test_no_em_dashes_reached_the_reader(self):
         for part in self._parts():

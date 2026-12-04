@@ -154,7 +154,8 @@ def _privacy_note_branch(src, relay_tracking_on):
     opens-off assertions include a NOT-in, and a NOT-in against a slice holding
     the other branch can never fail. Drop the branch PHP will not run.
     """
-    note = src[src.index('<details class="alt-digest-privacy"'):src.index("</details>")]
+    start = src.index('<details class="alt-digest-privacy"')
+    note = src[start:src.index("</details>", start)]
     head, sep, rest = note.partition("<?php if (ALT_RELAY_TRACKING) : ?>")
     if not sep:
         return note
@@ -402,64 +403,24 @@ class StatsRouteShape(unittest.TestCase):
         """Counting clicks without saying so would make the published privacy
         note false, which is worse than not counting."""
         src = open(SUBSCRIBE, encoding="utf-8").read()
-        note = src[src.index("alt-digest-privacy"):src.index("</details>")]
+        note = _privacy_note_branch(src, _php_relay_tracking(src))
         self.assertNotIn("no click tracking", note.lower())
         self.assertIn("counter", note.lower())
         self.assertIn("no IP address", note)
 
-    def test_the_privacy_note_singles_out_the_confirmation_email(self):
-        """Measured 2026-08-17: Brevo injects its open pixel into the
-        confirmation email as well, and that message goes to a `pending` row,
-        which by this file's own design has consented to NOTHING. It cannot be
-        exempted (no per-message opt-out through wp_mail), so the only honest
-        answer left is to say so. A note that describes tracking as something
-        that happens to "an email" leaves a reader to assume it starts once
-        they have agreed. Nothing in the repo can catch this drift on its own:
-        our message embeds no image and assert_message_is_clean still passes,
-        because the pixel is added after we hand the message over.
-
-        CONDITIONAL ON ALT_RELAY_TRACKING SINCE 2.20.107, in both directions.
-        The warning is required while opens are recorded, and it is FORBIDDEN
-        once they are not: an unconfirmed address that never follows a link is
-        then never measured at all, so the same paragraph would be scaring
-        people about something that has stopped happening. A disclosure that
-        outlives the thing it discloses is its own kind of false.
-        """
+    def test_privacy_disclosure_distinguishes_digest_and_confirmation(self):
         src = open(SUBSCRIBE, encoding="utf-8").read()
-        on = _php_relay_tracking(src)
-        # Both variants live in the file inside an if/else, so slice down to
-        # the branch PHP will actually run. A NOT-in against the whole block
-        # would match the other branch and could never fail.
-        note = _privacy_note_branch(src, on)
-        line = _tracking_line_branch(src, on)
-
-        if on:
-            self.assertIn("confirmation email", note.lower(),
-                          "the privacy note describes tracking without ever naming "
-                          "the one message sent before consent exists")
-            self.assertIn("before you have agreed to anything", note,
-                          "the note must say WHEN the measuring starts, not just "
-                          "that it happens")
-            self.assertIn("confirmation email", line.lower(),
-                          "the disclosure a reader sees without opening anything "
-                          "says 'an email', which reads as the digest")
-        else:
-            self.assertIn("do not record whether you open", note.lower(),
-                          "with the relay off the note must say so plainly, not "
-                          "go quiet: a reader told otherwise last month is owed "
-                          "the correction")
-            self.assertNotIn("before you have agreed to anything", note,
-                             "the pre-consent warning describes a pixel that is "
-                             "no longer sent, so it is now false")
-            self.assertIn("records nothing about how you read", line.lower(),
-                          "the always-visible line must carry the negative too")
-            # The first-party counter survives the relay going off, and the
-            # note has to keep saying so. Going quiet about it would turn a
-            # true "we stopped measuring opens" into a false "nothing is
-            # counted", which is the easier mistake and the worse one.
-            self.assertIn("counter", note.lower() + line.lower(),
-                          "the note stopped naming the click counter, which "
-                          "still runs and still counts")
+        for tracking_on in (True, False):
+            with self.subTest(tracking_on=tracking_on):
+                note = _privacy_note_branch(src, tracking_on)
+                line = _tracking_line_branch(src, tracking_on)
+                self.assertIn("confirmation email has no open or click tracking", note)
+                self.assertNotIn("before you have agreed to anything", note + line)
+                self.assertIn("counter", note)
+                if tracking_on:
+                    self.assertIn("whether you open a digest", line)
+                else:
+                    self.assertIn("records nothing about how you read", line)
 
     def test_the_two_tracking_constants_agree(self):
         """One dashboard setting, mirrored in two languages, and nothing can
