@@ -122,11 +122,6 @@
       "last": 1795530661,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: could not reach the live site (blog read already attempted in this hour;"
     },
-    "live-surface-check:live.data:ed2b7d92e283d6b7": {
-      "first": 1795401078,
-      "last": 1795401078,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: Spirit Airlines counts once (news vs WARN): live API returned HTTP 500 \u2014 server regression, not a blip"
-    },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1796288169,
       "last": 1796288169,
@@ -183,6 +178,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-04T02:33:05+00:00",
+  "updated_at": "2026-12-04T02:33:07+00:00",
   "version": 1
 }
