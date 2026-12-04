@@ -23,7 +23,9 @@ jobs:
       - name: Query
         env:
           COMPANY: ${{ inputs.company }}
+        shell: bash
         run: |
+          set -euo pipefail
           case "$COMPANY" in *[!A-Za-z0-9\ .\&-]*|'') echo "bad company text"; exit 1;; esac
           curl --fail-with-body -sS -G \
             -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" \
