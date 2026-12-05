@@ -25,6 +25,18 @@ jobs:
       UA: "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"
     steps:
       - uses: actions/checkout@v5
+      - name: Show the plugin's last Listmonk sync status (counts and HTTP code only)
+        if: always()
+        run: |
+          curl -sS -m 30 "$WP_SITE_URL/wp-json/layoffs/v1/listmonk-config" \
+            -H "X-Layoff-API-Key: $WP_API_KEY" -H "User-Agent: $UA" -o /tmp/lc.json || true
+          python3 -c '
+          import json
+          try:
+              d = json.load(open("/tmp/lc.json")).get("sync") or {}
+          except Exception:
+              d = {}
+          print("sync status:", {k: d.get(k) for k in ("last_result", "last_code", "last_at", "counts")})'
       - name: Page the backfill route
         run: |
           set -euo pipefail
