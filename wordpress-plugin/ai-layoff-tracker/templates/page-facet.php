@@ -36,6 +36,9 @@ $alt_bd_titles = array(
         ? $alt_f['display'] . ' layoffs and WARN notices' : alt_facet_heading($alt_f)); ?></h1>
     <?php if (function_exists('alt_page_freshness_html')) echo alt_page_freshness_html($alt_f['events']); ?>
 
+    <?php if (isset($alt_f['intro'])) : ?>
+    <p class="alt-facet-summary"><?php echo esc_html($alt_f['intro']); ?></p>
+    <?php else : ?>
     <p class="alt-facet-summary">
         This page lists every layoff entry we hold
         <?php echo $alt_f['dim'] === 'industry'
@@ -45,8 +48,11 @@ $alt_bd_titles = array(
         not a complete count of layoffs
         <?php echo $alt_f['dim'] === 'industry' ? 'in this sector' : 'in this ' . esc_html($alt_meta['noun']); ?>.
     </p>
+    <?php endif; ?>
 
-    <?php if (!$alt_f['indexable']) : ?>
+    <?php if (!$alt_f['indexable'] && isset($alt_f['intro'])) : ?>
+        <p class="alt-directory-notice">This record is available for research and citation and is kept out of search results.</p>
+    <?php elseif (!$alt_f['indexable']) : ?>
         <p class="alt-directory-notice">We publish this record for direct research and citation, and it is
         kept out of search results. With <?php echo number_format((int) $alt_f['entries']); ?> recorded
         entr<?php echo $alt_f['entries'] === 1 ? 'y' : 'ies'; ?>, it repeats what the individual entries and
@@ -336,9 +342,8 @@ $alt_bd_titles = array(
     <?php endif; ?>
 
     <?php
-    // Sibling navigation. Every indexable page of this dimension, so the set is
-    // a connected mesh rather than a hundred pages reachable only from a
-    // sitemap. Small enough to render whole: the largest dimension is under 50.
+    // Link to sibling pages that meet the event floor. Country records can
+    // still be linked here when their intro does not qualify for indexing.
     $alt_siblings = alt_facet_index($alt_f['dim']);
     if (count($alt_siblings) > 1) : ?>
         <h2>Other <?php echo esc_html($alt_meta['plural']); ?></h2>
