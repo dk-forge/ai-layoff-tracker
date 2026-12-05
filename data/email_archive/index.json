@@ -1,6 +1,16 @@
 {
   "editions": [
     {
+      "date": "2026-12-05",
+      "kind": "daily",
+      "path": "2026/12/2026-12-05-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-05-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Axsome Therapeutics, Amwins Holding Company, Braze + 2 more \u00b7 Dec 5"
+    },
+    {
       "date": "2026-12-04",
       "kind": "daily",
       "path": "2026/12/2026-12-04-daily.html",
