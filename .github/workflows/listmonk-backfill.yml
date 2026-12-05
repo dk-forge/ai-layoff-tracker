@@ -50,5 +50,11 @@ jobs:
             sleep 2
           done
           echo "TOTAL: pages=$page processed=$tp synced=$ts failed=$tf other=$to"
+          # A run that synced nothing while rows failed is a failed run. It was
+          # green with processed=4 synced=0 failed=4 on 2026-12-05.
+          if [ "$tf" -gt 0 ] && [ "$ts" -eq 0 ]; then
+            echo "::error::nothing synced and $tf failed: Listmonk rejected or was unreachable."
+            exit 1
+          fi
           rm -f /tmp/bb.json
 
