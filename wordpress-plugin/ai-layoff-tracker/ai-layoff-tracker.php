@@ -83,6 +83,10 @@ if (is_readable(ALT_PLUGIN_DIR . 'includes/company-lei.php')) {
 require_once ALT_PLUGIN_DIR . 'includes/facet-pages.php';
 require_once ALT_PLUGIN_DIR . 'includes/page-freshness.php';
 require_once ALT_PLUGIN_DIR . 'includes/report-seo.php';
+// Guard the new feed while FTPS is still uploading its files.
+if (is_readable(ALT_PLUGIN_DIR . 'includes/daily-scorecard.php')) {
+    require_once ALT_PLUGIN_DIR . 'includes/daily-scorecard.php';
+}
 require_once ALT_PLUGIN_DIR . 'includes/report-article.php';
 require_once ALT_PLUGIN_DIR . 'includes/shortcodes.php';
 require_once ALT_PLUGIN_DIR . 'includes/export.php';
