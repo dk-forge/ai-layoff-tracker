@@ -31248,3 +31248,11 @@ reconcile to the aggregate.
 **Guard:** railway/tests/test_digest_talent_layout_3364.py. Deploy order note: the
 relay (Railway, on merge) and the plugin (FTPS) ship separately; an older relay
 would show the slot marker in the plain-text part, so the relay lands first.
+
+## 2026-12-06 - weekly benchmark: strict recall 16/25 (last week 19/25)
+Full list and scoring: `docs/benchmarks/2026-12-06.md`. Misses: 6 no row (Husqvarna,
+Renault, Greencore, Cargill, Conagra, Energiekonzepte), 3 wrong count (Imperial,
+David Jones, Children's Place); 3 hits over 7 days (Dole 8, Qantas 14, Plus Ultra
+16); median lag 0 days. Texas WARN: 3 of 18 rows since 2026-10-01 not found (Penske
+Laredo and El Paso, MV Transportation Corpus Christi). No code fix: cap of 0 PRs and
+no single small cause. No ranking claimed, no competitor run.
