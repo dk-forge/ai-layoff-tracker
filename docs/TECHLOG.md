@@ -31256,3 +31256,6 @@ David Jones, Children's Place); 3 hits over 7 days (Dole 8, Qantas 14, Plus Ultr
 16); median lag 0 days. Texas WARN: 3 of 18 rows since 2026-10-01 not found (Penske
 Laredo and El Paso, MV Transportation Corpus Christi). No code fix: cap of 0 PRs and
 no single small cause. No ranking claimed, no competitor run.
+
+**Guard:** none - a measurement, not a fix; the misses are tracked in dk-forge/todo#3859 (no row) and #2929 (wrong count), and the Texas WARN gap in #3858
+**Class:** absent-read-as-ok
