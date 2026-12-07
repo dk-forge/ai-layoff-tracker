@@ -146,8 +146,11 @@ class AccountMailDesign(unittest.TestCase):
     def test_senders_use_the_design_with_a_plain_text_fallback(self):
         send = _fn("alt_digest_send_confirm_email", SUB)
         self.assertIn("alt_account_mail_confirm_html", send)
-        self.assertIn("alt_digest_deliver($email, $subject, $html, $body, $unsub_token)", send)
-        self.assertIn("wp_mail($email, $subject, $body, $headers)", send)
+        self.assertIn("alt_digest_deliver_confirmation($email, $subject, $html, $body, $unsub_token)", send)
+        local = _fn("alt_digest_deliver_confirmation", SUB)
+        self.assertIn("$mail->AltBody = $text", local)
+        self.assertIn("$mail->isMail()", local)
+        self.assertNotIn("wp_mail(", send + local)
         welcome = _fn("alt_digest_send_welcome", PREFS)
         self.assertIn("alt_account_mail_welcome_html", welcome)
         self.assertIn("wp_mail($row['email']", welcome)

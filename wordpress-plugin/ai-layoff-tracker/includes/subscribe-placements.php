@@ -107,6 +107,7 @@ function alt_digest_append_to_post($content) {
     // the form in its body. Appending a second one is two id="alt-digest"
     // anchors on one page, and the static in alt_digest_placement() cannot
     // see a shortcode, because the shortcode calls the form directly.
+    if (strpos((string) $content, 'data-alt-list-choices') !== false) return $content;
     if (function_exists('has_shortcode') && has_shortcode((string) $content, 'alt_digest_subscribe')) return $content;
     return $content . alt_digest_placement('post');
 }

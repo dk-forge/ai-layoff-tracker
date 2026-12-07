@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "brief-08-signup-preferences",
+   "date": "2026-12-04",
+   "version": "2.20.385",
+   "type": "Fix",
+   "area": "digest",
+   "text": "- Brief 08 adds place choices to newsletter signup. Use Manage preferences in a digest to view or change your saved places, lists and frequency. - Confirmation emails use the local mail transport without open pixels or tracked links."
+  },
+  {
    "slug": "seo-page-audit-384",
    "date": "2026-12-03",
    "version": "2.20.384",

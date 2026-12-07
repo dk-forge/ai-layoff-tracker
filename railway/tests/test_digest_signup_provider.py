@@ -41,7 +41,7 @@ class TestDigestSignupProvider(unittest.TestCase):
     def test_pilot_posts_one_configured_uuid_without_credentials_or_local_email(self):
         result = self.run_form(attempts=2, uuid=UUID.upper())
         self.assertIn('name="alt_digest_listmonk" value="1"', result["form"])
-        self.assertIn("AI Layoff Tracker digest: verified layoffs", result["form"])
+        self.assertIn("Layoffs: verified layoffs, headline totals and the largest cuts.", result["form"])
         self.assertIn('/ai-layoff-tracker/editions/#alt-digest', result["form"])
         self.assertNotIn('name="alt_list_talent"', result["form"])
         self.assertNotIn('name="alt_partners"', result["form"])
@@ -80,6 +80,8 @@ class TestDigestSignupProvider(unittest.TestCase):
             ({"alt_list_talent": "1"}, "lists"),
             ({"alt_partners": "1"}, "lists"),
             ({"alt_freq": "daily"}, "lists"),
+            ({"alt_place": "US:San Francisco"}, "places"),
+            ({"alt_other_places": "[]"}, "places"),
         ):
             with self.subTest(post=post):
                 result = self.run_form(post=post)

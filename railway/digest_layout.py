@@ -1467,9 +1467,9 @@ FOOTER_BLOCKS = (
     # The reader's OWN signed preferences page (plugin
     # includes/subscriber-prefs.php), carried per recipient. Less mail applies
     # at once; anything that adds mail is confirmed by email.
-    ("manage", ("Change lists on your preferences page; "
-                "adding mail needs an email confirmation.",),
-     "your preferences page"),
+    ("manage", ("Manage preferences for places, lists and frequency.",
+                "Adding mail needs an email confirmation."),
+     "Manage preferences"),
     # The resume call to action (owner decision 2026-09-24), one short line.
     ("resume", ("Job hunting? Tailor your resume here.",),
      "Tailor your resume"),

@@ -95,7 +95,10 @@ function alt_api_listmonk_config($request) {
         update_option('alt_listmonk_credentials', array('url' => $url, 'user' => $user, 'token' => $token), false);
     }
     return new WP_REST_Response(array('ok' => true, 'configured' => alt_listmonk_config() !== null,
-        'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option'), 200);
+        'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option',
+        // Counts and the last HTTP status code only: no address, no token.
+        'sync' => array_intersect_key(alt_listmonk_sync_status(),
+            array_flip(array('last_result', 'last_code', 'last_at', 'last_failure_at', 'counts')))), 200);
 }
 
 /**

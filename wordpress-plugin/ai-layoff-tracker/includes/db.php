@@ -336,6 +336,7 @@ function alt_db_install_side_tables() {
         confirm_token CHAR(64) NULL,
         unsub_token CHAR(64) NOT NULL,
         pending_prefs TEXT NULL,
+        signup_places TEXT NULL,
         created_at DATETIME NOT NULL,
         confirmed_at DATETIME NULL,
         unsubscribed_at DATETIME NULL,

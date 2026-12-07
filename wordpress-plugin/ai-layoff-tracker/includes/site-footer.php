@@ -101,7 +101,6 @@ function alt_site_footer_legal() {
 
 /** The footer's inner HTML (no wrapper element: the template part block supplies it). */
 function alt_site_footer_html() {
-    $app = 'https://asktherecruiter.com';
     $groups = '';
     foreach (alt_site_footer_groups() as $slug => $g) {
         $id = 'atr-ft-' . $slug;
@@ -124,11 +123,11 @@ function alt_site_footer_html() {
     foreach (alt_site_footer_legal() as $l) {
         $legal .= '<li><a class="atr-ft-link" href="' . esc_url($l[1]) . '">' . $l[0] . '</a></li>';
     }
-    $news = esc_url($app . '/blog/webinars?utm_source=blog&utm_medium=footer&utm_campaign=newsletter');
+    $news = esc_url(home_url('/ai-layoff-tracker/?utm_source=blog&utm_medium=footer&utm_campaign=newsletter') . '#alt-digest');
     return '<div class="atr-ft-inner" data-testid="atr-site-footer">'
         . '<div class="atr-ft-main"><nav class="atr-ft-cols" aria-label="Footer">' . $groups . '</nav>'
         . '<div class="atr-ft-side"><h2 class="atr-ft-side-h">Newsletter</h2>'
-        . '<p>Job search tips and product news. Unsubscribe anytime.</p>'
+        . '<p>Choose layoffs, hiring or blog emails. Unsubscribe anytime.</p>'
         . '<p><a class="atr-ft-cta" href="' . $news . '">Subscribe</a></p>'
         . '<p><a class="atr-ft-link" target="_blank" rel="noopener noreferrer" href="https://www.trustpilot.com/review/asktherecruiter.com">Leave a &#9733; TrustPilot Review</a></p></div></div>'
         . '<div class="atr-ft-bottom"><span class="atr-ft-brand">Ask The Recruiter</span>'
