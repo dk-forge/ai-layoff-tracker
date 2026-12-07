@@ -1,10 +1,10 @@
 {
   "matched": 55,
-  "measured_at": "2026-11-30T16:22:07Z",
+  "measured_at": "2026-12-07T16:21:09Z",
   "note": "Render copy of railway/recall_measurement.json for the tracker page's measured-completeness paragraph. Written by recall_goldset.write_measurement(), which is the ONLY writer of either file \u2014 so every path that moves the canonical figure moves this one too. railway/tests/test_archive_promise.py pins them together. Do not hand-edit.",
   "precision_verbatim": {
-    "checked": 38,
-    "measured_at": "2026-11-30",
+    "checked": 40,
+    "measured_at": "2026-12-07",
     "ok": 38
   },
   "reference_events": 57,
