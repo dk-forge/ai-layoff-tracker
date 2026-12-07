@@ -84,7 +84,7 @@
     },
     "finish-line-weekly:main:a4c9bb7cd8144f4a": {
       "first": 1795037055,
-      "last": 1795037055,
+      "last": 1796625681,
       "subject": "CI RED: Finish line (weekly) \u2014 Finish line not met; see the summary above."
     },
     "ftps-target-probe:claude-ci-security-pins:05725469d2b3a060": {
@@ -173,6 +173,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-06T10:28:34+00:00",
+  "updated_at": "2026-12-07T06:41:22+00:00",
   "version": 1
 }
