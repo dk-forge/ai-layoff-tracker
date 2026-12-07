@@ -89,6 +89,7 @@ function alt_prefs_route_dispatch() {
     $token = isset($m[2]) ? trim($m[2], '/') : '';
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
     nocache_headers();
+    if (!headers_sent()) header('Referrer-Policy: no-referrer');
     if ($m[1] === 'preferences') alt_prefs_handle($token);
     else alt_follow_stop_handle($token);
     exit;
@@ -110,6 +111,12 @@ function alt_prefs_page($title, $inner) {
          . '.altp input[type=checkbox],.altp input[type=radio]{width:22px;height:22px;margin:2px 0 0;flex:none}'
          . '.altp button{display:block;width:100%;padding:14px 20px;font-size:17px;font-weight:600;color:#ffffff;background:#0b4f9c;border:0;border-radius:8px;cursor:pointer}'
          . '.altp a{color:#0b4f9c}'
+         . '.altp [hidden]{display:none!important}'
+         . '.altp .alt-signup-places label,.altp .altp-freq{display:block;min-height:0}'
+         . '.altp .altp-freq{padding:0 0 12px;font-size:15px}'
+         . '.altp .altp-freq select{min-width:9em;margin-left:.5em;padding:0 .4em;font:inherit}'
+         . '.altp select{max-width:100%;min-height:44px}'
+         . '.altp .alt-signup-places button{width:auto}'
          . '.altp .note{font-size:15px;color:#3d4450}'
          . '.altp :focus-visible{outline:3px solid #0b4f9c;outline-offset:2px}'
          . '@media (min-width:600px){.altp button{display:inline-block;width:auto}}';
@@ -175,7 +182,7 @@ function alt_follow_stop_handle($token) {
     if (!$hit) alt_prefs_dead_link_page();
     list($row, $follow_id) = $hit;
     $follow = alt_prefs_follow($row['id'], $follow_id);
-    $prefs_link = '<p class="note"><a href="' . esc_url(alt_prefs_url($row)) . '">See everything you get</a></p>';
+    $prefs_link = '<p class="note"><a href="' . esc_url(alt_prefs_url($row)) . '">Manage preferences</a></p>';
     if (!$follow) {
         alt_prefs_page('Already stopped', '<p>You no longer follow this.</p>' . $prefs_link);
     }
@@ -211,43 +218,49 @@ function alt_prefs_split($row, array $wanted) {
     $now = array();
     $stopped = array();
     $adds = false;
-    $old_f = alt_digest_valid_freq($row['freq_layoff'] ?? 'weekly');
-    $new_f = alt_digest_valid_freq($wanted['freq_layoff'] ?? 'weekly');
-    $f_now = alt_prefs_freq_rank($new_f) < alt_prefs_freq_rank($old_f) ? $new_f : $old_f;
-    if (alt_prefs_freq_rank($new_f) > alt_prefs_freq_rank($old_f)) $adds = true;
     foreach (alt_digest_lists() as $key => $cols) {
         $had = !empty($row[$cols['consent']]);
         $wants = !empty($wanted[$cols['consent']]);
-        if (!$had && $wants) $adds = true;
+        $old_f = alt_digest_valid_freq($row[$cols['freq']] ?? 'weekly');
+        $new_f = alt_digest_valid_freq($wanted[$cols['freq']] ?? $old_f);
+        $faster = alt_prefs_freq_rank($new_f) > alt_prefs_freq_rank($old_f);
+        if ($wants && (!$had || $faster)) $adds = true;
         if ($had && !$wants) $stopped[] = $key;
         $now[$cols['consent']] = ($had && $wants) ? 1 : 0;
-        $now[$cols['freq']] = $f_now;
+        $now[$cols['freq']] = ($had && $wants && !$faster) ? $new_f : $old_f;
     }
     return array('now' => $now, 'adds' => $adds, 'stopped' => $stopped);
 }
 
 function alt_prefs_form($row, $notice = '') {
     $names = alt_digest_list_names();
-    $freq = alt_digest_valid_freq($row['freq_layoff'] ?? 'weekly');
     $html = $notice;
-    $html .= '<p>Change what you get and press Save. Anything that stops or slows mail applies at once. '
+    $html .= '<p>Anything that stops or slows mail applies at once. '
            . 'Anything that adds mail is emailed to you to confirm first.</p>'
-           . '<form method="post" action="' . esc_url(alt_prefs_url($row)) . '">'
-           . '<input type="hidden" name="alt_prefs_save" value="1">'
-           . '<fieldset><legend>Lists</legend>';
+           . '<form data-alt-list-choices method="post" action="' . esc_url(alt_prefs_url($row)) . '">'
+           . '<input type="hidden" name="alt_prefs_save" value="1">';
+    if (function_exists('alt_signup_places_fields')) {
+        ob_start();
+        alt_signup_places_fields('alt-prefs', $row['signup_places'] ?? '');
+        $html .= ob_get_clean();
+    }
+    $html .= '<fieldset aria-describedby="alt-prefs-list-error"><legend>Lists and frequency</legend>';
+    $opts = array('daily' => 'Daily', 'weekly' => 'Weekly');
+    if (alt_digest_monthly_enabled()) $opts['monthly'] = 'Monthly';
     foreach (alt_digest_lists() as $key => $cols) {
+        $freq = alt_digest_valid_freq($row[$cols['freq']] ?? 'weekly');
         $html .= '<label><input type="checkbox" name="alt_list_' . esc_attr($key) . '" value="1"'
                . (!empty($row[$cols['consent']]) ? ' checked' : '') . '> <span>'
-               . esc_html($names[$key]) . '</span></label>';
+               . esc_html($names[$key]) . '</span></label>'
+               . '<label class="altp-freq">Frequency <select aria-label="' . esc_attr('Frequency for ' . $names[$key])
+               . '" name="' . esc_attr('alt_freq_' . $key) . '">';
+        foreach ($opts as $value => $label) {
+            $html .= '<option value="' . esc_attr($value) . '"' . ($value === $freq ? ' selected' : '')
+                   . '>' . esc_html($label) . '</option>';
+        }
+        $html .= '</select></label>';
     }
-    $html .= '</fieldset><fieldset><legend>How often</legend>';
-    $opts = array('daily' => 'Daily', 'weekly' => 'Weekly (Monday)');
-    if (alt_digest_monthly_enabled()) $opts['monthly'] = 'Monthly (the 1st)';
-    foreach ($opts as $v => $label) {
-        $html .= '<label><input type="radio" name="alt_freq" value="' . esc_attr($v) . '"'
-               . ($freq === $v ? ' checked' : '') . '> <span>' . esc_html($label) . '</span></label>';
-    }
-    $html .= '</fieldset>';
+    $html .= '<p id="alt-prefs-list-error" data-alt-list-error role="alert" hidden>Choose at least one email to continue.</p></fieldset>';
     // Open roles country and topic (includes/digest-open-roles.php).
     if (function_exists('alt_open_roles_prefs_fieldset')) $html .= alt_open_roles_prefs_fieldset($row);
     $follows = alt_prefs_follows_of($row['id']);
@@ -272,14 +285,34 @@ function alt_prefs_handle($token) {
     $row = alt_prefs_verify((string) $token);
     if (!$row || ($row['status'] ?? '') !== 'confirmed') alt_prefs_dead_link_page();
     if (!alt_prefs_is_post() || empty($_POST['alt_prefs_save'])) {
-        alt_prefs_page('Your email preferences', alt_prefs_form($row));
+        alt_prefs_page('Manage preferences', alt_prefs_form($row));
     }
     $wanted = alt_digest_prefs_from_post($_POST);
     if ($wanted === null) {
-        alt_prefs_page('Your email preferences', alt_prefs_form($row,
+        alt_prefs_page('Manage preferences', alt_prefs_form($row,
             '<p role="alert"><strong>Tick at least one list, or use the unsubscribe link below to stop everything.</strong></p>'));
     }
+    foreach (alt_digest_lists() as $key => $cols) {
+        if (isset($_POST['alt_freq_' . $key]) && is_string($_POST['alt_freq_' . $key])) {
+            $wanted[$cols['freq']] = alt_digest_accepted_freq(sanitize_key($_POST['alt_freq_' . $key]));
+        }
+    }
     $said = array();
+    if (isset($_POST['alt_other_places']) && function_exists('alt_signup_places_from_post')) {
+        $places = alt_signup_places_from_post(wp_unslash($_POST));
+        if ($places === null) {
+            alt_prefs_page('Manage preferences', alt_prefs_form($row, '<p role="alert">Check your place choices and try again.</p>'));
+        }
+        $saved = ($places['place'] || $places['other']) ? wp_json_encode($places) : null;
+        if (($row['signup_places'] ?? null) !== $saved) {
+            if (!alt_signup_places_ready()
+                || $wpdb->update(alt_subscribers_table(), array('signup_places' => $saved),
+                                 array('id' => $row['id'], 'status' => 'confirmed')) === false) {
+                alt_prefs_page('Manage preferences', alt_prefs_form($row, '<p role="alert">Your places could not be saved. Please try again.</p>'));
+            }
+            $said[] = 'Saved your places.';
+        }
+    }
     // Follows: only removal is possible here, so it always applies at once.
     $keep = array_map('intval', (array) ($_POST['alt_keep_follow'] ?? array()));
     foreach (alt_prefs_follows_of($row['id']) as $f) {
@@ -310,14 +343,16 @@ function alt_prefs_handle($token) {
     if ($split['adds']) {
         // The existing double opt-in: parks the whole wanted set and emails a
         // confirmation link. Nothing that ADDS mail applies without that click.
-        alt_digest_signup($row['email'], $wanted, !empty($row['consent_partners']) ? 1 : 0);
-        $said[] = 'Check your inbox: what you added starts when you click the confirmation link we just sent.';
+        $sent = alt_digest_signup($row['email'], $wanted, !empty($row['consent_partners']) ? 1 : 0, false);
+        $said[] = $sent
+            ? 'Check your inbox. Additions take effect when you click the confirmation link.'
+            : 'We could not send the confirmation for your additions. Please try again.';
     }
     if (!$said) $said[] = 'Nothing changed.';
     $fresh = alt_prefs_row_by_id($row['id']) ?: $row;
     $notice = '<div role="status">';
     foreach ($said as $s) $notice .= '<p><strong>' . esc_html($s) . '</strong></p>';
-    alt_prefs_page('Your email preferences', alt_prefs_form($fresh, $notice . '</div>'));
+    alt_prefs_page('Manage preferences', alt_prefs_form($fresh, $notice . '</div>'));
 }
 
 /* ------------------------------------------------------------------ */
@@ -464,7 +499,7 @@ function alt_welcome_body($row, $prefs_url, $unsub_url = '') {
     return "You're in. Thanks for confirming your subscription at asktherecruiter.com.\n\n"
          . "You get:\n" . $lines . "\n"
          . ($next !== '' ? "Your first edition is due " . $next . " (New York time).\n\n" : '')
-         . "Change lists, frequency or follows here:\n" . $prefs_url . "\n\n"
+         . "Manage preferences:\n" . $prefs_url . "\n\n"
          . "Every edition has a one-click unsubscribe at the foot.\n"
          // The plain part carries the link too, as the HTML footer does
          // (audit 2026-11-13: a text-only reader had no way out of this one).

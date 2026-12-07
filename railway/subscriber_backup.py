@@ -85,7 +85,7 @@ SEAL_PHP = ROOT / "wordpress-plugin" / "ai-layoff-tracker" / "includes" / "subsc
 DEFAULT_DEST = Path.home() / "Backups" / "atr-subscribers"
 
 # Keep the previous column list readable for backups sealed before #3607.
-LEGACY_COLUMNS = [
+PRE_SIGNUP_PLACES_COLUMNS = [
     "id", "email",
     "consent_layoff", "consent_talent", "consent_articles",
     "freq_layoff", "freq_talent", "freq_articles",
@@ -99,7 +99,9 @@ LEGACY_COLUMNS = [
     "talent_country", "talent_family",
 ]
 # Mirrors alt_sbk_columns() in includes/subscriber-backup.php.
-COLUMNS = LEGACY_COLUMNS + ["brevo_unlink_pending"]
+PRE_RETRY_COLUMNS = PRE_SIGNUP_PLACES_COLUMNS + ["signup_places"]
+COLUMNS = PRE_RETRY_COLUMNS + ["brevo_unlink_pending", "listmonk_unlink_pending"]
+SUPPORTED_COLUMNS = (COLUMNS, PRE_RETRY_COLUMNS, PRE_SIGNUP_PLACES_COLUMNS)
 
 
 # --------------------------------------------------------------------------
@@ -261,7 +263,7 @@ def verify_structure(header: dict, *, expect_fingerprint: str = "") -> list:
             faults.append("the header claims rows but the ciphertext is empty")
     except binascii.Error:
         pass
-    if header["columns"] not in (COLUMNS, LEGACY_COLUMNS):
+    if header["columns"] not in SUPPORTED_COLUMNS:
         faults.append("the container's column list is not the one this build pins")
     if expect_fingerprint and header["key_fingerprint"] != expect_fingerprint:
         # The important one. A host persuaded to seal to a different recipient
@@ -324,7 +326,7 @@ def open_container(header: dict, private_key_path: Path) -> bytes:
 
 def count_rows(plaintext: bytes, columns=COLUMNS) -> int:
     """Parse every line. A line that will not parse is a fault, not a skip."""
-    if columns not in (COLUMNS, LEGACY_COLUMNS):
+    if columns not in SUPPORTED_COLUMNS:
         raise ContainerError("the container's column list is not the one this build pins")
     n = 0
     for i, line in enumerate(plaintext.splitlines(), 1):
@@ -471,8 +473,11 @@ def cmd_verify(path: Path) -> int:
 
 def cmd_open(path: Path, private_key: Path, out: Path | None) -> int:
     header = json.loads(path.read_text())
+    columns = header["columns"]
+    if columns not in SUPPORTED_COLUMNS:
+        raise ContainerError("the container has an unexpected column set")
     plaintext = open_container(header, private_key)
-    rows = count_rows(plaintext, header["columns"])
+    rows = count_rows(plaintext, columns)
     claimed = int(header["rows"])
     facts = _facts_from_container(header)
     facts.update({"mode": "open", "verdict": PASS if rows == claimed else FAIL, "rows": rows})
@@ -520,8 +525,9 @@ def _synthetic_rows(n=SELFTEST_ROWS):
             "last_sent_at": None, "last_sent_daily": None,
             "last_sent_weekly": None, "last_sent_monthly": None,
             "consent_partners": 0, "partners_consent_at": None,
-            "talent_country": None, "talent_family": None,
+            "talent_country": None, "talent_family": None, "signup_places": None,
             "brevo_unlink_pending": None,
+            "listmonk_unlink_pending": None,
         })
     return out
 

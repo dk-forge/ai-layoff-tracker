@@ -214,3 +214,18 @@ Send once a month, on the report's release day, from the Press list screen.
 The pitch text is generated from the frozen monthly figures (alt_mr_pitch),
 now including "Employers that named AI as a reason". Keep the list to people
 who cover this beat; unsubscribes are honoured automatically.
+
+## Digest signup and confirmation
+
+Brief 08 uses the S1 location picker and flags from Talent Intelligence Tracker
+(`b0c2996ea2bb7b46aaadffdba7ebcdbf2f83af8a`). The three example metros from S1
+use their main city names. The form writes the places to the ALT subscriber row.
+The signed preferences page displays the saved places, lists and frequency.
+The existing digest editions still use their current geographic coverage.
+
+Confirmation uses WordPress's bundled PHPMailer with the ChemiCloud local
+mail transport. This is separate from the Brevo delivery path for digests and
+welcome emails. Before deploying a transport change, verify local mail on a
+throwaway site with a test mailbox. Check the original MIME for aligned sender
+authentication, a direct confirmation link and no open pixel. If the local
+mailer rejects the message, signup shows the existing error and permits a retry.

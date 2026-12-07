@@ -240,28 +240,9 @@ function alt_brevo_sync_row($row) {
 
 /** Mirror the current subscriber row, optionally only retrying an opt-out. */
 function alt_brevo_sync_email($email, $optouts_only = false) {
-    global $wpdb;
     try {
-        if (!function_exists('alt_digest_get_by_email')) return 'skipped';
-        $row = alt_digest_get_by_email($email);
-        if (!$row) return 'skipped';
-        $pending = $row['brevo_unlink_pending'] ?? null;
-        $opted_out = $row['status'] === 'unsubscribed' || ($row['status'] === 'pending' && (int) $pending === 1);
-        if ($opted_out) {
-            if ($pending !== null && (int) $pending === 0) return 'skipped';
-            // A new signup can move the row to pending before the old opt-out
-            // reaches Brevo. Only a fresh confirmation permits linking again.
-            $result = alt_brevo_sync_row(array('email' => $row['email'], 'status' => 'unsubscribed'));
-            if ($result === 'unlinked' && array_key_exists('brevo_unlink_pending', $row)) {
-                $wpdb->update(alt_subscribers_table(), array('brevo_unlink_pending' => 0), array(
-                    'id' => $row['id'],
-                    'status' => $row['status'],
-                    'unsubscribed_at' => $row['unsubscribed_at'],
-                ));
-            }
-            return $result;
-        }
-        return $optouts_only ? 'skipped' : alt_brevo_sync_row($row);
+        if (!function_exists('alt_digest_sync_mirror_email')) return 'skipped';
+        return alt_digest_sync_mirror_email($email, 'brevo_unlink_pending', 'alt_brevo_sync_row', $optouts_only);
     } catch (Throwable $e) {
         return 'failed';
     }
@@ -290,44 +271,13 @@ function alt_brevo_campaign_unsubscribed($email) {
     }
 }
 
-/**
- * One batch of the backfill: confirmed rows and outstanding opt-outs by id.
- * The scheduled retry uses the same cursor but processes opt-outs only.
- * Returns counts and the next cursor; next_after_id null means done.
- */
+/** Backfill confirmations and outstanding opt-outs, or only opt-outs for cron. */
 function alt_brevo_backfill_batch($after_id = 0, $limit = 100, $optouts_only = false) {
-    global $wpdb;
-    $limit = max(1, min(200, (int) $limit));
-    $out = array('processed' => 0, 'synced' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
-    if (!function_exists('alt_subscribers_table')) return $out;
-    $table = alt_subscribers_table();
-    $check = $wpdb->prepare("SHOW COLUMNS FROM $table LIKE %s", $wpdb->esc_like('brevo_unlink_pending'));
-    $has_retry_column = $wpdb->get_var($check) === 'brevo_unlink_pending';
-    if (!$has_retry_column && function_exists('alt_db_install')) {
-        alt_db_install();
-        $has_retry_column = $wpdb->get_var($check) === 'brevo_unlink_pending';
+    if (!function_exists('alt_digest_mirror_backfill')) {
+        return array('processed' => 0, 'synced' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
     }
-    if ($optouts_only && !$has_retry_column) return $out;
-
-    $eligible = $optouts_only ? '1 = 0' : "status = 'confirmed'";
-    if ($has_retry_column) {
-        // NULL covers retained opt-outs recorded before the retry was deployed.
-        $eligible .= " OR (status = 'unsubscribed' AND brevo_unlink_pending IS NULL)"
-                   . " OR (status IN ('unsubscribed', 'pending') AND brevo_unlink_pending = 1)";
-    }
-    $rows = $wpdb->get_results($wpdb->prepare(
-        "SELECT id, email FROM $table WHERE ($eligible) AND id > %d ORDER BY id ASC LIMIT %d",
-        (int) $after_id, $limit), ARRAY_A);
-    foreach ((array) $rows as $row) {
-        $r = alt_brevo_sync_email($row['email'], $optouts_only);
-        $out['processed']++;
-        if ($r === 'synced') $out['synced']++;
-        elseif ($r === 'failed') $out['failed']++;
-        else $out['other']++;
-        $out['next_after_id'] = (int) $row['id'];
-    }
-    if (count((array) $rows) < $limit) $out['next_after_id'] = null;
-    return $out;
+    $confirmed = $optouts_only ? null : "status = 'confirmed'";
+    return alt_digest_mirror_backfill($after_id, $limit, 'brevo_unlink_pending', $confirmed, 'alt_brevo_sync_email');
 }
 
 function alt_brevo_retry_optouts() {

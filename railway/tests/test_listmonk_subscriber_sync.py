@@ -84,13 +84,29 @@ class ListmonkMirror(unittest.TestCase):
         self.assertEqual(sorted(w[0]["body"]["target_list_ids"]), sorted([LAYOFF, TALENT, BLOG]))
         self.assertEqual(w[0]["body"]["ids"], [66])
 
+    def test_one_click_unlink_recovers_from_a_provider_503(self):
+        for path, state in self.o["outage"].items():
+            with self.subTest(path=path):
+                after_failure, first_writes, retry, retry_writes, mirrored, settled, calls, pending = state
+                self.assertEqual(after_failure, [200, "unsubscribed", True, 1])
+                self.assertEqual([w["body"]["action"] for w in first_writes], ["unsubscribe"])
+                self.assertFalse(mirrored)
+                self.assertEqual([w["body"]["action"] for w in retry_writes], ["unsubscribe"])
+                self.assertEqual(settled, 200)
+                self.assertEqual(calls, [])
+                self.assertEqual(pending, 0)
+                if path == "repeat":
+                    self.assertEqual(retry, 200)
+                if path == "backfill":
+                    self.assertEqual((retry["processed"], retry["failed"]), (1, 0))
+
     def test_api_failures_never_break_the_flow_or_log_an_address(self):
         for k in ("fail_http", "fail_transport", "fail_throw"):
             self.assertEqual(self.o[k][1], "confirmed", k)
         self.assertGreaterEqual(self.o["status_option"]["counts"]["failed"], 3)
         self.assertFalse(self.o["logs_have_address"])
 
-    def test_backfill_only_walks_confirmed_rows(self):
+    def test_backfill_walks_confirmed_rows(self):
         b = self.o["backfill"]
         self.assertGreaterEqual(b["processed"], 1)
         self.assertIsNone(b["next_after_id"])

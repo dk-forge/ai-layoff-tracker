@@ -92,6 +92,11 @@
       "last": 1790722672,
       "subject": "CI RED: FTPS target probe \u2014 TLS: FAILED verification (or login failed); do NOT merge the verify-on deploy change"
     },
+    "listmonk-backfill:main:8af8e0a280a24844": {
+      "first": 1796464782,
+      "last": 1796464782,
+      "subject": "CI RED: Listmonk backfill \u2014 nothing synced and 4 failed: Listmonk rejected or was unreachable."
+    },
     "live-data-integrity-check:live.data:24f634c770a74434": {
       "first": 1794591452,
       "last": 1795887397,
@@ -112,6 +117,11 @@
       "last": 1795196216,
       "subject": "CI RED: Live data-integrity check \u2014 worldwide_all_time: CONTAINMENT FAILED on a pair this slice is part of, baseline deliberately NOT advanced (the finding is the difference betwee"
     },
+    "mailbox-janitor:main:09cd0cb19bd940f2": {
+      "first": 1796547175,
+      "last": 1796547175,
+      "subject": "CI RED: Mailbox janitor \u2014 The sandbox mailbox holds NEW mail a human should read. The janitor worked and the credential is fine. See the job summary."
+    },
     "new-error-watch:fix-sentry-watch-query:228fa1d96faf886a": {
       "first": 1789615249,
       "last": 1789615249,
@@ -121,6 +131,16 @@
       "first": 1796318430,
       "last": 1796318430,
       "subject": "CI RED: Per-country coverage register \u2014 the per-country register is UNVERIFIED (exit 3). UNKNOWN is not a pass - read the verdict above; it names the country."
+    },
+    "sandbox-main-green-check:main:5395f45656f05819": {
+      "first": 1796552177,
+      "last": 1796552177,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on 6590302a); frontend-railway-parity.ym"
+    },
+    "vps:offline:asktherecruiter-sandbox": {
+      "first": 1796552914,
+      "last": 1796552914,
+      "subject": "VPS runner offline: asktherecruiter-sandbox"
     },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
@@ -153,6 +173,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-04T09:22:31+00:00",
+  "updated_at": "2026-12-06T10:28:34+00:00",
   "version": 1
 }

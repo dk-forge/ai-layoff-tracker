@@ -95,7 +95,10 @@ function alt_api_listmonk_config($request) {
         update_option('alt_listmonk_credentials', array('url' => $url, 'user' => $user, 'token' => $token), false);
     }
     return new WP_REST_Response(array('ok' => true, 'configured' => alt_listmonk_config() !== null,
-        'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option'), 200);
+        'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option',
+        // Counts and the last HTTP status code only: no address, no token.
+        'sync' => array_intersect_key(alt_listmonk_sync_status(),
+            array_flip(array('last_result', 'last_code', 'last_at', 'last_failure_at', 'counts')))), 200);
 }
 
 /**
@@ -282,43 +285,40 @@ function alt_listmonk_sync_row($row) {
     }
 }
 
-/** Mirror whatever the table now says about this address. Never throws. */
-function alt_listmonk_sync_email($email) {
+/** Mirror the current subscriber row, optionally only retrying an opt-out. */
+function alt_listmonk_sync_email($email, $optouts_only = false) {
     try {
-        if (!function_exists('alt_digest_get_by_email')) return 'skipped';
-        $row = alt_digest_get_by_email($email);
-        if (!$row) return 'skipped';
-        return alt_listmonk_sync_row($row);
+        if (!function_exists('alt_digest_sync_mirror_email')) return 'skipped';
+        return alt_digest_sync_mirror_email($email, 'listmonk_unlink_pending', 'alt_listmonk_sync_row', $optouts_only);
     } catch (Throwable $e) {
         return 'failed';
     }
 }
 
-/**
- * One batch of the backfill: rows that are confirmed AND have a confirmed_at
- * timestamp (proof of consent), by id. Idempotent: it only adds list
- * membership. Returns counts and the next cursor; next_after_id null = done.
- */
-function alt_listmonk_backfill_batch($after_id = 0, $limit = 100) {
-    global $wpdb;
-    $limit = max(1, min(200, (int) $limit));
-    $out = array('processed' => 0, 'synced' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
-    if (!function_exists('alt_subscribers_table')) return $out;
-    $rows = $wpdb->get_results($wpdb->prepare(
-        'SELECT * FROM ' . alt_subscribers_table()
-        . " WHERE status = 'confirmed' AND confirmed_at IS NOT NULL AND id > %d ORDER BY id ASC LIMIT %d",
-        (int) $after_id, $limit), ARRAY_A);
-    foreach ((array) $rows as $row) {
-        $r = alt_listmonk_sync_row($row);
-        $out['processed']++;
-        if ($r === 'synced') $out['synced']++;
-        elseif ($r === 'failed') $out['failed']++;
-        else $out['other']++;
-        $out['next_after_id'] = (int) $row['id'];
+/** Backfill confirmations and outstanding opt-outs, or only opt-outs for cron. */
+function alt_listmonk_backfill_batch($after_id = 0, $limit = 100, $optouts_only = false) {
+    if (!function_exists('alt_digest_mirror_backfill')) {
+        return array('processed' => 0, 'synced' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
     }
-    if (count((array) $rows) < $limit) $out['next_after_id'] = null;
-    return $out;
+    $confirmed = $optouts_only ? null : "status = 'confirmed' AND confirmed_at IS NOT NULL";
+    return alt_digest_mirror_backfill($after_id, $limit, 'listmonk_unlink_pending', $confirmed, 'alt_listmonk_sync_email');
 }
+
+function alt_listmonk_retry_optouts() {
+    if (alt_listmonk_config() === null) return;
+    // Cycle past failures so a single provider rejection cannot block other rows.
+    $after = (int) get_option('alt_listmonk_optout_cursor', 0);
+    $batch = alt_listmonk_backfill_batch($after, 5, true);
+    update_option('alt_listmonk_optout_cursor', $batch['next_after_id'] ?? 0, false);
+}
+add_action('alt_listmonk_retry_optouts', 'alt_listmonk_retry_optouts');
+
+function alt_listmonk_schedule_optout_retries() {
+    if (!wp_next_scheduled('alt_listmonk_retry_optouts')) {
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'hourly', 'alt_listmonk_retry_optouts');
+    }
+}
+add_action('init', 'alt_listmonk_schedule_optout_retries');
 
 /** REST: POST /layoffs/v1/listmonk-backfill?after_id=0&limit=100, API-key gated. */
 function alt_api_listmonk_backfill($request) {

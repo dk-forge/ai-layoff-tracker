@@ -9,6 +9,8 @@ define('ALT_HARNESS_STUBS_ONLY', true);
 $GLOBALS['__lm_calls'] = array();
 $GLOBALS['__lm_fail'] = false;
 $GLOBALS['__lm_existing'] = array();   // email => id
+$GLOBALS['__lm_mirrored'] = array();
+$GLOBALS['__lm_fail_unlink'] = false;
 
 class WP_Error {}
 function is_wp_error($x) { return $x instanceof WP_Error; }
@@ -28,6 +30,11 @@ function wp_remote_request($url, $args) {
             if (strpos($q['query'], "'" . $e . "'") !== false) $results[] = array('id' => $id);
         }
         return array('code' => 200, 'body' => json_encode(array('data' => array('results' => $results))));
+    }
+    $body = json_decode($args['body'] ?? '{}', true);
+    if (($body['action'] ?? '') === 'unsubscribe') {
+        if ($GLOBALS['__lm_fail_unlink']) return array('code' => 503, 'body' => '');
+        foreach ($body['ids'] as $id) unset($GLOBALS['__lm_mirrored'][$id]);
     }
     return array('code' => 200, 'body' => '{}');
 }
@@ -55,12 +62,14 @@ function confirm_as($email) {
     $_SERVER['REQUEST_METHOD'] = 'GET';
     return drive('alt_digest_confirm');
 }
-function unsub_as($email) {
+function unsub_as($email, $one_click = false) {
     $r = row($email);
     $_REQUEST = array('t' => $r['unsub_token']);
-    $_POST = array('alt_unsub_confirm' => '1');
+    $_POST = $one_click ? array('List-Unsubscribe' => 'One-Click') : array('alt_unsub_confirm' => '1');
     $_SERVER['REQUEST_METHOD'] = 'POST';
-    return drive('alt_digest_unsubscribe');
+    if (!$one_click) return drive('alt_digest_unsubscribe');
+    try { alt_digest_unsubscribe(); }
+    catch (AltDie $e) { return $e->getCode(); }
 }
 function writes($calls) { return array_values(array_filter($calls, function ($c) { return $c['method'] !== 'GET'; })); }
 
@@ -116,9 +125,39 @@ $GLOBALS['__lm_fail'] = false;
 $out['status_option'] = get_option('alt_listmonk_sync_status');
 $out['logs_have_address'] = strpos(json_encode(get_option('alt_listmonk_sync_status')), '@') !== false;
 
-// 7. Backfill only touches confirmed rows with confirmed_at.
+// 7. Backfill walks confirmed rows with confirmed_at.
 calls_reset();
 $b = alt_listmonk_backfill_batch(0, 200);
 $out['backfill'] = $b;
+
+// 8. A 503 on the actual list-write leaves the fake contact mirrored.
+foreach (array('repeat' => 101, 'backfill' => 102, 'cron' => 103) as $path => $id) {
+    $email = "$path@example.com";
+    signup_as($email, array('layoff'));
+    confirm_as($email);
+    $GLOBALS['__lm_existing'][$email] = $id;
+    $GLOBALS['__lm_mirrored'][$id] = true;
+    $GLOBALS['__lm_fail_unlink'] = true;
+    calls_reset();
+    $first = unsub_as($email, true);
+    $after_failure = array($first, row($email)['status'], isset($GLOBALS['__lm_mirrored'][$id]),
+        (int) row($email)['listmonk_unlink_pending']);
+    $first_writes = writes(calls());
+    $GLOBALS['__lm_fail_unlink'] = false;
+    calls_reset();
+    if ($path === 'repeat') {
+        $retry = unsub_as($email, true);
+    } elseif ($path === 'backfill') {
+        $retry = alt_listmonk_backfill_batch(row($email)['id'] - 1, 200);
+    } else {
+        $retry = function_exists('alt_listmonk_retry_optouts') ? alt_listmonk_retry_optouts() : null;
+    }
+    $retry_writes = writes(calls());
+    $still_mirrored = isset($GLOBALS['__lm_mirrored'][$id]);
+    calls_reset();
+    $settled = unsub_as($email, true);
+    $out['outage'][$path] = array($after_failure, $first_writes, $retry, $retry_writes,
+        $still_mirrored, $settled, calls(), (int) row($email)['listmonk_unlink_pending']);
+}
 
 echo json_encode($out), "\n";

@@ -1,5 +1,6 @@
 <?php
 if (!function_exists('alt_mail_postal_address') && file_exists(__DIR__ . '/postal-address.php')) require_once __DIR__ . '/postal-address.php';
+if (is_readable(__DIR__ . '/signup-places.php')) require_once __DIR__ . '/signup-places.php';
 /**
  * Email digest subscriptions, for BOTH trackers.
  *
@@ -42,31 +43,8 @@ if (!function_exists('alt_mail_postal_address') && file_exists(__DIR__ . '/posta
  *     here comes from alt_digest_track_link() below and never from Brevo.
  *     docs/RUNBOOK.md "Open and click tracking" holds the flip procedure, the
  *     evidence, and the design note for a future consent flow.
- *   - THE CONFIRMATION EMAIL IS MEASURED TOO, and that is the sharpest edge
- *     of the above. Measured 2026-08-17 on a real send: the received message
- *     carried Brevo's open pixel twice, injected at the relay. A digest goes
- *     to somebody who ticked a box; the confirmation goes to an address in
- *     status=pending, which by the design in THIS FILE has consented to
- *     nothing at all. So an open event is created against that address
- *     BEFORE permission exists, and it is created even for a person who
- *     never confirms. No test in this repo can see it: our own message
- *     embeds no image and assert_message_is_clean still passes, because the
- *     pixel is added after we hand the message over.
- *     It cannot be exempted from here, and that was checked rather than
- *     assumed. The confirmation goes out through wp_mail (see
- *     alt_digest_send_confirm_email), which the Brevo WordPress plugin
- *     replaces; that plugin exposes no per-message tracking control. Brevo's
- *     ONLY per-recipient control is `contactPixelTrackingConsent`, a field on
- *     the HTTP API call POST /v3/smtp/email, and neither of our two paths
- *     makes that call: the confirmation goes through the WP plugin and the
- *     digest goes over the SMTP relay (DIGEST_TRANSPORT=smtp), whose envelope
- *     has nowhere to put the field. Turning tracking off outright is an
- *     Enterprise-plan request on Brevo's side. So the only lever that exists
- *     today is account-wide, in the dashboard, and it would take the digest's
- *     deliberate measuring with it. The reader is therefore TOLD, in the
- *     signup form's privacy note, that this one message is measured before
- *     they have agreed to anything. docs/RUNBOOK.md "Open and click tracking"
- *     holds the options and what each one costs.
+ *   - Confirmation mail uses the host's local mail transport directly.
+ *     The digest relay can measure emails after the reader confirms.
  *   - Link clicks are counted in AGGREGATE only: one integer per (send, link),
  *     with no subscriber id, no IP and no user agent stored. The counter
  *     cannot say who clicked, only how many times a link was followed. See
@@ -149,27 +127,11 @@ if (!defined('ALT_RELAY_TRACKING')) define('ALT_RELAY_TRACKING', true);
 if (!defined('ALT_DIGEST_TRACKING_NOTE')) define('ALT_DIGEST_TRACKING_NOTE', 'We count opens and clicks to learn which articles help most. How we use this. Unsubscribe stops both.');
 if (!defined('ALT_DIGEST_PRIVACY_TRACKING_URL')) define('ALT_DIGEST_PRIVACY_TRACKING_URL', 'https://asktherecruiter.com/privacy#email-opens-and-clicks');
 
-/**
- * The always-visible sentence under the Subscribe button.
- *
- * The two facts that must survive any rewrite: what is recorded about a
- * reader, and that unsubscribing stops it. While the relay measures, a third
- * fact is owed, that the confirmation email is measured before the reader has
- * agreed to anything, because that message goes to a status=pending row. Once
- * the relay stops, that clause has nothing left to describe and must go: an
- * unconfirmed address is then never measured at all, and a warning about a
- * pixel nobody sends any more is its own kind of false.
- *
- * Keep it short. It sits below the Subscribe button precisely so it costs
- * the phone fold nothing, and railway/signup_fold.py is how you find out
- * what a rewrite costs. See docs/RUNBOOK.md "Open and click tracking".
- */
+/** The always-visible digest tracking disclosure, below the Subscribe button. */
 function alt_digest_tracking_line() {
     if (ALT_RELAY_TRACKING) {
-        return 'Our mail provider records whether you open an email and which links '
-             . 'you follow, including the confirmation email, which is measured before '
-             . 'you have agreed to anything. Unsubscribing stops the sending and the '
-             . 'recording together.';
+        return 'Our digest provider records whether you open a digest and which links you follow. '
+             . 'Unsubscribing stops the sending and the recording together.';
     }
     return 'Our mail provider records nothing about how you read our emails, and adds '
          . 'no invisible image. Links pass through a counter on this site that stores '
@@ -497,8 +459,7 @@ function alt_digest_list_names() {
  * email they just clicked already let them do. Nothing new is exposed.
  *
  * A MISSING OR EXPIRED RECEIPT IS NOT AN ERROR. The panel then says the state
- * plainly and offers the same two links, minus the readout it cannot honestly
- * produce. It never guesses at preferences.
+ * plainly and points the reader to the signed link in their email.
  */
 function alt_digest_make_receipt($row) {
     if (!is_array($row)) return '';
@@ -614,12 +575,11 @@ function alt_digest_state_panel($code, $receipt) {
         // No receipt: say the state, promise nothing about the contents.
         $out .= '<p>Your choices are stored and the next digest will include you.</p>';
     }
-    $out .= '<p class="alt-digest-panel-actions">'
-          . '<a href="' . esc_url(alt_digest_form_url()) . '">Change your choices</a>';
+    $out .= '<p>Use Manage preferences in your digest to update your choices.</p>';
     if ($receipt && !empty($receipt['unsub'])) {
-        $out .= '<a href="' . esc_url(alt_digest_unsub_url($receipt['unsub'])) . '">Unsubscribe</a>';
+        $out .= '<p class="alt-digest-panel-actions"><a href="'
+              . esc_url(alt_digest_unsub_url($receipt['unsub'])) . '">Unsubscribe</a></p>';
     }
-    $out .= '</p>';
     return $out . '</div>';
 }
 
@@ -645,6 +605,7 @@ function alt_digest_subscribe_form($context = '') {
         'updated'      => array('ok',  'Your updated choices are confirmed.'),
         'unsubscribed' => array('ok',  'You are unsubscribed from everything. We delete your address within 30 days.'),
         'lists'        => array('err', 'Pick at least one list before subscribing.'),
+        'places'       => array('err', 'Check your place choices and try again.'),
         'email'        => array('err', 'That email address does not look right. Please check it and try again.'),
         'rate'         => array('err', 'Too many signups from this connection. Please try again in an hour.'),
         // NOT "expired or used", which reads as a failure for what is almost
@@ -835,6 +796,9 @@ function alt_digest_subscribe_form($context = '') {
        area grows and the copy does not move. Measured at 18.0px tall at
        1280px before this; 32px after, clearing 2.5.8's 24px AA minimum. */
     .alt-digest a { padding: 7px 0; }
+    .alt-digest-places { margin: 0 0 8px; }
+    .alt-digest-places summary { cursor: pointer; min-height: 44px; align-content: center; }
+    .alt-digest-form [hidden] { display: none !important; }
     .alt-digest-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .alt-digest-row label { font-weight: 600; flex-basis: 100%; margin: 0; }
     /* border-box, declared by the component rather than inherited.
@@ -959,36 +923,8 @@ function alt_digest_subscribe_form($context = '') {
                  that stripping PHP out of this file leaves exactly ONE branch
                  - the form - which is what the rendered tests measure. */ ?>
         <?php if ($panel !== '') : echo $panel; else : ?>
-        <?php /* WHAT THIS PARAGRAPH IS ALLOWED TO CARRY, AND WHY IT IS SHORT.
-                 It is the only prose inside the phone-fold budget. Everything
-                 from the heading to the Subscribe button has to fit one 812px
-                 screen after the #alt-digest jump, and this paragraph is the
-                 one part of the block whose height is written rather than laid
-                 out: at 2.20.75 it was eleven lines and 238.6px of a 720px
-                 budget, and the copy edit that made it eleven lines is what
-                 put the email field 862.4px down an 812px screen.
-
-                 So it says what the email IS, what confirming costs, and
-                 since 2.20.119 the one thing a reader arriving from a digest
-                 footer needs: that this same form is where a subscription is
-                 CHANGED, and that the boxes are a replacement rather than an
-                 addition. That last pair of sentences is the landing half of
-                 the footer fix (railway/digest_layout.py _footer), and it
-                 renders for everyone because it is true for everyone, and it
-                 was measured before it shipped: 95.2px of headroom left on the
-                 tightest surface, against the 80px the measurement requires.
-
-                 THE TRACKING DISCLOSURE IS NEITHER TRIMMED NOR
-                 HIDDEN: it moved to .alt-digest-tracking below the form, in
-                 the flow, visible without opening anything, where it costs the
-                 budget nothing because the budget ends at the Subscribe
-                 button. Anything added back here is paid for in pixels from
-                 the one screen a reader gets, so measure before you write:
-                 python3 railway/signup_fold.py */ ?>
-        <p class="alt-digest-intro"><?php if ($lead !== '') echo esc_html($lead) . ' '; ?>A plain email summary of what changed on these trackers:
-            headline numbers, the largest new entries, and links to the sources. You confirm your address
-            by clicking a link we email you, and one click unsubscribes.
-            Already subscribed? Use this form to change what you get. The boxes replace what you had.</p>
+        <p class="alt-digest-intro"><?php if ($lead !== '') echo esc_html($lead) . ' '; ?>Choose the emails you want.
+            Confirm your address by email. Already subscribed? Use Manage preferences in your digest.</p>
         <?php /* The context rides on the FORM, not on the <section>. The
                  section's opening tag is matched by a regex in
                  tests/test_digest_route_is_findable.py that reads the signup's
@@ -996,22 +932,23 @@ function alt_digest_subscribe_form($context = '') {
                  cannot survive a PHP echo, whose `?>` is a literal `>`. */ ?>
         <?php static $alt_dg_form_n = 0; $alt_dg_form_id = 'alt-digest-form-' . (++$alt_dg_form_n); ?>
         <form class="alt-digest-form" id="<?php echo esc_attr($alt_dg_form_id); ?>" data-alt-context="<?php echo esc_attr($context); ?>"
-              method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+              data-alt-list-choices method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <input type="hidden" name="action" value="alt_digest_subscribe">
             <?php wp_nonce_field('alt_digest_subscribe', 'alt_digest_nonce'); ?>
             <input type="hidden" name="alt_ts" value="<?php echo esc_attr(time()); ?>">
             <?php /* honeypot: humans never see or fill this */ ?>
-            <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden;"><label>Website<input type="text" name="alt_website" tabindex="-1" autocomplete="off"></label></div>
+            <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden;"><input type="text" name="alt_website" tabindex="-1" autocomplete="off"></div>
 
-            <fieldset class="alt-digest-lists">
+            <fieldset class="alt-digest-lists" aria-describedby="<?php echo esc_attr($alt_dg_form_id); ?>-list-error">
                 <legend>What would you like?</legend>
                 <?php /* All three start unticked, always. Pre-ticked consent is not consent. */ ?>
                 <label><input type="checkbox" name="alt_list_layoff" value="1">
-                    AI Layoff Tracker digest: verified layoffs, headline totals, largest new entries.</label>
+                    Layoffs: verified layoffs, headline totals and the largest cuts.</label>
                 <label><input type="checkbox" name="alt_list_talent" value="1">
-                    Talent Intelligence Tracker digest: hiring, leadership and compensation signals.</label>
+                    Hiring: hiring, leadership and compensation signals.</label>
                 <label><input type="checkbox" name="alt_list_articles" value="1">
-                    Occasional articles and product news.</label>
+                    Blog articles: career insights and product news.</label>
+                <p id="<?php echo esc_attr($alt_dg_form_id); ?>-list-error" data-alt-list-error role="alert" hidden>Choose at least one email to continue.</p>
             </fieldset>
 
             <fieldset class="alt-digest-freq">
@@ -1032,9 +969,15 @@ function alt_digest_subscribe_form($context = '') {
                 <?php endif; ?>
             </fieldset>
 
+            <?php if (function_exists('alt_signup_places_fields') && alt_signup_places_options()) : ?>
+            <details class="alt-digest-places">
+                <summary>Choose places (optional)</summary>
+                <?php alt_signup_places_fields($alt_dg_form_id); ?>
+            </details>
+            <?php endif; ?>
             <div class="alt-digest-row">
-                <label for="alt-digest-email">Your email</label>
-                <input type="email" id="alt-digest-email" name="alt_email" required maxlength="190"
+                <label for="<?php echo esc_attr($alt_dg_form_id); ?>-email">Your email</label>
+                <input type="email" id="<?php echo esc_attr($alt_dg_form_id); ?>-email" name="alt_email" required maxlength="190"
                        autocomplete="email" placeholder="you@example.com">
                 <button type="submit" class="alt-digest-submit">Subscribe</button>
             </div>
@@ -1061,19 +1004,6 @@ function alt_digest_subscribe_form($context = '') {
                  screen a phone reader gets. Moving it cost the reader nothing.
                  The longer version stays inside the disclosure below, which is
                  where the provider is named and the mechanism explained. */ ?>
-        <?php /* THE CONFIRMATION CLAUSE BELONGS IN THIS SENTENCE, not only in
-                 the disclosure below. "An email" reads as the digest, so a
-                 reader assumes the recording starts once they have agreed. It
-                 starts with the message that ASKS them, which goes to a
-                 pending row that has consented to nothing (file docblock).
-                 This paragraph is below the Subscribe button, so the added
-                 clause costs the phone fold nothing; check with
-                 python3 railway/signup_fold.py before moving it up.
-                 The sentence itself is DERIVED from ALT_RELAY_TRACKING since
-                 2.20.107, so it cannot disagree with the privacy note or the
-                 stats payload; the clause drops out on its own when opens go
-                 off, because an unmeasured confirmation email needs no
-                 warning. */ ?>
         <p class="alt-digest-tracking"><?php echo esc_html(alt_digest_tracking_line()); ?></p>
 
         <?php /* READ IT BEFORE YOU GIVE US AN ADDRESS, and cite it afterwards.
@@ -1110,19 +1040,11 @@ function alt_digest_subscribe_form($context = '') {
                      note IS the site's privacy disclosure for the digest, and it is the only
                      one this repo can edit. See docs/RUNBOOK.md "Open and click tracking". */ ?>
             <?php if (ALT_RELAY_TRACKING) : ?>
-            <p><strong>What our mail provider records:</strong> whether you opened an email and which
+            <p><strong>What our digest provider records:</strong> whether you opened a digest and which
                 links you followed, tied to your address. That is Brevo, the service that delivers these
                 emails, and it works by adding a small invisible image and by routing links through its
                 own address. We read it to see which sections people use. Unsubscribing stops the sending
                 and the measuring at the same time, and erasing your row removes it from our side.</p>
-            <p><strong>The confirmation email is measured too:</strong> the same invisible image is in the
-                one message that asks your permission. If you open it, Brevo records that against your
-                address before you have agreed to anything, and it records it even if you then never
-                confirm. We would exempt that message if we could. Brevo offers no way to switch its
-                measuring off for a single email, and the one setting that exists covers every email we
-                send or none of them. If you would rather not be measured at all, do not open it. Nothing
-                else is ever sent to an unconfirmed address, and the signup is deleted from our side after
-                <?php echo (int) ALT_DIGEST_RETENTION_DAYS; ?> days.</p>
             <?php else : ?>
             <p><strong>We do not record whether you open an email.</strong> There is no invisible image
                 in anything we send you, and our mail provider is set not to add one. That covers every
@@ -1137,6 +1059,7 @@ function alt_digest_subscribe_form($context = '') {
                 whether or not a person opened the message. A number that cannot tell a reader from a
                 mail server is not worth taking from you.</p>
             <?php endif; ?>
+            <p>The confirmation email has no open or click tracking. Your place choices are saved in WordPress.</p>
             <p><strong>About the links:</strong> links in the digest pass through a counter on this
                 site that adds 1 to a total for that link and sends you straight on. It records no
                 identifier, no IP address and no browser details, so it counts how many times a link
@@ -1144,7 +1067,7 @@ function alt_digest_subscribe_form($context = '') {
             <p><strong>What it is used for:</strong> sending you exactly the emails you ticked, nothing
                 else. Occasional offers from Ask The Recruiter and selected partners are sent only if you
                 tick that separate box, and they come from us: partners never receive your address. A copy
-                of your address and choices is kept in Brevo, our mail provider, to send those emails. The
+                of your address and email list choices is kept in Brevo, our mail provider, to send those emails. The
                 address is never sold or used for any other purpose.</p>
             <p><strong>How to erase it:</strong> click the unsubscribe link in any email. That stops all
                 sending immediately, and unsubscribed addresses, along with signups that were never
@@ -1203,6 +1126,11 @@ function alt_digest_subscribe_submit() {
     $prefs = alt_digest_prefs_from_post($_POST);
     if ($prefs === null) $fail('lists');   // zero boxes ticked: politely refused
 
+    if (isset($_POST['alt_other_places']) && function_exists('alt_signup_places_from_post')) {
+        $places = alt_signup_places_from_post(wp_unslash($_POST));
+        if ($places === null) $fail('places');
+        if ($places['place'] || $places['other']) $prefs['signup_places'] = wp_json_encode($places);
+    }
     $ok = alt_digest_signup($email, $prefs, alt_digest_partner_choice($_POST));
     $fail($ok ? 'check' : 'mail');
 }
@@ -1232,14 +1160,72 @@ function alt_digest_store_partner_choice($id, $partners) {
                   array('id' => $id));
 }
 
-/** Mirror the row to Brevo if the mirror is deployed. Never breaks the flow. */
-function alt_digest_mirror($email) {
-    if (function_exists('alt_brevo_sync_email')) {
-        try { alt_brevo_sync_email($email); } catch (Throwable $e) { /* mirror only */ }
+/** Mirror a subscriber row, keeping each provider's opt-out pending independently. */
+function alt_digest_sync_mirror_email($email, $column, $sync_row, $optouts_only) {
+    global $wpdb;
+    $row = alt_digest_get_by_email($email);
+    if (!$row) return 'skipped';
+    $pending = $row[$column] ?? null;
+    $opted_out = $row['status'] === 'unsubscribed'
+        || ($row['status'] === 'pending' && (int) $pending === 1);
+    if (!$opted_out) return $optouts_only ? 'skipped' : $sync_row($row);
+    if ($pending !== null && (int) $pending === 0) return 'skipped';
+
+    // A signup alone does not supersede an opt-out. Pass an unsubscribe plan
+    // even if the row is now awaiting a fresh confirmation.
+    $result = $sync_row(array_merge($row, array('status' => 'unsubscribed')));
+    if ($result === 'unlinked' && array_key_exists($column, $row)) {
+        $wpdb->update(alt_subscribers_table(), array($column => 0), array(
+            'id' => $row['id'],
+            'status' => $row['status'],
+            'unsubscribed_at' => $row['unsubscribed_at'],
+        ));
     }
-    // Listmonk mirror (2026-12-03): same rule, independent of the Brevo one.
+    return $result;
+}
+
+/** Walk current confirmations and outstanding opt-outs in bounded ID order. */
+function alt_digest_mirror_backfill($after_id, $limit, $column, $confirmed, $sync_email) {
+    global $wpdb;
+    $limit = max(1, min(200, (int) $limit));
+    $out = array('processed' => 0, 'synced' => 0, 'failed' => 0, 'other' => 0, 'next_after_id' => null);
+    $table = alt_subscribers_table();
+    $check = $wpdb->prepare("SHOW COLUMNS FROM $table LIKE %s", $wpdb->esc_like($column));
+    $has_retry_column = $wpdb->get_var($check) === $column;
+    if (!$has_retry_column && function_exists('alt_db_install')) {
+        alt_db_install();
+        $has_retry_column = $wpdb->get_var($check) === $column;
+    }
+    $eligible = $confirmed ? array($confirmed) : array();
+    if ($has_retry_column) {
+        // NULL covers retained opt-outs recorded before retry tracking existed.
+        $eligible[] = "(status = 'unsubscribed' AND $column IS NULL)";
+        $eligible[] = "(status IN ('unsubscribed', 'pending') AND $column = 1)";
+    }
+    if (!$eligible) return $out;
+    $where = implode(' OR ', $eligible);
+    $rows = (array) $wpdb->get_results($wpdb->prepare(
+        "SELECT id, email FROM $table WHERE ($where) AND id > %d ORDER BY id ASC LIMIT %d",
+        (int) $after_id, $limit), ARRAY_A);
+    foreach ($rows as $row) {
+        $result = $sync_email($row['email'], !$confirmed);
+        $out['processed']++;
+        if ($result === 'synced') $out['synced']++;
+        elseif ($result === 'failed') $out['failed']++;
+        else $out['other']++;
+        $out['next_after_id'] = (int) $row['id'];
+    }
+    if (count($rows) < $limit) $out['next_after_id'] = null;
+    return $out;
+}
+
+/** Mirror the row to each deployed provider without breaking the local flow. */
+function alt_digest_mirror($email, $optouts_only = false) {
+    if (function_exists('alt_brevo_sync_email')) {
+        try { alt_brevo_sync_email($email, $optouts_only); } catch (Throwable $e) { /* mirror only */ }
+    }
     if (function_exists('alt_listmonk_sync_email')) {
-        try { alt_listmonk_sync_email($email); } catch (Throwable $e) { /* mirror only */ }
+        try { alt_listmonk_sync_email($email, $optouts_only); } catch (Throwable $e) { /* mirror only */ }
     }
 }
 
@@ -1318,13 +1304,12 @@ function alt_digest_prefs_from_post($post) {
  * it is clicked), and it costs the signup form's phone-fold budget nothing.
  * So the loss is spelled out there, list by list, before it can happen.
  *
- * Keys are alt_digest_lists() keys. `stopping` is the consequential one and is
- * printed first. Frequency is read from freq_layoff, the same representative
- * alt_digest_make_receipt() uses, because the form sets one value for all three.
+ * Keys are alt_digest_lists() keys. List removals are printed first.
+ * Frequency changes are recorded for each list the reader will receive.
  */
 function alt_digest_change_delta($row, array $prefs) {
     $delta = array('stopping' => array(), 'starting' => array(), 'keeping' => array(),
-                   'freq_from' => '', 'freq_to' => '');
+                   'frequencies' => array());
     if (!is_array($row)) return $delta;
     foreach (alt_digest_lists() as $key => $cols) {
         $had   = !empty($row[$cols['consent']]);
@@ -1332,12 +1317,11 @@ function alt_digest_change_delta($row, array $prefs) {
         if ($had && !$wants)     $delta['stopping'][] = $key;
         elseif (!$had && $wants) $delta['starting'][] = $key;
         elseif ($had && $wants)  $delta['keeping'][] = $key;
-    }
-    $from = alt_digest_valid_freq(isset($row['freq_layoff']) ? $row['freq_layoff'] : 'weekly');
-    $to   = alt_digest_valid_freq(isset($prefs['freq_layoff']) ? $prefs['freq_layoff'] : 'weekly');
-    if ($from !== $to) {
-        $delta['freq_from'] = $from;
-        $delta['freq_to']   = $to;
+        if ($wants) {
+            $from = $had ? alt_digest_valid_freq($row[$cols['freq']] ?? 'weekly') : '';
+            $to = alt_digest_valid_freq($prefs[$cols['freq']] ?? 'weekly');
+            if ($from !== $to) $delta['frequencies'][$key] = array($from, $to);
+        }
     }
     return $delta;
 }
@@ -1362,36 +1346,40 @@ function alt_digest_change_delta($row, array $prefs) {
  * for it because it is the only surface here that knows both halves and is
  * proven to reach the person who owns the row.
  *
- * KNOWN GAP, DELIBERATELY NOT PAPERED OVER. The per-address resend throttle
- * below returns before the mail is built, so a SECOND change submitted within
- * fifteen minutes parks its prefs and mints a fresh token with no email to
- * describe them. Nothing un-itemised can be applied by it, because minting
- * that token invalidated the link in the first email, so the worst case is a
- * reader with no working link for fifteen minutes rather than a change they
- * were not shown. Fixing that means a distinct notice code on the form, which
- * is a new message in a fold-measured block; it is not this change.
+ * An active resend throttle leaves the previously mailed confirmation token
+ * intact so the recipient can still act on the choices they were shown.
  */
-function alt_digest_signup($email, array $prefs, $partners = 0) {
+function alt_digest_signup($email, array $prefs, $partners = 0, $keep_articles_freq = true) {
     global $wpdb;
     if (!alt_subscribers_table_ready()) return false;
+    if (isset($prefs['signup_places']) && !alt_signup_places_ready()) return false;
     $table = alt_subscribers_table();
     $now = gmdate('Y-m-d H:i:s');
     $row = alt_digest_get_by_email($email);
-    $prefs = alt_digest_keep_articles_freq($row, $prefs);
+    if ($keep_articles_freq) $prefs = alt_digest_keep_articles_freq($row, $prefs);
+    $throttle = 'alt_digest_confirm_' . md5($email);
+    // Keep an outstanding link valid. A signed preferences save should report
+    // that it could not send the newly requested additions.
+    if (!empty($row['confirm_token']) && get_transient($throttle)) return $keep_articles_freq;
     $confirm = alt_digest_new_token();
     // Null for every path where nothing can be lost: a new address, or a
     // pending/unsubscribed row being rebuilt from scratch. Non-null only on the
     // confirmed branch below, where the submitted boxes REPLACE a stored set.
     $delta = null;
+    if ($row) {
+        $current = array('id' => $row['id'], 'status' => $row['status']);
+        $current['confirm_token'] = $row['confirm_token'];
+    }
 
     if (!$row) {
-        $wpdb->insert($table, array_merge($prefs, array(
+        $stored = $wpdb->insert($table, array_merge($prefs, array(
             'email'         => $email,
             'status'        => 'pending',
             'confirm_token' => $confirm,
             'unsub_token'   => alt_digest_new_token(),
             'created_at'    => $now,
         )));
+        if ($stored === false) return false;
         $new = alt_digest_get_by_email($email);
         if ($new) alt_digest_store_partner_choice($new['id'], $partners);
     } elseif ($row['status'] === 'confirmed') {
@@ -1399,30 +1387,39 @@ function alt_digest_signup($email, array $prefs, $partners = 0) {
         // it the only record of what this person had is the parked JSON's
         // complement and nothing reads it that way.
         $delta = alt_digest_change_delta($row, $prefs);
-        $wpdb->update($table, array(
+        $stored = $wpdb->update($table, array(
             // The partner box rides in the parked set too, so unticking it
             // is a change like any other and applies only once confirmed.
             'pending_prefs' => wp_json_encode(array_merge($prefs,
                                    array('consent_partners' => (int) $partners))),
             'confirm_token' => $confirm,
-        ), array('id' => $row['id']));
+        ), $current);
     } else {
-        $wpdb->update($table, array_merge($prefs, array(
+        $changes = array(
             'status'          => 'pending',
             'confirm_token'   => $confirm,
             'unsubscribed_at' => null,
-        )), array('id' => $row['id']));
-        alt_digest_store_partner_choice($row['id'], $partners);
+            'pending_prefs'   => null,
+        );
+        if ($row['status'] === 'unsubscribed') {
+            foreach (array('brevo_unlink_pending', 'listmonk_unlink_pending') as $column) {
+                // Preserve an outstanding legacy opt-out across an unconfirmed signup.
+                if (array_key_exists($column, $row) && $row[$column] === null) $changes[$column] = 1;
+            }
+        }
+        $stored = $wpdb->update($table, array_merge($prefs, $changes), $current);
+        if ($stored) alt_digest_store_partner_choice($row['id'], $partners);
     }
+    if (!$stored) return false;
 
     // Per-address resend throttle so the form cannot be used to bombard a
     // third party with confirmation mail. Keyed by hash, never the address.
-    $throttle = 'alt_digest_confirm_' . md5($email);
-    if (get_transient($throttle)) return true;   // stored fine; mail already on its way
     set_transient($throttle, 1, 15 * MINUTE_IN_SECONDS);
 
     $fresh = alt_digest_get_by_email($email);
-    return alt_digest_send_confirm_email($email, $confirm, $fresh ? $fresh['unsub_token'] : '', $delta, $prefs);
+    $sent = alt_digest_send_confirm_email($email, $confirm, $fresh ? $fresh['unsub_token'] : '', $delta, $prefs);
+    if (!$sent) delete_transient($throttle);
+    return $sent;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1575,6 +1572,10 @@ function alt_digest_confirm() {
                 if (isset($parked[$cols['freq']]))    $update[$cols['freq']] = alt_digest_accepted_freq($parked[$cols['freq']]);
             }
         }
+        if (isset($parked['signup_places'])) {
+            if (!function_exists('alt_signup_places_ready') || !alt_signup_places_ready()) alt_digest_redirect('mail');
+            $update['signup_places'] = $parked['signup_places'];
+        }
         $update['pending_prefs'] = null;
         $was_change = true;
     }
@@ -1719,14 +1720,14 @@ function alt_digest_unsubscribe() {
             'pending_prefs'   => null,
             'confirm_token'   => null,
         );
-        // Store the retry with the opt-out. During an FTP upgrade the column
+        // Store retries with the opt-out. During an FTP upgrade a column
         // may not exist yet, in which case the mirror will see a legacy opt-out.
-        if (array_key_exists('brevo_unlink_pending', $row)) $changes['brevo_unlink_pending'] = 1;
+        foreach (array('brevo_unlink_pending', 'listmonk_unlink_pending') as $column) {
+            if (array_key_exists($column, $row)) $changes[$column] = 1;
+        }
         $wpdb->update(alt_subscribers_table(), $changes, array('id' => $row['id']));
-        alt_digest_mirror($row['email']);
-    } elseif ($row && function_exists('alt_brevo_sync_email')) {
-        alt_brevo_sync_email($row['email'], true);
     }
+    if ($row) alt_digest_mirror($row['email'], true);
 
     // THE MACHINE CASE IS ANSWERED FIRST, AND THAT ORDER IS THE POINT.
     //
@@ -1895,9 +1896,10 @@ function alt_digest_change_lines($delta) {
             $out .= '    - ' . (isset($names[$list]) ? $names[$list] : $list) . "\n";
         }
     }
-    if (!empty($delta['freq_to'])) {
-        $out .= '  How often: ' . $delta['freq_to']
-              . ' (was ' . $delta['freq_from'] . ")\n";
+    foreach ($delta['frequencies'] ?? array() as $list => $frequency) {
+        list($from, $to) = $frequency;
+        $out .= '  Frequency for ' . $names[$list] . ': ' . $to
+              . ($from !== '' ? ' (was ' . $from . ')' : '') . "\n";
     }
     return $out;
 }
@@ -1968,18 +1970,41 @@ function alt_digest_confirm_body($confirm_url, $delta = null, $prefs = null) {
 }
 
 /**
- * The ONLY email a pending address ever receives.
- *
- * AND THE ONE WE CANNOT KEEP UNMEASURED. wp_mail here is the Brevo WordPress
- * plugin, which injects an open pixel at the relay and offers no per-message
- * opt-out; the field that would carry one (`contactPixelTrackingConsent`)
- * exists only on Brevo's HTTP API, which this path does not call. So an open
- * of THIS message is recorded against an address that has consented to
- * nothing. The signup form's privacy note says so in those terms. Do not
- * "fix" it by embedding anything of ours in the body: our message is clean and
- * that is what keeps the tracking removable by changing provider. See the file
- * docblock and docs/RUNBOOK.md "Open and click tracking".
+ * Send confirmation through the host's local mailer. Instantiating WordPress's
+ * bundled PHPMailer directly bypasses Brevo's wp_mail replacement, which adds
+ * tracking at the relay. Keep this isolated to confirmation and fail if the
+ * local mailer cannot accept it.
  */
+function alt_digest_deliver_confirmation($email, $subject, $html, $text, $unsub_token) {
+    try {
+        if (!class_exists('\PHPMailer\PHPMailer\PHPMailer', false)) {
+            $library = ABSPATH . WPINC . '/PHPMailer/';
+            if (!is_readable($library . 'PHPMailer.php')) return false;
+            require_once $library . 'Exception.php';
+            require_once $library . 'PHPMailer.php';
+        }
+        $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+        $mail->isMail();
+        $mail->CharSet = 'UTF-8';
+        $mail->setFrom(ALT_DIGEST_FROM_EMAIL, ALT_DIGEST_FROM_NAME);
+        $mail->addReplyTo(ALT_DIGEST_REPLY_TO);
+        $mail->addAddress($email);
+        $mail->Subject = $subject;
+        $mail->Body = $html === '' ? $text : $html;
+        if ($html !== '') {
+            $mail->isHTML(true);
+            $mail->AltBody = $text;
+        }
+        if ($unsub_token !== '') {
+            $mail->addCustomHeader('List-Unsubscribe', '<' . alt_digest_unsub_url($unsub_token) . '>');
+            $mail->addCustomHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        }
+        return $mail->send();
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
 function alt_digest_send_confirm_email($email, $confirm_token, $unsub_token, $delta = null, $prefs = null) {
     $confirm_url = alt_digest_confirm_url($confirm_token);
     $body = alt_digest_confirm_body($confirm_url, $delta, $prefs);
@@ -1992,36 +2017,11 @@ function alt_digest_send_confirm_email($email, $confirm_token, $unsub_token, $de
     } else {
         $subject = alt_digest_confirm_subject();
     }
-    $headers = alt_digest_from_header();
-    /*
-      NO UNSUBSCRIBE LINK IN THIS BODY, REMOVED 2026-08-17. It used to sit one
-      line under the confirm link: "Already changed your mind? One click stops
-      everything", and then the URL. Brevo rewrites every link at the relay,
-      so a corporate scanner fetching the URLs in this message followed the
-      confirm link and then the unsubscribe link, confirming an address and
-      immediately unsubscribing it with nobody present. A GET can no longer
-      write the row, which makes that harmless. Cutting the link makes it
-      impossible.
-
-      Nobody reading this message needs the link anyway. They have agreed to
-      nothing yet, and ignoring the email is already the way to stop: the row
-      is deleted after the retention window. The List-Unsubscribe header below
-      is untouched, so any client that offers a stop button still has one.
-    */
-    if ($unsub_token !== '') {
-        $headers = array_merge($headers, alt_digest_list_unsub_headers($unsub_token));
-    }
-    // THE NEW DESIGN (2.20.246): an HTML part in the subscriber design plus
-    // this exact text as the plain part, through alt_digest_deliver (which
-    // sets the same List-Unsubscribe headers). Either helper missing, or no
-    // token for the header, keeps the old plain-text wp_mail below.
-    if ($unsub_token !== '' && function_exists('alt_account_mail_confirm_html')
-        && function_exists('alt_digest_deliver')) {
-        $html = alt_account_mail_confirm_html($body, $confirm_url, is_array($delta));
-        $ok = alt_digest_deliver($email, $subject, $html, $body, $unsub_token);
-    } else {
-        $ok = wp_mail($email, $subject, $body, $headers);
-    }
+    // The body links only to confirmation. Keep unsubscribe in the headers
+    // because some mail clients offer their own unsubscribe action.
+    $html = function_exists('alt_account_mail_confirm_html')
+        ? alt_account_mail_confirm_html($body, $confirm_url, is_array($delta)) : '';
+    $ok = alt_digest_deliver_confirmation($email, $subject, $html, $body, $unsub_token);
     // Recorded for the adaptive welcome cap's "yesterday's sends" (2026-09-28).
     if ($ok && function_exists('alt_mail_budget_record')) alt_mail_budget_record('confirm');
     return $ok;
@@ -8071,9 +8071,10 @@ function alt_digest_footer_blocks($unsub_url, $manage_url = '') {
     if ($manage_url) {
         $blocks[] = array(
             'url' => $manage_url,
-            'anchor' => 'your preferences page',
+            'anchor' => 'Manage preferences',
             'sentences' => array(
-                'Change lists on your preferences page; adding mail needs an email confirmation.',
+                'Manage preferences for places, lists and frequency.',
+                'Adding mail needs an email confirmation.',
             ),
         );
     }

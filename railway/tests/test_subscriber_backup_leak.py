@@ -82,8 +82,9 @@ def _poisoned_rows():
             "unsubscribed_at": None, "last_sent_at": None,
             "last_sent_daily": None, "last_sent_weekly": None, "last_sent_monthly": None,
             "consent_partners": 0, "partners_consent_at": None,
-            "talent_country": None, "talent_family": None,
+            "talent_country": None, "talent_family": None, "signup_places": POISON[5],
             "brevo_unlink_pending": None,
+            "listmonk_unlink_pending": None,
         })
     return rows
 

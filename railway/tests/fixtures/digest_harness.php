@@ -10,6 +10,7 @@
 error_reporting(E_ALL & ~E_DEPRECATED);
 
 define('ABSPATH', '/tmp/');
+require_once __DIR__ . '/digest_local_mailer.php';
 define('DAY_IN_SECONDS', 86400);
 define('HOUR_IN_SECONDS', 3600);
 define('MINUTE_IN_SECONDS', 60);
@@ -38,6 +39,7 @@ function sanitize_key($s) { return preg_replace('/[^a-z0-9_\-]/', '', strtolower
 function sanitize_text_field($s) { return trim((string) $s); }
 function sanitize_email($s) { return filter_var(trim((string) $s), FILTER_SANITIZE_EMAIL); }
 function is_email($s) { return filter_var((string) $s, FILTER_VALIDATE_EMAIL) !== false; }
+function wp_html_excerpt($s, $n, $end = '') { return mb_substr(strip_tags($s), 0, $n) . $end; }
 function wp_unslash($s) { return $s; }
 function wp_json_encode($d) { return json_encode($d); }
 function home_url($p = '') { return 'https://example.test/blog' . $p; }
@@ -232,10 +234,12 @@ class FakeWpdb {
             confirm_token TEXT NULL,
             unsub_token TEXT NOT NULL,
             pending_prefs TEXT NULL,
+            signup_places TEXT NULL,
             created_at TEXT NOT NULL,
             confirmed_at TEXT NULL,
             unsubscribed_at TEXT NULL,
             brevo_unlink_pending INTEGER NULL,
+            listmonk_unlink_pending INTEGER NULL,
             last_sent_at TEXT NULL,
             last_sent_daily TEXT NULL,
             last_sent_weekly TEXT NULL)');
@@ -270,6 +274,10 @@ class FakeWpdb {
         if (preg_match("/SHOW COLUMNS FROM (\w+) LIKE '([\w]+)'/", $sql, $m)) {
             $columns = $this->pdo->query("PRAGMA table_info($m[1])")->fetchAll(PDO::FETCH_ASSOC);
             return in_array($m[2], array_column($columns, 'name'), true) ? $m[2] : null;
+        }
+        if (strpos($sql, 'INFORMATION_SCHEMA.COLUMNS') !== false && strpos($sql, 'signup_places') !== false) {
+            $fields = $this->pdo->query('PRAGMA table_info(wp_alt_subscribers)')->fetchAll(PDO::FETCH_ASSOC);
+            return in_array('signup_places', array_column($fields, 'name'), true) ? 'signup_places' : null;
         }
         if (preg_match("/SHOW TABLES LIKE '(.+)'/", $sql, $m)) {
             $st = $this->pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name=" . $this->pdo->quote($m[1]));
