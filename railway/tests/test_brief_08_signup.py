@@ -232,6 +232,29 @@ class Brief08Signup(unittest.TestCase):
                 })()""")
                 self.assertEqual(selected, ["DE", "DE", "Germany", "false"])
 
+    def test_places_note_and_result_keep_dark_text_in_dark_theme(self):
+        css = (PLUGIN / "assets/layoffs.css").read_text()
+        form = render_fixture()["tracker"]
+        with Browser(width=375, height=812) as page:
+            for classes in ("", "entry-content", "wp-block-post-content"):
+                with self.subTest(wrapper=classes):
+                    render_document(page, f'<div class="{classes}"><div class="alt-wrap">{form}</div></div>')
+                    page.eval_js("""
+                        document.documentElement.dataset.theme = 'dark';
+                        const style = document.head.appendChild(document.createElement('style'));
+                        style.textContent = %s + `
+                            body { color: var(--alt-ink); background: var(--alt-page); }
+                            .alt-wrap p { color: var(--alt-ink); }
+                        `;
+                        document.querySelector('.alt-digest-places').open = true;
+                        document.querySelector('[data-add-place]').click();
+                        document.querySelector('[data-save-place]').click();
+                    """ % json.dumps(css))
+                    rows = {r["sel"]: r for r in page.eval_js(PROBE_JS)}
+                    for selector in ("p.tit-signup-note", "p.tit-signup-result"):
+                        self.assertEqual(rows[selector]["color"], "rgb(29,42,36)")
+                        self.assertGreaterEqual(rows[selector]["ratio"], 4.5)
+
 
     def test_native_selects_submit_with_javascript_disabled(self):
         with Browser(width=375, height=812) as page:

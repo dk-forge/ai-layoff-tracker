@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "signup-dark-contrast-3915",
+   "date": "2026-12-07",
+   "version": "2.20.388",
+   "type": "Fix",
+   "area": "signup",
+   "text": "The sign-up form keeps its place note and feedback readable in dark mode."
+  },
+  {
    "slug": "searchable-signup-preferences-3904",
    "date": "2026-12-07",
    "version": "2.20.387",
