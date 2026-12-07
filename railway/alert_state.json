@@ -132,11 +132,6 @@
       "last": 1796659381,
       "subject": "CI RED: Tests \u2014 AssertionError: 0.0 not greater than 0.0 : the open submenu computes opacity:0, so it has geometry a reader cannot see"
     },
-    "vps:heartbeat-stale": {
-      "first": 1796672320,
-      "last": 1796672320,
-      "subject": "VPS heartbeat is stale: atr-runner may be down"
-    },
     "vps:offline:asktherecruiter-sandbox": {
       "first": 1796552914,
       "last": 1796552914,
@@ -178,6 +173,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-07T19:38:40+00:00",
+  "updated_at": "2026-12-07T20:28:45+00:00",
   "version": 1
 }
