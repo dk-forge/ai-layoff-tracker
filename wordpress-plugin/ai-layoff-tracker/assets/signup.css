@@ -24,10 +24,9 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: inherit;
     font: 700 1.375rem/1.25 system-ui, sans-serif;
 }
-.tit-signup .tit-signup-heading p { margin: 0.375rem 0 0; color: inherit; }
+.tit-signup .tit-signup-heading p { margin: 0.375rem 0 0; }
 .tit-signup form { margin: 0; padding: 1rem clamp(0.875rem, 4vw, 1.375rem); }
 .tit-signup fieldset { border: 0; padding: 0; margin: 0.875rem 0; min-width: 0; }
 .tit-signup label, .tit-signup legend { display: block; color: #263d30; font: 700 0.9375rem/1.5 system-ui, sans-serif; }
@@ -68,6 +67,7 @@
     border: 1px solid #bcd0c0;
     border-radius: 1.25rem;
     background: #e6ede6;
+    color: #1d2a24;
     font-size: 0.875rem;
 }
 .tit-signup .tit-signup-chips button { min-width: 44px; padding: 0; font-size: 1.125rem; }
@@ -99,20 +99,12 @@
 .tit-signup .tit-signup-honey { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .tit-signup :focus-visible { outline: 2px solid #2e6e51; outline-offset: 2px; }
 
-/* The blog applies its own important heading and paragraph colours. */
+/* Keep the panel's own colours ahead of the blog and tracker theme rules. */
+:root body :is(.alt-wrap .tit-signup, .tit-signup) .tit-signup-heading :is(h2, p) { color: #fff !important; }
+:root body :is(.alt-wrap .tit-signup, .tit-signup) p.tit-signup-error { color: #9c2520 !important; }
+:root body :is(.alt-wrap .tit-signup, .tit-signup) p:is(.tit-signup-note, .tit-signup-result) { color: #1d2a24 !important; }
 .entry-content .tit-signup .tit-signup-heading h2,
-.wp-block-post-content .tit-signup .tit-signup-heading h2 {
-    color: #fff !important;
-    border: 0 !important;
-}
-.entry-content .tit-signup .tit-signup-heading p,
-.wp-block-post-content .tit-signup .tit-signup-heading p { color: #fff !important; }
-.entry-content .tit-signup form .tit-signup-error,
-.wp-block-post-content .tit-signup form .tit-signup-error { color: #9c2520 !important; }
-.entry-content .tit-signup form .tit-signup-note,
-.entry-content .tit-signup form .tit-signup-result,
-.wp-block-post-content .tit-signup form .tit-signup-note,
-.wp-block-post-content .tit-signup form .tit-signup-result { color: #1d2a24 !important; }
+.wp-block-post-content .tit-signup .tit-signup-heading h2 { border: 0 !important; }
 .tit-signup-launch { max-width: 37.5rem; margin: 1.5rem auto; }
 .tit-signup-launch > .tit-signup-submit {
     min-height: 44px;
@@ -177,6 +169,7 @@
 }
 .tit-signup .tit-signup-search-status {
     display: block;
+    color: #1d2a24;
     font-size: 0.875rem;
     margin-block-start: 0.25rem;
 }
