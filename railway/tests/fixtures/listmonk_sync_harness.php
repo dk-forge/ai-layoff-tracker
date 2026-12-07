@@ -39,10 +39,10 @@ require $argv[3];
 
 function calls_reset() { $GLOBALS['__lm_calls'] = array(); }
 function calls() { return $GLOBALS['__lm_calls']; }
-function signup_as($email, $lists, $freq = 'weekly', $partners = false) {
+function signup_as($email, $lists, $freq = 'weekly', $partners = false, $choices = array()) {
     $GLOBALS['__transients'] = array();
     $_POST = array('alt_digest_nonce' => 'good-nonce', 'alt_ts' => time() - 10,
-                   'alt_email' => $email, 'alt_freq' => $freq, 'alt_website' => '');
+                   'alt_email' => $email, 'alt_freq' => $freq, 'alt_website' => '') + $choices;
     foreach ($lists as $l) $_POST['alt_list_' . $l] = '1';
     if ($partners) $_POST['alt_partners'] = '1';
     $_SERVER['REMOTE_ADDR'] = '203.0.113.' . rand(1, 250);
@@ -120,5 +120,16 @@ $out['logs_have_address'] = strpos(json_encode(get_option('alt_listmonk_sync_sta
 calls_reset();
 $b = alt_listmonk_backfill_batch(0, 200);
 $out['backfill'] = $b;
+
+$choices = array('alt_place' => 'DE', 'alt_industry' => 'agriculture', 'alt_role' => 'other',
+    'alt_role_tell' => 'Fixture role', 'alt_extra_place' => 'US-CA', 'alt_other_places' => '[]');
+signup_as('segmented@example.com', array('layoff'), 'weekly', false, $choices);
+calls_reset();
+confirm_as('segmented@example.com');
+$out['new_segments'] = writes(calls());
+$GLOBALS['__lm_existing']['segmented@example.com'] = 88;
+calls_reset();
+alt_listmonk_sync_email('segmented@example.com');
+$out['existing_segments'] = writes(calls());
 
 echo json_encode($out), "\n";

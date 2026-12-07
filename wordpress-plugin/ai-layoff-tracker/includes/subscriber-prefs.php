@@ -303,14 +303,23 @@ function alt_prefs_handle($token) {
         if ($places === null) {
             alt_prefs_page('Manage preferences', alt_prefs_form($row, '<p role="alert">Check your place choices and try again.</p>'));
         }
-        $saved = ($places['place'] || $places['other']) ? wp_json_encode($places) : null;
+        // An older form may post places without displaying industry and role.
+        $previous = json_decode((string) ($row['signup_places'] ?? ''), true);
+        foreach (array('industry', 'role') as $field) {
+            if (!array_key_exists('alt_' . $field, $_POST) && isset($previous[$field])) {
+                $places[$field] = $previous[$field];
+            }
+        }
+        // Keep an explicit empty record so a cleared selection clears the mirror.
+        $saved = alt_signup_preferences_json($places) ?? ($previous ? wp_json_encode($places, JSON_UNESCAPED_UNICODE) : null);
         if (($row['signup_places'] ?? null) !== $saved) {
             if (!alt_signup_places_ready()
                 || $wpdb->update(alt_subscribers_table(), array('signup_places' => $saved),
                                  array('id' => $row['id'], 'status' => 'confirmed')) === false) {
                 alt_prefs_page('Manage preferences', alt_prefs_form($row, '<p role="alert">Your places could not be saved. Please try again.</p>'));
             }
-            $said[] = 'Saved your places.';
+            if (function_exists('alt_listmonk_sync_email')) alt_listmonk_sync_email($row['email']);
+            $said[] = 'Saved your places, industry and role.';
         }
     }
     // Follows: only removal is possible here, so it always applies at once.

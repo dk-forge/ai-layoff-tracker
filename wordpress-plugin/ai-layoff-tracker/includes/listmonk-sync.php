@@ -15,9 +15,8 @@
  *     never creates a contact that was not there.
  *   - Daily frequency and partner-offers are TAGS on the subscriber, not lists
  *     (NAMING.md): `daily-preference`, `partner-offers`.
- *   - An EXISTING Listmonk contact (pilot, Mailjet legacy, app) keeps every
- *     attribute it has: only list membership is changed. Attributes are written
- *     for NEW contacts only.
+ *   - Existing contacts keep their unrelated attributes. Signup preferences
+ *     update only the tracker_signup attribute for confirmed readers.
  *   - A failure NEVER breaks subscribe/confirm/unsubscribe: every call is
  *     wrapped with a short timeout, and the outcome is recorded as COUNTS and
  *     an HTTP code only, never an address.
@@ -135,6 +134,28 @@ function alt_listmonk_plan($row) {
     );
 }
 
+/** Mirror confirmed, allowlisted segments. Free text stays in WordPress. */
+function alt_listmonk_signup_attribs($row) {
+    $choices = json_decode((string) ($row['signup_places'] ?? ''), true);
+    if (!is_array($choices) || !function_exists('alt_signup_taxonomy')) return array();
+    $taxonomy = alt_signup_taxonomy();
+    $place = $choices['place']['value'] ?? '';
+    $country = $taxonomy['places'][$place]['country'] ?? '';
+    $others = array();
+    foreach ($choices['other'] ?? array() as $item) {
+        $key = $item['value'] ?? '';
+        if (isset($taxonomy['places'][$key])) $others[] = $key;
+    }
+    $segments = array('place' => $country === '' ? '' : $place, 'country' => $country,
+        'other_places' => array_values(array_unique($others)));
+    foreach (array('industry', 'role') as $field) {
+        $value = $choices[$field]['value'] ?? '';
+        $value = $taxonomy['aliases'][$field][$value] ?? $value;
+        $segments[$field] = isset($taxonomy[$field][$value]) ? $value : '';
+    }
+    return array('tracker_signup' => $segments);
+}
+
 /** Attributes for a NEW contact, per NAMING-attributes-section.md. */
 function alt_listmonk_new_attribs($row, array $plan) {
     $confirmed_at = (string) ($row['confirmed_at'] ?? '');
@@ -156,7 +177,7 @@ function alt_listmonk_new_attribs($row, array $plan) {
         'consent_date'   => $date,
         'consent_source' => 'wp-digest-form',
         'last_engaged'   => '',
-    );
+    ) + alt_listmonk_signup_attribs($row);
 }
 
 function alt_listmonk_record($result, $code = 0) {
@@ -264,7 +285,7 @@ function alt_listmonk_sync_row($row) {
             ), $cfg);
             if (!alt_listmonk_ok($code)) { alt_listmonk_record('failed', $code); return 'failed'; }
         } else {
-            // Existing contact: change list membership only, keep every attribute.
+            // Update just the tracker-owned segments on existing contacts.
             list($code) = alt_listmonk_call('PUT', '/api/subscribers/lists', array(
                 'ids' => array($id), 'action' => 'add', 'target_list_ids' => $plan['join'], 'status' => 'confirmed',
             ), $cfg);
@@ -273,6 +294,11 @@ function alt_listmonk_sync_row($row) {
                 list($code) = alt_listmonk_call('PUT', '/api/subscribers/lists', array(
                     'ids' => array($id), 'action' => 'unsubscribe', 'target_list_ids' => $plan['leave'],
                 ), $cfg);
+                if (!alt_listmonk_ok($code)) { alt_listmonk_record('failed', $code); return 'failed'; }
+            }
+            $attributes = alt_listmonk_signup_attribs($row);
+            if ($attributes) {
+                list($code) = alt_listmonk_call('PATCH', '/api/subscribers/' . $id, array('attribs' => $attributes), $cfg);
                 if (!alt_listmonk_ok($code)) { alt_listmonk_record('failed', $code); return 'failed'; }
             }
         }

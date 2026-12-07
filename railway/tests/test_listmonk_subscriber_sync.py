@@ -77,6 +77,16 @@ class ListmonkMirror(unittest.TestCase):
                          ("add", [77], [LAYOFF], "confirmed"))
         self.assertTrue(all("attribs" not in (c["body"] or {}) for c in w))
 
+    def test_confirmed_preferences_segment_countries_without_exporting_suggestions(self):
+        expected = {"place": "DE", "country": "DE", "other_places": ["US-CA"],
+                    "industry": "agriculture", "role": "other"}
+        self.assertEqual(self.o["new_segments"][0]["body"]["attribs"]["tracker_signup"], expected)
+        patch = self.o["existing_segments"][-1]
+        self.assertEqual(patch["method"], "PATCH")
+        self.assertEqual(patch["path"], "/api/subscribers/88")
+        self.assertEqual(patch["body"], {"attribs": {"tracker_signup": expected}})
+        self.assertNotIn("Fixture role", json.dumps(self.o["existing_segments"]))
+
     def test_unsubscribe_leaves_every_list_and_creates_nothing(self):
         w = _writes(self.o["unsub_calls"])
         self.assertEqual(len(w), 1)

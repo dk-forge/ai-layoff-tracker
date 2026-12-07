@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "searchable-signup-preferences-3904",
+   "date": "2026-12-07",
+   "version": "2.20.387",
+   "type": "Fix",
+   "area": "signup",
+   "text": "Search every country and territory, or choose a US state or listed city. Save your industry, role and other places in your email preferences."
+  },
+  {
    "slug": "brief-08-signup-preferences",
    "date": "2026-12-04",
    "version": "2.20.385",

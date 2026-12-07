@@ -78,13 +78,24 @@ function alt_open_roles_prefs_fieldset($row) {
     $cur_c = alt_open_roles_country($row);
     $cur_f = alt_open_roles_family($row);
     $html = '<fieldset><legend>Open roles in the talent email</legend>'
-          . '<p class="note">Choose where and what. Leave both on "All" to see everything.</p>'
-          . '<label for="alt_talent_country">Country</label> '
-          . '<select id="alt_talent_country" name="alt_talent_country"><option value="">All countries</option>';
-    foreach ((array) $c['countries'] as $code => $name) {
-        $html .= '<option value="' . esc_attr($code) . '"' . ($cur_c === $code ? ' selected' : '') . '>' . esc_html($name) . '</option>';
+          . '<p class="note">Choose where and what. Open roles appear when we have listings for the country you choose.</p>';
+    $countries = function_exists('alt_signup_country_options') ? alt_signup_country_options() : array();
+    if ($countries && ($cur_c === '' || isset($countries[$cur_c]))) {
+        ob_start();
+        echo '<div class="tit-signup alt-signup-places">';
+        alt_signup_picker('alt_talent_country', 'Country', 'countries', 'alt_talent_country',
+            array('value' => $cur_c));
+        echo '</div>';
+        $html .= ob_get_clean();
+    } else {
+        $html .= '<label for="alt_talent_country">Country</label> '
+              . '<select id="alt_talent_country" name="alt_talent_country"><option value="">All countries</option>';
+        foreach ((array) $c['countries'] as $code => $name) {
+            $html .= '<option value="' . esc_attr($code) . '"' . ($cur_c === $code ? ' selected' : '') . '>' . esc_html($name) . '</option>';
+        }
+        $html .= '</select>';
     }
-    $html .= '</select> <label for="alt_talent_family">Topic</label> '
+    $html .= '<label for="alt_talent_family">Topic</label> '
            . '<select id="alt_talent_family" name="alt_talent_family"><option value="">All topics</option>';
     foreach ((array) $c['families'] as $slug => $label) {
         $html .= '<option value="' . esc_attr($slug) . '"' . ($cur_f === $slug ? ' selected' : '') . '>' . esc_html($label) . '</option>';
@@ -94,7 +105,7 @@ function alt_open_roles_prefs_fieldset($row) {
 
 /**
  * The two values to save from a posted settings form, or null when the form
- * did not carry them. A value outside the current choices saves as '' (All):
+ * did not carry them. An unknown value saves as '' (All):
  * the choice narrows mail, so no confirmation click is needed.
  */
 function alt_open_roles_prefs_from_post($post) {
@@ -102,7 +113,8 @@ function alt_open_roles_prefs_from_post($post) {
     $c = function_exists('tit_open_roles_choices') ? tit_open_roles_choices() : array('countries' => array(), 'families' => array());
     $country = alt_open_roles_country(array('talent_country' => (string) ($post['alt_talent_country'] ?? '')));
     $family = alt_open_roles_family(array('talent_family' => (string) ($post['alt_talent_family'] ?? '')));
-    if ($country !== '' && !isset($c['countries'][$country])) $country = '';
+    $countries = function_exists('alt_signup_country_options') ? alt_signup_country_options() : array();
+    if ($country !== '' && !isset($countries[$country]) && !isset($c['countries'][$country])) $country = '';
     if ($family !== '' && !isset($c['families'][$family])) $family = '';
     return array('talent_country' => $country === '' ? null : $country,
                  'talent_family' => $family === '' ? null : $family);

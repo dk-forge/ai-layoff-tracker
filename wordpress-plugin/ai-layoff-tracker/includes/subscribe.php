@@ -971,7 +971,7 @@ function alt_digest_subscribe_form($context = '') {
 
             <?php if (function_exists('alt_signup_places_fields') && alt_signup_places_options()) : ?>
             <details class="alt-digest-places">
-                <summary>Choose places (optional)</summary>
+                <summary>Choose places, industry and role (optional)</summary>
                 <?php alt_signup_places_fields($alt_dg_form_id); ?>
             </details>
             <?php endif; ?>
@@ -1129,7 +1129,8 @@ function alt_digest_subscribe_submit() {
     if (isset($_POST['alt_other_places']) && function_exists('alt_signup_places_from_post')) {
         $places = alt_signup_places_from_post(wp_unslash($_POST));
         if ($places === null) $fail('places');
-        if ($places['place'] || $places['other']) $prefs['signup_places'] = wp_json_encode($places);
+        $saved = alt_signup_preferences_json($places);
+        if ($saved !== null) $prefs['signup_places'] = $saved;
     }
     $ok = alt_digest_signup($email, $prefs, alt_digest_partner_choice($_POST));
     $fail($ok ? 'check' : 'mail');

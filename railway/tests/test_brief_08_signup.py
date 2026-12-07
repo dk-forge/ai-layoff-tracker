@@ -10,10 +10,12 @@ import unittest
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
+from PIL import Image
 
 RAILWAY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAILWAY))
 from cdp import Browser
+from contrast_audit import PROBE_JS, violations
 
 PLUGIN = RAILWAY.parent / "wordpress-plugin/ai-layoff-tracker"
 FIXTURE = Path(__file__).with_name("fixtures") / "brief_08_signup.php"
@@ -28,7 +30,7 @@ def render_fixture():
     return json.loads(run.stdout)
 
 
-def render_document(page, html):
+def render_document(page, html, *, javascript=True):
     assets = PLUGIN / "assets"
     html = re.sub(r'<link[^>]+/fixture/assets/signup\.css[^>]+>', '', html)
     html = re.sub(r'<script[^>]+/fixture/assets/signup\.js[^>]+></script>', '', html)
@@ -39,13 +41,16 @@ def render_document(page, html):
         ).decode(),
         html,
     )
-    style = (assets / "signup.css").read_text()
+    atlas = base64.b64encode((assets / "signup-flags/iso-atlas.png").read_bytes()).decode()
+    style = (assets / "signup.css").read_text().replace(
+        "signup-flags/iso-atlas.png", "data:image/png;base64," + atlas)
     doc = ('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">'
            '<style>body{margin:12px auto;max-width:760px;padding:0 12px;font:16px/1.5 system-ui}'
            + style + '</style><main>' + html + '</main>')
     page.call("Page.navigate", {"url": "about:blank"})
     page.eval_js("document.open(); document.write(" + json.dumps(doc) + "); document.close()")
-    page.eval_js((assets / "signup.js").read_text())
+    if javascript:
+        page.eval_js((assets / "signup.js").read_text())
 
 
 class Brief08Signup(unittest.TestCase):
@@ -101,6 +106,10 @@ class Brief08Signup(unittest.TestCase):
         self.assertEqual(soup.select_one('[name="alt_freq_articles"] option[selected]')["value"], "weekly")
         self.assertEqual(outcome["saved"]["place"], {"value": "other", "suggestion": "Lisbon"})
         self.assertEqual(outcome["saved"]["other"], [])
+        self.assertEqual(outcome["saved"]["industry"], {"value": "other", "suggestion": "Public health"})
+        self.assertEqual(outcome["saved"]["role"], {"value": "data", "suggestion": ""})
+        self.assertEqual(soup.select_one('[name="alt_role"] option[selected]')["value"], "data")
+        self.assertEqual(soup.select_one('[name="alt_industry_tell"]')["value"], "Public health")
         self.assertNotIn("<form", outcome["dead"])
 
     def test_mobile_picker_reveals_tell_us_and_chips_without_overflow(self):
@@ -125,7 +134,7 @@ class Brief08Signup(unittest.TestCase):
                 form.querySelector('[data-add-place]').click();
                 const other = form.querySelector('[data-other] select');
                 change(other, 'other');
-                other.closest('[data-picker]').querySelector('input').value = 'Dublin';
+                other.closest('[data-picker]').querySelector('.tit-signup-tell input').value = 'Dublin';
                 form.querySelector('[data-save-place]').click();
                 const chip = form.querySelector('.tit-signup-chips li');
                 const added = chip.textContent.includes('Dublin');
@@ -139,3 +148,103 @@ class Brief08Signup(unittest.TestCase):
             })()""")
             self.assertEqual(len(result), 7)
             self.assertTrue(all(result.values()), result)
+
+
+    def test_all_alt_surfaces_use_the_same_taxonomy_and_native_fields(self):
+        def unique_keys(pairs):
+            obj = dict(pairs)
+            self.assertEqual(len(obj), len(pairs))
+            return obj
+
+        taxonomy = json.loads((PLUGIN / "data/signup-taxonomy.json").read_text(),
+                              object_pairs_hook=unique_keys)
+        countries = {key: value for key, value in taxonomy["places"].items() if len(key) == 2}
+        self.assertEqual(len(countries), 249)
+        self.assertEqual(len({place["label"] for place in countries.values()}), 249)
+        self.assertEqual(len([key for key in taxonomy["places"] if key.startswith("US-")]), 51)
+        self.assertEqual(countries["DE"]["label"], "Germany")
+        with Image.open(PLUGIN / "assets/signup-flags/iso-atlas.png") as atlas:
+            for code in countries:
+                x, y = ((ord(letter) - ord("A")) * size
+                        for letter, size in zip(code, (40, 30)))
+                self.assertIsNotNone(atlas.crop((x, y, x + 40, y + 30)).getbbox(), code)
+        prefs = BeautifulSoup(render_fixture()["page"], "html.parser")
+        self.assertEqual({option["value"] for option in prefs.select("#alt_talent_country option")},
+                         {"", *countries})
+        self.assertEqual(render_fixture()["open_roles"]["talent_country"], "DE")
+        self.assertEqual([choice["value"] for choice in render_fixture()["native_places"]["other"]],
+                         ["other", "US-CA"])
+        for surface in ("tracker", "blog", "page"):
+            with self.subTest(surface=surface):
+                soup = BeautifulSoup(render_fixture()[surface], "html.parser")
+                for name, kind in (("alt_place", "places"), ("alt_extra_place", "places"),
+                                   ("alt_industry", "industry"), ("alt_role", "role")):
+                    select = soup.select_one(f"select[name={name}]")
+                    self.assertFalse(select.has_attr("hidden"))
+                    options = {option["value"]: option.get_text(strip=True)
+                               for option in select.find_all("option") if option["value"]}
+                    expected = taxonomy[kind]
+                    if kind == "places":
+                        self.assertEqual(set(options), {*expected, "other"})
+                    else:
+                        self.assertEqual(options, expected)
+                    self.assertIsNotNone(soup.select_one(f"input[name={name}_tell]"))
+
+    def test_search_keyboard_flags_and_rendered_contrast(self):
+        for width in (375, 1280):
+            with self.subTest(width=width), Browser(width=width, height=900) as page:
+                render_document(page, render_fixture()["blog"])
+                page.eval_js("""
+                    document.querySelector('.alt-digest-places').open = true;
+                    const search = document.querySelector('[role=combobox]');
+                    search.click();
+                    search.value = 'ger';
+                    search.dispatchEvent(new Event('input'));
+                    search.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}));
+                """)
+                details = page.eval_js("""(() => {
+                    const search = document.querySelector('[role=combobox]');
+                    const active = document.getElementById(search.getAttribute('aria-activedescendant'));
+                    const list = document.getElementById(search.getAttribute('aria-controls'));
+                    return [search.getAttribute('aria-expanded'), active.textContent,
+                        !!active.querySelector('.tit-signup-flag-atlas[aria-hidden=true]'), list.textContent.includes('Ghana'),
+                        document.documentElement.scrollWidth <= innerWidth];
+                })()""")
+                self.assertEqual(details, ["true", "Germany", True, False, True])
+                rows = page.eval_js(PROBE_JS)
+                self.assertFalse(violations(rows), rows)
+                selected = page.eval_js("""(() => {
+                    const search = document.querySelector('[role=combobox]');
+                    search.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
+                    const form = search.closest('form');
+                    form.elements.alt_list_layoff.checked = true;
+                    form.elements.alt_email.value = 'fixture@example.test';
+                    let submitted;
+                    form.addEventListener('submit', event => {
+                        event.preventDefault();
+                        submitted = new FormData(form).get('alt_place');
+                    });
+                    form.requestSubmit();
+                    search.click();
+                    search.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+                    return [form.elements.alt_place.value, submitted, search.value,
+                        search.getAttribute('aria-expanded')];
+                })()""")
+                self.assertEqual(selected, ["DE", "DE", "Germany", "false"])
+
+
+    def test_native_selects_submit_with_javascript_disabled(self):
+        with Browser(width=375, height=812) as page:
+            render_document(page, render_fixture()["blog"], javascript=False)
+            result = page.eval_js("""(() => {
+                const form = document.querySelector('.alt-digest-form');
+                form.querySelector('details').open = true;
+                form.elements.alt_place.value = 'ZW';
+                form.elements.alt_industry.value = 'other';
+                form.elements.alt_industry_tell.value = 'Fixture industry';
+                const data = new FormData(form);
+                return [form.elements.alt_place.getBoundingClientRect().width > 0,
+                    !form.querySelector('[role=combobox]'), data.get('alt_place'),
+                    data.get('alt_industry_tell'), document.documentElement.scrollWidth <= innerWidth];
+            })()""")
+            self.assertEqual(result, [True, True, "ZW", "Fixture industry", True])
