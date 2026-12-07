@@ -1,7 +1,7 @@
 {
   "_comment": "What the signup's copy was when the phone fold was last measured, and what it measured. Written by railway/signup_fold.py --record; read by railway/tests/test_signup_fold_stamp.py. Never edit by hand: a stamp nobody measured is worse than no stamp.",
-  "copy_chars": 750,
-  "copy_sha256": "9302d27f0fe38d4cc4f6e9facf930705e16f6264c9b3e5f516809253c5c05133",
+  "copy_chars": 769,
+  "copy_sha256": "9a97c77b9f550c00ee10c9561151a27ffa4c50f77b12a7c4b1a45c8ce73fd2c9",
   "figures": {
     "blog@375x812": {
       "headroom_px": 111.8,
@@ -72,8 +72,8 @@
       "screen_px": 896
     }
   },
-  "measured_at_utc": "2026-12-04T15:23Z",
-  "measured_on": "2026-12-04",
+  "measured_at_utc": "2026-12-07T13:40Z",
+  "measured_on": "2026-12-07",
   "measured_on_platform": "linux",
   "required_headroom_px": 80.0
 }
