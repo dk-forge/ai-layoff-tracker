@@ -127,11 +127,6 @@
       "last": 1796318430,
       "subject": "CI RED: Per-country coverage register \u2014 the per-country register is UNVERIFIED (exit 3). UNKNOWN is not a pass - read the verdict above; it names the country."
     },
-    "sandbox-main-green-check:main:5395f45656f05819": {
-      "first": 1796552177,
-      "last": 1796552177,
-      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on 6590302a); frontend-railway-parity.ym"
-    },
     "vps:offline:asktherecruiter-sandbox": {
       "first": 1796552914,
       "last": 1796552914,
@@ -168,6 +163,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-07T08:52:56+00:00",
+  "updated_at": "2026-12-07T10:18:24+00:00",
   "version": 1
 }
