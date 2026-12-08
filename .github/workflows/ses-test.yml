@@ -5,6 +5,11 @@ name: SES test
 # route refuses any other domain). GitHub-hosted runner, repo secret WP_API_KEY.
 on:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'blank = text only from newsletter@, b = transactional sender with HTML part'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ jobs:
     env:
       WP_API_KEY: ${{ secrets.WP_API_KEY }}
       SES_TEST_TO: ${{ vars.SES_TEST_TO }}
+      SES_TEST_VARIANT: ${{ github.event.inputs.variant }}
       WP_SITE_URL: https://asktherecruiter.com/blog
     steps:
       - name: Send the test email
@@ -24,7 +30,7 @@ jobs:
           [ -n "$SES_TEST_TO" ] || { echo "::error::repo variable SES_TEST_TO is not set."; exit 1; }
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
-          body = json.dumps({"to": os.environ["SES_TEST_TO"]}).encode()
+          body = json.dumps({"to": os.environ["SES_TEST_TO"], "variant": os.environ.get("SES_TEST_VARIANT", "")}).encode()
           req = urllib.request.Request(os.environ["WP_SITE_URL"] + "/wp-json/layoffs/v1/ses-test",
               data=body, method="POST", headers={"X-Layoff-API-Key": os.environ["WP_API_KEY"],
               "Content-Type": "application/json", "User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"})
