@@ -1,0 +1,26 @@
+name: Press send history (read-only)
+
+# Read-only: prints per-period send counts from the press list (counts only,
+# no names or addresses). Writes nothing. todo#3949.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 5
+    steps:
+      - name: Read
+        env:
+          WP_API_KEY: ${{ secrets.WP_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail-with-body -sS \
+            -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" \
+            -H "X-Layoff-API-Key: $WP_API_KEY" \
+            "https://asktherecruiter.com/blog/wp-json/layoffs/v1/press-send-history"

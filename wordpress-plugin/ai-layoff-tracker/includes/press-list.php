@@ -14,8 +14,8 @@ if (!function_exists('alt_mail_postal_address') && file_exists(__DIR__ . '/posta
  *   - Who is on the list, and on what basis (consent_note), is the owner's
  *     call. There is no scraped or bought list, and there must not be one.
  *
- * The pitch text is the one the daily tick froze (alt_monthly_report_latest,
- * includes/monthly-report.php). Mail goes through wp_mail, which on this
+ * The pitch text is rebuilt from live figures by alt_mr_live_pitch()
+ * (includes/monthly-report.php), so a send never carries a stale number. Mail goes through wp_mail, which on this
  * install the Brevo plugin carries under its own From identity.
  * Runbook: docs/RUNBOOK_GROWTH.md, "Press list".
  */
@@ -48,6 +48,19 @@ function alt_press_install() {
     update_option('alt_press_db_version', ALT_VERSION, false);
 }
 add_action('admin_init', 'alt_press_install');
+
+/**
+ * Read-only send history for the API-key holder (todo#3949): counts only, no
+ * names or addresses. Lets a cloud session answer "did the stale pitch go out,
+ * and to how many" without an admin login.
+ */
+function alt_press_send_history() {
+    global $wpdb;
+    $t = alt_press_table();
+    $by = $wpdb->get_results("SELECT last_pitched_period AS period, COUNT(*) AS contacts, MIN(last_contacted) AS first_at, MAX(last_contacted) AS last_at FROM $t WHERE last_pitched_period <> '' GROUP BY last_pitched_period ORDER BY last_pitched_period", ARRAY_A);
+    $tot = $wpdb->get_row("SELECT COUNT(*) AS contacts, SUM(status = 'active') AS active, SUM(last_contacted IS NOT NULL) AS ever_contacted FROM $t", ARRAY_A);
+    return rest_ensure_response(array('totals' => $tot, 'by_pitched_period' => $by));
+}
 
 /**
  * Parse an uploaded CSV. A header row is REQUIRED (name,outlet,email,beat,
@@ -116,7 +129,7 @@ function alt_press_admin_page() {
     if (isset($_GET['alt_msg'])) echo '<div class="notice notice-info"><p>' . esc_html(wp_unslash($_GET['alt_msg'])) . '</p></div>';
     echo '<p>Journalists who agreed to hear from us, or whose press address is published for this purpose. Record the basis in the consent note. Nothing here sends on its own: a pitch goes out only when you click Send, once per contact per month, with an opt-out link.</p>';
     if ($period) {
-        echo '<h2>Pitch for ' . esc_html($latest['label'] ?? $period) . '</h2><textarea readonly rows="10" style="width:100%">' . esc_textarea((string) ($latest['pitch'] ?? '')) . '</textarea>';
+        echo '<h2>Pitch for ' . esc_html($latest['label'] ?? $period) . '</h2><textarea readonly rows="10" style="width:100%">' . esc_textarea(function_exists('alt_mr_live_pitch') ? alt_mr_live_pitch($latest) : (string) ($latest['pitch'] ?? '')) . '</textarea>';
     } else {
         echo '<p><b>No monthly pitch has been generated yet.</b> The daily tick creates it on the first business day of the month.</p>';
     }
@@ -211,6 +224,7 @@ function alt_press_admin_send() {
     $latest = get_option('alt_monthly_report_latest');
     $period = is_array($latest) ? (string) ($latest['period'] ?? '') : '';
     if ($period === '' || empty($latest['pitch'])) alt_press_back('No monthly pitch to send yet.');
+    $pitch = function_exists('alt_mr_live_pitch') ? alt_mr_live_pitch($latest) : (string) $latest['pitch'];
     $ids = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? array()))));
     if (!$ids) alt_press_back('Tick at least one contact.');
     global $wpdb;
@@ -222,7 +236,7 @@ function alt_press_admin_send() {
     $sent = 0;
     $subject = 'AI Layoff Tracker monthly report: ' . ($latest['label'] ?? $period);
     foreach ($rows as $c) {
-        $body = alt_press_email_body($c, $latest['pitch'], alt_press_optout_url($c));
+        $body = alt_press_email_body($c, $pitch, alt_press_optout_url($c));
         if (wp_mail($c['email'], $subject, $body, array_merge(array('Content-Type: text/plain; charset=UTF-8'), (function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('press-report', 'press-contacts') : array())))) {
             $wpdb->update($t, array('last_contacted' => current_time('mysql', true), 'last_pitched_period' => $period),
                           array('id' => (int) $c['id']));

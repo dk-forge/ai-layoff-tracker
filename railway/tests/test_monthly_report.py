@@ -31,7 +31,7 @@ MAIN = PLUGIN / "ai-layoff-tracker.php"
 REPORT = PLUGIN / "templates" / "page-report.php"
 PRESS = PLUGIN / "templates" / "page-press.php"
 
-PURE = ("alt_mr_first_business_day", "alt_mr_latest_period", "alt_mr_pitch")
+PURE = ("alt_mr_first_business_day", "alt_mr_latest_period", "alt_mr_pitch", "alt_mr_live_pitch")
 
 
 def _php(body, *args):
@@ -143,6 +143,40 @@ class Wiring(unittest.TestCase):
         src = PRESS.read_text(encoding="utf-8")
         self.assertIn('id="alt-latest-monthly"', src)
         self.assertIn("alt_monthly_report_latest", src)
+
+    def test_press_summary_is_never_a_stored_copy(self):
+        """8 Dec 2026: the press page printed a pitch frozen on 1 Dec (283,124 and
+        7,723 AI) beside a schedule table computed live (287,276 and 15,723). Every
+        reader of the pitch must go through alt_mr_live_pitch(), which rebuilds it
+        from alt_mr_figures(), the same query the report page uses."""
+        mod = MOD.read_text(encoding="utf-8")
+        self.assertIn("function alt_mr_live_pitch(", mod)
+        self.assertIn("alt_mr_pitch($fig)", mod)
+        self.assertIn("alt_mr_figures($period)", mod)
+        press = PRESS.read_text(encoding="utf-8")
+        self.assertIn("alt_mr_live_pitch($alt_mr_latest)", press)
+        self.assertNotIn("esc_textarea((string) ($alt_mr_latest['pitch']", press)
+        plist = (PLUGIN / "includes" / "press-list.php").read_text(encoding="utf-8")
+        self.assertIn("alt_mr_live_pitch($latest)", plist)
+        self.assertNotIn("alt_press_email_body($c, $latest['pitch']", plist)
+    def test_live_pitch_uses_live_figures_not_the_stored_text(self):
+        out = _php(
+            "function alt_mr_figures($p){return array('label'=>'November 2026','verified_jobs'=>287276,"
+            "'entries'=>5,'ai_verified_jobs'=>15723);}"
+            "echo alt_mr_live_pitch(array('period'=>'2026-11','pitch'=>'STALE 283,124 and 7,723'));"
+        )
+        self.assertIn("287,276", out)
+        self.assertIn("15,723", out)
+        self.assertNotIn("283,124", out)
+        self.assertNotIn("STALE", out)
+        self.assertIn("Figures as of", out)
+
+    def test_live_pitch_falls_back_to_stored_text_only_when_figures_unreadable(self):
+        out = _php(
+            "function alt_mr_figures($p){return null;}"
+            "echo alt_mr_live_pitch(array('period'=>'2026-11','pitch'=>'STORED TEXT'));"
+        )
+        self.assertEqual(out.strip(), "STORED TEXT")
 
 
 if __name__ == "__main__":
