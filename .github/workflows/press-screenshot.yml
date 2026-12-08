@@ -76,5 +76,7 @@ jobs:
           git push -q "$url" "press-shots/run-$RUN_ID"
           echo "shots on branch [press-shots/run-$RUN_ID](https://github.com/${GITHUB_REPOSITORY}/tree/press-shots/run-$RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
           # Keep the newest 3 throwaway branches (run ids only grow).
-          git ls-remote --heads "$url" 'press-shots/run-*' | awk '{print $2}' | sed 's|refs/heads/||' \
-            | sort -t- -k3 -n | head -n -3 | while read -r b; do git push -q "$url" --delete "$b" || true; done
+          git ls-remote --heads "$url" 'press-shots/run-*' > "$RUNNER_TEMP/heads_raw"
+          awk '{print $2}' "$RUNNER_TEMP/heads_raw" | sed 's|refs/heads/||' | sort -t- -k3 -n > "$RUNNER_TEMP/branches"
+          head -n -3 "$RUNNER_TEMP/branches" > "$RUNNER_TEMP/old_branches"
+          while read -r b; do git push -q "$url" --delete "$b" || true; done < "$RUNNER_TEMP/old_branches"
