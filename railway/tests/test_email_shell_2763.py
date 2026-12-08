@@ -106,7 +106,8 @@ class CleanGuardAllowsOnlyOurImages(unittest.TestCase):
                                         html=f"<p>{img}</p><a href=\"https://asktherecruiter.com/u?t=1\">Unsubscribe</a>", text="A real plain text part. Unsubscribe: https://asktherecruiter.com/u?t=1",
                                         from_addr="x@asktherecruiter.com",
                                         headers={"List-Unsubscribe": "<https://asktherecruiter.com/u?t=1>",
-                                                 "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"})
+                                                 "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                                                 "X-ATR-Purpose": "digest", "X-ATR-Audience": "digest-daily"})
 
     def test_own_https_image_with_alt_passes(self):
         digest_transport.assert_message_is_clean(self._msg(

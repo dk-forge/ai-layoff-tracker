@@ -85,7 +85,8 @@ def _message(**over):
         "from_addr": "Trackers <digest@asktherecruiter.com>",
         "reply_to": "info@asktherecruiter.com",
         "headers": {"List-Unsubscribe": f"<{UNSUB}>",
-                    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"},
+                    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                    "X-ATR-Purpose": "digest", "X-ATR-Audience": "digest-weekly"},
     }
     fields.update(over)
     return dt.Message(**fields)
@@ -1350,3 +1351,17 @@ class TheLogSaysWhatActuallyWentOut(unittest.TestCase):
         self.assertIn('for name in (r.get("lists") or [])', source,
                       "the included list must be read from the same field "
                       "build_message reads, or it can drift from the message")
+
+
+class EveryEmailCarriesATag(unittest.TestCase):
+    """Owner rule 2026-12-08: a send without purpose and audience fails."""
+
+    def test_a_message_without_either_tag_is_refused(self):
+        for drop in ("X-ATR-Purpose", "X-ATR-Audience"):
+            headers = {k: v for k, v in _message().headers.items() if k != drop}
+            with self.assertRaises(dt.DigestPolicyError):
+                dt.assert_message_is_clean(_message(headers=headers))
+
+    def test_smtp_build_adds_ses_tags(self):
+        mail = dt.SmtpTransport("h", 587, "u", "p")._build(_message())
+        self.assertEqual(mail["X-SES-MESSAGE-TAGS"], "purpose=digest, audience=digest-weekly")

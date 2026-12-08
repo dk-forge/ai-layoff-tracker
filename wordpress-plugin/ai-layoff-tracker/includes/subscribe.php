@@ -1929,6 +1929,9 @@ function alt_digest_deliver_confirmation($email, $subject, $html, $text, $unsub_
             $mail->addCustomHeader('List-Unsubscribe', '<' . alt_digest_unsub_url($unsub_token) . '>');
             $mail->addCustomHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
         }
+        $tags = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('confirmation', 'pending-subscribers') : array();
+        if (!$tags) return false;
+        foreach ($tags as $line) { list($n, $v) = explode(': ', $line, 2); $mail->addCustomHeader($n, $v); }
         return $mail->send();
     } catch (Throwable $e) {
         return false;
@@ -8255,12 +8258,13 @@ function alt_digest_send($freq) {
         $text = implode("\n\n----------\n\n", $parts_text) . "\n\n"
               . (function_exists('alt_digest_footer_text') ? alt_digest_footer_text($unsub, $manage) : '');
         if (function_exists('alt_digest_deliver')) {
-            $delivered = alt_digest_deliver($row['email'], $subject, $html, $text, $row['unsub_token']);
+            $delivered = alt_digest_deliver($row['email'], $subject, $html, $text, $row['unsub_token'], 'digest', 'digest-subscribers');
         } else {
             $headers = array_merge(
                 array('Content-Type: text/html; charset=UTF-8'),
                 alt_digest_from_header(),
-                alt_digest_list_unsub_headers($row['unsub_token'])
+                alt_digest_list_unsub_headers($row['unsub_token']),
+                function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('digest', 'digest-subscribers') : array()
             );
             $delivered = wp_mail($row['email'], $subject, $html, $headers);
         }

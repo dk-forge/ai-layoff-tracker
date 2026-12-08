@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import unittest
+from pathlib import Path
 from shutil import which
 
 INC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..",
@@ -69,3 +70,18 @@ echo json_encode(array('ok' => $r->data, 'bad' => $bad->data));""")
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EveryPluginSubscriberMailIsTagged(unittest.TestCase):
+    """Owner rule 2026-12-08: no purpose and audience tag, no send."""
+
+    def test_the_helper_and_the_callers_exist(self):
+        root = Path(__file__).resolve().parents[2] / "wordpress-plugin" / "ai-layoff-tracker" / "includes"
+        ses = (root / "ses-mail.php").read_text()
+        prefs = (root / "subscriber-prefs.php").read_text()
+        sub = (root / "subscribe.php").read_text()
+        self.assertIn("function alt_mail_tag_headers", ses)
+        self.assertIn("if (!$tags) return false;", prefs)
+        self.assertIn("alt_mail_tag_headers('confirmation'", sub)
+        self.assertIn("'digest', 'digest-subscribers'", sub)
+        self.assertIn("'welcome', 'new-subscribers'", prefs)
