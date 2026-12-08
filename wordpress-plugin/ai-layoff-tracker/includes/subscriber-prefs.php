@@ -586,8 +586,15 @@ function alt_digest_deliver($to, $subject, $html, $text, $unsub_token, $purpose 
     $tags = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers($purpose, $audience) : array();
     if (!$tags) return false;
     $key = function_exists('alt_brevo_api_key') ? alt_brevo_api_key() : '';
-    // SES configured (includes/ses-mail.php): never use the Brevo HTTP API.
-    if (function_exists('alt_ses_configured') && alt_ses_configured()) $key = '';
+    // SES configured (includes/ses-mail.php): send straight through SES, never
+    // the Brevo HTTP API and never wp_mail (Brevo replaces it).
+    if (function_exists('alt_ses_configured') && alt_ses_configured()) {
+        $key = '';
+        if (function_exists('alt_ses_send')) {
+            $hdrs = array_merge(alt_digest_list_unsub_headers($unsub_token), $tags);
+            return alt_ses_send($to, $subject, $html, $text, $hdrs, ALT_DIGEST_FROM_EMAIL, ALT_DIGEST_FROM_NAME, ALT_DIGEST_REPLY_TO);
+        }
+    }
     if ($key !== '' && function_exists('wp_remote_request')) {
         $body = array(
             'sender'      => array('name' => ALT_DIGEST_FROM_NAME, 'email' => ALT_DIGEST_FROM_EMAIL),
