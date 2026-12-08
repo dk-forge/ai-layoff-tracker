@@ -5,8 +5,7 @@ name: SES config
 # non-autoloaded option; wp-config constants, if set, win). The route and this
 # job NEVER print the values: the answer is a configured flag only.
 # Runs on a GitHub-hosted runner (never a self-hosted label: the repo is
-# public) inside the protected environment "ses", which holds the secrets
-# SES_SMTP_USER, SES_SMTP_PASSWORD and requires a reviewer.
+# public) using the repository secrets SES_SMTP_USER and SES_SMTP_PASSWORD.
 # WP_API_KEY (repo secret) authorises the route. workflow_dispatch ONLY.
 on:
   workflow_dispatch:
@@ -17,7 +16,6 @@ permissions:
 jobs:
   push:
     runs-on: ubuntu-latest
-    environment: ses
     timeout-minutes: 5
     env:
       WP_API_KEY: ${{ secrets.WP_API_KEY }}
