@@ -13,5 +13,9 @@ jobs:
         run: |
           for a in alt_export_csv alt_export_json; do
             echo "== $a"
-            curl -s -o /dev/null -D - --max-time 60 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36" -H "Accept: text/csv,application/json,*/*" "https://asktherecruiter.com/blog/wp-admin/admin-post.php?action=$a" | grep -i -E "^HTTP|x-robots|content-disposition|cf-mitigated|server:"
+            curl -s -o /dev/null -D - --max-time 60 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36" -H "Accept: text/csv,application/json,*/*" "https://asktherecruiter.com/blog/wp-admin/admin-post.php?action=$a&q=zzqx$RANDOM" | grep -i -E "^HTTP|x-robots|content-disposition|cf-mitigated|server:"
           done
+      - name: Deployed plugin version
+        run: |
+          curl -s -A "Mozilla/5.0 Chrome/126" "https://asktherecruiter.com/blog/wp-json/layoffs/v1/aggregate?cb=$RANDOM" | head -c 300; echo
+          curl -s -A "Mozilla/5.0 Chrome/126" "https://asktherecruiter.com/blog/ai-layoff-tracker/?cb=$RANDOM" | grep -o -E "alt-build[^>]{0,80}|ver=2\.20\.[0-9]+" | sort -u | head
