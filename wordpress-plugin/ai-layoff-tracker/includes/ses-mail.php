@@ -102,8 +102,10 @@ function alt_api_ses_test($request) {
     if (!$tags) return new WP_REST_Response(array('ok' => false, 'reason' => 'tags missing'), 500);
     $headers = array_merge(array('From: Ask The Recruiter <newsletter@asktherecruiter.com>',
                                  'Content-Type: text/plain; charset=UTF-8'), $tags);
-    $body = "Your AskTheRecruiter code is:\n\n" . $code . "\n\nThis is a delivery test through Amazon SES. No action needed.\n";
-    $ok = wp_mail($to, 'Your AskTheRecruiter code is ' . $code, $body, $headers);
+    // Sign-in style, the shape Gmail's code extraction recognises: the code in the
+    // subject, "Your verification code is" in the body, the code on its own line.
+    $body = "Your verification code is\n\n" . $code . "\n\nThis code expires in 10 minutes. Or sign in with this link:\nhttps://asktherecruiter.com/\n\nIf you did not ask for this, ignore this email.\n";
+    $ok = wp_mail($to, $code . ' is your AskTheRecruiter verification code', $body, $headers);
     return new WP_REST_Response(array('ok' => (bool) $ok, 'sent' => (bool) $ok), $ok ? 200 : 502);
 }
 add_action('rest_api_init', function () {
