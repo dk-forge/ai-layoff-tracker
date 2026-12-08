@@ -109,7 +109,7 @@
     },
     "live-data-integrity-check:main:944d4e7987d0cbaf": {
       "first": 1795455423,
-      "last": 1795455423,
+      "last": 1796751385,
       "subject": "CI RED: Live data-integrity check \u2014 worldwide_all_time: nothing observed, baseline untouched"
     },
     "live-data-integrity-check:main:a3cde0067ab8e2ac": {
@@ -178,6 +178,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-08T11:16:24+00:00",
+  "updated_at": "2026-12-08T17:36:26+00:00",
   "version": 1
 }
