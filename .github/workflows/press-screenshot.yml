@@ -1,0 +1,82 @@
+name: Press page screenshot (read-only)
+
+# Dispatch-only visual gate: renders /press/ at 1280 and 375 wide in headless
+# Chromium, expands the collapsed press summary, prints its text, and uploads
+# PNGs as an artifact and on a throwaway press-shots/run-<run_id> branch (artifacts are
+# unreachable from cloud sessions). Writes nothing to the site. todo#3949.
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Path under /blog/ai-layoff-tracker/ (letters, digits, slash, dash only)"
+        required: false
+        default: "press/"
+
+permissions:
+  contents: write
+
+jobs:
+  shot:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 10
+    steps:
+      - name: Render
+        env:
+          SHOT_PATH: ${{ inputs.path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SHOT_PATH" in *[!A-Za-z0-9/-]*) echo "bad path"; exit 1;; esac
+          mkdir -p "$RUNNER_TEMP/shot" && cd "$RUNNER_TEMP/shot"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.49.1 >/dev/null
+          npx playwright install chromium >/dev/null
+          cat > shot.js <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const url = `https://asktherecruiter.com/blog/ai-layoff-tracker/${process.env.SHOT_PATH}?cb=${Date.now()}`;
+            const b = await chromium.launch();
+            for (const [name, w, h] of [['desktop', 1280, 900], ['mobile', 375, 800]]) {
+              const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2,
+                userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' });
+              const p = await ctx.newPage();
+              await p.goto(url, { waitUntil: 'networkidle' });
+              await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+              const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth,
+                textareas: [...document.querySelectorAll('textarea')].map(t => t.value) }));
+              console.log(name, 'scrollWidth', m.sw, 'innerWidth', m.iw, m.sw > m.iw ? 'OVERFLOW' : 'no-overflow');
+              m.textareas.forEach((t, i) => console.log(`--- ${name} textarea ${i} ---\n${t}`));
+              await p.screenshot({ path: `${process.env.RUNNER_TEMP}/shot/${name}.png`, fullPage: true });
+              await ctx.close();
+            }
+            await b.close();
+          })();
+          JS
+          node shot.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: press-screenshots
+          path: ${{ runner.temp }}/shot/*.png
+      - name: Publish shots to a throwaway branch (artifacts are unreachable from cloud sessions)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          d=$(mktemp -d)
+          git init -q "$d"
+          cp "$RUNNER_TEMP"/shot/*.png "$d"/
+          cd "$d"
+          git checkout -q -b "press-shots/run-$RUN_ID"
+          git add .
+          git -c user.name=press-shots -c user.email=press-shots@users.noreply.github.com commit -q -m "press shots run $RUN_ID"
+          git push -q "$url" "press-shots/run-$RUN_ID"
+          echo "shots on branch [press-shots/run-$RUN_ID](https://github.com/${GITHUB_REPOSITORY}/tree/press-shots/run-$RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
+          # Keep the newest 3 throwaway branches (run ids only grow).
+          git ls-remote --heads "$url" 'press-shots/run-*' > "$RUNNER_TEMP/heads_raw"
+          awk '{print $2}' "$RUNNER_TEMP/heads_raw" | sed 's|refs/heads/||' | sort -t- -k3 -n > "$RUNNER_TEMP/branches"
+          head -n -3 "$RUNNER_TEMP/branches" > "$RUNNER_TEMP/old_branches"
+          while read -r b; do git push -q "$url" --delete "$b" || true; done < "$RUNNER_TEMP/old_branches"
