@@ -63,6 +63,7 @@ function alt_export_filters() {
         if (!is_scalar($v) || !is_scalar($k)) {
             status_header(400);
             nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow', true); // exports are downloads, never search results (GSC: 171 crawled, not indexed)
             header('Content-Type: text/plain; charset=utf-8');
             echo "Bad request: filter parameters must be single values.\n";
             exit;
@@ -133,6 +134,7 @@ function alt_export_throttle() {
     if ($n >= 20) {
         status_header(429);
         nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow', true); // exports are downloads, never search results (GSC: 171 crawled, not indexed)
         header('Retry-After: 600');
         header('Content-Type: text/plain; charset=utf-8');
         echo "Export rate limit reached. The full dataset is free to reuse. Please wait a few minutes, filter your export, or use the public API.";
@@ -144,6 +146,7 @@ function alt_export_throttle() {
 function alt_export_csv() {
     alt_export_throttle();
     nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow', true); // exports are downloads, never search results (GSC: 171 crawled, not indexed)
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="ai-layoff-tracker-' . (alt_export_is_filtered() ? 'filtered-' : '') . gmdate('Y-m-d') . '.csv"');
 
@@ -217,6 +220,7 @@ function alt_export_csv() {
 function alt_export_json() {
     alt_export_throttle();
     nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow', true); // exports are downloads, never search results (GSC: 171 crawled, not indexed)
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="ai-layoff-tracker-' . (alt_export_is_filtered() ? 'filtered-' : '') . gmdate('Y-m-d') . '.json"');
 
@@ -257,6 +261,7 @@ function alt_quarterly_appendix_download() {
     $appendix = alt_quarterly_report_appendix_data($report);
     $filename = 'state-of-layoffs-' . sanitize_file_name($report_id) . '-appendix';
     nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow', true); // exports are downloads, never search results (GSC: 171 crawled, not indexed)
     if ($format === 'json') {
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '.json"');
