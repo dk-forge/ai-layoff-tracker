@@ -77,7 +77,7 @@ class EveryPluginSubscriberMailIsTagged(unittest.TestCase):
 
     def test_the_helper_and_the_callers_exist(self):
         root = Path(__file__).resolve().parents[2] / "wordpress-plugin" / "ai-layoff-tracker" / "includes"
-        ses = (root / "ses-mail.php").read_text()
+        ses = (root / "mail-tags.php").read_text()
         prefs = (root / "subscriber-prefs.php").read_text()
         sub = (root / "subscribe.php").read_text()
         self.assertIn("function alt_mail_tag_headers", ses)
