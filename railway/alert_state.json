@@ -62,6 +62,11 @@
     }
   ],
   "open": {
+    "attach-a-correction-to-a-published-edition:main:e089ad5c38213c8f": {
+      "first": 1796727082,
+      "last": 1796727082,
+      "subject": "CI RED: Attach a correction to a published edition \u2014 FAILED: HTTP 400; the edition was not found or not published"
+    },
     "ci-noise:2026-w39": {
       "first": 1790014405,
       "last": 1790014405,
@@ -178,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-08T10:36:48+00:00",
+  "updated_at": "2026-12-08T10:51:22+00:00",
   "version": 1
 }
