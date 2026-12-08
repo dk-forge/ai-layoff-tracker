@@ -1,0 +1,59 @@
+name: Press page screenshot (read-only)
+
+# Dispatch-only visual gate: renders /press/ at 1280 and 375 wide in headless
+# Chromium, expands the collapsed press summary, prints its text, and uploads
+# PNGs as an artifact. Writes nothing to the site or repo. todo#3949.
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Path under /blog/ai-layoff-tracker/ (letters, digits, slash, dash only)"
+        required: false
+        default: "press/"
+
+permissions:
+  contents: read
+
+jobs:
+  shot:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 10
+    steps:
+      - name: Render
+        env:
+          SHOT_PATH: ${{ inputs.path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SHOT_PATH" in *[!A-Za-z0-9/-]*) echo "bad path"; exit 1;; esac
+          mkdir -p "$RUNNER_TEMP/shot" && cd "$RUNNER_TEMP/shot"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright >/dev/null
+          npx playwright install chromium >/dev/null
+          cat > shot.js <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const url = `https://asktherecruiter.com/blog/ai-layoff-tracker/${process.env.SHOT_PATH}?cb=${Date.now()}`;
+            const b = await chromium.launch();
+            for (const [name, w, h] of [['desktop', 1280, 900], ['mobile', 375, 800]]) {
+              const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2,
+                userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' });
+              const p = await ctx.newPage();
+              await p.goto(url, { waitUntil: 'networkidle' });
+              await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+              const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth,
+                textareas: [...document.querySelectorAll('textarea')].map(t => t.value) }));
+              console.log(name, 'scrollWidth', m.sw, 'innerWidth', m.iw, m.sw > m.iw ? 'OVERFLOW' : 'no-overflow');
+              m.textareas.forEach((t, i) => console.log(`--- ${name} textarea ${i} ---\n${t}`));
+              await p.screenshot({ path: `${process.env.RUNNER_TEMP}/shot/${name}.png`, fullPage: true });
+              await ctx.close();
+            }
+            await b.close();
+          })();
+          JS
+          node shot.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: press-screenshots
+          path: ${{ runner.temp }}/shot/*.png
