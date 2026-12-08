@@ -32,6 +32,7 @@ $files = $argv;
 require __DIR__ . '/digest_harness.php';
 require $files[3];
 require $files[4];
+require dirname($files[3]) . '/ses-mail.php';
 
 global $wpdb;
 $wpdb->pdo->exec('CREATE TABLE wp_alt_follows (id INTEGER PRIMARY KEY AUTOINCREMENT,
