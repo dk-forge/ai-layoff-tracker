@@ -1,0 +1,17 @@
+name: Export header probe (one-off)
+on:
+  push:
+    branches: [claude/project-thread-fchd91]
+    paths: [.github/workflows/export-header-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: X-Robots-Tag on export downloads
+        run: |
+          for a in alt_export_csv alt_export_json; do
+            echo "== $a"
+            curl -sI -A "Mozilla/5.0" "https://asktherecruiter.com/blog/wp-admin/admin-post.php?action=$a&cb=$RANDOM" | grep -i -E "^HTTP|x-robots|content-disposition"
+          done
