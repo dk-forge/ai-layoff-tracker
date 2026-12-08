@@ -98,6 +98,24 @@ function alt_mr_pitch(array $f) {
     return implode("\n", $out);
 }
 
+/**
+ * The press summary for the released period, built from the figures as they
+ * stand NOW. The daily tick still stores a pitch, but a stored text goes stale
+ * the moment a late row, a reclassification or a correction lands, and then the
+ * press page disagrees with the report and the schedule table printed beside
+ * it (8 Dec 2026: 283,124 and 7,723 AI frozen, 287,276 and 15,723 live). Every
+ * reader of the pitch goes through here so there is one query and no copy.
+ * Falls back to the stored text only when the figures cannot be read.
+ */
+function alt_mr_live_pitch($latest) {
+    $stored = is_array($latest) ? (string) ($latest['pitch'] ?? '') : '';
+    $period = is_array($latest) ? (string) ($latest['period'] ?? '') : '';
+    if ($period === '' || !function_exists('alt_mr_figures')) return $stored;
+    $fig = alt_mr_figures($period);
+    if (!is_array($fig) || empty($fig['verified_jobs'])) return $stored;
+    return alt_mr_pitch($fig) . "\nFigures as of " . gmdate('F j, Y') . ' (UTC); they are recomputed from the database each time and can move as sources are added or corrected.';
+}
+
 /** CSV download of exactly one report period, on the report's own basis. */
 function alt_mr_csv_url($from, $to, $us_only = false) {
     $args = array('action' => 'alt_export_csv', 'from' => $from, 'to' => $to, 'date_basis' => 'effective');

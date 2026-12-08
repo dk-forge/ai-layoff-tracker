@@ -889,17 +889,18 @@ if (!is_array($alt_ps)) {
   <p class="alt-muted">Counts are <b>verified-tier</b> jobs (announced-stage plans excluded) for rows where the employer's stated reason is on record. The tier columns count the stored cause on each row; the tracker's AI box counts every row where the employer named AI, which is the wider of the two. Our headline AI figure is <b>Tiers 1 and 2 only</b>: the employer's own words. Investment in AI, a future automation projection, or AI used to pick who goes does not qualify by itself. If you want the wider lens, cite Tier 3 explicitly and say so.</p>
 
   <?php
-  // LATEST MONTHLY REPORT. Frozen by the daily alt_monthly_report_tick
-  // (includes/monthly-report.php) on the first business day of each month, so
-  // the summary a reporter copies is the one that was released, not a live
-  // number that moves under them. Absent until the first tick has run.
+  // LATEST MONTHLY REPORT. The period is recorded by the daily
+  // alt_monthly_report_tick (includes/monthly-report.php); the summary text is
+  // rebuilt from live figures by alt_mr_live_pitch() so it can never disagree
+  // with the report or the schedule table on this page. Absent until the first
+  // tick has run.
   $alt_mr_latest = get_option('alt_monthly_report_latest');
   if (is_array($alt_mr_latest) && !empty($alt_mr_latest['period'])) : ?>
   <h2 id="alt-latest-monthly">Latest monthly report: <?php echo esc_html($alt_mr_latest['label'] ?? $alt_mr_latest['period']); ?></h2>
   <p>Released on the first business day of the following month, ahead of the national job-cuts announcement survey. <a href="<?php echo esc_url($alt_mr_latest['report_url'] ?? ''); ?>">Open the report</a><?php if (!empty($alt_mr_latest['csv_url'])) : ?> · <a href="<?php echo esc_url($alt_mr_latest['csv_url']); ?>">Download the month as CSV</a><?php endif; ?>.</p>
   <details class="alt-mr-press-summary">
     <summary>Press release summary (copy and paste)</summary>
-    <textarea readonly rows="12" aria-label="Press release summary"><?php echo esc_textarea((string) ($alt_mr_latest['pitch'] ?? '')); ?></textarea>
+    <textarea readonly rows="12" aria-label="Press release summary"><?php echo esc_textarea(function_exists('alt_mr_live_pitch') ? alt_mr_live_pitch($alt_mr_latest) : (string) ($alt_mr_latest['pitch'] ?? '')); ?></textarea>
   </details>
   <?php endif; ?>
 

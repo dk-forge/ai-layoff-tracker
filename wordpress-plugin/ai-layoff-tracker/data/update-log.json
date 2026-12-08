@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "press-pitch-live-figures-3949",
+   "date": "2026-12-08",
+   "version": "2.20.392",
+   "type": "Fix",
+   "area": "press",
+   "text": "The press kit summary now uses the same live figures as the monthly report and the release table beside it, so the numbers can no longer disagree."
+  },
+  {
    "slug": "signup-dark-contrast-3915",
    "date": "2026-12-07",
    "version": "2.20.388",
