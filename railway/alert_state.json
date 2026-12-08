@@ -132,6 +132,11 @@
       "last": 1796318430,
       "subject": "CI RED: Per-country coverage register \u2014 the per-country register is UNVERIFIED (exit 3). UNKNOWN is not a pass - read the verdict above; it names the country."
     },
+    "sandbox-main-green-check:main:604d3a86309a507c": {
+      "first": 1796725058,
+      "last": 1796725058,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: frontend-ci.yml FAIL (newest completed run is failure on 50bbce62)"
+    },
     "tests:main:fb9520ac8b3acd73": {
       "first": 1796659381,
       "last": 1796659381,
@@ -178,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-08T08:53:04+00:00",
+  "updated_at": "2026-12-08T10:17:38+00:00",
   "version": 1
 }
