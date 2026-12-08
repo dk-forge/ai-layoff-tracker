@@ -36,7 +36,7 @@ jobs:
               d = json.load(open("/tmp/lc.json")).get("sync") or {}
           except Exception:
               d = {}
-          print("sync status:", {k: d.get(k) for k in ("last_result", "last_code", "last_at", "counts")})'
+          print("sync status:", {k: d.get(k) for k in ("last_result", "last_code", "last_detail", "last_at", "counts")})'
       - name: Page the backfill route
         run: |
           set -euo pipefail

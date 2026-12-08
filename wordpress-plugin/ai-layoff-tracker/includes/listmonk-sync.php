@@ -97,7 +97,7 @@ function alt_api_listmonk_config($request) {
         'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option',
         // Counts and the last HTTP status code only: no address, no token.
         'sync' => array_intersect_key(alt_listmonk_sync_status(),
-            array_flip(array('last_result', 'last_code', 'last_at', 'last_failure_at', 'counts')))), 200);
+            array_flip(array('last_result', 'last_code', 'last_detail', 'last_at', 'last_failure_at', 'counts')))), 200);
 }
 
 /**
@@ -188,8 +188,26 @@ function alt_listmonk_record($result, $code = 0) {
     $s['last_at'] = gmdate('c');
     $s['counts'] = isset($s['counts']) && is_array($s['counts']) ? $s['counts'] : array();
     $s['counts'][$result] = (int) ($s['counts'][$result] ?? 0) + 1;
-    if ($result === 'failed') $s['last_failure_at'] = $s['last_at'];
+    if ($result === 'failed') {
+        $s['last_failure_at'] = $s['last_at'];
+        $s['last_detail'] = alt_listmonk_last_detail();
+    }
     update_option('alt_listmonk_sync_status', $s, false);
+}
+
+/**
+ * Short, address-free excerpt of the last non-2xx response body, so a 403 can
+ * be told apart (Listmonk "permission denied" JSON vs a Cloudflare HTML block).
+ * Tags stripped, anything shaped like an email address removed, 160 chars.
+ */
+function alt_listmonk_last_detail() {
+    $raw = isset($GLOBALS['alt_listmonk_last_body']) ? (string) $GLOBALS['alt_listmonk_last_body'] : '';
+    $d = json_decode($raw, true);
+    if (is_array($d) && isset($d['message']) && is_string($d['message'])) $raw = $d['message'];
+    $raw = preg_replace('/<(script|style)\b.*?<\/\1>/is', ' ', $raw);
+    $raw = trim(preg_replace('/\s+/', ' ', strip_tags($raw)));
+    $raw = preg_replace('/[^\s@]+@[^\s@]+/', '[address]', $raw);
+    return substr($raw, 0, 160);
 }
 
 function alt_listmonk_sync_status() {
@@ -220,6 +238,7 @@ function alt_listmonk_call($method, $path, $body, array $cfg) {
     $code = (int) wp_remote_retrieve_response_code($resp);
     $raw = function_exists('wp_remote_retrieve_body') ? wp_remote_retrieve_body($resp) : '';
     $data = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
+    $GLOBALS['alt_listmonk_last_body'] = alt_listmonk_ok($code) ? '' : (string) $raw;
     return array($code, $data);
 }
 
