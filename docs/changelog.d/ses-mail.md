@@ -1,0 +1,1 @@
+Mail: the plugin can now send its own emails (confirmation, preferences) through Amazon SES SMTP instead of Brevo once credentials are stored; dormant until then. Digest sending already supports SES through the smtp transport secrets.

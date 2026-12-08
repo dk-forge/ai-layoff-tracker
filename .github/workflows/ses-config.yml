@@ -1,0 +1,42 @@
+name: SES config
+
+# Manual only. Pushes the Amazon SES SMTP credentials from repo secrets to the
+# plugin's keyed POST /layoffs/v1/ses-config route (stored as a
+# non-autoloaded option; wp-config constants, if set, win). The route and this
+# job NEVER print the values: the answer is a configured flag only.
+# Runs on a GitHub-hosted runner (never a self-hosted label: the repo is
+# public) using the repository secrets SES_SMTP_USER and SES_SMTP_PASSWORD.
+# WP_API_KEY (repo secret) authorises the route. workflow_dispatch ONLY.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WP_API_KEY: ${{ secrets.WP_API_KEY }}
+      SES_SMTP_USER: ${{ secrets.SES_SMTP_USER }}
+      SES_SMTP_PASSWORD: ${{ secrets.SES_SMTP_PASSWORD }}
+      WP_SITE_URL: https://asktherecruiter.com/blog
+    steps:
+      - name: Store credentials in the plugin
+        run: |
+          set -euo pipefail
+          for v in WP_API_KEY SES_SMTP_USER SES_SMTP_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::secret $v not set."; exit 1; }
+          done
+          echo "::add-mask::$SES_SMTP_PASSWORD"
+          python3 - <<'PY'
+          import json, os, urllib.request
+          body = json.dumps({"user": os.environ["SES_SMTP_USER"], "pass": os.environ["SES_SMTP_PASSWORD"]}).encode()
+          req = urllib.request.Request(os.environ["WP_SITE_URL"] + "/wp-json/layoffs/v1/ses-config",
+              data=body, method="POST", headers={"X-Layoff-API-Key": os.environ["WP_API_KEY"],
+              "Content-Type": "application/json", "User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"})
+          d = json.load(urllib.request.urlopen(req, timeout=30))
+          print("ok =", d.get("ok"), "configured =", d.get("configured"), "source =", d.get("source"))
+          assert d.get("ok") and d.get("configured"), "not configured"
+          PY

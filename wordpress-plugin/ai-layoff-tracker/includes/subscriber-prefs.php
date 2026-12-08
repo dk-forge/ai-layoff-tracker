@@ -581,6 +581,8 @@ function alt_digest_footer_text($unsub_url, $manage_url = '') {
  */
 function alt_digest_deliver($to, $subject, $html, $text, $unsub_token) {
     $key = function_exists('alt_brevo_api_key') ? alt_brevo_api_key() : '';
+    // SES configured (includes/ses-mail.php): never use the Brevo HTTP API.
+    if (function_exists('alt_ses_configured') && alt_ses_configured()) $key = '';
     if ($key !== '' && function_exists('wp_remote_request')) {
         $body = array(
             'sender'      => array('name' => ALT_DIGEST_FROM_NAME, 'email' => ALT_DIGEST_FROM_EMAIL),
