@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.389
+ * Version:           2.20.390
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.389');
+define('ALT_VERSION', '2.20.390');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -264,6 +264,10 @@ if (is_readable($alt_brevo_sync)) {
 }
 // Listmonk contact mirror of confirmed digest subscribers (2026-12-03). GUARDED
 // like the Brevo one above; absent or unconfigured it is a silent no-op.
+$alt_ses_mail = ALT_PLUGIN_DIR . 'includes/ses-mail.php';
+if (is_readable($alt_ses_mail)) {
+    require_once $alt_ses_mail;
+}
 $alt_listmonk_sync = ALT_PLUGIN_DIR . 'includes/listmonk-sync.php';
 if (is_readable($alt_listmonk_sync)) {
     require_once $alt_listmonk_sync;
