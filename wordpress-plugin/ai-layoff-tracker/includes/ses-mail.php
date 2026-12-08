@@ -149,9 +149,20 @@ function alt_api_ses_test($request) {
     $code = (string) wp_rand(100000, 999999);
     $tags = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('ses-test', 'owner') : array();
     if (!$tags) return new WP_REST_Response(array('ok' => false, 'reason' => 'tags missing'), 500);
-    $body = "Your verification code is\n\n" . $code . "\n\nThis code expires in 10 minutes. Or sign in with this link:\nhttps://asktherecruiter.com/\n\nIf you did not ask for this, ignore this email.\n";
-    $ok = alt_ses_send($to, $code . ' is your AskTheRecruiter verification code', '', $body, $tags,
-                       'newsletter@asktherecruiter.com', 'AskTheRecruiter.com');
+    $variant = is_array($b) ? (string) ($b['variant'] ?? '') : '';
+    if ($variant === 'b') {
+        // Variant B: transactional sender, HTML part, the code in a sentence AND alone.
+        $text = "Your AskTheRecruiter verification code is " . $code . "\n\n" . $code . "\n\nThis code expires in 10 minutes. If you did not ask for it, ignore this email.\n";
+        $html = '<div style="font-family:sans-serif;max-width:480px"><p>Your AskTheRecruiter verification code is ' . $code . '</p>'
+              . '<p style="font-size:32px;font-weight:bold;letter-spacing:4px;margin:16px 0">' . $code . '</p>'
+              . '<p style="color:#555">This code expires in 10 minutes. If you did not ask for it, ignore this email.</p></div>';
+        $ok = alt_ses_send($to, $code . ' is your AskTheRecruiter verification code', $html, $text, $tags,
+                           'verify@asktherecruiter.com', 'AskTheRecruiter.com');
+    } else {
+        $body = "Your verification code is\n\n" . $code . "\n\nThis code expires in 10 minutes. Or sign in with this link:\nhttps://asktherecruiter.com/\n\nIf you did not ask for this, ignore this email.\n";
+        $ok = alt_ses_send($to, $code . ' is your AskTheRecruiter verification code', '', $body, $tags,
+                           'newsletter@asktherecruiter.com', 'AskTheRecruiter.com');
+    }
     return new WP_REST_Response(array('ok' => (bool) $ok, 'sent' => (bool) $ok), $ok ? 200 : 502);
 }
 add_action('rest_api_init', function () {
