@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/mail-tags.php';
 if (!function_exists('alt_mail_postal_address') && file_exists(__DIR__ . '/postal-address.php')) require_once __DIR__ . '/postal-address.php';
 /**
  * Owner decisions 2026-09-27 (TECHLOG "Email audit"): the welcome email, the
@@ -540,9 +541,10 @@ function alt_digest_send_welcome($row) {
         && !empty($row['unsub_token'])) {
         $html = alt_account_mail_welcome_html($text, $prefs_url, alt_digest_unsub_url($row['unsub_token']));
         $ok = alt_digest_deliver($row['email'], 'Ask The Recruiter: you are subscribed', $html, $text,
-                                 $row['unsub_token']);
+                                 $row['unsub_token'], 'welcome', 'new-subscribers');
     } else {
-        $ok = wp_mail($row['email'], 'Ask The Recruiter: you are subscribed', $text, $headers);
+        $ok = wp_mail($row['email'], 'Ask The Recruiter: you are subscribed', $text,
+                       array_merge((array) $headers, function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('welcome', 'new-subscribers') : array()));
     }
     if ($ok) {
         $b['welcome'] = (int) $b['welcome'] + 1;
@@ -579,7 +581,10 @@ function alt_digest_footer_text($unsub_url, $manage_url = '') {
  * textContent: the same provider and account the relay's SMTP uses. Without a
  * key (plugin removed, core wp_mail) the AltBody hook DOES work, so it is set.
  */
-function alt_digest_deliver($to, $subject, $html, $text, $unsub_token) {
+function alt_digest_deliver($to, $subject, $html, $text, $unsub_token, $purpose = '', $audience = '') {
+    // No purpose and audience tag, no send (owner rule 2026-12-08).
+    $tags = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers($purpose, $audience) : array();
+    if (!$tags) return false;
     $key = function_exists('alt_brevo_api_key') ? alt_brevo_api_key() : '';
     // SES configured (includes/ses-mail.php): never use the Brevo HTTP API.
     if (function_exists('alt_ses_configured') && alt_ses_configured()) $key = '';
@@ -594,7 +599,10 @@ function alt_digest_deliver($to, $subject, $html, $text, $unsub_token) {
             'headers'     => array(
                 'List-Unsubscribe'      => '<' . alt_digest_unsub_url($unsub_token) . '>',
                 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+                'X-ATR-Purpose'         => preg_replace('/[^A-Za-z0-9_.@-]/', '_', (string) $purpose),
+                'X-ATR-Audience'        => preg_replace('/[^A-Za-z0-9_.@-]/', '_', (string) $audience),
             ),
+            'tags'        => array((string) $purpose),
         );
         try {
             $resp = wp_remote_request('https://api.brevo.com/v3/smtp/email', array(
@@ -613,7 +621,7 @@ function alt_digest_deliver($to, $subject, $html, $text, $unsub_token) {
     $alt = function ($phpmailer) use ($text) { $phpmailer->AltBody = $text; };
     if (function_exists('add_action')) add_action('phpmailer_init', $alt);
     $headers = array_merge(array('Content-Type: text/html; charset=UTF-8'), alt_digest_from_header(),
-                           alt_digest_list_unsub_headers($unsub_token));
+                           alt_digest_list_unsub_headers($unsub_token), $tags);
     $ok = wp_mail($to, $subject, $html, $headers);
     if (function_exists('remove_action')) remove_action('phpmailer_init', $alt);
     return $ok;

@@ -703,6 +703,9 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
             # answer it and a filter can see what it is.
             "Precedence": "bulk",
             "Auto-Submitted": "auto-generated",
+            # Why this was sent and to whom (owner rule 2026-12-08).
+            "X-ATR-Purpose": "digest",
+            "X-ATR-Audience": f"digest-{(str(payload.get('freq') or 'daily')).lower()}",
         },
     )
 

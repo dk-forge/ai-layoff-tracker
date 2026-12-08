@@ -1,0 +1,37 @@
+name: SES test
+
+# Manual only. Asks the plugin to send ONE tagged test email through Amazon SES
+# to the owner's own mailbox (repo variable SES_TEST_TO, owner domain only; the
+# route refuses any other domain). GitHub-hosted runner, repo secret WP_API_KEY.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WP_API_KEY: ${{ secrets.WP_API_KEY }}
+      SES_TEST_TO: ${{ vars.SES_TEST_TO }}
+      WP_SITE_URL: https://asktherecruiter.com/blog
+    steps:
+      - name: Send the test email
+        run: |
+          set -euo pipefail
+          [ -n "$SES_TEST_TO" ] || { echo "::error::repo variable SES_TEST_TO is not set."; exit 1; }
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          body = json.dumps({"to": os.environ["SES_TEST_TO"]}).encode()
+          req = urllib.request.Request(os.environ["WP_SITE_URL"] + "/wp-json/layoffs/v1/ses-test",
+              data=body, method="POST", headers={"X-Layoff-API-Key": os.environ["WP_API_KEY"],
+              "Content-Type": "application/json", "User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"})
+          try:
+              d = json.load(urllib.request.urlopen(req, timeout=60))
+          except urllib.error.HTTPError as e:
+              d = json.loads(e.read() or b"{}")
+          print("sent =", d.get("sent"), "reason =", d.get("reason"))
+          assert d.get("sent"), "not sent"
+          PY

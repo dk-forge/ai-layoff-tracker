@@ -28,12 +28,14 @@ jobs:
       - name: Show the plugin's last Listmonk sync status (counts and HTTP code only)
         if: always()
         run: |
-          curl -sS -m 30 "$WP_SITE_URL/wp-json/layoffs/v1/listmonk-config" \
+          curl -sS -m 30 "$WP_SITE_URL/wp-json/layoffs/v1/listmonk-config?whoami=1" \
             -H "X-Layoff-API-Key: $WP_API_KEY" -H "User-Agent: $UA" -o /tmp/lc.json || true
           python3 -c '
           import json
           try:
-              d = json.load(open("/tmp/lc.json")).get("sync") or {}
+              full = json.load(open("/tmp/lc.json"))
+              d = full.get("sync") or {}
+              print("who am I (Listmonk user, role, permissions; no token):", full.get("whoami"))
           except Exception:
               d = {}
           print("sync status:", {k: d.get(k) for k in ("last_result", "last_code", "last_detail", "last_at", "counts")})'

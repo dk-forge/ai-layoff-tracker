@@ -93,7 +93,18 @@ function alt_api_listmonk_config($request) {
         }
         update_option('alt_listmonk_credentials', array('url' => $url, 'user' => $user, 'token' => $token), false);
     }
-    return new WP_REST_Response(array('ok' => true, 'configured' => alt_listmonk_config() !== null,
+    $who = null;
+    if ($request->get_method() === 'GET' && $request->get_param('whoami') && ($cfg = alt_listmonk_config()) !== null) {
+        // Which Listmonk user the token belongs to and what its role allows.
+        // Names and permission strings only, never the token.
+        list($pc, $pd) = alt_listmonk_call('GET', '/api/profile', null, $cfg);
+        $u = is_array($pd['data'] ?? null) ? $pd['data'] : array();
+        $who = array('code' => $pc, 'username' => (string) ($u['username'] ?? ''),
+            'user_role' => (string) ($u['user_role']['name'] ?? ''),
+            'permissions' => array_values((array) ($u['user_role']['permissions'] ?? array())),
+            'list_role' => (string) ($u['list_role']['name'] ?? ''));
+    }
+    return new WP_REST_Response(array('ok' => true, 'configured' => alt_listmonk_config() !== null, 'whoami' => $who,
         'source' => defined('ALT_LISTMONK_API_TOKEN') ? 'constant' : 'option',
         // Counts and the last HTTP status code only: no address, no token.
         'sync' => array_intersect_key(alt_listmonk_sync_status(),

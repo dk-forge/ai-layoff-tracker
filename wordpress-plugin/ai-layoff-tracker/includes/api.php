@@ -1229,7 +1229,7 @@ function alt_api_alert($request) {
             $extra .= '  - ' . (string) ($state[$k]['subject'] ?? $k) . "\n";
         }
         $sent = wp_mail($to, '[AI Layoff Tracker] ' . $subject,
-                        wp_strip_all_tags($body . $extra));
+                        wp_strip_all_tags($body . $extra), (function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('ops-alert', 'owner') : array()));
         // Cleared whether or not the mail landed. The flag answers "is there an
         // unresolved failure", and the answer is now no; leaving it open would
         // suppress the NEXT genuine alert for this cause, which is the more
@@ -1261,7 +1261,7 @@ function alt_api_alert($request) {
             // again; twice a month is a reminder, not alarm fatigue.
             $subject = 'STILL FAILING: ' . $subject;
         }
-        $sent = wp_mail($to, '[AI Layoff Tracker] ' . $subject, wp_strip_all_tags($body));
+        $sent = wp_mail($to, '[AI Layoff Tracker] ' . $subject, wp_strip_all_tags($body), (function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('ops-alert', 'owner') : array()));
         if ($sent) {
             // Only recorded on a successful send. An alarm that was never
             // delivered is not "already reported" — the next failure must retry.
@@ -1276,7 +1276,7 @@ function alt_api_alert($request) {
     if (get_transient($key)) {
         return new WP_REST_Response(array('ok' => true, 'sent' => false, 'reason' => 'suppressed (alerted within 3 days)'), 200);
     }
-    $sent = wp_mail($to, '[AI Layoff Tracker] ' . $subject, wp_strip_all_tags($body));
+    $sent = wp_mail($to, '[AI Layoff Tracker] ' . $subject, wp_strip_all_tags($body), (function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('ops-alert', 'owner') : array()));
     if ($sent) {
         set_transient($key, 1, 3 * DAY_IN_SECONDS);
     }

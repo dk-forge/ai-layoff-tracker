@@ -17,6 +17,7 @@
  * the confirmation email and the preferences emails off Brevo.
  */
 if (!defined('ABSPATH')) exit;
+require_once __DIR__ . '/mail-tags.php';
 
 function alt_ses_smtp_config() {
     $host = defined('ALT_SES_SMTP_HOST') ? (string) ALT_SES_SMTP_HOST : '';
@@ -82,3 +83,33 @@ function alt_ses_register_routes() {
     ));
 }
 add_action('rest_api_init', 'alt_ses_register_routes');
+
+/**
+ * POST /layoffs/v1/ses-test {to}: one tagged test email to the owner's own
+ * mailbox. The recipient must be on the owner's company domain (never a
+ * free-form address). Carries a 6-digit code on its own line so the Gmail
+ * "Copy code" chip can be checked.
+ */
+function alt_api_ses_test($request) {
+    if (!alt_ses_configured()) return new WP_REST_Response(array('ok' => false, 'reason' => 'SES not configured'), 409);
+    $b = json_decode((string) $request->get_body(), true);
+    $to = is_array($b) ? trim((string) ($b['to'] ?? '')) : '';
+    if (!preg_match('/^[A-Za-z0-9._-]+@dakotta\.com$/', $to)) {
+        return new WP_REST_Response(array('ok' => false, 'reason' => 'recipient must be on the owner domain'), 400);
+    }
+    $code = (string) wp_rand(100000, 999999);
+    $tags = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('ses-test', 'owner') : array();
+    if (!$tags) return new WP_REST_Response(array('ok' => false, 'reason' => 'tags missing'), 500);
+    $headers = array_merge(array('From: Ask The Recruiter <newsletter@asktherecruiter.com>',
+                                 'Content-Type: text/plain; charset=UTF-8'), $tags);
+    $body = "Your AskTheRecruiter code is:\n\n" . $code . "\n\nThis is a delivery test through Amazon SES. No action needed.\n";
+    $ok = wp_mail($to, 'Your AskTheRecruiter code is ' . $code, $body, $headers);
+    return new WP_REST_Response(array('ok' => (bool) $ok, 'sent' => (bool) $ok), $ok ? 200 : 502);
+}
+add_action('rest_api_init', function () {
+    register_rest_route('layoffs/v1', '/ses-test', array(
+        'methods'             => 'POST',
+        'callback'            => 'alt_api_ses_test',
+        'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
+    ));
+});

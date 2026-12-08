@@ -5,6 +5,7 @@ define('ALT_PLUGIN_URL', '/fixture/');
 define('ALT_VERSION', 'fixture');
 require __DIR__ . '/digest_harness.php';
 require dirname($argv[1]) . '/subscriber-prefs.php';
+require dirname($argv[1]) . '/ses-mail.php';
 require dirname($argv[1]) . '/digest-open-roles.php';
 function tit_open_roles_choices() {
     return array('countries' => array('US' => 'United States'), 'families' => array('engineering' => 'Engineering'));

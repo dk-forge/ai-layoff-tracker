@@ -209,7 +209,6 @@ def assert_message_is_clean(message: Message) -> None:
         raise DigestPolicyError("no recipient address")
     if not (message.subject or "").strip():
         raise DigestPolicyError("no subject")
-
     html = message.html or ""
     lowered = html.lower()
 
@@ -313,6 +312,11 @@ def assert_message_is_clean(message: Message) -> None:
         raise DigestPolicyError(
             "the recipient's address appears in the message body, where it "
             "would end up in a URL or a forwarded copy")
+    # Owner rule 2026-12-08: every email carries WHY it was sent and to WHOM.
+    headers = {str(k).lower(): str(v).strip() for k, v in (message.headers or {}).items()}
+    for tag in ("x-atr-purpose", "x-atr-audience"):
+        if not headers.get(tag):
+            raise DigestPolicyError(f"missing {tag} tag (purpose and audience are required)")
 
 
 def _header(message: Message, name: str) -> str:
@@ -577,6 +581,12 @@ class SmtpTransport(Transport):
             mail["Reply-To"] = message.reply_to
         for key, value in (message.headers or {}).items():
             mail[key] = value
+        # SES message tags (no-op for other relays): purpose and audience.
+        hv = {str(k).lower(): str(v) for k, v in (message.headers or {}).items()}
+        if "x-ses-message-tags" not in hv and hv.get("x-atr-purpose"):
+            mail["X-SES-MESSAGE-TAGS"] = (
+                f"purpose={_ses_tag(hv.get('x-atr-purpose'))}, "
+                f"audience={_ses_tag(hv.get('x-atr-audience'))}")
         mail.set_content(message.text)
         mail.add_alternative(message.html, subtype="html")
         if message.images:
@@ -669,6 +679,11 @@ class SmtpTransport(Transport):
             OK, self.name,
             f"the relay at {self.host} accepted DIGEST_SMTP_USER / "
             f"DIGEST_SMTP_PASSWORD. No message was built and none was sent")
+
+
+def _ses_tag(value) -> str:
+    """SES tag values allow only letters, digits, _ - . and @."""
+    return re.sub(r"[^A-Za-z0-9_.@-]", "_", str(value or ""))[:256]
 
 
 def _scrub(text: str) -> str:
