@@ -2,7 +2,7 @@ name: Press page screenshot (read-only)
 
 # Dispatch-only visual gate: renders /press/ at 1280 and 375 wide in headless
 # Chromium, expands the collapsed press summary, prints its text, and uploads
-# PNGs as an artifact and on a throwaway page-shots/<run> branch (artifacts are
+# PNGs as an artifact and on a throwaway press-shots/run-<run_id> branch (artifacts are
 # unreachable from cloud sessions). Writes nothing to the site. todo#3949.
 
 on:
@@ -30,7 +30,7 @@ jobs:
           case "$SHOT_PATH" in *[!A-Za-z0-9/-]*) echo "bad path"; exit 1;; esac
           mkdir -p "$RUNNER_TEMP/shot" && cd "$RUNNER_TEMP/shot"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund playwright >/dev/null
+          npm install --no-audit --no-fund playwright@1.49.1 >/dev/null
           npx playwright install chromium >/dev/null
           cat > shot.js <<'JS'
           const { chromium } = require('playwright');
@@ -58,19 +58,23 @@ jobs:
         with:
           name: press-screenshots
           path: ${{ runner.temp }}/shot/*.png
-      - name: Publish shots to a throwaway branch
+      - name: Publish shots to a throwaway branch (artifacts are unreachable from cloud sessions)
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          RUN_ID: ${{ github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           d=$(mktemp -d)
           git init -q "$d"
           cp "$RUNNER_TEMP"/shot/*.png "$d"/
           cd "$d"
-          git checkout -q -b "page-shots/$RUN_ID"
+          git checkout -q -b "press-shots/run-$RUN_ID"
           git add .
-          git -c user.name=page-shots -c user.email=page-shots@users.noreply.github.com commit -q -m "page shots run $RUN_ID"
-          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "page-shots/$RUN_ID"
-          echo "shots on branch page-shots/$RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          git -c user.name=press-shots -c user.email=press-shots@users.noreply.github.com commit -q -m "press shots run $RUN_ID"
+          git push -q "$url" "press-shots/run-$RUN_ID"
+          echo "shots on branch [press-shots/run-$RUN_ID](https://github.com/${GITHUB_REPOSITORY}/tree/press-shots/run-$RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
+          # Keep the newest 3 throwaway branches (run ids only grow).
+          git ls-remote --heads "$url" 'press-shots/run-*' | awk '{print $2}' | sed 's|refs/heads/||' \
+            | sort -t- -k3 -n | head -n -3 | while read -r b; do git push -q "$url" --delete "$b" || true; done
