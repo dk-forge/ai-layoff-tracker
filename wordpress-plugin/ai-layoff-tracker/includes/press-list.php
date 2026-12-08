@@ -50,6 +50,19 @@ function alt_press_install() {
 add_action('admin_init', 'alt_press_install');
 
 /**
+ * Read-only send history for the API-key holder (todo#3949): counts only, no
+ * names or addresses. Lets a cloud session answer "did the stale pitch go out,
+ * and to how many" without an admin login.
+ */
+function alt_press_send_history() {
+    global $wpdb;
+    $t = alt_press_table();
+    $by = $wpdb->get_results("SELECT last_pitched_period AS period, COUNT(*) AS contacts, MIN(last_contacted) AS first_at, MAX(last_contacted) AS last_at FROM $t WHERE last_pitched_period <> '' GROUP BY last_pitched_period ORDER BY last_pitched_period", ARRAY_A);
+    $tot = $wpdb->get_row("SELECT COUNT(*) AS contacts, SUM(status = 'active') AS active, SUM(last_contacted IS NOT NULL) AS ever_contacted FROM $t", ARRAY_A);
+    return rest_ensure_response(array('totals' => $tot, 'by_pitched_period' => $by));
+}
+
+/**
  * Parse an uploaded CSV. A header row is REQUIRED (name,outlet,email,beat,
  * consent_note in any order, email mandatory) so a file with shifted columns
  * cannot store an outlet as an address. Pure.

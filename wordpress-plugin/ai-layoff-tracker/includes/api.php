@@ -122,6 +122,13 @@ function alt_register_routes() {
         ),
     ));
 
+    // Counts only; the callback lives in press-list.php (todo#3949).
+    register_rest_route('layoffs/v1', '/press-send-history', array(
+        'methods'             => 'GET',
+        'callback'            => function () { return function_exists('alt_press_send_history') ? alt_press_send_history() : new WP_Error('alt_na', 'Press list not loaded.', array('status' => 503)); },
+        'permission_callback' => 'alt_api_permission',
+    ));
+
     register_rest_route('layoffs/v1', '/company/(?P<name>[^/]+)', array(
         'methods'             => 'GET',
         'callback'            => 'alt_api_company',
