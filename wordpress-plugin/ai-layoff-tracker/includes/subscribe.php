@@ -1907,6 +1907,14 @@ function alt_digest_confirm_body($confirm_url, $delta = null, $prefs = null) {
  * local mailer cannot accept it.
  */
 function alt_digest_deliver_confirmation($email, $subject, $html, $text, $unsub_token) {
+    if (function_exists('alt_ses_configured') && alt_ses_configured() && function_exists('alt_ses_send')) {
+        $hdrs = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('confirmation', 'pending-subscribers') : array();
+        if ($unsub_token !== '') {
+            $hdrs[] = 'List-Unsubscribe: <' . alt_digest_unsub_url($unsub_token) . '>';
+            $hdrs[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
+        }
+        return alt_ses_send($email, $subject, $html, $text, $hdrs, ALT_DIGEST_FROM_EMAIL, ALT_DIGEST_FROM_NAME, ALT_DIGEST_REPLY_TO);
+    }
     try {
         if (!class_exists('\PHPMailer\PHPMailer\PHPMailer', false)) {
             $library = ABSPATH . WPINC . '/PHPMailer/';

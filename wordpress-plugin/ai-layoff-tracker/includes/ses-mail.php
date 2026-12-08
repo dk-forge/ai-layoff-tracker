@@ -59,6 +59,55 @@ function alt_ses_phpmailer_init($phpmailer) {
 }
 if (function_exists('add_action')) add_action('phpmailer_init', 'alt_ses_phpmailer_init', 20);
 
+/**
+ * Send one message STRAIGHT through Amazon SES SMTP with WordPress's bundled
+ * PHPMailer. wp_mail() is not used on purpose: the Brevo plugin replaces it
+ * wholesale, so a phpmailer_init hook never runs and the mail left through
+ * Brevo (proved 2026-12-08: SES counted 1 send in 24h while tests arrived).
+ * $headers is a list of "Name: value" lines (tags, List-Unsubscribe).
+ * Returns false when SES is not configured, the From is not on the verified
+ * domain, or the tags are missing.
+ */
+function alt_ses_send($to, $subject, $html, $text, array $headers, $from_email, $from_name, $reply_to = '') {
+    $cfg = alt_ses_smtp_config();
+    if ($cfg === null || !alt_ses_from_ok($from_email)) return false;
+    $has = array('x-atr-purpose' => false, 'x-atr-audience' => false);
+    foreach ($headers as $h) { $k = strtolower(trim(strstr((string) $h, ':', true))); if (isset($has[$k])) $has[$k] = true; }
+    if (in_array(false, $has, true)) return false;   // no tags, no send
+    try {
+        if (!class_exists('\\PHPMailer\\PHPMailer\\PHPMailer', false)) {
+            $library = ABSPATH . WPINC . '/PHPMailer/';
+            if (!is_readable($library . 'PHPMailer.php')) return false;
+            require_once $library . 'Exception.php';
+            require_once $library . 'PHPMailer.php';
+            require_once $library . 'SMTP.php';
+        }
+        $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+        $mail->isSMTP();
+        $mail->Host = $cfg['host'];
+        $mail->Port = 587;
+        $mail->SMTPAuth = true;
+        $mail->SMTPSecure = 'tls';
+        $mail->Username = $cfg['user'];
+        $mail->Password = $cfg['pass'];
+        $mail->Timeout = 20;
+        $mail->CharSet = 'UTF-8';
+        $mail->setFrom($from_email, $from_name);
+        if ($reply_to !== '') $mail->addReplyTo($reply_to);
+        $mail->addAddress($to);
+        $mail->Subject = $subject;
+        if ($html !== '') { $mail->isHTML(true); $mail->Body = $html; $mail->AltBody = $text; }
+        else { $mail->Body = $text; }
+        foreach ($headers as $line) {
+            $parts = explode(':', (string) $line, 2);
+            if (count($parts) === 2) $mail->addCustomHeader(trim($parts[0]), trim($parts[1]));
+        }
+        return (bool) $mail->send();
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
 function alt_api_ses_config($request) {
     if ($request->get_method() === 'POST') {
         $b = json_decode((string) $request->get_body(), true);
@@ -100,12 +149,9 @@ function alt_api_ses_test($request) {
     $code = (string) wp_rand(100000, 999999);
     $tags = function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('ses-test', 'owner') : array();
     if (!$tags) return new WP_REST_Response(array('ok' => false, 'reason' => 'tags missing'), 500);
-    $headers = array_merge(array('From: Ask The Recruiter <newsletter@asktherecruiter.com>',
-                                 'Content-Type: text/plain; charset=UTF-8'), $tags);
-    // Sign-in style, the shape Gmail's code extraction recognises: the code in the
-    // subject, "Your verification code is" in the body, the code on its own line.
     $body = "Your verification code is\n\n" . $code . "\n\nThis code expires in 10 minutes. Or sign in with this link:\nhttps://asktherecruiter.com/\n\nIf you did not ask for this, ignore this email.\n";
-    $ok = wp_mail($to, $code . ' is your AskTheRecruiter verification code', $body, $headers);
+    $ok = alt_ses_send($to, $code . ' is your AskTheRecruiter verification code', '', $body, $tags,
+                       'newsletter@asktherecruiter.com', 'AskTheRecruiter.com');
     return new WP_REST_Response(array('ok' => (bool) $ok, 'sent' => (bool) $ok), $ok ? 200 : 502);
 }
 add_action('rest_api_init', function () {

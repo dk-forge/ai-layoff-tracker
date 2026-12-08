@@ -93,3 +93,12 @@ class EveryPluginSubscriberMailIsTagged(unittest.TestCase):
             calls = src.count("wp_mail(") - src.count("function_exists('wp_mail')") - src.count("wp_mail() wholesale")
             self.assertLessEqual(src.count("wp_mail(") - src.count("wp_mail() wholesale"),
                                  src.count("alt_mail_tag_headers(") + src.count("$tags"), name)
+
+    def test_ses_mail_bypasses_wp_mail(self):
+        root = Path(__file__).resolve().parents[2] / "wordpress-plugin" / "ai-layoff-tracker" / "includes"
+        ses = (root / "ses-mail.php").read_text()
+        body = ses[ses.index("function alt_ses_send"):ses.index("function alt_api_ses_config")]
+        self.assertNotIn("wp_mail(", body)
+        self.assertIn("isSMTP()", body)
+        self.assertIn("alt_ses_send(", (root / "subscriber-prefs.php").read_text())
+        self.assertIn("alt_ses_send(", (root / "subscribe.php").read_text())
