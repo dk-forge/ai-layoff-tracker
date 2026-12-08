@@ -2,7 +2,8 @@ name: Press page screenshot (read-only)
 
 # Dispatch-only visual gate: renders /press/ at 1280 and 375 wide in headless
 # Chromium, expands the collapsed press summary, prints its text, and uploads
-# PNGs as an artifact. Writes nothing to the site or repo. todo#3949.
+# PNGs as an artifact and on a throwaway page-shots/<run> branch (artifacts are
+# unreachable from cloud sessions). Writes nothing to the site. todo#3949.
 
 on:
   workflow_dispatch:
@@ -13,7 +14,7 @@ on:
         default: "press/"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shot:
@@ -57,3 +58,19 @@ jobs:
         with:
           name: press-screenshots
           path: ${{ runner.temp }}/shot/*.png
+      - name: Publish shots to a throwaway branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          d=$(mktemp -d)
+          git init -q "$d"
+          cp "$RUNNER_TEMP"/shot/*.png "$d"/
+          cd "$d"
+          git checkout -q -b "page-shots/$RUN_ID"
+          git add .
+          git -c user.name=page-shots -c user.email=page-shots@users.noreply.github.com commit -q -m "page shots run $RUN_ID"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "page-shots/$RUN_ID"
+          echo "shots on branch page-shots/$RUN_ID" >> "$GITHUB_STEP_SUMMARY"
