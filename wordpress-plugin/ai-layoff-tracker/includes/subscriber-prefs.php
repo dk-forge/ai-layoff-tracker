@@ -542,7 +542,8 @@ function alt_digest_send_welcome($row) {
         $ok = alt_digest_deliver($row['email'], 'Ask The Recruiter: you are subscribed', $html, $text,
                                  $row['unsub_token'], 'welcome', 'new-subscribers');
     } else {
-        $ok = wp_mail($row['email'], 'Ask The Recruiter: you are subscribed', $text, $headers);
+        $ok = wp_mail($row['email'], 'Ask The Recruiter: you are subscribed', $text,
+                       array_merge((array) $headers, function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('welcome', 'new-subscribers') : array()));
     }
     if ($ok) {
         $b['welcome'] = (int) $b['welcome'] + 1;

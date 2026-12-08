@@ -85,3 +85,11 @@ class EveryPluginSubscriberMailIsTagged(unittest.TestCase):
         self.assertIn("alt_mail_tag_headers('confirmation'", sub)
         self.assertIn("'digest', 'digest-subscribers'", sub)
         self.assertIn("'welcome', 'new-subscribers'", prefs)
+
+    def test_every_wp_mail_call_site_carries_tags(self):
+        root = Path(__file__).resolve().parents[2] / "wordpress-plugin" / "ai-layoff-tracker" / "includes"
+        for name in ("api.php", "contact.php", "press-list.php", "subscribe.php", "subscriber-prefs.php"):
+            src = (root / name).read_text()
+            calls = src.count("wp_mail(") - src.count("function_exists('wp_mail')") - src.count("wp_mail() wholesale")
+            self.assertLessEqual(src.count("wp_mail(") - src.count("wp_mail() wholesale"),
+                                 src.count("alt_mail_tag_headers(") + src.count("$tags"), name)

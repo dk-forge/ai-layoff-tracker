@@ -223,7 +223,7 @@ function alt_press_admin_send() {
     $subject = 'AI Layoff Tracker monthly report: ' . ($latest['label'] ?? $period);
     foreach ($rows as $c) {
         $body = alt_press_email_body($c, $latest['pitch'], alt_press_optout_url($c));
-        if (wp_mail($c['email'], $subject, $body, array('Content-Type: text/plain; charset=UTF-8'))) {
+        if (wp_mail($c['email'], $subject, $body, array_merge(array('Content-Type: text/plain; charset=UTF-8'), (function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('press-report', 'press-contacts') : array())))) {
             $wpdb->update($t, array('last_contacted' => current_time('mysql', true), 'last_pitched_period' => $period),
                           array('id' => (int) $c['id']));
             $sent++;

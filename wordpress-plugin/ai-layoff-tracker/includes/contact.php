@@ -431,7 +431,7 @@ function alt_contact_submit() {
         ALT_CONTACT_TO,
         '[ATR Contact] ' . $topic . ': ' . $name,
         $body,
-        array('Reply-To: ' . $name . ' <' . $email . '>')
+        array_merge(array('Reply-To: ' . $name . ' <' . $email . '>'), (function_exists('alt_mail_tag_headers') ? alt_mail_tag_headers('contact-form', 'owner') : array()))
     );
 
     // A tip that names a layoff AND gives a source link is enqueued for the
