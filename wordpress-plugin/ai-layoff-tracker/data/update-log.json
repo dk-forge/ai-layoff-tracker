@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "footer-community-link-398",
+   "date": "2026-12-09",
+   "version": "2.20.398",
+   "type": "New",
+   "area": "site, footer",
+   "text": "Shared footer: a link to the new HR Community (community.asktherecruiter.com) now sits under Free tools on the blog and both trackers."
+  },
+  {
    "slug": "national-feeds-belgium-denmark",
    "date": "2026-12-09",
    "version": "2.20.397",
