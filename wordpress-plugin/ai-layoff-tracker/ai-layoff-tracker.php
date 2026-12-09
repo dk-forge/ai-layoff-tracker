@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.397
+ * Version:           2.20.398
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.397');
+define('ALT_VERSION', '2.20.398');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -255,15 +255,10 @@ $alt_subscriber_backup = ALT_PLUGIN_DIR . 'includes/subscriber-backup.php';
 if (is_readable($alt_subscriber_backup)) {
     require_once $alt_subscriber_backup;
 }
-// Brevo contact mirror of confirmed digest subscribers (2026-09-24). GUARDED
-// with is_readable like every new include; its callers use function_exists, so
-// its absence degrades to "Brevo is not updated", never to a white screen.
-$alt_brevo_sync = ALT_PLUGIN_DIR . 'includes/brevo-sync.php';
-if (is_readable($alt_brevo_sync)) {
-    require_once $alt_brevo_sync;
-}
 // Listmonk contact mirror of confirmed digest subscribers (2026-12-03). GUARDED
-// like the Brevo one above; absent or unconfigured it is a silent no-op.
+// with is_readable like every new include; absent or unconfigured it is a
+// silent no-op. The Brevo contact mirror was removed 2026-12-09 (owner: all
+// sign-ups off Brevo).
 $alt_ses_mail = ALT_PLUGIN_DIR . 'includes/ses-mail.php';
 if (is_readable($alt_ses_mail)) {
     require_once $alt_ses_mail;
