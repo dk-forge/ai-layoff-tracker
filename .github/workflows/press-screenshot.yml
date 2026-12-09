@@ -12,6 +12,10 @@ on:
         description: "Path under /blog/ai-layoff-tracker/ (letters, digits, slash, dash only)"
         required: false
         default: "press/"
+      open_footer:
+        description: "1 = open footer accordions before the shot"
+        required: false
+        default: "0"
       preview:
         description: "1 = swap in the branch body, CSS and JS before rendering"
         required: false
@@ -31,6 +35,7 @@ jobs:
           SHOT_PATH: ${{ inputs.path }}
           PREVIEW_DIR: ${{ github.workspace }}/preview
           PREVIEW: ${{ inputs.preview }}
+          OPEN_FOOTER: ${{ inputs.open_footer }}
         shell: bash
         run: |
           set -euo pipefail
@@ -66,6 +71,7 @@ jobs:
                 });
               }
               await p.goto(url, { waitUntil: 'networkidle' });
+              if (process.env.OPEN_FOOTER === '1') { await p.evaluate(() => document.querySelectorAll('footer details, .site-footer details').forEach(d => d.open = true)); console.log('footer hr link', await p.evaluate(() => [...document.querySelectorAll('a')].filter(a => /HR Community/i.test(a.textContent)).map(a => a.href))); }
               if (process.env.PREVIEW !== '1' && process.env.OPEN_ALL === '1') await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
               const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth,
                 textareas: [...document.querySelectorAll('textarea')].map(t => t.value) }));
