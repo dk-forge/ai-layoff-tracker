@@ -1,0 +1,1 @@
+The manual ops-mail selftest workflow now runs on the repo's own self-hosted runner instead of a GitHub-hosted one, and passes its inputs through environment variables instead of inline expressions. Refs dk-forge/todo#3960.
