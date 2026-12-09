@@ -114,6 +114,8 @@ jobs:
           MERGE_TRAIN_DRY_RUN: ${{ steps.mode.outputs.dry }}
           MERGE_TRAIN_NOTIFIER: ops_notify
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SES_SMTP_USER: ${{ secrets.SES_SMTP_USER }}
+          SES_SMTP_PASSWORD: ${{ secrets.SES_SMTP_PASSWORD }}
           OPS_MAIL_TO: ${{ vars.OPS_MAIL_TO }}
           GIT_AUTHOR_NAME: merge-train
           GIT_AUTHOR_EMAIL: ops@asktherecruiter.com
