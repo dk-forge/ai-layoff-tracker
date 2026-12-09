@@ -117,11 +117,12 @@ function alt_account_mail_html($heading, $text, $button_url, $button_label, $foo
             . '<a href="' . $e($button_url) . '" style="display:inline-block;padding:14px 24px;font-family:' . $font
             . ';font-size:16px;line-height:1.2;font-weight:700;color:' . $c['on_button']
             . ';text-decoration:none;border-radius:6px;">' . $e($button_label) . '</a></td></tr></table>'
-            . '<p style="margin:0 0 16px;font-family:' . $font . ';font-size:14px;line-height:1.5;color:' . $c['muted']
-            . ';">If the button does not work, paste this link into your browser:<br>'
-            . '<a href="' . $e($button_url) . '" style="color:' . $c['link'] . ';text-decoration:underline;word-break:break-all;">'
-            . $e($button_url) . '</a></p>';
+            ;
     }
+    $fallback = $button_url === '' ? '' : '<p style="margin:0 0 12px;font-family:' . $font . ';font-size:12px;line-height:1.5;color:' . $c['muted']
+        . ';">Button not working? Paste this link into your browser:<br>'
+        . '<a href="' . $e($button_url) . '" style="color:' . $c['muted'] . ';text-decoration:underline;word-break:break-all;">'
+        . $e($button_url) . '</a></p>';
     $links = array();
     foreach ($footer_links as $l) {
         if (!is_array($l) || empty($l[1])) continue;
@@ -140,12 +141,17 @@ function alt_account_mail_html($heading, $text, $button_url, $button_label, $foo
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         . 'style="width:100%;max-width:600px;"><tr><td bgcolor="' . $c['card'] . '" style="padding:28px 24px;'
         . 'background-color:' . $c['card'] . ';border-radius:8px;">'
-        . '<p style="margin:0 0 20px;padding-left:12px;border-left:4px solid ' . $c['accent'] . ';font-family:' . $font
-        . ';font-size:14px;line-height:1.4;font-weight:800;letter-spacing:0.02em;color:' . $c['ink'] . ';">AskTheRecruiter.com</p>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;"><tr>'
+        . '<td bgcolor="#2e5a43" width="40" height="40" align="center" style="background-color:#2e5a43;border-radius:9px;width:40px;height:40px;font-family:Georgia,serif;font-size:18px;font-weight:700;color:#ffffff;">atr.</td>'
+        . '<td style="padding-left:12px;font-family:' . $font . ';"><div style="font-size:17px;line-height:1.2;font-weight:800;color:' . $c['ink'] . ';">Ask The Recruiter</div>'
+        . '<div style="font-size:11px;line-height:1.4;font-weight:800;letter-spacing:0.08em;color:' . $c['accent'] . ';">AI LAYOFF TRACKER</div></td>'
+        . '</tr></table>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;"><tr><td height="3" bgcolor="' . $c['accent'] . '" style="height:3px;line-height:3px;font-size:0;background-color:' . $c['accent'] . ';">&nbsp;</td></tr></table>'
         . '<h1 style="margin:0 0 16px;font-family:' . $font . ';font-size:24px;line-height:1.25;font-weight:800;'
         . 'letter-spacing:-0.01em;color:' . $c['ink'] . ';">' . $e($heading) . '</h1>'
         . alt_account_mail_paragraphs($text, $button_url, $button)
         . '<hr style="border:none;border-top:1px solid ' . $c['rule'] . ';margin:24px 0 16px;">'
+        . $fallback
         . $footer
         . '</td></tr></table></td></tr></table></body></html>';
 }
