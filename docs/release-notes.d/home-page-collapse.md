@@ -1,5 +1,5 @@
 ---
-version: 2.20.399
+version: 2.20.400
 type: improvement
 area: front-end
 date: 2026-12-09
