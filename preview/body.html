@@ -1,0 +1,599 @@
+<div class="alt-wrap alt-tracker-wrap alt-dashboard">
+
+                <section class="alt-datastrip alt-datastrip-top" aria-label="How current this is, and what it covers">
+        <aside class="alt-fresh" aria-label="Freshness">
+                                            </aside>
+        <p class="alt-ribbon">
+            <span class="alt-ribbon-scope">Covering <b>Dec 9, 2026</b> · <b>0</b> countries · <b>0</b> US states</span>
+            <span class="alt-ribbon-links"><a href="https://asktherecruiter.com/ai-layoff-tracker/sources/">Sources</a> · <a href="#alt-recall-measured">How complete, measured</a> · <a href="#alt-corrections">Corrections</a> · <a href="https://asktherecruiter.com/talent-intelligence-tracker/">Hiring is tracked separately</a></span>
+        </p>
+    </section>
+
+    <header class="alt-hero">
+        <div class="alt-hero-main">
+                                                            <p class="alt-hero-thesis" role="heading" aria-level="2">Every entry links to the filing, notice or report it came from.</p>
+                        <p class="alt-hero-actions">
+                <a class="alt-btn alt-btn-primary" id="alt-hero-search" href="#alt-search">Search the record</a>
+                <a class="alt-btn" href="https://asktherecruiter.com/ai-layoff-tracker/methodology/">How we count</a>
+                <a class="alt-btn alt-btn-press" id="alt-hero-press" href="https://asktherecruiter.com/ai-layoff-tracker/press/"><span class="alt-btn-tag">For press</span> Press kit and soundbites</a>
+                                <a class="alt-btn alt-btn-digest" id="alt-hero-digest" href="#alt-digest"><span class="alt-btn-tag">Weekly or daily</span> Email digest</a>
+            </p>
+                                                <p class="alt-hero-figure-asof" id="alt-hero-asof-wrap" hidden><b class="alt-hero-asof-label">In this figure:</b> <span id="alt-hero-asof"></span> <a class="alt-hero-asof-more" href="#alt-basis-explainer">Why two figures</a></p>
+        </div>
+    </header>
+                    <p class="alt-intro">The AI layoff tracker records verified layoffs from SEC 8-K filings, US state WARN notices and worldwide news reports. Use the layoffs tracker to explore job cuts by employer, location or industry and see which ones employers attribute to AI.</p>
+                <div class="alt-tabs" id="alt-tabs" role="group" aria-label="Region">
+        <button type="button" class="alt-tab alt-tab-world" aria-pressed="false" data-tab="world">🌐 World</button>
+        <button type="button" class="alt-tab alt-tab-usa" aria-pressed="false" data-tab="usa">🇺🇸 USA</button>
+        <button type="button" class="alt-tab alt-tab-canada" aria-pressed="false" data-tab="canada">🇨🇦 Canada</button>
+        <button type="button" class="alt-tab alt-tab-latam" aria-pressed="false" data-tab="latam">🌎 Latin America</button>
+        <button type="button" class="alt-tab alt-tab-europe" aria-pressed="false" data-tab="europe">🇪🇺 Europe</button>
+        <button type="button" class="alt-tab alt-tab-uk" aria-pressed="false" data-tab="uk">🇬🇧 UK</button>
+        <button type="button" class="alt-tab alt-tab-mideast" aria-pressed="false" data-tab="mideast">🌅 Middle East</button>
+        <button type="button" class="alt-tab alt-tab-africa" aria-pressed="false" data-tab="africa">🌍 Africa</button>
+        <button type="button" class="alt-tab alt-tab-asia" aria-pressed="false" data-tab="asia">🌏 Asia</button>
+        <button type="button" class="alt-tab alt-tab-aus" aria-pressed="false" data-tab="aus">🇦🇺 Australia</button>
+    </div>
+
+    <details class="alt-narrative-wrap" id="alt-narrative-wrap" open>
+        <summary class="alt-narrative-summary">At a glance: today, this week, this month, the last completed month and quarter, and this year</summary>
+        <div class="alt-narrative" id="alt-narrative"></div>
+    </details>
+        <p class="alt-board-def" id="alt-board-def">An entry is one layoff reported by one employer. Workers counts people.</p>
+        
+    <div id="alt-dashboard-status" class="alt-status" role="status" style="display:none"></div>
+
+        <div class="alt-datepresets" id="alt-datepresets">
+        <span class="alt-ctl-label" id="alt-dp-label">Date</span>
+        <div class="alt-ctl-row" role="group" aria-labelledby="alt-dp-label">
+        <button type="button" class="alt-dp" data-dp="today">Today</button>
+        <button type="button" class="alt-dp" data-dp="d7">Last 7 days</button>
+        <button type="button" class="alt-dp" data-dp="d30">Last 30 days</button>
+        <button type="button" class="alt-dp" data-dp="d90">Last 90 days</button>
+        <button type="button" class="alt-dp" data-dp="ytd">Year to date</button>
+        <button type="button" class="alt-dp" data-dp="all">All time</button>
+        </div>
+    </div>
+
+    <div class="alt-toolbar2">
+        <div class="alt-range-wrap">
+            <button type="button" class="alt-range-btn" id="alt-range-btn" aria-expanded="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span id="alt-range-label">Date Range</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <span class="alt-range-note-data" id="alt-range-note"></span>
+            <div class="alt-range-pop" id="alt-range-pop" hidden>
+                <div class="alt-filter">
+                    <label for="alt-f-from">From</label>
+                    <input type="date" id="alt-f-from">
+                </div>
+                <div class="alt-filter">
+                    <label for="alt-f-to">To</label>
+                    <input type="date" id="alt-f-to">
+                </div>
+                <button type="button" class="alt-btn alt-btn-sm" id="alt-range-clear">Clear Dates</button>
+            </div>
+        </div>
+                <div class="alt-datebasis-wrap">
+            <span class="alt-ctl-label" id="alt-datebasis-label">Count Layoffs By</span>
+            <span class="alt-datebasis-switch" role="group" aria-labelledby="alt-datebasis-label">
+            <button type="button" class="alt-datebasis-opt alt-datebasis-on" data-basis="notice" aria-pressed="true"
+                title="Counts each layoff on the day its notice was filed or the cut was announced. This is the basis layoffs are reported on elsewhere, so our figure can be read beside a national estimate for the same month rather than converted first. It is not the same measurement. This is the default.">When it was filed</button>
+            <button type="button" class="alt-datebasis-opt" data-basis="effective" aria-pressed="false"
+                title="Counts each layoff on the day the cut takes effect, the day the jobs actually end. A different question from the filing basis, and equally real.">When it takes effect</button>
+            </span>
+        </div>
+        <div class="alt-search-wrap">
+            <label class="alt-ctl-label" for="alt-search">Search</label>
+            <svg class="alt-search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="alt-search" placeholder="Search company, industry, keyword…" autocomplete="off">
+        </div>
+        <label class="alt-sort"><span class="alt-ctl-label">Sort</span>
+            <select id="alt-sort">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="largest">Largest Cuts</option>
+                <option value="smallest">Smallest Cuts</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="alt-quickviews">
+        <span class="alt-ctl-label" id="alt-qv-label">Quick Views</span>
+        <div class="alt-ctl-row" role="group" aria-labelledby="alt-qv-label">
+        <button type="button" class="alt-qv" data-qv="month">This Month</button>
+        <button type="button" class="alt-qv" data-qv="largest">Largest Cuts</button>
+        <button type="button" class="alt-qv" data-qv="sec">SEC-verified</button>
+        <button type="button" class="alt-qv" data-qv="announced">Announced Only</button>
+        <button type="button" class="alt-qv" data-qv="tech">Tech Industry</button>
+        </div>
+    </div>
+
+        <div class="alt-filterbar-toggle-row">
+        <button type="button" class="alt-btn alt-filterbar-toggle" id="alt-filters-toggle"
+                aria-expanded="true" aria-controls="alt-filterbar-body" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+            <span>Filters</span><span class="alt-filters-count" id="alt-filters-count"></span>
+        </button>
+    </div>
+    <div class="alt-filterbar" id="alt-filterbar-body">
+        <div class="alt-filterbar-row">
+            <div class="alt-filter" data-dd="Years" data-empty="All years">
+                <label for="alt-f-years">Years</label>
+                <select id="alt-f-years" multiple></select>
+            </div>
+            <div class="alt-filter" data-dd="Quarters" data-empty="All quarters">
+                <label for="alt-f-quarters">Quarters</label>
+                <select id="alt-f-quarters" multiple>
+                    <option value="1">Q1 (Jan to Mar)</option>
+                    <option value="2">Q2 (Apr to Jun)</option>
+                    <option value="3">Q3 (Jul to Sep)</option>
+                    <option value="4">Q4 (Oct to Dec)</option>
+                </select>
+            </div>
+            <div class="alt-filter" data-dd="Months" data-empty="All months">
+                <label for="alt-f-months">Months</label>
+                <select id="alt-f-months" multiple>
+                    <option value="1">January</option><option value="2">February</option>
+                    <option value="3">March</option><option value="4">April</option>
+                    <option value="5">May</option><option value="6">June</option>
+                    <option value="7">July</option><option value="8">August</option>
+                    <option value="9">September</option><option value="10">October</option>
+                    <option value="11">November</option><option value="12">December</option>
+                </select>
+            </div>
+            <div class="alt-filter" data-dd="Industries" data-empty="All industries">
+                <label for="alt-f-industry">Industries</label>
+                <select id="alt-f-industry" multiple></select>
+            </div>
+            <div class="alt-filter" data-dd="Countries" data-empty="All countries">
+                <label for="alt-f-country">Countries</label>
+                <select id="alt-f-country" multiple></select>
+            </div>
+            <div class="alt-filter" data-dd="US states" data-empty="All states">
+                <label for="alt-f-state">US States</label>
+                <select id="alt-f-state" multiple></select>
+            </div>
+            <div class="alt-filter" data-dd="Reasons" data-empty="All reasons">
+                <label for="alt-f-reasons">Reasons</label>
+                <select id="alt-f-reasons" multiple>
+                                        <option value="ai_automation">Reason tag: AI or automation</option>
+                    <option value="possible_ai">Reason tag: AI press-linked</option>
+                    <option value="revenue_decline">Revenue decline</option>
+                    <option value="restructuring">Restructuring</option>
+                    <option value="merger_acquisition">Merger / acquisition</option>
+                    <option value="offshoring">Offshoring</option>
+                    <option value="product_discontinuation">Product discontinued</option>
+                    <option value="cost_reduction">Cost reduction</option>
+                    <option value="macroeconomic">Macroeconomic</option>
+                    <option value="closure">Plant / site closure</option>
+                    <option value="bankruptcy">Bankruptcy / insolvency</option>
+                    <option value="federal_workforce">Government / public sector</option>
+                    <option value="tariffs_trade">Tariffs / trade</option>
+                    <option value="contract_loss">Contract loss</option>
+                    <option value="funding_loss">Funding loss</option>
+                </select>
+            </div>
+            <div class="alt-filter" data-dd="Sources" data-empty="All sources">
+                <label id="alt-lbl-verification" for="alt-f-verification">Sources</label>
+                <select id="alt-f-verification" multiple>
+                    <option value="gold">SEC filing (8-K/6-K)</option>
+                    <option value="warn">WARN notice</option>
+                    <option value="silver">Press release</option>
+                    <option value="bronze">News</option>
+                </select>
+            </div>
+            <div class="alt-filter" data-dd="Roles" data-empty="All roles">
+                <label id="alt-lbl-roles" for="alt-f-roles">Roles Most Impacted</label>
+                <select id="alt-f-roles" multiple>
+                                    </select>
+            </div>
+            <div class="alt-filter">
+                <label for="alt-f-company">Company</label>
+                <input type="text" id="alt-f-company" placeholder="Type to search, e.g. Amazon" list="alt-company-suggest" autocomplete="off">
+                <datalist id="alt-company-suggest"></datalist>
+            </div>
+            <div class="alt-filter">
+                <label for="alt-f-keyword">Keyword in Excerpt</label>
+                <input type="text" id="alt-f-keyword" placeholder="Search excerpts">
+            </div>
+            <div class="alt-filter">
+                <label for="alt-f-minjobs">Minimum Job Count</label>
+                <input type="number" id="alt-f-minjobs" min="0" step="1" placeholder="0">
+            </div>
+        </div>
+                <div class="alt-filterbar-reset">
+            <button type="button" id="alt-f-reset" class="alt-btn alt-btn-reset">Reset All Filters</button>
+        </div>
+        <!-- Hidden state holders: quick-view pills are the visible controls -->
+        <input type="checkbox" id="alt-f-ai" hidden>
+                <input type="checkbox" id="alt-f-ai-broad" hidden>
+        <input type="checkbox" id="alt-f-announced" hidden>
+    </div>
+
+    <!-- Active-filter summary. Sits directly under the filter controls and
+         sticks to the top as you scroll down past them (so what's filtered
+         stays visible through the whole page), then re-docks here on the way
+         back up. Empty (display:none) when no filters are set. -->
+    <div id="alt-active-filters" class="alt-active-filters alt-active-filters--sticky" style="display:none"></div>
+
+    <section class="alt-results-summary" aria-labelledby="alt-results-summary-title">
+        <div class="screen-reader-text" id="alt-results-summary-title" role="heading" aria-level="2">Results summary</div>
+                        <div class="alt-stats-bar" id="alt-stats-bar">
+            <div class="alt-stat-card alt-stat-card-lead alt-fam-verified">
+                <span class="alt-stat-value" id="alt-stat-total">…</span>
+                                <span class="alt-stat-label">Verified job cuts <details class="alt-stat-i alt-stat-i-tile"><summary aria-label="What counts as verified">i</summary><span class="alt-stat-i-body" id="alt-stat-total-i-body">Counted on the day each cut was filed or announced. This is the basis layoffs are reported on elsewhere, so this figure can be set beside a national estimate for the same month. It is not the same measurement: we count only cuts with a public filing or named report behind them. Every row behind it links to its source.</span></details></span>
+                <span class="alt-stat-sub" id="alt-stat-total-entries"></span>
+                <span class="alt-stat-sub alt-stat-detail" id="alt-stat-total-basis">counted by filing date</span>
+            </div>
+            <div class="alt-stat-card alt-fam-announced">
+                <span class="alt-stat-value" id="alt-stat-announced">…</span>
+                <span class="alt-stat-label">Announced job cuts (planned) <details class="alt-stat-i alt-stat-i-tile"><summary aria-label="What announced means">i</summary><span class="alt-stat-i-body">Company plans at announcement stage, not yet in Verified.</span></details></span>
+                <span class="alt-stat-sub" id="alt-stat-announced-sub"></span>
+            </div>
+            <div class="alt-stat-card">
+                <span class="alt-stat-value-row"><span class="alt-stat-value" id="alt-stat-companies">…</span><span class="alt-stat-label">Companies <details class="alt-stat-i alt-stat-i-tile"><summary aria-label="What this tile covers">i</summary><span class="alt-stat-i-body">Coverage in this view: how many distinct employers, industries, countries and US states the current filters return.</span></details></span></span>
+                <span class="alt-stat-line"><b id="alt-stat-industries">…</b> <span id="alt-stat-industries-label">industries</span></span>
+                <span class="alt-stat-line"><b id="alt-stat-countries">…</b> <span id="alt-stat-countries-label">countries with reported layoffs</span></span>
+                <span class="alt-stat-line"><b id="alt-stat-states">…</b> <span id="alt-stat-states-label">US states</span></span>
+            </div>
+            <div class="alt-stat-card alt-stat-card-ai alt-fam-verified">
+                <span class="alt-stat-value" id="alt-stat-ai">…</span>
+                <span class="alt-stat-label">🤖 AI cuts, verified (specific) <details class="alt-stat-i alt-stat-i-tile"><summary aria-label="How the AI tag is assigned">i</summary><span class="alt-stat-i-body">Verified-tier cuts where the employer named AI, in words we hold and can quote. We report the stated reason. We do not decide the cause. Examples: "AI now handles this work" or "replaced by AI."</span></details></span>
+                <span class="alt-stat-sub" id="alt-stat-ai-sub"></span>
+                <span class="alt-stat-sub" id="alt-stat-ai-share-line"></span>
+            </div>
+            <div class="alt-stat-card alt-stat-card-ai alt-fam-announced">
+                <span class="alt-stat-value" id="alt-stat-ai-announced">…</span>
+                <span class="alt-stat-label">🤖 AI cuts, announced (planned) <details class="alt-stat-i alt-stat-i-tile"><summary aria-label="How the AI tag is assigned here">i</summary><span class="alt-stat-i-body">Announced-tier plans that name AI, like "cutting roles as we adopt AI."</span></details></span>
+                <span class="alt-stat-sub" id="alt-stat-ai-announced-sub"></span>
+            </div>
+        </div>
+                <details class="alt-fold alt-fold-derived"><summary><span class="alt-fold-t">Derived totals</span><span class="alt-fold-d">Built from the tiles above, so never add them to those tiles: that would count the same cuts twice.</span></summary>
+        <section class="alt-stats-derived" aria-labelledby="alt-stats-derived-h">
+            <h3 class="alt-stats-derived-h" id="alt-stats-derived-h">Derived totals, and why they do not add up with the tiles above</h3>
+            <div class="alt-stats-derived-body">
+                <p class="alt-stats-derived-note">Each of these is built from the tiles above rather than counted separately, so adding one of them to those tiles would count the same cuts twice.</p>
+                <div class="alt-broad-strip">
+                    <div class="alt-stat-card alt-fam-all">
+                        <span class="alt-stat-value" id="alt-stat-all">…</span>
+                        <span class="alt-stat-label">Verified + announced job cuts</span>
+                        <div class="alt-stat-desc">Both tiers together. One cut can appear in both stages (an announced plan often becomes a verified filing later), so this is not a count of distinct people.</div>
+                        <span class="alt-stat-sub" id="alt-stat-all-sub"></span>
+                    </div>
+                    <div class="alt-stat-card alt-stat-card-ai alt-fam-total">
+                        <span class="alt-stat-value" id="alt-stat-ai-total">…</span>
+                        <span class="alt-stat-label">🤖 AI cuts, total (specific)</span>
+                        <span class="alt-stat-desc">The two AI tiles above, summed: cuts the employer or plan explicitly named AI for.</span>
+                        <span class="alt-stat-sub" id="alt-stat-ai-total-sub"></span>
+                    </div>
+                    <div class="alt-stat-card alt-stat-card-ai alt-stat-card-broad">
+                        <span class="alt-stat-value" id="alt-stat-ai-broad">…</span>
+                        <span class="alt-stat-label">🤖 AI-linked, broad (wider lens)</span>
+                        <div class="alt-stat-desc">A separate, looser measure. Counts press framing like "amid AI push" as well as employer statements, so it is wider than the strict AI figure by design and never sums with it.</div>
+                        <span class="alt-stat-sub" id="alt-stat-ai-broad-sub"></span>
+                        <span class="alt-stat-sub" id="alt-stat-ai-broad-share-line"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </details>
+                        <p class="alt-crosslink">Looking for who is hiring instead? Hiring signals are tracked separately.
+            <a class="alt-btn alt-btn-sm alt-crosslink-btn" href="https://asktherecruiter.com/talent-intelligence-tracker/" aria-label="Open the Talent Intelligence Tracker, our hiring signals tracker">Talent Intelligence Tracker</a></p>
+    </section>
+
+        <details class="alt-fold alt-fold-why"><summary><span class="alt-fold-t">Why our number is lower, and why it&rsquo;s the one to cite</span><span class="alt-fold-d">A documented floor: every cut links to a filing or named report, nothing is estimated.</span></summary>
+    <section class="alt-why-lower" aria-labelledby="alt-why-lower-h">
+        <h2 class="alt-why-summary" id="alt-why-lower-h">Why our number is lower, and why it&rsquo;s the one to cite</h2>
+        <div class="alt-why-body">
+        <p class="alt-why-lead">Announcement surveys count what companies <em>say</em>. We count what you can <em>prove</em>. Every figure on this page clicks through to a legal filing or a named report. So our total is a <strong>documented floor</strong>: smaller than the headline estimates by design, and verifiable by design.</p>
+        <div class="alt-why-grid">
+            <div class="alt-why-item"><b>They book multi-year plans on day one.</b> A &ldquo;20,000 over two years&rdquo; announcement lands in their total instantly. We add each cut as its WARN notice or SEC filing actually appears.</div>
+            <div class="alt-why-item"><b>They fold in receiptless separations.</b> Buyouts, attrition, and federal-workforce reductions that name no company and file nothing. Hundreds of thousands of jobs with no document to link. We don&rsquo;t claim what we can&rsquo;t source.</div>
+            <div class="alt-why-item"><b>We don&rsquo;t pad to match a bigger headline.</b> A number a journalist can verify is worth more than a bigger one they can&rsquo;t. Nothing here is estimated into existence.</div>
+            <div class="alt-why-item"><b>On AI, the thing this tracker exists for.</b> Every flagged cut carries the employer&rsquo;s own words naming AI. Those words are quotable and clickable, and we hold them to a standard the estimates don&rsquo;t apply to themselves.</div>
+        </div>
+                        <p class="alt-why-quality">Every figure links to the document or report it came from: a filing, an employer statement, or a named source report. Every correction and merge is disclosed in the <a href="#alt-corrections">open log</a>. Nothing is quietly edited. <a href="https://asktherecruiter.com/ai-layoff-tracker/methodology/">How we count &rarr;</a></p>
+        </div>
+    </section>
+    </details>
+
+            <div class="alt-minigrid" id="alt-minigrid">
+        <div class="alt-grid-h"><h2>Where the cuts are</h2><p>Geography first: the map plots every cut with a named place, then the state and country rankings below it.</p></div>
+        <div class="alt-mini alt-chart-card alt-map-card" id="alt-map-card">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">The map of job cuts <span class="alt-chart-sub"><b style="color:var(--alt-blue)">blue</b> = all job cuts &middot; <b style="color:var(--alt-ai)">red</b> = AI-attributed cuts, the employer's own words (sits inside; small red dots are kept visible even when the share is tiny) &middot; circle size = number of jobs &middot; tap a bubble to filter, tap the map to zoom &middot; hover for exact numbers, expand &#10530; for a bigger view &middot; only cuts with a named country or state are plotted; the rest are counted in the totals but not on the map</span></div>
+                <span class="alt-chart-btns">
+                    <span class="alt-map-toggle">
+                        <button type="button" class="alt-map-scope alt-map-scope-on" data-scope="world">World</button>
+                        <button type="button" class="alt-map-scope" data-scope="us">US states</button>
+                    </span>
+                    <button type="button" class="alt-chart-dl" data-dl="alt-chart-aimap" data-kind="png" aria-label="Download map as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>                </span>
+            </div>
+            <div class="alt-chart-box alt-map-box"><div id="alt-chart-aimap" role="figure" aria-label="AI-attributed layoffs by geography"></div></div>
+            <p class="alt-map-total alt-muted" id="alt-map-total"></p>
+            <p class="alt-map-empty alt-muted" id="alt-map-note" style="display:none"></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">Layoffs by US state <span class="alt-chart-sub"><span class="alt-ai-key"></span> AI share · tap to filter · our documented cuts, not jobless claims</span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-states" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <div class="alt-barlist" id="alt-bars-states"></div>
+                        <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-states-basis" hidden></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h" id="alt-country-chart-title">Layoffs by country <span class="alt-chart-sub"><span class="alt-ai-key"></span> AI share · tap to filter</span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-countries" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <div class="alt-barlist" id="alt-bars-countries"></div>
+                        <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-countries-basis" hidden></p>
+        </div>
+                <div class="alt-mini alt-chart-card" id="alt-claims-states-card" hidden>
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">Jobless claims by US state <span class="alt-chart-sub">official government data (DOL), <span id="alt-claims-states-month">latest month</span> · context only, not our counts</span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-claims-states" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <div class="alt-barlist" id="alt-bars-claims-states" role="list" aria-label="Jobless claims by US state" tabindex="0"></div>
+                        <details class="alt-chart-more"><summary>What this measures</summary>
+            <p>Official DOL jobless claims, for scale. A much larger universe than our documented cuts; never added to our totals. Counts everyone who filed for unemployment benefits that month, all states, all causes. Not affected by the filters above. Refreshes weekly.</p></details>
+        </div>
+        <div class="alt-mini alt-chart-card alt-loc-card" id="alt-loc-card" data-loc-route="by-location" data-loc-top="25">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h" id="alt-loc-title">By location <span class="alt-chart-sub">verified cuts, a rollup and its parts counted once &middot; a country means where the jobs are, not where the employer is based &middot; tap a row to filter the page</span></div>
+                <span class="alt-chart-btns">
+                    <button type="button" class="alt-loc-copy" id="alt-loc-copy" aria-label="Copy a link to this view">Copy link</button>
+                </span>
+            </div>
+            <div class="alt-loc-controls">
+                <span class="alt-map-toggle alt-loc-switch" role="group" aria-label="Group places by">
+                    <button type="button" class="alt-map-scope alt-map-scope-on" data-loc-view="country" aria-pressed="true">Country</button>
+                    <button type="button" class="alt-map-scope" data-loc-view="state" aria-pressed="false">US state</button>
+                </span>
+                <label class="alt-loc-period-l" for="alt-loc-period">Period
+                    <select id="alt-loc-period" class="alt-loc-period">
+                        <option value="week">This week</option>
+                        <option value="month">This month</option>
+                        <option value="quarter">This quarter</option>
+                        <option value="ytd" selected>Year to date</option>
+                        <option value="all">All time</option>
+                    </select>
+                </label>
+            </div>
+            <div class="alt-loc-scroll" tabindex="0" role="region" aria-labelledby="alt-loc-title">
+                <table class="alt-loc-table" id="alt-loc-table">
+                    <thead><tr>
+                        <th scope="col" aria-sort="none"><button type="button" data-loc-sort="place">Place</button></th>
+                        <th scope="col" class="alt-loc-num" aria-sort="descending"><button type="button" data-loc-sort="jobs">Jobs cut</button></th>
+                        <th scope="col" class="alt-loc-num" aria-sort="none"><button type="button" data-loc-sort="ai_jobs">AI jobs</button></th>
+                        <th scope="col" class="alt-loc-num" aria-sort="none"><button type="button" data-loc-sort="events">Entries</button></th>
+                        <th scope="col" class="alt-loc-num" aria-sort="none"><button type="button" data-loc-sort="ai_events">AI entries</button></th>
+                    </tr></thead>
+                    <tbody id="alt-loc-body"></tbody>
+                </table>
+            </div>
+            <p class="alt-chart-note alt-muted" id="alt-loc-status" role="status" aria-live="polite"></p>
+            <button type="button" class="alt-loc-more" id="alt-loc-more" hidden>Show all places</button>
+            <p class="alt-chart-note alt-muted">The period here replaces the page's date filter; every other filter applies. AI columns count cuts the employer itself attributed to AI.</p>
+        </div><!-- /alt-loc-card -->
+        <details class="alt-fold alt-fold-grid"><summary><span class="alt-fold-t">How it is trending</span><span class="alt-fold-d">Monthly totals, this year against last, and how often employers name AI.</span></summary>
+        <div class="alt-fold-grid-in">
+        <div class="alt-mini alt-chart-card alt-trend-card">
+            <div class="alt-chart-head">
+                                <div class="alt-chart-h">Jobs cut per month <span class="alt-chart-sub">Verified job cuts we can document, dated to the month each cut takes effect. Tap a month to filter the whole page to it; tap again to clear. · <span id="alt-trend-range"></span> <details class="alt-stat-i"><summary aria-label="How this chart is built">i</summary><span class="alt-stat-i-body">The solid line is verified cuts; the dashed line is announced plans, never mixed into the verified line. <span id="alt-trend-future"></span> The small strip under the chart shows the whole record and where the charted window sits. The optional grey overlay is official US jobless claims on its own right-hand axis, for scale only.</span></details></span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-weekly" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <label class="alt-claims-toggle" id="alt-claims-toggle-wrap" hidden><input type="checkbox" id="alt-claims-toggle" checked> <span>Overlay US jobless claims (BLS/DOL), background context</span></label>
+            <div class="alt-chart-box"><canvas id="alt-chart-weekly" role="img" aria-label="AI layoff tracker: chart of jobs cut per month"></canvas></div>
+                        <div class="alt-tj" id="alt-trend-full" hidden></div>
+                        <p class="alt-chart-note alt-chart-note-partial" id="alt-trend-partial" hidden></p>
+            <p class="alt-chart-note" id="alt-claims-note" hidden>Grey bars show everyone who filed for US unemployment benefits that month, for scale. They are context and are never added to our counts.</p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">This year vs last year <span class="alt-chart-sub">verified cuts · select 2+ years to compare more</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-yoy" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-chart-box"><canvas id="alt-chart-yoy" role="img" aria-label="AI layoff tracker: chart of this year vs last year, verified cuts"></canvas></div>
+            <p class="alt-chart-note alt-chart-note-partial" id="alt-yoy-partial" hidden></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">AI share of verified cuts, monthly <span class="alt-chart-sub">how attribution is trending · tap a month to scope the page, again to clear</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-ai-share-trend" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-chart-box"><canvas id="alt-chart-ai-share-trend" role="img" aria-label="AI layoff tracker: chart of AI share of verified cuts, monthly"></canvas></div>
+            <p class="alt-chart-note alt-chart-note-partial" id="alt-ai-share-partial" hidden></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">Cumulative AI-attributed cuts <span class="alt-chart-sub" id="alt-cum-range"></span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-ai-cumulative" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <div class="alt-chart-box"><canvas id="alt-chart-ai-cumulative" role="img" aria-label="AI layoff tracker: chart of cumulative AI-attributed cuts"></canvas></div>
+        </div>
+        </div></details>
+        <details class="alt-fold alt-fold-grid"><summary><span class="alt-fold-t">Who is cutting, and why</span><span class="alt-fold-d">Industries, stated reasons, biggest layoffs, repeat cutters and data sources.</span></summary>
+        <div class="alt-fold-grid-in">
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">By industry <span class="alt-chart-sub"><span class="alt-ai-key"></span> AI share · tap to filter</span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-industries" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <div class="alt-barlist" id="alt-bars-industries"></div>
+                        <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-industries-basis" hidden></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">Reasons cited <span class="alt-chart-sub">tap to filter</span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-reasons" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
+            </div>
+            <div class="alt-chart-box"><canvas id="alt-chart-reasons" role="img" aria-label="AI layoff tracker: chart of reasons cited, jobs by reason tag"></canvas></div>
+                        <p class="alt-chart-note alt-chart-note-basis" id="alt-chart-reasons-basis" hidden></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">Largest single job cuts <span class="alt-chart-sub"><span class="alt-ai-key"></span> AI share · tap to filter</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-leaders" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-barlist" id="alt-bars-leaders"></div>
+        </div>
+                <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">Repeat layoffs <span class="alt-chart-sub">companies with 2+ rounds in this period · tap to filter</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-repeat" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-barlist" id="alt-bars-repeat"></div>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">By data source <span class="alt-chart-sub"><span class="alt-ai-key"></span> AI share · tap to filter</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-sourcetypes" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-barlist" id="alt-bars-sourcetypes"></div>
+                        <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-sourcetypes-basis" hidden></p>
+        </div>
+        <div class="alt-mini alt-chart-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">AI intensity by industry <span class="alt-chart-sub">share of each industry's cuts the employer attributed to AI · tap to filter · industries under 1,000 cuts excluded</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-ai-intensity" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-barlist" id="alt-bars-ai-intensity"></div>
+                        <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-ai-intensity-note" hidden></p>
+            <p class="alt-chart-note">Each share is the employer's own words, not our inference. <a href="https://asktherecruiter.com/ai-layoff-tracker/ai-quotes/">See the verbatim quotes and their sources →</a></p>
+        </div>
+        <div class="alt-mini alt-chart-card" id="alt-roles-card">
+            <div class="alt-chart-head"><div class="alt-chart-h">Roles most impacted <span class="alt-chart-sub" id="alt-roles-sub">Each bar is total job cuts for that team; the <span class="alt-ai-key"></span> orange part and 🤖 number are the AI-attributed share. From only the reports that named which teams were cut.</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-roles" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div>
+            <div class="alt-barlist" id="alt-bars-roles"></div>
+        </div>
+                </div></details>
+    </div>
+
+    <div class="alt-count-row" id="alt-count-row">
+        <div class="alt-count-left">
+            <span id="alt-table-count" class="alt-count-strong">Loading…</span>
+        </div>
+        <div class="alt-toolbar-actions">
+            <a class="alt-btn alt-btn-sm" id="alt-export-csv" href=""><svg class="alt-dl-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg> <span id="alt-export-csv-label">CSV</span></a>
+            <a class="alt-btn alt-btn-sm" id="alt-export-json" href=""><svg class="alt-dl-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg> <span id="alt-export-json-label">JSON</span></a>
+        </div>
+    </div>
+
+    <div id="alt-table-status" class="alt-status" role="status" style="display:none"></div>
+
+        <ol class="alt-cards" id="alt-cards" aria-busy="true"></ol>
+
+    <nav class="alt-pager" id="alt-pager" aria-label="Result pages" hidden></nav>
+
+        <section class="alt-datastrip" aria-label="How to cite this and take it away">
+        <p class="alt-citeline">
+                        <span class="alt-citeline-links"><a href="#alt-cite-box">Cite this tracker</a> · <a id="alt-export-csv-top" href=""><span id="alt-export-csv-top-label">CSV</span></a> · <a id="alt-export-json-top" href=""><span id="alt-export-json-top-label">JSON</span></a> · <a href="">API</a></span>
+        </p>
+                <p class="alt-lead"><span class="alt-lead-links"><a class="alt-report-star" href="https://asktherecruiter.com/ai-layoff-tracker/report/">★ Monthly report (1-pager)</a> · <a href="https://asktherecruiter.com/ai-layoff-tracker/ai-quotes/"></a> · <a href="https://asktherecruiter.com/ai-layoff-tracker/publisher-tools/">Embed this tracker</a></span></p>
+            </section>
+
+    <section class="alt-methodology alt-faq" itemscope>
+        <div class="alt-detail-h" role="heading" aria-level="2" style="font-size:19px;margin:0 0 10px">Frequently asked questions</div>
+            <details class="alt-methodology" id="alt-metric-definitions">
+        <summary>Methodology &amp; Sources (for journalists &amp; researchers)</summary>
+        <div class="alt-method-body">
+            <p><b>The short version.</b> <b>Verified job cuts</b> are cuts with a filing or named source behind them; the main figure. By default we count each on the day it was filed or announced, the basis used elsewhere. The &ldquo;Count layoffs by&rdquo; control recounts the page on the effective date instead. <b>AI-attributed</b> is the subset where the employer named AI in words we can quote. <b>Announced</b> is a separate, labeled tier of announcement-stage plans, never mixed into the verified total. Nothing is estimated; every number links to a legal filing or named report, and country/US-state filters describe where the jobs were, not an employer's headquarters.</p>
+            <p><b>How the AI tag works.</b> Only a primary or contributing cause counts, and each one needs an exact supporting quote. Investment in AI, future projections, or AI used to pick who goes do not qualify. A separate broader measure is labeled and never merged in.</p>
+            <p class="alt-method-cta"><a class="alt-method-fulllink" href="https://asktherecruiter.com/ai-layoff-tracker/methodology/">Read the full methodology and sources &rarr;</a> &middot; extraction, dedup, coverage limits, why our totals differ, and API access, all in detail.</p>
+        </div>
+    </details>
+    <details class="alt-methodology" id="alt-data-sources">
+        <summary>Where do we get this data? Every source, by country</summary>
+        <div class="alt-method-body">
+            <p>We collect official government filings and notices directly: SEC EDGAR, including Item 2.05 exit-cost filings, and WARN notices from covered US states. For the EU we read Eurofound ERM. It is the EU agency's own restructuring database, but its national correspondents compile it from media reports. The filings employers make to labour authorities stay confidential. We also monitor press-release wires and reviewed company investor-relations feeds. And 759 reviewed news outlets across 180 countries surface coverage through GDELT's 65-language index and Google News. We work from an allowlist and never crawl those outlets directly. Every published entry links to its source. A handful of US states publish no usable WARN register: Arkansas, Wyoming, New Hampshire, Missouri, Hawaii and Oklahoma. For those states we also show the official monthly unemployment rate from the US Bureau of Labor Statistics, sourced and dated. It is a clearly separate context metric, and we never mix it into the layoff counts. <a href="https://asktherecruiter.com/ai-layoff-tracker/sources/">See the full source directory</a>.</p>
+                                    <p><b>The full outlet directory</b>, every country and every reviewed outlet we scan with each country's official register, lives on the <a href="https://asktherecruiter.com/ai-layoff-tracker/sources/">Data Sources page</a>, generated straight from the collector's own allowlist.</p>
+        </div>
+    </details>
+    <details class="alt-methodology alt-conversion-card" id="alt-conversion-card">
+        <summary>Do announced cuts actually happen?</summary>
+        <div class="alt-method-body">
+            <p class="alt-muted" style="margin-top:0">Share of each month's announced job cuts that show verified records (filings or sourced reports) from the same company within 6 months. Matches are capped per announcement, so a month can never exceed 100%.</p>
+            <div class="alt-conv-range" role="group" aria-label="Time range">
+              <button type="button" class="alt-conv-btn alt-conv-on" data-range="24">Last 2 years</button>
+              <button type="button" class="alt-conv-btn" data-range="60">Last 5 years</button>
+              <button type="button" class="alt-conv-btn" data-range="0">All time</button>
+            </div>
+            <div class="alt-chart-box"><canvas id="alt-chart-conversion" role="img" aria-label="Announced-to-verified conversion by announcement month"></canvas></div>
+            <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-conversion" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-chart-dl" data-dl="alt-chart-conversion" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button></span>
+            <p class="alt-muted" id="alt-conversion-note" style="display:none"></p>
+        </div>
+    </details>
+    <details class="alt-methodology">
+        <summary>Which countries are in which region tab?</summary>
+        <div class="alt-method-body" id="alt-region-defs">
+            <p>The region tabs are views over the worldwide data. The full country list for each tab loads here.</p>
+        </div>
+    </details>
+
+        <details class="alt-methodology">
+        <summary>Why our numbers differ from other trackers</summary>
+        <div class="alt-method-body">
+            <p><b>Every tracker measures a different thing, so the numbers should differ.</b> We count <em>verified entries</em>: cuts with a filing or named-outlet source behind them, each one clickable. The big announcement trackers count <em>corporate intentions</em>. Neither is wrong; they answer different questions. Our total sits below the headline announcement estimates, and the gap is fully explainable, here is exactly why, and why we treat it as a feature, not a shortfall.</p>
+
+            <p><b>1 &middot; They book multi-year plans on day one; we count cuts as they happen.</b> When a company announces "20,000 cuts over two years," the announcement trackers record all 20,000 that day. We add each cut as its WARN notice or SEC filing actually appears. Over a year that is a large, permanent gap, their figure is a forecast, ours is an execution ledger.</p>
+
+            <p><b>2 &middot; They include separations that name no employer.</b> Announcement totals fold in voluntary buyouts, deferred resignations, and attrition programs, including large federal-workforce reductions that file no WARN notice and name no company. In 2025 that was roughly <b>250,000 to 300,000 jobs</b> of the announcement total alone. There is no document or named source to link, so we do not claim it.</p>
+
+            <p><b>3 &middot; They count cuts no outlet ever named.</b> Announcement surveys aggregate press mentions and estimates we cannot reproduce. We only publish what traces to a source, so an unsourced cut never enters our total.</p>
+
+                        <p id="alt-basis-explainer"><b>4 &middot; We count each cut on the day it was filed, and you can recount it on the day it takes effect.</b> Layoffs are reported nearly everywhere on the filing date. The US national survey counts announcements made during a month. Our default counts each cut on the day its notice was filed or the cut was announced, which is the same question. So the figure at the top of this page is dated the way a national estimate for the same month is dated. The two are worth setting side by side. They are not the same measurement. We count only cuts with a filing or a named report behind them. A national survey also counts federal job cuts, buyout offers and employer estimates that never produce a public document. So in any given month our total can land above or below theirs. The effective date answers a different and equally real question: when the jobs actually ended. That is what a worker lives through, and what a labour-market reader often wants. Neither basis is the true one. <b>When it was filed</b> is the default, and the one that lines up with the survey. Set &ldquo;Count Layoffs By&rdquo; to <b>When it takes effect</b> and every figure, chart and table here is recounted on it. The gap between the two is not noise. A notice filed in May for a July closing sits in May on the default and in July on the other. In any given month the two totals can differ widely. The line under the headline figure shows how they split. On either basis, every row we count has a filing or a named report behind it.</p>
+            <p><b>The bottom line, stated plainly.</b> Our verified figure is a <em>documented floor</em>. It is smaller than the estimates, but every single number clicks through to a legal filing or a named report. We deliberately do <b>not</b> pad it to match a headline estimate. A number a journalist can verify is worth more than a bigger one they cannot. That holds on the measure this tracker exists for too, <b>layoffs companies attribute to AI</b>. Compared like for like against an announcement survey's AI figure, ours is <em>much smaller</em>, and we would rather say so than pick the widest slice we have. A survey codes a reason from what an employer reports to it. We require the employer's own words, with the source behind them. So what we offer there is not a bigger number. It is that every attribution can be read back to the sentence the employer actually said.</p>
+
+            <p><b>Where we lead, and where we don't, stated honestly.</b> Because our figure is built from receipts, it is not always smaller. Measured like-for-like against the public trackers by category:</p>
+            <ul class="alt-method-list">
+                <li><b>Against WARN-only aggregators</b> (the legally-filed US floor), we come out <em>higher</em>. We import the same WARN notices, then add SEC filings and named-news reports on top. Our US verified total clears the WARN floor rather than stopping at it.</li>
+                <li><b>Against tech-event trackers</b>, our worldwide technology job-cut total is <em>at or above</em> the largest of them by volume. We carry fewer tiny private-startup events, but more total tech job losses. We catch the big filed cuts they sometimes miss.</li>
+                <li><b>On AI attribution</b>, we run <em>lower</em> than an announcement survey's AI figure, and that is the one place readers most expect us to claim otherwise. A survey codes a reason from what an employer reports to it privately. We require a quote we can show you. So we only ever hold the subset that was said in public. Our broader AI-linked tier is wider than our strict one, and neither is a claim to have found more AI-driven cuts than a survey counted.</li>
+                <li><b>Against announcement surveys' all-industry total</b>, we run <em>lower</em>, on purpose: the gap is receiptless cuts (federal-workforce reductions, buyouts, attrition, and small closings that file nothing). We do not claim what we cannot source.</li>
+                <li><b>On coverage no one else offers</b>, we are the only one of these measuring the <em>global, all-industry, source-linked</em> universe. Everyone else is US-only, tech-only, or a survey.</li>
+            </ul>
+
+            <p><b>Where each kind of tracker fits:</b></p>
+            <ul class="alt-method-list">
+                <li><b>Announcement surveys</b>, monthly totals of <em>announced</em> US cuts from press reports and company statements, including estimates and multi-year plans. Typically published as press releases; no per-layoff public database.</li>
+                <li><b>Editorial newsroom trackers</b>, selected major announcements with newsroom verification. No downloadable dataset; selective by design.</li>
+                <li><b>Sector trackers</b>, technology-focused trackers built from announcements and crowdsourced reports. Their scope matches our <em>Technology</em> filter, not our all-industry total.</li>
+                <li><b>Official statistics</b>, <a href="https://www.bls.gov/jlt/" target="_blank" rel="noopener">US BLS JOLTS</a>, <a href="https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/redundancies" target="_blank" rel="noopener">UK ONS</a>, <a href="https://ec.europa.eu/eurostat" target="_blank" rel="noopener">Eurostat</a> count <em>all</em> separations economy-wide (millions/month) with no company detail. A different universe entirely.</li>
+                <li><b>This tracker</b>, verified entries in the headline, announcement-stage figures in a separate labeled tier, corrections logged openly, data and code public. When our number differs, the difference is definitional, and both definitions are stated here so either can be cited correctly.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="alt-methodology">
+        <summary>Known gaps &amp; why the country count changes</summary>
+        <div class="alt-method-body">
+            <p>The full directory of every pipeline, the SEC, all state WARN registries with live links, Eurofound ERM, and the news index, lives on the <a href="https://asktherecruiter.com/ai-layoff-tracker/sources/">Data Sources page</a>. The disclosures below cover what is <em>not</em> yet included.</p>
+            <p><b>Why the country count grows over time.</b> The number of countries is not a setting we can raise; it reflects where large, press-covered layoffs have actually happened in our window. Our GDELT queries carry no country restriction and read 65+ languages. A country can appear as soon as an allowlisted outlet covers a qualifying layoff there. That is not the same as watching every country equally. Discovery is a rotating, capped sample of a reviewed outlet list. A country with no allowlisted outlet stays invisible to it, whatever happens there. As layoffs occur and as we add more trusted local outlets, the count rises on its own. This is honest by design: we show the countries where verifiable layoffs exist, not a padded list.</p>
+            <p><b>Known gaps, stated plainly.</b> We do not yet operate direct connectors for Canada SEDAR+, UK RNS, ASX, TDnet/EDINET, NSE/BSE, HKEXnews, SGXNet, SENS, DART or TASE. We maintain them as official-source research candidates. We will name one as live only after a stable public interface, tests and source-health monitoring exist for it. A few countries also publish official per-company redundancy records we do not ingest yet, including Belgium's FPS Employment collective-dismissal reports, Italy's weekly CIGS decree lists, and Sweden's varsel statistics. Most countries, including Germany and Mexico, treat employer identity in redundancy filings as confidential, so press coverage through GDELT in local languages is the primary source there. Layoffs too small for any press coverage, any WARN threshold, or the ERM threshold of 100 jobs will not appear in any tracker, including this one.</p>
+        </div>
+    </details>
+
+    <details class="alt-methodology" id="alt-corrections">
+        <summary>Data notes &amp; corrections log</summary>
+        <div class="alt-method-body">
+            <p class="alt-corrections-framing">Corrections are dated and described here, newest first, and corrected rows carry <code>edited: true</code> in the API. Nothing is quietly edited. Each entry has its own anchor link, so a correction can be cited by URL.</p>
+                        <p>For reproducible monitoring, the machine-readable <a href="">quality status endpoint</a> reports dataset revision, recent corrections, collector health, retained-source integrity and the status of each coverage workstream. Pending work is shown as pending, not silently treated as coverage.</p>
+            <ul class="alt-corrections-scroll">
+                                <li id="log-2026-07-15-s1"><b>2026-07-15: Florida test rows removed, 87,600 jobs.</b> Florida's official WARN export contains internal test entries, which are fictitious notices sharing one WARN number and using non-existent zip codes. Eight such rows were removed, the largest a fake 78,788-worker "AT&amp;T" notice that briefly ranked as our biggest entry. Our importer now skips test-named rows, and each removed row is permanently blocked from re-import. <a class="alt-log-anchor" href="#log-2026-07-15-s1" aria-label="Link to this correction">#</a></li>
+                <li id="log-2026-07-15-s2"><b>2026-07-15: Country assigned to 88 news and SEC entries.</b> These rows had no country recorded, which hid them from the regional views and country charts, though they were always in the worldwide totals. Each was resolved from its own source article. The largest were Oracle (30,000, spanning the US, India, Canada, Mexico and Uruguay, so "Multiple countries") and BBC (2,000, United Kingdom). <a class="alt-log-anchor" href="#log-2026-07-15-s2" aria-label="Link to this correction">#</a></li>
+                <li id="log-2026-07-15-s3"><b>2026-07-15: Ideal US Talent Systems RI corrected from 9,891 to 2.</b> The Rhode Island notice states the company-wide figure, but only 2 RI employees are affected. The per-state filings for DC, GA, IL and VA are already separate entries. Counting the company-wide total under RI double-counted the layoff. <a class="alt-log-anchor" href="#log-2026-07-15-s3" aria-label="Link to this correction">#</a></li>
+                <li id="log-2026-07-15-s4"><b>2026-07-15: Ten non-layoffs removed.</b> These were SEC-filing extraction mistakes. Some were severance dollar figures and job-cut percentages misread as headcounts. Some were WARN Act boilerplate clauses from acquisition agreements. Three were duplicate rows of one Meta story carrying wrong dates. <a class="alt-log-anchor" href="#log-2026-07-15-s4" aria-label="Link to this correction">#</a></li>
+            </ul>
+            <p>The full log has its own citable page: <a href="https://asktherecruiter.com/ai-layoff-tracker/corrections/">corrections log</a>. Changes to how the tracker works are in the <a href="https://asktherecruiter.com/ai-layoff-tracker/update-log/">update log</a>.</p>
+            <p>Spotted something off? Every entry links to the source it came from, whether that is a filing, an employer statement, or a named source report, so you can check us. Send corrections through the <a href="https://asktherecruiter.com/contact/">contact page</a> and they get priority.</p>
+        </div>
+    </details>
+    </section>
+
+    <div class="alt-cite-box" id="alt-cite-box">
+        <span class="alt-detail-h">Cite this tracker</span>
+                <code id="alt-cite-text">AI Layoff Tracker, AskTheRecruiter.com. Accessed <span id="alt-cite-date"></span>. https://asktherecruiter.com/ai-layoff-tracker/ Data from SEC EDGAR 8-K filings, US state WARN notices, and credible news outlets. Licensed CC BY 4.0. DOI: <a href="https://doi.org/10.5281/zenodo.23482636">https://doi.org/10.5281/zenodo.23482636</a></code>
+                <button type="button" class="alt-btn alt-btn-sm" id="alt-cite-copy">Copy</button>
+    </div>
+        
+    
+        <div class="alt-journalist">
+        <div class="alt-journalist-text">
+            <strong>Built for journalists &amp; researchers</strong>
+            <p>Free to use with attribution to <strong>asktherecruiter.com</strong>. Every figure links to the source it came from: a filing, an employer statement, or a named source report. Query the full dataset live through our API, and reach the editors at <a href="https://asktherecruiter.com/contact/">our contact page</a>, where corrections get priority.</p>
+        </div>
+        <code class="alt-journalist-api">GET </code>
+    </div>
+
+    
+    <footer class="alt-provenance" aria-label="Tracker provenance">
+        <span>Tracker release <b>v2.20.399</b></span>
+        <span id="alt-provenance-quality" aria-live="polite">Dataset status loading…</span>
+        <a class="alt-method-link" href="#alt-metric-definitions">Methodology</a>
+        <a href="https://asktherecruiter.com/ai-layoff-tracker/press/">Press kit and soundbites</a>
+    </footer>
+</div>

@@ -12,6 +12,10 @@ on:
         description: "Path under /blog/ai-layoff-tracker/ (letters, digits, slash, dash only)"
         required: false
         default: "press/"
+      preview:
+        description: "1 = swap in the branch body, CSS and JS before rendering"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -21,9 +25,12 @@ jobs:
     runs-on: [self-hosted, linux, contabo]
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: Render
         env:
           SHOT_PATH: ${{ inputs.path }}
+          PREVIEW_DIR: ${{ github.workspace }}/preview
+          PREVIEW: ${{ inputs.preview }}
         shell: bash
         run: |
           set -euo pipefail
@@ -41,8 +48,24 @@ jobs:
               const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2,
                 userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' });
               const p = await ctx.newPage();
+              if (process.env.PREVIEW === '1') {
+                const fs = require('fs'), d = process.env.PREVIEW_DIR;
+                await p.route('**/assets/layoffs.css*', r => r.fulfill({ body: fs.readFileSync(d + '/layoffs.css'), contentType: 'text/css' }));
+                await p.route('**/assets/layoffs.js*', r => r.fulfill({ body: fs.readFileSync(d + '/layoffs.js'), contentType: 'application/javascript' }));
+                await p.route(url.split('?')[0] + '*', async r => {
+                  const resp = await r.fetch();
+                  let html = await resp.text();
+                  const a = html.indexOf('<div class="alt-wrap alt-tracker-wrap alt-dashboard">');
+                  const f = html.indexOf('</footer>', html.indexOf('class="alt-provenance"', a));
+                  const e = html.indexOf('</div>', f) + 6;
+                  console.log('swap', a, f, e);
+                  if (a < 0 || f < 0) { await r.fulfill({ response: resp, body: html }); return; }
+                  html = html.slice(0, a) + fs.readFileSync(d + '/body.html', 'utf8') + html.slice(e);
+                  await r.fulfill({ response: resp, body: html });
+                });
+              }
               await p.goto(url, { waitUntil: 'networkidle' });
-              await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+              if (process.env.PREVIEW !== '1' && process.env.OPEN_ALL === '1') await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
               const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth,
                 textareas: [...document.querySelectorAll('textarea')].map(t => t.value) }));
               console.log(name, 'scrollWidth', m.sw, 'innerWidth', m.iw, m.sw > m.iw ? 'OVERFLOW' : 'no-overflow');
