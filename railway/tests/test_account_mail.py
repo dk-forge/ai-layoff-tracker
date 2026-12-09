@@ -84,7 +84,7 @@ class AccountMailDesign(unittest.TestCase):
         self.assertIn("Confirm your subscription", html)
         self.assertIn("max-width:600px", html)
         self.assertIn('name="viewport"', html)
-        self.assertIn("border-left:4px solid #b42a18", html)
+        self.assertIn("background-color:#b42a18", html)
         self.assertIn("AI Layoff Tracker digest, weekly", html)
         self.assertIn(ADDRESS, html)
         # Only the confirm link, never an unsubscribe a scanner could follow.
