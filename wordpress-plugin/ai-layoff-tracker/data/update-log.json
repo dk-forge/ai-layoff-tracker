@@ -10,6 +10,14 @@
    "text": "The home page is shorter: derived totals, \"why our number is lower\", the trend charts, the who-is-cutting charts and the methodology blocks are now closed accordions with a one-line summary (all text stays on the page). Jobless claims by US state now sits in the same row as the state and country rankings, and the long basis paragraphs under each ranking show one line plus \"more\"."
   },
   {
+   "slug": "footer-community-link-399",
+   "date": "2026-12-09",
+   "version": "2.20.399",
+   "type": "New",
+   "area": "site, footer",
+   "text": "Shared footer: a link to the new HR Community (community.asktherecruiter.com) now sits under Free tools on the blog and both trackers."
+  },
+  {
    "slug": "brevo-off-privacy-copy",
    "date": "2026-12-09",
    "version": "2.20.398",
