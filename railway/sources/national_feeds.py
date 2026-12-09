@@ -227,6 +227,12 @@ FEEDS = (
     Feed("biznis_rs", "https://biznis.rs/feed/",
          "Biznis.rs", "Serbia", "sr",
          "a Serbian business publication reporting in Serbian"),
+    Feed("vrt_nws_be", "https://www.vrt.be/vrtnws/nl.rss.articles.xml",
+         "VRT NWS", "Belgium", "nl",
+         "the news service of Flemish public broadcaster VRT, in Dutch"),
+    Feed("borsen_dk", "https://borsen.dk/rss",
+         "Borsen", "Denmark", "da",
+         "a Danish business daily, in Danish"),
     Feed("gestion_pe", "https://gestion.pe/arc/outboundfeeds/rss/"
                        "category/economia/?outputType=xml",
          "Gestion", "Peru", "es",
@@ -245,6 +251,8 @@ def by_key(key):
 #: the measured news-path rate of $0.000315 per candidate.
 #:
 #:   14 feeds x MAX_PER_FEED 8 x 2 runs/day x 30 days x $0.000315 = $2.12/month
+#:   (16 feeds after Belgium and Denmark were added 2026-12-09: $2.42/month,
+#:   still under the $4 bar; test_the_armed_worst_case pins it.)
 #:
 #: That is the WORST case: it assumes every feed hits its cap on every run,
 #: which requires eight fresh, never-before-seen collective-layoff stories per
@@ -351,15 +359,43 @@ SR_PATTERNS = re.compile(
     r"(?:radnik|zaposlen))",
     re.I)
 
+# Dutch (VRT NWS, Flanders) and Danish (Borsen). Collective vocabulary only:
+# bare "ontslag" and "afskedigelse" (singular) are individual dismissals, the
+# same trap as Spanish "despido". Phrases follow native_layoff_terms.
+NL_TERMS = (
+    "massaontslag", "massaontslagen", "collectief ontslag", "collectieve ontslagen",
+    "banen geschrapt", "banen schrappen", "banen verdwijnen", "jobs geschrapt",
+    "jobs verdwijnen", "afvloeiing", "afvloeiingen", "gedwongen ontslagen",
+    "sluit de deuren", "sluiting van de fabriek", "reorganisatie banen",
+)
+NL_PATTERNS = re.compile(
+    r"(?:\d[\d.\s]*\s*(?:banen|jobs|arbeidsplaatsen|werknemers)\s+"
+    r"(?:weg|geschrapt|verdwijnen|op de tocht))"
+    r"|(?:schrapt|schrappen|ontslaat|ontslaan)\s+(?:[\d][\d.\s]*\s*)?"
+    r"(?:banen|jobs|werknemers|medewerkers)",
+    re.I)
+DA_TERMS = (
+    "massefyring", "massefyringer", "fyringsrunde", "afskedigelser",
+    "nedlægger stillinger", "nedlaegger stillinger", "fyrer medarbejdere",
+    "varsler fyringer", "varsler afskedigelser", "stillinger nedlægges",
+)
+DA_PATTERNS = re.compile(
+    r"(?:fyrer|afskediger|nedlægger|nedlaegger)\s+(?:[\d][\d.\s]*\s*)?"
+    r"(?:medarbejdere|ansatte|stillinger|job)"
+    r"|(?:[\d][\d.\s]*\s*)(?:medarbejdere|ansatte|stillinger)\s+"
+    r"(?:fyres|mister|afskediges)",
+    re.I)
+
 # Noisy homographs, kept only when paired with a workforce word, per language.
 LANG_PAIRED = {
     "sr": (("otkaz", ("radnik", "radnicima", "zaposlen")),
            ("отказ", ("радник", "радницима", "запослен"))),
 }
 
-LANG_TERMS = {"en": EN_TERMS, "es": ES_TERMS, "ru": RU_TERMS, "sr": SR_TERMS}
+LANG_TERMS = {"en": EN_TERMS, "es": ES_TERMS, "ru": RU_TERMS, "sr": SR_TERMS,
+              "nl": NL_TERMS, "da": DA_TERMS}
 LANG_PATTERNS = {"en": EN_PATTERNS, "es": ES_PATTERNS, "ru": RU_PATTERNS,
-                 "sr": SR_PATTERNS}
+                 "sr": SR_PATTERNS, "nl": NL_PATTERNS, "da": DA_PATTERNS}
 
 
 def relevance(lang, title, snippet):

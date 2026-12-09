@@ -7,7 +7,7 @@
 ?>
 <h2 id="alt-src-catalogue">Every publisher we researched, connected or not</h2>
 <p>This is the full publisher research behind the tracker, country by country. <b>Connected</b> means a collector reads that publisher's own feed. <b>Researched, watched through its market sweep</b> means the publisher is known and its stories reach us through its country's own news edition, searched in that country's own language, but we do not read a feed of its own. <b>Researched, not connected</b> means we checked it first hand and could not use it, and the reason is printed next to it. A country we hold nothing on should be a row that says why, not a gap you have to notice.</p>
-<p class="alt-muted">382 publishers across the research set: 18 connected, 336 watched through a market sweep, 28 researched and not connected. Feeds were probed first hand on 2026-08-14. Every refusal was measured at least twice. We never bypass a paywall, a bot wall or a certificate error, and we follow every robots.txt.</p>
+<p class="alt-muted">384 publishers across the research set: 20 connected, 336 watched through a market sweep, 28 researched and not connected. Feeds were probed first hand on 2026-08-14. Every refusal was measured at least twice. We never bypass a paywall, a bot wall or a certificate error, and we follow every robots.txt.</p>
 <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table alt-catalogue-table">
 <thead><tr><th>Country or region</th><th>Publisher</th><th>Language</th><th>Status</th><th>What we measured</th></tr></thead>
 <tbody>
@@ -393,6 +393,8 @@
 <tr><td>United Arab Emirates</td><td><b>الاتحاد</b></td><td>ar/en</td><td><span class="alt-cat-status alt-cat-researched">Researched, watched through its market sweep</span></td><td>Named in the local-language market table: its stories reach the tracker through this country&#39;s own Google News edition, asked in the country&#39;s own language. No direct feed of this publisher is read.</td></tr>
 <tr><td>United Arab Emirates</td><td><b>البيان</b></td><td>ar/en</td><td><span class="alt-cat-status alt-cat-researched">Researched, watched through its market sweep</span></td><td>Named in the local-language market table: its stories reach the tracker through this country&#39;s own Google News edition, asked in the country&#39;s own language. No direct feed of this publisher is read.</td></tr>
 <tr><td>United Arab Emirates</td><td><b>وام</b></td><td>ar/en</td><td><span class="alt-cat-status alt-cat-researched">Researched, watched through its market sweep</span></td><td>Named in the local-language market table: its stories reach the tracker through this country&#39;s own Google News edition, asked in the country&#39;s own language. No direct feed of this publisher is read.</td></tr>
+<tr><td>Belgium</td><td><b>VRT NWS</b></td><td>nl</td><td><span class="alt-cat-status alt-cat-wired">Connected</span></td><td>HTTP 200, RSS, 50 items; robots.txt allows (feed-probe run 48290659534)</td></tr>
+<tr><td>Denmark</td><td><b>Borsen</b></td><td>da</td><td><span class="alt-cat-status alt-cat-wired">Connected</span></td><td>HTTP 200, RSS, 50 items; robots.txt allows (feed-probe run 48290659534)</td></tr>
 </tbody></table></div>
 <style>
   /* THE CHIP FOREGROUND IS A TOKEN, NOT A LITERAL, BECAUSE THE CHIP GROUND
