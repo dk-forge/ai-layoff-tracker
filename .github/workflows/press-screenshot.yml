@@ -12,6 +12,10 @@ on:
         description: "Path under /blog/ai-layoff-tracker/ (letters, digits, slash, dash only)"
         required: false
         default: "press/"
+      mode:
+        description: "shots | sitemap"
+        required: false
+        default: "shots"
       open_footer:
         description: "1 = open footer accordions before the shot"
         required: false
@@ -30,7 +34,36 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Sitemap read (read-only)
+        if: ${{ inputs.mode == 'sitemap' }}
+        shell: bash
+        run: |
+          set -u
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+          d=$(mktemp -d); cd "$d"
+          for u in https://asktherecruiter.com/sitemap_index.xml https://asktherecruiter.com/blog/sitemap_index.xml https://asktherecruiter.com/sitemap.xml https://asktherecruiter.com/blog/sitemap.xml https://asktherecruiter.com/robots.txt https://asktherecruiter.com/blog/ai-layoff-tracker/llms.txt https://asktherecruiter.com/llms.txt; do
+            code=$(curl -sL -A "$UA" -o body.tmp -w '%{http_code}' --max-time 30 "$u" || true)
+            echo "== $u -> $code, $(wc -c < body.tmp) bytes"
+            case "$u" in *robots.txt) grep -i "sitemap" body.tmp || true;; *llms.txt) head -c 300 body.tmp; echo;; esac
+            if [ "$code" = 200 ]; then grep -o '<loc>[^<]*</loc>' body.tmp | sed 's/<[^>]*>//g' > "locs-$(echo "$u" | tr -c 'A-Za-z0-9' _).txt" || true; fi
+          done
+          for f in locs-*sitemap*; do
+            [ -s "$f" ] || continue
+            echo "-- $f: $(wc -l < "$f") locs"
+            head -3 "$f"
+          done
+          # follow child sitemaps (xml) one level, report counts, tracker URLs, newest lastmod
+          cat locs-*sitemap* 2>/dev/null | grep -E '\.xml$' | sort -u > children.txt || true
+          echo "child sitemaps: $(wc -l < children.txt)"
+          while read -r c; do
+            code=$(curl -sL -A "$UA" -o c.xml -w '%{http_code}' --max-time 60 "$c" || true)
+            n=$(grep -o '<loc>' c.xml | wc -l)
+            last=$(grep -o '<lastmod>[^<]*</lastmod>' c.xml | sed 's/<[^>]*>//g' | sort | tail -1)
+            alt=$(grep -c 'ai-layoff-tracker' c.xml || true); tit=$(grep -c 'talent-intelligence-tracker' c.xml || true)
+            echo "$c code=$code urls=$n newest_lastmod=$last alt_lines=$alt tit_lines=$tit"
+          done < children.txt
       - name: Render
+        if: ${{ inputs.mode != 'sitemap' }}
         env:
           SHOT_PATH: ${{ inputs.path }}
           PREVIEW_DIR: ${{ github.workspace }}/preview
@@ -84,11 +117,13 @@ jobs:
           })();
           JS
           node shot.js
-      - uses: actions/upload-artifact@v4
+      - if: ${{ inputs.mode != 'sitemap' }}
+        uses: actions/upload-artifact@v4
         with:
           name: press-screenshots
           path: ${{ runner.temp }}/shot/*.png
-      - name: Publish shots to a throwaway branch (artifacts are unreachable from cloud sessions)
+      - if: ${{ inputs.mode != 'sitemap' }}
+        name: Publish shots to a throwaway branch (artifacts are unreachable from cloud sessions)
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
