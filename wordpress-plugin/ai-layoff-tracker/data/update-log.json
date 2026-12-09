@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "brevo-off-privacy-copy",
+   "date": "2026-12-09",
+   "version": "2.20.398",
+   "type": "Change",
+   "area": "email",
+   "text": "The digest sign-up privacy note now names Amazon SES as the sending service and Listmonk as where your address and list choices are kept. The Brevo contact mirror is removed."
+  },
+  {
    "slug": "national-feeds-belgium-denmark",
    "date": "2026-12-09",
    "version": "2.20.397",
