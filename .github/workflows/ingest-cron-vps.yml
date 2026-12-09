@@ -35,7 +35,7 @@ name: Daily ingest on the VPS (railway/cron.py)
 
 on:
   schedule:
-    - cron: '0 10,22 * * *'
+    - cron: '0 0,12 * * *'
   workflow_dispatch:
 
 concurrency:

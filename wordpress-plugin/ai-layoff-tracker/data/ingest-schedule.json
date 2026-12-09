@@ -1,6 +1,6 @@
 {
   "cadence": "daily",
-  "cron": "0 10,22 * * *",
+  "cron": "0 0,12 * * *",
   "rotation": {
     "gdelt_segments": {
       "days": 15,
@@ -17,8 +17,8 @@
   },
   "source": "railway/railway.toml [deploy] cronSchedule",
   "utc_hours": [
-    10,
-    22
+    0,
+    12
   ],
   "utc_minute": 0
 }

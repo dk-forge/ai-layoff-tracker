@@ -61,7 +61,7 @@ watchPatterns = [
 # read), but its container no longer ingests: running both would pay for the
 # same candidates twice. Revert this one line to hand the ingest back to Railway.
 startCommand = "python -c \"print('daily ingest runs on the VPS: ingest-cron-vps.yml')\""
-cronSchedule = "0 10,22 * * *"
+cronSchedule = "0 0,12 * * *"
 restartPolicyType = "NEVER"
 # Railway sends SIGTERM to the old deployment when a code release becomes
 # active. On 2026-09-11 PR #308 became active seven minutes into the 22:00Z
