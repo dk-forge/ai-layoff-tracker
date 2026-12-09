@@ -4784,22 +4784,23 @@ section.alt-ax .alt-ax-table td { padding: 8px 10px; border-bottom: 1px solid va
 }
 
 /* Chart basis notes: one line plus "more" (full text stays in the DOM). */
-.alt-chart-note-basis:not(.alt-note-open) { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 2px; }
-.alt-note-more { background: none; border: 0; padding: 2px 0 6px; font: inherit; font-size: 12.5px; color: var(--alt-blue); cursor: pointer; text-decoration: underline; }
-.alt-note-more[hidden] { display: none; }
+.alt-wrap .alt-chart-card .alt-chart-note-basis { font-size: 12px; line-height: 1.5; color: var(--alt-muted); }
+.alt-wrap .alt-chart-card .alt-chart-note-basis:not(.alt-note-open) { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 2px; }
+.alt-wrap .alt-note-more { background: none; border: 0; padding: 2px 0 6px; font: inherit; font-size: 12.5px; color: var(--alt-blue); cursor: pointer; text-decoration: underline; }
+.alt-wrap .alt-note-more[hidden] { display: none; }
 
 /* Accordions closed by default; all content stays in the DOM. */
-.alt-fold { margin: 0 0 12px; border: 1px solid var(--alt-border); border-radius: 10px; background: var(--alt-surface); }
-.alt-fold > summary { cursor: pointer; list-style: none; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
-.alt-fold > summary::-webkit-details-marker { display: none; }
-.alt-fold > summary::before { content: "\25B8  Show"; font-size: 12px; color: var(--alt-blue); order: 3; }
-.alt-fold[open] > summary::before { content: "\25BE  Hide"; }
-.alt-fold-t { font-size: 17px; font-weight: 700; color: var(--alt-ink); }
-.alt-fold-d { font-size: 13px; color: var(--alt-muted); }
-.alt-fold > summary:focus-visible { outline: 2px solid var(--alt-blue); outline-offset: 2px; }
-.alt-fold-grid { grid-column: 1 / -1; }
-.alt-fold-grid[open] > .alt-fold-grid-in, .alt-fold-grid-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 12px 12px; }
-@media (max-width: 900px) { .alt-fold-grid-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .alt-fold-grid-in { grid-template-columns: 1fr; } }
-.alt-fold-grid-in > .alt-grid-h, .alt-fold-grid-in > .alt-trend-card, .alt-fold-grid-in > .alt-loc-card { grid-column: 1 / -1; }
-.alt-fold > .alt-stats-derived, .alt-fold > .alt-why-lower { border: 0; margin: 0; }
+.alt-wrap .alt-fold { margin: 0 0 12px; border: 1px solid var(--alt-border); border-radius: 10px; background: var(--alt-surface); }
+.alt-wrap .alt-fold > summary { cursor: pointer; list-style: none; display: block; padding: 12px 16px; }
+.alt-wrap .alt-fold > summary::-webkit-details-marker { display: none; }
+.alt-wrap .alt-fold > summary::after { content: "\25B8  Show"; display: block; margin-top: 4px; font-size: 12px; color: var(--alt-blue); }
+.alt-wrap .alt-fold[open] > summary::after { content: "\25BE  Hide"; }
+.alt-wrap .alt-fold .alt-fold-t { display: block; font-size: 17px; font-weight: 700; color: var(--alt-ink); }
+.alt-wrap .alt-fold .alt-fold-d { display: block; font-size: 13px; line-height: 1.5; color: var(--alt-muted); margin-top: 2px; }
+.alt-wrap .alt-fold > summary:focus-visible { outline: 2px solid var(--alt-blue); outline-offset: 2px; }
+.alt-wrap .alt-fold-grid { grid-column: 1 / -1; }
+.alt-wrap .alt-fold-grid-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 12px 12px; }
+@media (max-width: 900px) { .alt-wrap .alt-fold-grid-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .alt-wrap .alt-fold-grid-in { grid-template-columns: 1fr; } }
+.alt-wrap .alt-fold-grid-in > .alt-trend-card, .alt-wrap .alt-fold-grid-in > .alt-loc-card { grid-column: 1 / -1; }
+.alt-wrap .alt-fold > .alt-stats-derived, .alt-wrap .alt-fold > .alt-why-lower { border: 0; margin: 0; }
