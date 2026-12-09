@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "national-feeds-belgium-denmark",
+   "date": "2026-12-09",
+   "version": "2.20.397",
+   "type": "New",
+   "area": "sources",
+   "text": "Belgium and Denmark now have a named national news source each (VRT NWS in Dutch, Borsen in Danish), read through the same extraction and dedup path as every other source."
+  },
+  {
    "slug": "press-pitch-live-figures-3949",
    "date": "2026-12-08",
    "version": "2.20.392",

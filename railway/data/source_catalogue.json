@@ -2,8 +2,8 @@
  "_comment": "The country-by-country publisher research, as repo data rather than chat history. status is one of: wired (a collector reads this publisher's own feed), researched (the publisher is known and its stories arrive through a market sweep, but no direct feed of its own is read), refused (probed first-party and NOT usable, with the measured reason). Every refusal was measured at least twice from a machine with real egress. Rendered publicly by railway/generate_source_catalogue.py.",
  "measured": "2026-08-14",
  "counts": {
-  "total": 382,
-  "wired": 18,
+  "total": 384,
+  "wired": 20,
   "researched": 336,
   "refused": 28
  },
@@ -4208,6 +4208,28 @@
    "feed_url": "",
    "probed": "2026-08-13",
    "evidence": "Named in the local-language market table: its stories reach the tracker through this country's own Google News edition, asked in the country's own language. No direct feed of this publisher is read.",
+   "note": ""
+  },
+  {
+   "country": "Belgium",
+   "publisher": "VRT NWS",
+   "language": "nl",
+   "status": "wired",
+   "collector": "national_feeds",
+   "feed_url": "https://www.vrt.be/vrtnws/nl.rss.articles.xml",
+   "probed": "2026-12-09",
+   "evidence": "HTTP 200, RSS, 50 items; robots.txt allows (feed-probe run 48290659534)",
+   "note": ""
+  },
+  {
+   "country": "Denmark",
+   "publisher": "Borsen",
+   "language": "da",
+   "status": "wired",
+   "collector": "national_feeds",
+   "feed_url": "https://borsen.dk/rss",
+   "probed": "2026-12-09",
+   "evidence": "HTTP 200, RSS, 50 items; robots.txt allows (feed-probe run 48290659534)",
    "note": ""
   }
  ]

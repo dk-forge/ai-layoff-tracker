@@ -487,5 +487,25 @@ class CostBoundTests(unittest.TestCase):
                              f"armed worst case is ${worst:.2f}/month")
 
 
+class BelgiumDenmarkRelevanceTests(unittest.TestCase):
+    """Dutch and Danish vocabularies (2026-12-09): collective phrases pass,
+    individual-dismissal wording does not."""
+
+    def test_dutch_collective_passes_and_individual_does_not(self):
+        self.assertTrue(nf.relevance("nl", "Bedrijf schrapt 300 banen in Gent", "")[0])
+        self.assertTrue(nf.relevance("nl", "Massaontslag bij fabriek", "")[0])
+        self.assertFalse(nf.relevance("nl", "Minister ontslaat kabinetschef", "")[0])
+
+    def test_danish_collective_passes_and_individual_does_not(self):
+        self.assertTrue(nf.relevance("da", "Novo fyrer 500 medarbejdere", "")[0])
+        self.assertTrue(nf.relevance("da", "Virksomhed varsler afskedigelser", "")[0])
+        self.assertFalse(nf.relevance("da", "Chef afskediget i dag", "")[0])
+
+    def test_both_countries_are_wired_with_their_own_language(self):
+        by = {f.country: f for f in nf.FEEDS}
+        self.assertEqual("nl", by["Belgium"].lang)
+        self.assertEqual("da", by["Denmark"].lang)
+
+
 if __name__ == "__main__":
     unittest.main()
