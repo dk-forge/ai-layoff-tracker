@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "home-page-collapse",
+   "date": "2026-12-09",
+   "version": "2.20.400",
+   "type": "Improvement",
+   "area": "front-end",
+   "text": "The home page is shorter: derived totals, \"why our number is lower\", the trend charts, the who-is-cutting charts and the methodology blocks are now closed accordions with a one-line summary (all text stays on the page). Jobless claims by US state now sits in the same row as the state and country rankings, and the long basis paragraphs under each ranking show one line plus \"more\"."
+  },
+  {
    "slug": "footer-community-link-399",
    "date": "2026-12-09",
    "version": "2.20.399",

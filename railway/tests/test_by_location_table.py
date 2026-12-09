@@ -122,7 +122,7 @@ class Markup(unittest.TestCase):
     def test_card_sits_under_where_the_cuts_are(self):
         where = TPL.index("<h2>Where the cuts are</h2>")
         card = TPL.index('id="alt-loc-card"')
-        trending = TPL.index("alt-grid-h", where + 10)
+        trending = TPL.index("How it is trending", where + 10)
         self.assertTrue(where < card < trending)
 
     def test_switch_period_sort_and_copy_controls(self):

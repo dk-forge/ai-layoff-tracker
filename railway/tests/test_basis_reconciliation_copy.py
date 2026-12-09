@@ -107,10 +107,11 @@ class ExplainerLocationTests(unittest.TestCase):
         # A second one is two answers to one question, drifting apart.
         self.assertEqual(TPL.count(SUMMARY), 1)
 
-    def test_the_explainer_is_open_by_default(self):
+    def test_the_explainer_is_a_summary_with_its_text_in_the_page(self):
+        # Owner 9 Dec: accordions ship closed; the text must stay in the DOM.
         body = explainer_body()
-        self.assertIn("open", body[:body.index(">") + 1],
-                      "an explanation sealed in a collapsed panel is not an explanation")
+        self.assertTrue(body.startswith("<details"))
+        self.assertIn("national survey", text_of(body))
 
     def test_the_reconciliation_sits_inside_that_explainer(self):
         self.assertIn("national survey", text_of(explainer_body()),

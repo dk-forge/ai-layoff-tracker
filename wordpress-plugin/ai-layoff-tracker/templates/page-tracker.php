@@ -1092,6 +1092,7 @@ $alt_hero_basis  = 'counted by filing date';
         // element ID are unchanged, so renderStats() keeps writing all three.
         // The change is which of them a reader can see without asking.
         ?>
+        <details class="alt-fold alt-fold-derived"><summary><span class="alt-fold-t">Derived totals</span><span class="alt-fold-d">Built from the tiles above, so never add them to those tiles: that would count the same cuts twice.</span></summary>
         <section class="alt-stats-derived" aria-labelledby="alt-stats-derived-h">
             <h3 class="alt-stats-derived-h" id="alt-stats-derived-h">Derived totals, and why they do not add up with the tiles above</h3>
             <div class="alt-stats-derived-body">
@@ -1119,6 +1120,7 @@ $alt_hero_basis  = 'counted by filing date';
                 </div>
             </div>
         </section>
+        </details>
         <?php /* DELETED: the "New here? Start with:" box and its three links
                  ("What these numbers mean", "Where do we get this data?", "How we
                  catch & fix errors"). A page that needs a start-here list has
@@ -1149,6 +1151,7 @@ $alt_hero_basis  = 'counted by filing date';
              who did not click it had ever read it. A caveat nobody sees is not
              a caveat. It is a <section> now, so there is no open state that can
              default shut and no toggle for a later edit to leave closed. */ ?>
+    <details class="alt-fold alt-fold-why"><summary><span class="alt-fold-t">Why our number is lower, and why it&rsquo;s the one to cite</span><span class="alt-fold-d">A documented floor: every cut links to a filing or named report, nothing is estimated.</span></summary>
     <section class="alt-why-lower" aria-labelledby="alt-why-lower-h">
         <h2 class="alt-why-summary" id="alt-why-lower-h">Why our number is lower, and why it&rsquo;s the one to cite</h2>
         <div class="alt-why-body">
@@ -1168,6 +1171,7 @@ $alt_hero_basis  = 'counted by filing date';
         <p class="alt-why-quality">Every figure links to the document or report it came from: a filing, an employer statement, or a named source report. Every correction and merge is disclosed in the <a href="#alt-corrections">open log</a>. Nothing is quietly edited. <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">How we count &rarr;</a></p>
         </div>
     </section>
+    </details>
 
     <?php $alt_expand = '<button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>'; ?>
     <?php /* id, not just a class: layoffs.js marks this whole grid busy while
@@ -1220,6 +1224,20 @@ $alt_hero_basis  = 'counted by filing date';
                  period, sort and "show all" live in the query string (loc, loc_period,
                  loc_sort, loc_dir, loc_all); the default view adds nothing, so the
                  bare URL stays the one cached page. Rows come from /by-location. */ ?>
+        <div class="alt-mini alt-chart-card" id="alt-claims-states-card" hidden>
+            <div class="alt-chart-head">
+                <div class="alt-chart-h">Jobless claims by US state <span class="alt-chart-sub">official government data (DOL), <span id="alt-claims-states-month">latest month</span> · context only, not our counts</span></div>
+                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-claims-states" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span>
+            </div>
+            <div class="alt-barlist" id="alt-bars-claims-states" role="list" aria-label="Jobless claims by US state" tabindex="0"></div>
+            <?php /* Collapsed by default: as an always-open paragraph this note made the
+                     card roughly twice the height of its two siblings in the same row,
+                     leaving a large blank gap under them. The disclosure keeps the full
+                     caveat on the page (it matters - this is a different universe from
+                     our counts) without paying for it in layout. */ ?>
+            <details class="alt-chart-more"><summary>What this measures</summary>
+            <p>Official DOL jobless claims, for scale. A much larger universe than our documented cuts; never added to our totals. Counts everyone who filed for unemployment benefits that month, all states, all causes. Not affected by the filters above. Refreshes weekly.</p></details>
+        </div>
         <div class="alt-mini alt-chart-card alt-loc-card" id="alt-loc-card" data-loc-route="by-location" data-loc-top="25">
             <div class="alt-chart-head">
                 <div class="alt-chart-h" id="alt-loc-title">By location <span class="alt-chart-sub">verified cuts, a rollup and its parts counted once &middot; a country means where the jobs are, not where the employer is based &middot; tap a row to filter the page</span></div>
@@ -1258,21 +1276,8 @@ $alt_hero_basis  = 'counted by filing date';
             <button type="button" class="alt-loc-more" id="alt-loc-more" hidden>Show all places</button>
             <p class="alt-chart-note alt-muted">The period here replaces the page's date filter; every other filter applies. AI columns count cuts the employer itself attributed to AI.</p>
         </div><!-- /alt-loc-card -->
-        <div class="alt-mini alt-chart-card" id="alt-claims-states-card" hidden>
-            <div class="alt-chart-head">
-                <div class="alt-chart-h">Jobless claims by US state <span class="alt-chart-sub">official government data (DOL), <span id="alt-claims-states-month">latest month</span> · context only, not our counts</span></div>
-                <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-bars-claims-states" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span>
-            </div>
-            <div class="alt-barlist" id="alt-bars-claims-states" role="list" aria-label="Jobless claims by US state" tabindex="0"></div>
-            <?php /* Collapsed by default: as an always-open paragraph this note made the
-                     card roughly twice the height of its two siblings in the same row,
-                     leaving a large blank gap under them. The disclosure keeps the full
-                     caveat on the page (it matters - this is a different universe from
-                     our counts) without paying for it in layout. */ ?>
-            <details class="alt-chart-more"><summary>What this measures</summary>
-            <p>Official DOL jobless claims, for scale. A much larger universe than our documented cuts; never added to our totals. Counts everyone who filed for unemployment benefits that month, all states, all causes. Not affected by the filters above. Refreshes weekly.</p></details>
-        </div>
-        <div class="alt-grid-h"><h2>How it is trending</h2><p>The same filtered data over time: monthly totals with jobless-claims context, this year against last, and how often employers name AI.</p></div>
+        <details class="alt-fold alt-fold-grid"><summary><span class="alt-fold-t">How it is trending</span><span class="alt-fold-d">Monthly totals, this year against last, and how often employers name AI.</span></summary>
+        <div class="alt-fold-grid-in">
         <div class="alt-mini alt-chart-card alt-trend-card">
             <div class="alt-chart-head">
                 <?php /* Two plain sentences visible (what a bar IS, what a tap
@@ -1315,7 +1320,9 @@ $alt_hero_basis  = 'counted by filing date';
             </div>
             <div class="alt-chart-box"><canvas id="alt-chart-ai-cumulative" role="img" aria-label="AI layoff tracker: chart of cumulative AI-attributed cuts"></canvas></div>
         </div>
-        <div class="alt-grid-h"><h2>Who is cutting, and why</h2><p>Industries, stated reasons, the biggest single layoffs and repeat cutters, plus which data source each figure came from.</p></div>
+        </div></details>
+        <details class="alt-fold alt-fold-grid"><summary><span class="alt-fold-t">Who is cutting, and why</span><span class="alt-fold-d">Industries, stated reasons, biggest layoffs, repeat cutters and data sources.</span></summary>
+        <div class="alt-fold-grid-in">
         <div class="alt-mini alt-chart-card">
             <div class="alt-chart-head">
                 <div class="alt-chart-h">By industry <span class="alt-chart-sub"><span class="alt-ai-key"></span> AI share · tap to filter</span></div>
@@ -1408,6 +1415,7 @@ $alt_hero_basis  = 'counted by filing date';
             </div>
         </div>
         <?php endif; ?>
+        </div></details>
     </div>
 
     <div class="alt-count-row" id="alt-count-row">
@@ -1512,7 +1520,7 @@ $alt_hero_basis  = 'counted by filing date';
                 } ?></p></div>
         </details>
         <?php endforeach; ?>
-    <details class="alt-methodology" id="alt-metric-definitions" open>
+    <details class="alt-methodology" id="alt-metric-definitions">
         <summary>Methodology &amp; Sources (for journalists &amp; researchers)</summary>
         <div class="alt-method-body">
             <p><b>The short version.</b> <b>Verified job cuts</b> are cuts with a filing or named source behind them; the main figure. By default we count each on the day it was filed or announced, the basis used elsewhere. The &ldquo;Count layoffs by&rdquo; control recounts the page on the effective date instead. <b>AI-attributed</b> is the subset where the employer named AI in words we can quote. <b>Announced</b> is a separate, labeled tier of announcement-stage plans, never mixed into the verified total. Nothing is estimated; every number links to a legal filing or named report, and country/US-state filters describe where the jobs were, not an employer's headquarters.</p>
@@ -1556,7 +1564,7 @@ $alt_hero_basis  = 'counted by filing date';
             <p><b>The full outlet directory</b>, every country and every reviewed outlet we scan with each country's official register, lives on the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data Sources page</a>, generated straight from the collector's own allowlist.</p>
         </div>
     </details>
-    <details class="alt-methodology alt-conversion-card" id="alt-conversion-card" open>
+    <details class="alt-methodology alt-conversion-card" id="alt-conversion-card">
         <summary>Do announced cuts actually happen?</summary>
         <div class="alt-method-body">
             <p class="alt-muted" style="margin-top:0">Share of each month's announced job cuts that show verified records (filings or sourced reports) from the same company within 6 months. Matches are capped per announcement, so a month can never exceed 100%.</p>
@@ -1582,7 +1590,7 @@ $alt_hero_basis  = 'counted by filing date';
              question a reporter arrives with, and it was measured at 4px wide
              on a rendered page because it defaulted shut. The short version
              above it is not collapsible at all. */ ?>
-    <details class="alt-methodology" open>
+    <details class="alt-methodology">
         <summary>Why our numbers differ from other trackers</summary>
         <div class="alt-method-body">
             <p><b>Every tracker measures a different thing, so the numbers should differ.</b> We count <em>verified entries</em>: cuts with a filing or named-outlet source behind them, each one clickable. The big announcement trackers count <em>corporate intentions</em>. Neither is wrong; they answer different questions. Our total sits below the headline announcement estimates, and the gap is fully explainable, here is exactly why, and why we treat it as a feature, not a shortfall.</p>
@@ -1650,7 +1658,7 @@ $alt_hero_basis  = 'counted by filing date';
         </div>
     </details>
 
-    <details class="alt-methodology" id="alt-corrections" open>
+    <details class="alt-methodology" id="alt-corrections">
         <summary>Data notes &amp; corrections log</summary>
         <div class="alt-method-body">
             <p class="alt-corrections-framing">Corrections are dated and described here, newest first, and corrected rows carry <code>edited: true</code> in the API. Nothing is quietly edited. Each entry has its own anchor link, so a correction can be cited by URL.</p>
