@@ -1,0 +1,17 @@
+{
+  "_note": "Candidates for named-news coverage of zero-entry countries, probed by feed-probe.yml before any wiring (see railway/sources/national_feeds.py: every candidate is probed from real egress first). Not a source list; a probe list.",
+  "Belgium": [
+    ["De Tijd (NL)", "https://www.tijd.be/rss/nieuws.xml"],
+    ["L'Echo (FR)", "https://www.lecho.be/rss/entreprises.xml"],
+    ["Brussels Times (EN)", "https://www.brusselstimes.com/feed"],
+    ["VRT NWS (NL)", "https://www.vrt.be/vrtnws/nl.rss.articles.xml"],
+    ["RTBF Info (FR)", "https://rss.rtbf.be/article/rss/rtbf_zone_info.xml"]
+  ],
+  "Denmark": [
+    ["Borsen (DA)", "https://borsen.dk/rss"],
+    ["DR Nyheder (DA)", "https://www.dr.dk/nyheder/service/feeds/senestenyt"],
+    ["Altinget (DA)", "https://www.altinget.dk/rss"],
+    ["The Local Denmark (EN)", "https://www.thelocal.dk/feed"],
+    ["CPH Post (EN)", "https://cphpost.dk/feed/"]
+  ]
+}

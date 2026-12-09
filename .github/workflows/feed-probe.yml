@@ -1,0 +1,20 @@
+name: Feed probe (read-only)
+
+# Dispatch-only. Probes the candidate news feeds in railway/data/feed_candidates.json
+# from a runner with real egress and prints status, RSS parse, item count and
+# robots.txt verdict. Writes nothing and wires nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        run: python3 railway/probe_feeds.py
