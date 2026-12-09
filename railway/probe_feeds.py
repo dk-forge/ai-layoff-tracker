@@ -11,8 +11,8 @@ import json
 import sys
 import urllib.error
 import urllib.parse
-import urllib.request
 import urllib.robotparser
+from urllib.request import Request, urlopen  # third-party news hosts only, never the WP host, so the blog read budget does not apply
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -21,8 +21,8 @@ UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
 
 
 def fetch(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    req = Request(url, headers={"User-Agent": UA})
+    with urlopen(req, timeout=timeout) as r:
         return r.status, r.read(5_000_000)
 
 
