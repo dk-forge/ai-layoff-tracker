@@ -50,6 +50,8 @@ jobs:
           DMARC_IMAP_PASSWORD: ${{ secrets.DMARC_IMAP_PASSWORD }}
           # Only used to mail the one-time "you can tighten now" notice.
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SES_SMTP_USER: ${{ secrets.SES_SMTP_USER }}
+          SES_SMTP_PASSWORD: ${{ secrets.SES_SMTP_PASSWORD }}
           OPS_MAIL_FROM: ${{ vars.OPS_MAIL_FROM }}
           OPS_MAIL_TO: ${{ vars.OPS_MAIL_TO }}
         run: |

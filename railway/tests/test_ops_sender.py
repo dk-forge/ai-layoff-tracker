@@ -419,3 +419,29 @@ class EveryJobThatMailsCarriesTheKeyThatLetsItMail(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_ses_is_used_when_its_secrets_are_set_and_resend_is_only_the_backup(monkeypatch):
+    import smtplib
+    import opsmail
+    sent = {}
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=0):
+            sent["host"], sent["port"] = host, port
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self, context=None): sent["tls"] = True
+        def login(self, user, password): sent["login"] = (user, password)
+        def send_message(self, msg): sent["msg"] = msg
+
+    monkeypatch.setattr(smtplib, "SMTP", FakeSMTP)
+    monkeypatch.setenv("SES_SMTP_USER", "u")
+    monkeypatch.setenv("SES_SMTP_PASSWORD", "p")
+    monkeypatch.setenv("RESEND_API_KEY", "")
+    monkeypatch.setattr(opsmail, "_request", lambda *a, **k: (_ for _ in ()).throw(AssertionError("Resend called")))
+    ok, note, transient = opsmail.send_once("subject", "body")
+    assert ok and not transient
+    assert sent["host"].startswith("email-smtp.") and sent["port"] == 587 and sent["tls"]
+    assert sent["msg"]["X-ATR-Purpose"] == "ops-alert" and sent["msg"]["X-ATR-Audience"] == "owner"
+    assert sent["msg"]["Subject"].startswith("[AI Layoff Tracker] ")
