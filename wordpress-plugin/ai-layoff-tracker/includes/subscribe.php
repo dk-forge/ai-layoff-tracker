@@ -1042,19 +1042,19 @@ function alt_digest_subscribe_form($context = '') {
                      one this repo can edit. See docs/RUNBOOK.md "Open and click tracking". */ ?>
             <?php if (ALT_RELAY_TRACKING) : ?>
             <p><strong>What our digest provider records:</strong> whether you opened a digest and which
-                links you followed, tied to your address. That is Brevo, the service that delivers these
+                links you followed, tied to your address. That is Amazon SES, the service that delivers these
                 emails, and it works by adding a small invisible image and by routing links through its
                 own address. We read it to see which sections people use. Unsubscribing stops the sending
                 and the measuring at the same time, and erasing your row removes it from our side.</p>
             <?php else : ?>
             <p><strong>We do not record whether you open an email.</strong> There is no invisible image
-                in anything we send you, and our mail provider is set not to add one. That covers every
+                in anything we send you, and we do not turn on open tracking at our mail provider. That covers every
                 message, including the one that asks you to confirm. So opening an email from us, or
                 leaving it unread, records nothing anywhere.</p>
-            <p><strong>Our mail provider records nothing about you at all.</strong> That is Brevo, the
-                service that delivers these emails. It is set not to measure opens and not to measure
-                link follows, so it holds no record of what you did with a message. It still reports
-                whether a message could be delivered, which is how a dead address stops being mailed.</p>
+            <p><strong>Our mail provider does not measure opens or link follows.</strong> That is Amazon SES
+                (Amazon Web Services, Ireland), the service that delivers these emails. We do not switch
+                on open or click tracking there. It still reports whether a message could be delivered,
+                which is how a dead address stops being mailed.</p>
             <p><strong>Why we stopped measuring opens:</strong> it was never a good measurement. Apple
                 Mail loads remote images for you before you have read anything, so an open was recorded
                 whether or not a person opened the message. A number that cannot tell a reader from a
@@ -1068,7 +1068,7 @@ function alt_digest_subscribe_form($context = '') {
             <p><strong>What it is used for:</strong> sending you exactly the emails you ticked, nothing
                 else. Occasional offers from Ask The Recruiter and selected partners are sent only if you
                 tick that separate box, and they come from us: partners never receive your address. A copy
-                of your address and email list choices is kept in Brevo, our mail provider, to send those emails. The
+                of your address and email list choices is kept in Listmonk, the mailing-list software we run ourselves, to send those emails. The
                 address is never sold or used for any other purpose.</p>
             <p><strong>How to erase it:</strong> click the unsubscribe link in any email. That stops all
                 sending immediately, and unsubscribed addresses, along with signups that were never

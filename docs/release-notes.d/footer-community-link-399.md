@@ -1,5 +1,5 @@
 ---
-version: 2.20.398
+version: 2.20.399
 type: feature
 area: site, footer
 date: 2026-12-09

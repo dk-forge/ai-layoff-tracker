@@ -2,12 +2,20 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
-   "slug": "footer-community-link-398",
+   "slug": "footer-community-link-399",
    "date": "2026-12-09",
-   "version": "2.20.398",
+   "version": "2.20.399",
    "type": "New",
    "area": "site, footer",
    "text": "Shared footer: a link to the new HR Community (community.asktherecruiter.com) now sits under Free tools on the blog and both trackers."
+  },
+  {
+   "slug": "brevo-off-privacy-copy",
+   "date": "2026-12-09",
+   "version": "2.20.398",
+   "type": "Change",
+   "area": "email",
+   "text": "The digest sign-up privacy note now names Amazon SES as the sending service and Listmonk as where your address and list choices are kept. The Brevo contact mirror is removed."
   },
   {
    "slug": "national-feeds-belgium-denmark",
