@@ -35,6 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$SHOT_PATH" in *[!A-Za-z0-9/-]*) echo "bad path"; exit 1;; esac
+          [ "$SHOT_PATH" = home ] && SHOT_PATH=""; export SHOT_PATH
           mkdir -p "$RUNNER_TEMP/shot" && cd "$RUNNER_TEMP/shot"
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.49.1 >/dev/null
