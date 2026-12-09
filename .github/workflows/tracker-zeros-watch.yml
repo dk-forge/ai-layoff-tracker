@@ -30,6 +30,8 @@ jobs:
     timeout-minutes: 10
     env:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      SES_SMTP_USER: ${{ secrets.SES_SMTP_USER }}
+      SES_SMTP_PASSWORD: ${{ secrets.SES_SMTP_PASSWORD }}
       OPS_MAIL_TO: ${{ vars.OPS_MAIL_TO }}
       # Passed wherever RESEND_API_KEY is, so one From line cannot become two.
       OPS_MAIL_FROM: ${{ vars.OPS_MAIL_FROM }}

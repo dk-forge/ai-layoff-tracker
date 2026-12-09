@@ -1,0 +1,1 @@
+Operational mail (CI alerts, health digest) now leaves through Amazon SES when SES_SMTP_USER and SES_SMTP_PASSWORD are set; Resend stays as the backup when they are absent. Every send carries X-ATR-Purpose and X-ATR-Audience. Refs dk-forge/todo#3960.
