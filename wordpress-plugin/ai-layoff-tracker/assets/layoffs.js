@@ -2777,6 +2777,23 @@
         if (!el) return;
         el.textContent = txt || '';
         el.hidden = !txt;
+        // One line plus "more": the full text stays in the DOM (line-clamp only
+        // hides overflow), and the toggle is a sibling so textContent is unchanged.
+        var more = el.nextElementSibling;
+        if (!more || !more.classList.contains('alt-note-more')) {
+            more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'alt-note-more';
+            more.textContent = 'more';
+            more.setAttribute('aria-expanded', 'false');
+            more.addEventListener('click', function () {
+                var open = el.classList.toggle('alt-note-open');
+                more.textContent = open ? 'less' : 'more';
+                more.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            el.parentNode.insertBefore(more, el.nextSibling);
+        }
+        more.hidden = !txt;
     }
 
     function renderBarList(containerId, entries, filterId, activeValues, onPick, suffix) {
@@ -6833,3 +6850,11 @@
         });
     });
 })();
+
+/* Redraw charts and the map when an accordion opens (they measure 0 wide while closed). */
+document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d && d.classList && d.classList.contains('alt-fold') && d.open) {
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30);
+    }
+}, true);

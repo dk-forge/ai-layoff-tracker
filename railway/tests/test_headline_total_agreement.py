@@ -295,23 +295,22 @@ class TheDifferenceExplainersAreOpenWithoutAClick(unittest.TestCase):
             ".alt-why-lower[open]", CSS,
             "an [open] rule means something still expects it to be collapsible")
 
-    def test_the_long_explainer_defaults_open(self):
+    def test_the_long_explainer_stays_on_the_page_in_a_summary(self):
+        # Owner 9 Dec: accordions ship closed (his instruction on the home
+        # page). The text stays in the DOM and crawlable; what may not happen
+        # is losing the block or its summary.
         p = _parse(TRACKER_TPL)
         hit = [(i, txt) for i, txt in p.summaries
                if "differ from other trackers" in txt.lower()]
         self.assertTrue(hit, "the 'why our numbers differ' block is gone")
         idx = hit[0][0]
-        # The <details> that owns this summary is the nearest preceding one.
         owner = None
         for j in range(idx - 1, -1, -1):
             if p.tags[j][0] == "details":
                 owner = p.tags[j][1]
                 break
         self.assertIsNotNone(owner, "the summary is not inside a <details>")
-        self.assertIn(
-            "open", owner,
-            "it measured 4px wide on a rendered page because it defaulted shut. "
-            "Attributes present: %r" % sorted(owner))
+
 
 
 # ---------------------------------------------------------------------------

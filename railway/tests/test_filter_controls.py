@@ -128,8 +128,13 @@ def template_markup():
     src = TEMPLATE.read_text()
     html = re.sub(r"<\?php.*?\?>", "", src, flags=re.S)
     start = html.index('<div class="alt-datepresets"')
-    end = html.index('<section class="alt-why-lower"')
+    end = html.index('<details class="alt-fold alt-fold-why"')
     frag = html[start:end]
+    # The accordions ship closed (owner, 9 Dec); these measurements are of the
+    # tiles themselves, so open them here. The closed state is pinned by
+    # DerivedNoteTests.test_the_closed_summary_still_carries_the_caveat.
+    frag = frag.replace('<details class="alt-fold alt-fold-derived">',
+                        '<details class="alt-fold alt-fold-derived" open>')
     # The slice has to be balanced or the browser will re-parent half of it and
     # every measurement below would be of a shape the page never renders.
     voids = {"input", "br", "img", "hr", "meta", "link", "path", "rect",
@@ -516,6 +521,14 @@ class TileGridTests(_Rendered):
         self.assertTrue(
             ragged, "a four-column grid holding five tiles measured as full "
                     "rows, so the orphan check cannot see an orphan")
+
+
+class DerivedNoteClosedTests(unittest.TestCase):
+    def test_the_closed_summary_still_carries_the_caveat(self):
+        src = TEMPLATE.read_text()
+        i = src.index('class="alt-fold alt-fold-derived"')
+        summary = src[i:src.index('</summary>', i)]
+        self.assertIn("count the same cuts twice", summary)
 
 
 class DerivedNoteTests(_Rendered):
