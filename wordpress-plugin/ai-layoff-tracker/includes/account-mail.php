@@ -103,7 +103,7 @@ function alt_account_mail_paragraphs($text, $button_url, $button_html = '') {
  * $footer_links: list of array(label, url); empty urls are skipped. The postal
  * address is UNCONDITIONAL, like the digest footer block.
  */
-function alt_account_mail_html($heading, $text, $button_url, $button_label, $footer_links = array(), $preheader = '') {
+function alt_account_mail_html($heading, $text, $button_url, $button_label, $footer_links = array(), $preheader = '', $brand_label = 'AI LAYOFF TRACKER') {
     $c = alt_account_mail_palette();
     $font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
     $e = 'alt_account_mail_esc';
@@ -144,7 +144,7 @@ function alt_account_mail_html($heading, $text, $button_url, $button_label, $foo
         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;"><tr>'
         . '<td bgcolor="#2e5a43" width="40" height="40" align="center" style="background-color:#2e5a43;border-radius:9px;width:40px;height:40px;font-family:Georgia,serif;font-size:18px;font-weight:700;color:#ffffff;">atr.</td>'
         . '<td style="padding-left:12px;font-family:' . $font . ';"><div style="font-size:17px;line-height:1.2;font-weight:800;color:' . $c['ink'] . ';">Ask The Recruiter</div>'
-        . '<div style="font-size:11px;line-height:1.4;font-weight:800;letter-spacing:0.08em;color:' . $c['accent'] . ';">AI LAYOFF TRACKER</div></td>'
+        . '<div style="font-size:11px;line-height:1.4;font-weight:800;letter-spacing:0.08em;color:' . $c['accent'] . ';">' . $e($brand_label) . '</div></td>'
         . '</tr></table>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;"><tr><td height="3" bgcolor="' . $c['accent'] . '" style="height:3px;line-height:3px;font-size:0;background-color:' . $c['accent'] . ';">&nbsp;</td></tr></table>'
         . '<h1 style="margin:0 0 16px;font-family:' . $font . ';font-size:24px;line-height:1.25;font-weight:800;'
@@ -157,7 +157,7 @@ function alt_account_mail_html($heading, $text, $button_url, $button_label, $foo
 }
 
 /** Confirmation (first signup or change): one button, no unsubscribe link (2026-08-17 decision). */
-function alt_account_mail_confirm_html($body_text, $confirm_url, $is_change) {
+function alt_account_mail_confirm_html($body_text, $confirm_url, $is_change, $brand_label = 'AI LAYOFF TRACKER') {
     // The body's first line is the old plain text; the button replaces the bare URL.
     $heading = $is_change ? 'Confirm your change' : 'Confirm your subscription';
     $label = $is_change ? 'Apply the change' : 'Confirm my subscription';
@@ -165,7 +165,7 @@ function alt_account_mail_confirm_html($body_text, $confirm_url, $is_change) {
     // a confirmation would confirm and then unsubscribe a person who was not
     // there (subscribe.php, 2026-08-17). The List-Unsubscribe header remains.
     return alt_account_mail_html($heading, $body_text, $confirm_url, $label, array(),
-        'Nothing is sent until you confirm.');
+        'Nothing is sent until you confirm.', $brand_label);
 }
 
 /** Welcome: preferences + unsubscribe links in the footer. */

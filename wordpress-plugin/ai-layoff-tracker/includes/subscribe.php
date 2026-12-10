@@ -1785,6 +1785,39 @@ function alt_digest_confirm_subject() {
 }
 
 /**
+ * The one list a first signup picked, or '' when it picked several or none.
+ * Drives the confirmation subject and the mail's header label, so a blog-only
+ * or talent-only signup is not told it joined the layoff tracker.
+ */
+function alt_digest_single_list($prefs) {
+    if (!is_array($prefs)) return '';
+    $picked = array();
+    foreach (array('layoff', 'talent', 'articles') as $list) {
+        if (!empty($prefs['consent_' . $list])) $picked[] = $list;
+    }
+    return count($picked) === 1 ? $picked[0] : '';
+}
+
+/** Subject for a first signup: the default for the layoff list or several lists, named for talent or blog only. */
+function alt_digest_confirm_subject_for($prefs) {
+    switch (alt_digest_single_list($prefs)) {
+        case 'talent':   return 'Ask The Recruiter: confirm your Talent Intelligence Tracker subscription';
+        case 'articles': return 'Ask The Recruiter: confirm your blog subscription';
+        default:         return alt_digest_confirm_subject();
+    }
+}
+
+/** The small label under the brand in the confirmation mail header. */
+function alt_digest_brand_label_for($prefs) {
+    switch (alt_digest_single_list($prefs)) {
+        case 'talent':   return 'TALENT INTELLIGENCE TRACKER';
+        case 'articles': return 'THE BLOG';
+        case 'layoff':   return 'AI LAYOFF TRACKER';
+        default:         return 'EMAIL UPDATES';
+    }
+}
+
+/**
  * THE SUBJECT WHEN THE ROW ALREADY EXISTS AND THIS IS A CHANGE.
  *
  * Two literals, not one with a variable in it, and each in its own function
@@ -1958,12 +1991,13 @@ function alt_digest_send_confirm_email($email, $confirm_token, $unsub_token, $de
         $subject = empty($delta['stopping'])
             ? alt_digest_change_subject() : alt_digest_change_stops_subject();
     } else {
-        $subject = alt_digest_confirm_subject();
+        $subject = alt_digest_confirm_subject_for($prefs);
     }
     // The body links only to confirmation. Keep unsubscribe in the headers
     // because some mail clients offer their own unsubscribe action.
     $html = function_exists('alt_account_mail_confirm_html')
-        ? alt_account_mail_confirm_html($body, $confirm_url, is_array($delta)) : '';
+        ? alt_account_mail_confirm_html($body, $confirm_url, is_array($delta),
+            is_array($delta) ? 'AI LAYOFF TRACKER' : alt_digest_brand_label_for($prefs)) : '';
     $ok = alt_digest_deliver_confirmation($email, $subject, $html, $body, $unsub_token);
     // Recorded for the adaptive welcome cap's "yesterday's sends" (2026-09-28).
     if ($ok && function_exists('alt_mail_budget_record')) alt_mail_budget_record('confirm');
