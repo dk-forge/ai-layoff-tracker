@@ -324,6 +324,22 @@
         const selected = new Map();
 
         for (const picker of pickers) enhancePicker(picker, picker === otherPicker);
+        // Place, industry and role are required only when a hiring or layoff email is ticked
+        // (same rule as the talent tracker form). The fold opens itself on an invalid field.
+        const profileForm = panel.closest('form');
+        const profileBoxes = profileForm
+            ? [...profileForm.querySelectorAll('input[name=alt_list_layoff], input[name=alt_list_talent]')] : [];
+        const profileSearches = pickers.filter(picker => picker !== otherPicker)
+            .map(picker => picker.querySelector('[role=combobox]')).filter(Boolean);
+        const syncProfileRequired = () => {
+            const needed = profileBoxes.some(box => box.checked);
+            for (const search of profileSearches) {
+                search.required = needed;
+                if (!needed) search.setCustomValidity('');
+            }
+        };
+        for (const box of profileBoxes) box.addEventListener('change', syncProfileRequired);
+        syncProfileRequired();
         const otherSelect = otherPicker.querySelector('select');
         const otherTell = otherPicker.querySelector('.tit-signup-tell input');
         const otherSearch = otherPicker.querySelector('[role=combobox]');

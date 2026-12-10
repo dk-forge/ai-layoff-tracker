@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "signup-profile-required",
+   "date": "2026-12-10",
+   "version": "2.20.406",
+   "type": "Change",
+   "area": "signup",
+   "text": "On the sign-up form, place, industry and role are now required when Layoffs or Hiring is ticked, and stay optional for blog-only sign-ups, matching the talent tracker form."
+  },
+  {
    "slug": "signup-choice-rows",
    "date": "2026-12-10",
    "version": "2.20.405",
