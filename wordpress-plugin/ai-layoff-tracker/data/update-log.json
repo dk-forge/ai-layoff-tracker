@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "signup-choice-rows",
+   "date": "2026-12-10",
+   "version": "2.20.405",
+   "type": "Change",
+   "area": "signup",
+   "text": "Sign-up choices now show a short bold label with a muted description, and the form says \"We save your choices and sign-up date. Unsubscribe anytime.\" with a Privacy link."
+  },
+  {
    "slug": "confirm-mail-names-the-list",
    "date": "2026-12-10",
    "version": "2.20.404",

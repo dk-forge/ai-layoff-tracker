@@ -945,11 +945,11 @@ function alt_digest_subscribe_form($context = '') {
                 <legend>What would you like?</legend>
                 <?php /* All three start unticked, always. Pre-ticked consent is not consent. */ ?>
                 <label><input type="checkbox" name="alt_list_layoff" value="1">
-                    Layoffs: verified layoffs, headline totals and the largest cuts.</label>
+                    <strong>Layoffs</strong> <span class="alt-digest-detail">Verified layoffs, headline totals and the largest cuts.</span></label>
                 <label><input type="checkbox" name="alt_list_talent" value="1">
-                    Hiring: hiring, leadership and compensation signals.</label>
+                    <strong>Hiring</strong> <span class="alt-digest-detail">Hiring, leadership and compensation signals.</span></label>
                 <label><input type="checkbox" name="alt_list_articles" value="1">
-                    Blog articles: career insights and product news.</label>
+                    <strong>Blog articles</strong> <span class="alt-digest-detail">Career insights and product news.</span></label>
                 <p id="<?php echo esc_attr($alt_dg_form_id); ?>-list-error" data-alt-list-error role="alert" hidden>Choose at least one email to continue.</p>
             </fieldset>
 
@@ -983,6 +983,7 @@ function alt_digest_subscribe_form($context = '') {
                        autocomplete="email" placeholder="you@example.com">
                 <button type="submit" class="alt-digest-submit">Subscribe</button>
             </div>
+            <p class="alt-digest-note">We save your choices and sign-up date. Unsubscribe anytime. <a href="https://asktherecruiter.com/privacy">Privacy</a></p>
         </form>
         <?php /* PARTNER OFFERS: a separate consent, UNTICKED by default,
                  never implied by a digest box. It sits AFTER </form> and joins

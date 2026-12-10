@@ -4804,3 +4804,9 @@ section.alt-ax .alt-ax-table td { padding: 8px 10px; border-bottom: 1px solid va
 @media (max-width: 560px) { .alt-wrap .alt-fold-grid-in { grid-template-columns: 1fr; } }
 .alt-wrap .alt-fold-grid-in > .alt-trend-card, .alt-wrap .alt-fold-grid-in > .alt-loc-card { grid-column: 1 / -1; }
 .alt-wrap .alt-fold > .alt-stats-derived, .alt-wrap .alt-fold > .alt-why-lower { border: 0; margin: 0; }
+
+/* Sign-up choices: short bold label, muted description (same pattern as the talent tracker). */
+.alt-digest-lists label strong { font-weight: 700; }
+.alt-digest-lists .alt-digest-detail { color: var(--alt-ink-2); font-weight: 400; }
+.alt-digest-note { margin: .75rem 0; font-size: .875rem; color: var(--alt-ink-2); }
+.alt-digest-note a { color: inherit; text-decoration: underline; }
