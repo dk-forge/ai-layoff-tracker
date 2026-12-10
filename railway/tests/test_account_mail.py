@@ -193,3 +193,11 @@ class ConfirmationNamesTheList(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WelcomeNamesTheList(unittest.TestCase):
+    def test_welcome_header_label_follows_the_list(self):
+        html = _php('echo alt_account_mail_welcome_html("' + WELCOME_TEXT + '", "' + PREFS_URL + '", "'
+                    + UNSUB + '", "THE BLOG");')
+        self.assertIn(">THE BLOG</div>", html)
+        self.assertNotIn("AI LAYOFF TRACKER", html)

@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "welcome-mail-names-the-list",
+   "date": "2026-12-10",
+   "version": "2.20.410",
+   "type": "Fix",
+   "area": "signup",
+   "text": "Welcome mail header names the list(s) joined (blog, talent, layoff or Email updates) instead of always AI Layoff Tracker."
+  },
+  {
    "slug": "feedback-dialog-keep-draft",
    "date": "2026-12-10",
    "version": "2.20.409",
