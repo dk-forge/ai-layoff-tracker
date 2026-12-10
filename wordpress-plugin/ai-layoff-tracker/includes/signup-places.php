@@ -26,6 +26,10 @@ function alt_signup_choice($kind, $key, $text) {
         if ($key !== 'other' && $key !== '') return null;
         return array('value' => 'other', 'suggestion' => $text);
     }
+    if ($kind === 'places' && $key !== 'other' && !isset($taxonomy['places'][$key]) && function_exists('alt_locations_resolve')) {
+        $place = alt_locations_resolve($key);
+        return $place ? array('value' => $place['place'], 'suggestion' => '') : null;
+    }
     if ($key === 'other' || !isset($taxonomy[$kind][$key])) return null;
     return array('value' => $key, 'suggestion' => '');
 }
@@ -127,6 +131,12 @@ function alt_signup_picker($id, $label, $kind, $name, $choice = array()) {
             <?php if ($is_place) : ?><img width="20" height="14" alt="" hidden><?php endif; ?>
             <select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>">
                 <option value=""><?php echo $country_filter ? "All countries" : "Choose an option (optional)"; ?></option>
+                <?php if ($kind === 'places' && $selected !== '' && $selected !== 'other' && !isset($options[$selected])
+                    && alt_locations_label($selected) !== '') :
+                    $saved = alt_locations_resolve($selected); ?>
+                    <option value="<?php echo esc_attr($saved['place']); ?>" data-country="<?php echo esc_attr($saved['country']); ?>" selected data-dynamic><?php
+                        echo esc_html(alt_locations_label($selected)); ?></option>
+                <?php endif; ?>
                 <?php foreach ($options as $key => $option) : ?>
                     <option value="<?php echo esc_attr($key); ?>"<?php
                         if ($is_place) {
@@ -161,7 +171,8 @@ function alt_signup_places_fields($id, $saved = '') {
     $places = json_decode((string) $saved, true);
     alt_signup_places_assets();
     ?>
-    <div class="tit-signup alt-signup-places" data-alt-places>
+    <div class="tit-signup alt-signup-places" data-alt-places
+         data-locations="<?php echo esc_url(alt_signup_places_asset_url('locations.v1.json') . '?ver=' . rawurlencode(ALT_VERSION)); ?>">
         <input type="hidden" name="alt_other_places"
                value="<?php echo esc_attr(wp_json_encode($places['other'] ?? array(), JSON_UNESCAPED_UNICODE)); ?>">
         <p class="tit-signup-note">You can save any place. Emails about a place depend on whether it has its own edition.</p>
@@ -175,8 +186,7 @@ function alt_signup_places_fields($id, $saved = '') {
             <noscript>
                 <?php foreach ($places['other'] as $index => $choice) :
                     $key = $choice['value'] ?? '';
-                    $place = alt_signup_places_options()[$key] ?? array();
-                    $label = ($place['city'] ?? '') ?: ($place['label'] ?? $choice['suggestion'] ?? '');
+                    $label = alt_locations_label($key) ?: ($choice['suggestion'] ?? '');
                     if ($label === '') continue;
                     ?>
                     <label class="tit-signup-consent">

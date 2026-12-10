@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/mail-tags.php';
 if (!function_exists('alt_mail_postal_address') && file_exists(__DIR__ . '/postal-address.php')) require_once __DIR__ . '/postal-address.php';
+if (is_readable(__DIR__ . '/locations.php')) require_once __DIR__ . '/locations.php';
 if (is_readable(__DIR__ . '/signup-places.php')) require_once __DIR__ . '/signup-places.php';
 /**
  * Email digest subscriptions, for BOTH trackers.
