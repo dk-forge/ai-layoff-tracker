@@ -973,7 +973,7 @@ function alt_digest_subscribe_form($context = '') {
 
             <?php if (function_exists('alt_signup_places_fields') && alt_signup_places_options()) : ?>
             <details class="alt-digest-places">
-                <summary>Choose places, industry and role (optional)</summary>
+                <summary>Place, industry and role (needed for Layoffs and Hiring)</summary>
                 <?php alt_signup_places_fields($alt_dg_form_id); ?>
             </details>
             <?php endif; ?>
