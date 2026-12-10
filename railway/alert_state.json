@@ -122,6 +122,11 @@
       "last": 1796892851,
       "subject": "CI RED: Mailbox janitor \u2014 The sandbox mailbox holds NEW mail a human should read. The janitor worked and the credential is fine. See the job summary."
     },
+    "merge-train:main:758263098526aa7b": {
+      "first": 1796923207,
+      "last": 1796923207,
+      "subject": "CI RED: Merge train \u2014 merge train sync main: deploy dispatch UNKNOWN or FAILED: command failed (1): gh workflow run deploy-plugin.yml..."
+    },
     "new-error-watch:fix-sentry-watch-query:228fa1d96faf886a": {
       "first": 1789615249,
       "last": 1789615249,
@@ -178,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-10T11:16:50+00:00",
+  "updated_at": "2026-12-10T17:20:08+00:00",
   "version": 1
 }
