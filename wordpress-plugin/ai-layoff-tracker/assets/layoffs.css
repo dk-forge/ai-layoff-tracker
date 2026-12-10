@@ -4807,6 +4807,6 @@ section.alt-ax .alt-ax-table td { padding: 8px 10px; border-bottom: 1px solid va
 
 /* Sign-up choices: short bold label, muted description (same pattern as the talent tracker). */
 .alt-digest-lists label strong { font-weight: 700; }
-.alt-digest-lists .alt-digest-detail { color: #4b5563; font-weight: 400; }
-.alt-digest-note { margin: .75rem 0; font-size: .875rem; color: #4b5563; }
+.alt-digest-lists .alt-digest-detail { color: var(--alt-ink-2); font-weight: 400; }
+.alt-digest-note { margin: .75rem 0; font-size: .875rem; color: var(--alt-ink-2); }
 .alt-digest-note a { color: inherit; text-decoration: underline; }
