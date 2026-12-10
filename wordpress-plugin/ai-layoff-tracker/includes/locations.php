@@ -69,3 +69,32 @@ function alt_locations_chain($place) {
     $r = alt_locations_resolve($place);
     return $r ? array_values(array_filter(array($r['city'], $r['metro'], $r['state'], $r['country'], $r['region']))) : array();
 }
+
+/** "the Netherlands", "the United States": place names that read with an article in a sentence. */
+function alt_locations_spoken($id) {
+    $name = alt_locations_name($id);
+    $the = array('Netherlands', 'United States', 'United Kingdom', 'United Arab Emirates', 'Philippines', 'Bahamas', 'Gambia');
+    return in_array($name, $the, true) ? 'the ' . $name : $name;
+}
+
+/**
+ * The level a reader's digest or alert falls back to, so it is never empty.
+ *
+ * Walks city, metro, state, country, world region and stops at the first level
+ * where $has_items(placeId) is true. Returns null when the place is unknown or
+ * no level has anything. `note` is the labelled line to print above the items
+ * when the reader's own place was empty ("Nothing new in Rotterdam this week,
+ * here's the Netherlands."); it is '' when the reader's own place had items.
+ */
+function alt_locations_fallback($place, $has_items, $period = 'this week') {
+    $chain = alt_locations_chain($place);
+    if (!$chain) return null;
+    foreach ($chain as $i => $level) {
+        if (!call_user_func($has_items, $level)) continue;
+        $note = $i === 0 ? '' : sprintf('Nothing new in %s %s, here\'s %s.',
+            alt_locations_name($chain[0]), $period, alt_locations_spoken($level));
+        return array('id' => $level, 'name' => alt_locations_name($level), 'requested' => $chain[0],
+                     'fell_back' => $i > 0, 'note' => $note);
+    }
+    return null;
+}
