@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   eval:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5

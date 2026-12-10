@@ -42,7 +42,7 @@ permissions:
 
 jobs:
   drill:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5

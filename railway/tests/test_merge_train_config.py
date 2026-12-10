@@ -75,9 +75,10 @@ class TheWiring(unittest.TestCase):
         self.assertNotIn("--auto", (ROOT / "railway" / "merge_train.py")
                          .read_text(encoding="utf-8"))
 
-    def test_the_workflow_runs_on_the_vps_and_is_dry_until_armed(self):
+    def test_the_workflow_runs_hosted_and_is_dry_until_armed(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("[self-hosted, linux, contabo]", text)
+        # Dk 2026-12-10: tracker jobs never wait for the boxes (public repo, free minutes).
+        self.assertIn("runs-on: ubuntu-latest", text)
         self.assertIn("MERGE_TRAIN_ARMED", text)
         self.assertIn("cancel-in-progress: false", text)
 

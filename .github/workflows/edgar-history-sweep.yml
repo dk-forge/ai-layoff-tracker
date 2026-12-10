@@ -103,7 +103,7 @@ permissions:
 
 jobs:
   edgar-history:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - name: Check out repo

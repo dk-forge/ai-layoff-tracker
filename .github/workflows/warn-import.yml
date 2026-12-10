@@ -90,7 +90,7 @@ jobs:
     # A failed or timed-out scrape must not cost the day's import: without a
     # relay this job scrapes for itself. Only an outside cancel stops it.
     if: ${{ !cancelled() }}
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5

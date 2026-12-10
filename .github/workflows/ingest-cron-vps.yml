@@ -49,7 +49,7 @@ permissions:
 jobs:
   ingest:
     if: github.event_name == 'workflow_dispatch' || vars.ALT_INGEST_ON_VPS == 'true'
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     # railway.toml overlapSeconds = 7200: the collector's one-hour GDELT
     # budget plus an hour for extraction, posting and the other sources.
     timeout-minutes: 150

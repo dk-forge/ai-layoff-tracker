@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   claims:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5

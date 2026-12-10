@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     # FTPS certificate verification (2026-10-13). Every lftp call below reads
     # this instead of a hardcoded `ssl:verify-certificate no`. It stays `no`
     # until the repo variable ALT_FTPS_VERIFY is 'true', because

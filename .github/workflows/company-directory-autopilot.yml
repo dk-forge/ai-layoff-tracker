@@ -48,7 +48,7 @@ permissions:
 
 jobs:
   autopilot:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
       - name: Index qualifying companies

@@ -60,15 +60,15 @@ class SelfHostedScratchPathsUseRunnerTemp(unittest.TestCase):
                     f"({matches!r}), which collides with other jobs on the "
                     "shared self-hosted runner. Use $RUNNER_TEMP instead.")
 
-    def test_both_workflows_still_run_on_the_shared_self_hosted_runner(self):
-        # If either workflow stops using the shared runner, this test (and
-        # the incident it documents) no longer applies to it -- that's fine,
-        # but it should be a deliberate edit here, not a silent gap.
+    def test_both_workflows_run_on_a_runner_the_scratch_rule_covers(self):
+        # Dk 2026-12-10: tracker jobs never wait for the boxes, so these moved to
+        # GitHub-hosted runners (public repo, free minutes). The $RUNNER_TEMP rule
+        # above stays: it is correct on either kind of runner.
         for name in FIXED_FILES:
             path = WORKFLOWS / name
             with self.subTest(workflow=name):
                 text = path.read_text(encoding="utf-8")
-                self.assertIn("self-hosted", text)
+                self.assertRegex(text, r"runs-on: (ubuntu-latest|\[self-hosted)")
 
 
 if __name__ == "__main__":

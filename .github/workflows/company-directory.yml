@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   admit:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Submit reviewed mappings

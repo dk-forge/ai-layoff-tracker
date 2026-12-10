@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   history:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Read

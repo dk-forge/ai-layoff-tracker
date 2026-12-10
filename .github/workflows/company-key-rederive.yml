@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   rederive:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: One keyed request, dry run unless apply

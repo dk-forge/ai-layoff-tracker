@@ -65,7 +65,7 @@ permissions:
 
 jobs:
   backfill:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     # Sized from measurement, 2026-08-05: runtime is bimodal - median 2.7
     # min but a legitimate 41.1-min run sat at 91% of the old 45 ceiling.
     # ~3x the slow mode: 120.
@@ -233,7 +233,7 @@ jobs:
   record:
     needs: [backfill, capture]
     if: ${{ !cancelled() && needs.backfill.result == 'success' }}
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   probe:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - name: Install lftp

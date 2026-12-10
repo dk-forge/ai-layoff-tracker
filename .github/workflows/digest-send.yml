@@ -150,7 +150,7 @@ permissions:
 
 jobs:
   send:
-    runs-on: [self-hosted, linux, contabo]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
