@@ -225,11 +225,14 @@ _TX_EMAIL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 
 
 def _tx_email_entries():
-    out = []
+    out, seen = [], set()
     for path in sorted(glob.glob(os.path.join(_TX_EMAIL_DIR, "*.xlsx"))):
         try:
             with open(path, "rb") as fh:
-                out += _tx_rows_to_entries(_tx_workbook_rows(fh.read()), _TX_PAGE)
+                rows = _tx_rows_to_entries(_tx_workbook_rows(fh.read()), _TX_PAGE)
+            # TWC's emailed workbooks are cumulative: a notice recurs in every later file.
+            out += [e for e in rows if e["dedup_hash"] not in seen]
+            seen.update(e["dedup_hash"] for e in rows)
         except Exception as exc:                           # noqa: BLE001
             print(f"    TX emailed workbook {os.path.basename(path)}: parse failed ({exc})")
     if out:
