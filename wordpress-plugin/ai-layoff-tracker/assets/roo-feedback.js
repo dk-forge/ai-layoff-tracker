@@ -117,6 +117,18 @@
     trigger.innerHTML = ROO_SVG + '<span class="alt-roo-btn-text">Feedback</span>';
     host.appendChild(trigger);
 
+    // A first-time visitor sees the cookie banner at the bottom; keep the button clear above it.
+    function clearOfBanner() {
+      var b = doc.querySelector('#cmplz-cookiebanner-container .cmplz-cookiebanner');
+      var r = b && b.offsetHeight > 0 ? b.getBoundingClientRect() : null;
+      trigger.style.bottom = r && r.top > 0 && r.bottom > root.innerHeight - 80 ? (root.innerHeight - r.top + 16) + 'px' : '';
+    }
+    clearOfBanner();
+    root.addEventListener('resize', clearOfBanner);
+    var bannerHost = doc.getElementById('cmplz-cookiebanner-container');
+    if (bannerHost && root.MutationObserver) new MutationObserver(clearOfBanner).observe(bannerHost, { attributes: true, childList: true, subtree: true });
+    [400, 1200, 2500].forEach(function (ms) { setTimeout(clearOfBanner, ms); });
+
     var dialog = null;
 
     function close() {

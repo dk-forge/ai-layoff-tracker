@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "feedback-button-above-cookie-banner",
+   "date": "2026-12-10",
+   "version": "2.20.411",
+   "type": "Fix",
+   "area": "feedback",
+   "text": "The Feedback button now sits above the cookie banner for first-time visitors instead of being covered by it."
+  },
+  {
    "slug": "welcome-mail-names-the-list",
    "date": "2026-12-10",
    "version": "2.20.410",
