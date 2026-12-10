@@ -169,8 +169,8 @@ function alt_account_mail_confirm_html($body_text, $confirm_url, $is_change, $br
 }
 
 /** Welcome: preferences + unsubscribe links in the footer. */
-function alt_account_mail_welcome_html($body_text, $prefs_url, $unsub_url) {
+function alt_account_mail_welcome_html($body_text, $prefs_url, $unsub_url, $brand_label = 'AI LAYOFF TRACKER') {
     return alt_account_mail_html("You're subscribed", $body_text, $prefs_url, 'Open my preferences',
         array(array('Manage preferences', $prefs_url), array('Unsubscribe', $unsub_url)),
-        'Your lists and when the first edition arrives.');
+        'Your lists and when the first edition arrives.', $brand_label);
 }
