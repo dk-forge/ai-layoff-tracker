@@ -150,14 +150,14 @@ function alt_listmonk_signup_attribs($row) {
     $choices = json_decode((string) ($row['signup_places'] ?? ''), true);
     if (!is_array($choices) || !function_exists('alt_signup_taxonomy')) return array();
     $taxonomy = alt_signup_taxonomy();
-    $place = $choices['place']['value'] ?? '';
-    $country = $taxonomy['places'][$place]['country'] ?? '';
+    $place = function_exists('alt_locations_resolve') ? alt_locations_resolve($choices['place']['value'] ?? '') : null;
     $others = array();
     foreach ($choices['other'] ?? array() as $item) {
-        $key = $item['value'] ?? '';
-        if (isset($taxonomy['places'][$key])) $others[] = $key;
+        $resolved = function_exists('alt_locations_resolve') ? alt_locations_resolve($item['value'] ?? '') : null;
+        if ($resolved) $others[] = $resolved['place'];
     }
-    $segments = array('place' => $country === '' ? '' : $place, 'country' => $country,
+    $segments = array('place' => $place['place'] ?? '', 'city' => $place['city'] ?? '', 'metro' => $place['metro'] ?? '',
+        'state' => $place['state'] ?? '', 'country' => $place['country'] ?? '', 'region' => $place['region'] ?? '',
         'other_places' => array_values(array_unique($others)));
     foreach (array('industry', 'role') as $field) {
         $value = $choices[$field]['value'] ?? '';

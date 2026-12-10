@@ -19,6 +19,7 @@ from contrast_audit import PROBE_JS, violations
 
 PLUGIN = RAILWAY.parent / "wordpress-plugin/ai-layoff-tracker"
 FIXTURE = Path(__file__).with_name("fixtures") / "brief_08_signup.php"
+LOCATIONS = (PLUGIN / "assets/locations.v1.json").read_text(encoding="utf-8")
 
 
 @functools.lru_cache(maxsize=1)
@@ -194,14 +195,17 @@ class Brief08Signup(unittest.TestCase):
         for width in (375, 1280):
             with self.subTest(width=width), Browser(width=width, height=900) as page:
                 render_document(page, render_fixture()["blog"])
+                page.eval_js("window.LOCATIONS = " + LOCATIONS)
                 page.eval_js("""
+                    window.fetch = async () => ({ok: true, json: async () => LOCATIONS});
                     document.querySelector('.alt-digest-places').open = true;
                     const search = document.querySelector('[role=combobox]');
                     search.click();
                     search.value = 'ger';
                     search.dispatchEvent(new Event('input'));
-                    search.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}));
                 """)
+                page.eval_js("new Promise(resolve => setTimeout(resolve, 400))", await_promise=True)
+                page.eval_js("document.querySelector('[role=combobox]').dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}))")
                 details = page.eval_js("""(() => {
                     const search = document.querySelector('[role=combobox]');
                     const active = document.getElementById(search.getAttribute('aria-activedescendant'));

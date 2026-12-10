@@ -78,8 +78,8 @@ class ListmonkMirror(unittest.TestCase):
         self.assertTrue(all("attribs" not in (c["body"] or {}) for c in w))
 
     def test_confirmed_preferences_segment_countries_without_exporting_suggestions(self):
-        expected = {"place": "DE", "country": "DE", "other_places": ["US-CA"],
-                    "industry": "agriculture", "role": "other"}
+        expected = {"place": "DE", "city": "", "metro": "", "state": "", "country": "DE", "region": "europe",
+                    "other_places": ["US-CA"], "industry": "agriculture", "role": "other"}
         self.assertEqual(self.o["new_segments"][0]["body"]["attribs"]["tracker_signup"], expected)
         patch = self.o["existing_segments"][-1]
         self.assertEqual(patch["method"], "PATCH")
