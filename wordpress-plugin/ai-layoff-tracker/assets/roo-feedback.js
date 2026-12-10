@@ -125,7 +125,14 @@
       dialog = null;
       trigger.setAttribute('aria-expanded', 'false');
       doc.removeEventListener('keydown', onKey);
+      doc.removeEventListener('pointerdown', onOutside, true);
       trigger.focus();
+    }
+
+    // A click or tap anywhere outside the dialog (and not on its own button) closes it.
+    function onOutside(e) {
+      if (!dialog || dialog.contains(e.target) || trigger.contains(e.target)) return;
+      close();
     }
 
     function onKey(e) {
@@ -235,6 +242,7 @@
       doc.body.appendChild(dialog);
       trigger.setAttribute('aria-expanded', 'true');
       doc.addEventListener('keydown', onKey);
+      doc.addEventListener('pointerdown', onOutside, true);
       var firstStar = dialog.querySelector('input[type=radio]');
       if (firstStar) firstStar.focus();
     }

@@ -109,6 +109,11 @@ class TheSurface(unittest.TestCase):
         self.assertIn("aria-modal', 'true'", js)
         self.assertIn("aria-labelledby'", js)
         self.assertIn("'Escape'", js)
+        # todo#3913: a click or tap outside the dialog closes it too, and the
+        # listener is removed when it closes.
+        self.assertIn("addEventListener('pointerdown', onOutside, true)", js)
+        self.assertIn("removeEventListener('pointerdown', onOutside, true)", js)
+        self.assertIn("dialog.contains(e.target)", js)
         self.assertIn("aria-live', 'polite'", js)
 
     def test_payload_is_the_app_shape_with_the_blog_tag_and_page(self):
