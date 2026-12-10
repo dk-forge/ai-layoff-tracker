@@ -539,7 +539,13 @@ function alt_digest_send_welcome($row) {
     // the plain part, with preferences and unsubscribe links in the footer.
     if (function_exists('alt_account_mail_welcome_html') && function_exists('alt_digest_deliver')
         && !empty($row['unsub_token'])) {
-        $html = alt_account_mail_welcome_html($text, $prefs_url, alt_digest_unsub_url($row['unsub_token']));
+        // Header label names the list(s) the person joined, like the confirm mail.
+        $picked = array();
+        foreach (alt_digest_lists() as $key => $cols) {
+            if (!empty($row[$cols['consent']])) $picked['consent_' . $key] = 1;
+        }
+        $label = function_exists('alt_digest_brand_label_for') ? alt_digest_brand_label_for($picked) : 'AI LAYOFF TRACKER';
+        $html = alt_account_mail_welcome_html($text, $prefs_url, alt_digest_unsub_url($row['unsub_token']), $label);
         $ok = alt_digest_deliver($row['email'], 'Ask The Recruiter: you are subscribed', $html, $text,
                                  $row['unsub_token'], 'welcome', 'new-subscribers');
     } else {
