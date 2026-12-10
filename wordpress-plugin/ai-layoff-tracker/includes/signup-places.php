@@ -112,7 +112,7 @@ function alt_signup_places_asset_url($path) {
 
 function alt_signup_places_assets() {
     if (!defined('ALT_PLUGIN_URL')) return;
-    $version = '?ver=' . rawurlencode(ALT_VERSION);
+    $version = '?ver=' . rawurlencode(defined('ALT_VERSION') ? ALT_VERSION : '0');
     echo '<link rel="stylesheet" href="' . esc_url(alt_signup_places_asset_url('signup.css') . $version) . '">';
     echo '<script defer src="' . esc_url(alt_signup_places_asset_url('signup.js') . $version) . '"></script>';
 }
@@ -172,7 +172,7 @@ function alt_signup_places_fields($id, $saved = '') {
     alt_signup_places_assets();
     ?>
     <div class="tit-signup alt-signup-places" data-alt-places
-         data-locations="<?php echo esc_url(alt_signup_places_asset_url('locations.v1.json') . '?ver=' . rawurlencode(ALT_VERSION)); ?>">
+         data-locations="<?php echo esc_url(alt_signup_places_asset_url('locations.v1.json') . '?ver=' . rawurlencode(defined('ALT_VERSION') ? ALT_VERSION : '0')); ?>">
         <input type="hidden" name="alt_other_places"
                value="<?php echo esc_attr(wp_json_encode($places['other'] ?? array(), JSON_UNESCAPED_UNICODE)); ?>">
         <p class="tit-signup-note">You can save any place. Emails about a place depend on whether it has its own edition.</p>
