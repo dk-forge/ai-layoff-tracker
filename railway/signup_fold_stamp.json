@@ -1,79 +1,79 @@
 {
   "_comment": "What the signup's copy was when the phone fold was last measured, and what it measured. Written by railway/signup_fold.py --record; read by railway/tests/test_signup_fold_stamp.py. Never edit by hand: a stamp nobody measured is worse than no stamp.",
-  "copy_chars": 769,
-  "copy_sha256": "9a97c77b9f550c00ee10c9561151a27ffa4c50f77b12a7c4b1a45c8ce73fd2c9",
+  "copy_chars": 834,
+  "copy_sha256": "f08443a44c2fee3424dda3208a89c9d6f3a6bec6bd6af90ef4570d6d2315c8b2",
   "figures": {
     "blog@375x812": {
-      "headroom_px": 111.8,
+      "headroom_px": 159.7,
       "parts": {
-        "email row": 71,
+        "email row": 72,
         "field": 44,
-        "frequency": 129,
+        "frequency": 78,
         "heading": 24.7,
         "intro": 135,
-        "lists": 173,
+        "lists": 174,
         "privacy": 44,
-        "section": 901.9,
+        "section": 967.6,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 700.2,
+      "reach_px": 652.3,
       "screen_px": 812
     },
     "blog@414x896": {
-      "headroom_px": 270.2,
+      "headroom_px": 266.2,
       "parts": {
-        "email row": 71,
+        "email row": 72,
         "field": 44,
-        "frequency": 77,
+        "frequency": 78,
         "heading": 24.7,
         "intro": 112.5,
-        "lists": 173,
+        "lists": 174,
         "privacy": 44,
-        "section": 802.4,
+        "section": 886.7,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 625.8,
+      "reach_px": 629.8,
       "screen_px": 896
     },
     "tracker@375x812": {
-      "headroom_px": 145.3,
+      "headroom_px": 140.4,
       "parts": {
-        "email row": 71,
+        "email row": 72,
         "field": 44,
-        "frequency": 77,
-        "heading": 29,
+        "frequency": 78,
+        "heading": 30,
         "intro": 65.1,
-        "lists": 173,
+        "lists": 174,
         "privacy": 44,
-        "section": 749.1,
+        "section": 833,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 666.7,
+      "reach_px": 671.6,
       "screen_px": 812
     },
     "tracker@414x896": {
-      "headroom_px": 228.9,
+      "headroom_px": 223.6,
       "parts": {
-        "email row": 71,
+        "email row": 72,
         "field": 44,
-        "frequency": 77,
-        "heading": 29,
+        "frequency": 78,
+        "heading": 30,
         "intro": 65.1,
-        "lists": 173,
+        "lists": 174,
         "privacy": 44,
-        "section": 745.1,
+        "section": 833,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 667.1,
+      "reach_px": 672.4,
       "screen_px": 896
     }
   },
-  "measured_at_utc": "2026-12-07T13:40Z",
-  "measured_on": "2026-12-07",
+  "measured_at_utc": "2026-12-10T17:33Z",
+  "measured_on": "2026-12-10",
   "measured_on_platform": "linux",
   "required_headroom_px": 80.0
 }
