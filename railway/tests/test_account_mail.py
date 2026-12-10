@@ -158,5 +158,38 @@ class AccountMailDesign(unittest.TestCase):
         self.assertIn("is_readable($alt_account_mail)", main)
 
 
+class ConfirmationNamesTheList(unittest.TestCase):
+    """A single-list first signup is told which list it joined (2026-12-10)."""
+
+    def _run(self, prefs):
+        code = ("define('ALT_ACCOUNT_MAIL_TEST', 1);\n"
+                + "\n".join(_fn(n, SUB) for n in ("alt_digest_confirm_subject", "alt_digest_single_list",
+                                                   "alt_digest_confirm_subject_for", "alt_digest_brand_label_for"))
+                + "\n$p = " + prefs + "; echo alt_digest_confirm_subject_for($p), '|', alt_digest_brand_label_for($p);")
+        p = subprocess.run(["php", "-r", code], capture_output=True, text=True, timeout=60)
+        assert p.returncode == 0, p.stderr + p.stdout
+        return p.stdout.split("|")
+
+    def test_blog_only_is_not_called_the_layoff_tracker(self):
+        subject, label = self._run("array('consent_layoff'=>0,'consent_talent'=>0,'consent_articles'=>1)")
+        self.assertIn("blog", subject)
+        self.assertEqual(label, "THE BLOG")
+
+    def test_talent_only_gets_its_own_subject_and_label(self):
+        subject, label = self._run("array('consent_layoff'=>0,'consent_talent'=>1,'consent_articles'=>0)")
+        self.assertIn("Talent Intelligence Tracker", subject)
+        self.assertEqual(label, "TALENT INTELLIGENCE TRACKER")
+
+    def test_several_lists_keep_the_default_subject(self):
+        subject, label = self._run("array('consent_layoff'=>1,'consent_talent'=>0,'consent_articles'=>1)")
+        self.assertIn("tracker digest", subject)
+        self.assertEqual(label, "EMAIL UPDATES")
+
+    def test_header_label_is_rendered_in_the_html(self):
+        html = _php("echo alt_account_mail_confirm_html('x', '" + CONFIRM + "', false, 'THE BLOG');")
+        self.assertIn(">THE BLOG</div>", html)
+        self.assertNotIn("AI LAYOFF TRACKER", html)
+
+
 if __name__ == "__main__":
     unittest.main()

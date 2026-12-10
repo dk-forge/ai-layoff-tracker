@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "confirm-mail-names-the-list",
+   "date": "2026-12-10",
+   "version": "2.20.404",
+   "type": "Fix",
+   "area": "signup",
+   "text": "The confirmation email now names what you signed up for. A blog-only sign-up gets \"confirm your blog subscription\" and a Talent Intelligence Tracker sign-up gets its own subject and header, instead of every message saying AI Layoff Tracker, so two confirmations no longer collapse into one conversation in Gmail."
+  },
+  {
    "slug": "place-search-every-city",
    "date": "2026-12-10",
    "version": "2.20.403",
