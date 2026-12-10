@@ -129,9 +129,13 @@
       trigger.focus();
     }
 
-    // A click or tap anywhere outside the dialog (and not on its own button) closes it.
+    // A click or tap outside the dialog (and not on its own button) closes it, unless
+    // the reader has already typed or rated something: that draft is never thrown away.
     function onOutside(e) {
       if (!dialog || dialog.contains(e.target) || trigger.contains(e.target)) return;
+      var box = dialog.querySelector('textarea');
+      if (box && box.value.trim()) return;
+      if (dialog.querySelector('input[type=radio]:checked')) return;
       close();
     }
 
@@ -151,7 +155,6 @@
       var titleId = 'alt-roo-title';
       dialog = el('div', { 'class': 'alt-roo-dialog', 'data-testid': 'alt-roo-dialog' });
       dialog.setAttribute('role', 'dialog');
-      dialog.setAttribute('aria-modal', 'true');
       dialog.setAttribute('aria-labelledby', titleId);
 
       var form = el('form', { novalidate: '' });
