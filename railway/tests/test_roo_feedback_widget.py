@@ -106,7 +106,8 @@ class TheSurface(unittest.TestCase):
         self.assertIn("aria-label', 'Give us feedback'", js)
         self.assertIn("aria-haspopup', 'dialog'", js)
         self.assertIn("role', 'dialog'", js)
-        self.assertIn("aria-modal', 'true'", js)
+        # Not modal: the page behind stays usable, so it must not claim to be.
+        self.assertNotIn("aria-modal", js)
         self.assertIn("aria-labelledby'", js)
         self.assertIn("'Escape'", js)
         # todo#3913: a click or tap outside the dialog closes it too, and the
@@ -114,6 +115,9 @@ class TheSurface(unittest.TestCase):
         self.assertIn("addEventListener('pointerdown', onOutside, true)", js)
         self.assertIn("removeEventListener('pointerdown', onOutside, true)", js)
         self.assertIn("dialog.contains(e.target)", js)
+        # An outside tap never discards a typed or rated draft.
+        self.assertIn("box.value.trim()", js)
+        self.assertIn("input[type=radio]:checked", js)
         self.assertIn("aria-live', 'polite'", js)
 
     def test_payload_is_the_app_shape_with_the_blog_tag_and_page(self):
