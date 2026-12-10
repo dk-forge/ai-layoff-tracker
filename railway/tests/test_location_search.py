@@ -15,12 +15,46 @@ from cdp import Browser
 from test_brief_08_signup import LOCATIONS, PLUGIN, render_document, render_fixture
 
 HARNESS = Path(__file__).with_name("fixtures") / "locations.php"
+FALLBACK = Path(__file__).with_name("fixtures") / "locations_fallback.php"
 NAMED = [
     ("seattle", "Seattle, Washington, United States"), ("paris", "Paris, France"),
     ("texas", "Texas, United States"), ("amsterdam", "Amsterdam, Netherlands"),
     ("rotterdam", "Rotterdam, Netherlands"), ("lyon", "Lyon, France"),
     ("nyc", "New York City, New York, United States"), ("sf", "San Francisco, California, United States"),
 ]
+
+
+def fallback(place, *have):
+    return json.loads(subprocess.check_output(["php", str(FALLBACK), place, *have], text=True))
+
+
+def city_id(name, country):
+    return next(row[0] for row in json.loads(LOCATIONS)["cities"] if row[1] == name and row[2] == country)
+
+
+class LocationFallback(unittest.TestCase):
+    """A digest or alert never comes up empty: city, metro, state, country, labelled."""
+
+    def test_own_place_wins_with_no_note(self):
+        rotterdam = city_id("Rotterdam", "NL")
+        got = fallback(rotterdam, rotterdam, "NL")
+        self.assertEqual((got["id"], got["fell_back"], got["note"]), (rotterdam, False, ""))
+
+    def test_rotterdam_falls_back_to_its_metro_then_the_country_with_a_labelled_note(self):
+        rotterdam = city_id("Rotterdam", "NL")
+        self.assertEqual(fallback(rotterdam, "metro:rotterdam-the-hague", "NL")["id"], "metro:rotterdam-the-hague")
+        got = fallback(rotterdam, "NL")
+        self.assertEqual((got["id"], got["fell_back"]), ("NL", True))
+        self.assertEqual(got["note"], "Nothing new in Rotterdam this week, here's the Netherlands.")
+
+    def test_seattle_lyon_and_texas_fall_through_state_country_and_region(self):
+        self.assertEqual(fallback(city_id("Seattle", "US"), "US-WA", "US")["id"], "US-WA")
+        self.assertEqual(fallback(city_id("Lyon", "FR"), "europe")["id"], "europe")
+        self.assertEqual(fallback("US-TX", "US")["note"], "Nothing new in Texas this week, here's the United States.")
+
+    def test_unknown_place_or_nothing_anywhere_is_null_not_a_guess(self):
+        self.assertIsNone(fallback("zz-nope", "NL"))
+        self.assertIsNone(fallback(city_id("Paris", "FR")))
 
 
 class LocationSearch(unittest.TestCase):
