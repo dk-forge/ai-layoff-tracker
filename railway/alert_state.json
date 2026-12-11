@@ -132,6 +132,11 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
+    "sandbox-main-green-check:main:ffebee3fff354364": {
+      "first": 1796984425,
+      "last": 1796984425,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on f231728a); frontend-ci.yml FAIL (newe"
+    },
     "vps:offline:asktherecruiter-sandbox": {
       "first": 1796552914,
       "last": 1796552914,
@@ -173,6 +178,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-11T10:16:25+00:00",
+  "updated_at": "2026-12-11T10:20:25+00:00",
   "version": 1
 }
