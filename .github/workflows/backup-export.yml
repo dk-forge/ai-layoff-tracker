@@ -80,6 +80,11 @@ jobs:
         env:
           WP_SITE_URL: ${{ secrets.WP_SITE_URL }}
           WP_API_KEY: ${{ secrets.WP_API_KEY }}
+          # The walk pages every table at 2,000 rows (about 190 pages for 363,000 rows, plus
+          # the manifest and retries). The 200-request default per run ran out on 29 Nov and
+          # 6 Dec (RequestBudgetExceeded), so the weekly backup had no export. See
+          # docs/PUBLIC_BLOG_READ_BUDGET.md; this is the documented per-run knob.
+          ALT_AUTH_READ_BUDGET: "800"
         run: |
           set -o pipefail
           START=$(date +%s)
