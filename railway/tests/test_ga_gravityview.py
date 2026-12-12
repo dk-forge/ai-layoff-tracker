@@ -11,7 +11,9 @@ from railway.sources import warn_custom as wc
 
 PAGE = ('<script>var x={"url":"\\/wp-admin\\/admin-ajax.php","type":"POST","data":'
         '{"action":"gv_datatables_data","view_id":77460,"post_id":77462,'
-        '"embed":"523d5378892e","nonce":"18c8b2283f","getData":false}};</script>')
+        '"embed":"523d5378892e","nonce":"18c8b2283f","getData":false,'
+        '"configHash":"4375c1866dbe","shortcode_atts":{"id":77460,"detail":null,'
+        '"embed_state":"abc.def"}}};</script>')
 
 
 def _resp(payload=None, text=""):
@@ -32,6 +34,10 @@ class GaGravityView(unittest.TestCase):
             wc.fetch_ga()
         self.assertEqual(sent["embed"], "523d5378892e")
         self.assertEqual(sent["nonce"], "18c8b2283f")
+        self.assertEqual(sent["configHash"], "4375c1866dbe")
+        self.assertEqual(sent["shortcode_atts[embed_state]"], "abc.def")
+        self.assertEqual(sent["shortcode_atts[detail]"], "")
+        self.assertEqual(sent["length"], "-1")
 
     def test_a_gravityview_error_is_loud_not_zero_rows(self):
         err = {"data": [], "error": "x", "gv_error": {"code": "stale_config"}}
