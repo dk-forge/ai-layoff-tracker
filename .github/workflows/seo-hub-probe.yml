@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   probe:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, contabo]
     timeout-minutes: 10
     steps:
@@ -22,3 +23,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 railway/seo_hub_probe.py
+        working-directory: railway
