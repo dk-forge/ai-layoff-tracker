@@ -177,21 +177,14 @@ function alt_public_log_render_update_log($entries) {
 
 /** The two pages with their lastmod (newest dated entry each), for the sitemap. */
 function alt_public_logs_sitemap_xml($log, $entries) {
-    $newest = function ($dates) {
-        $dates = array_filter(array_map(function ($d) {
-            $d = substr((string) $d, 0, 10);
-            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) ? $d : '';
-        }, $dates));
-        return $dates ? max($dates) : '';
-    };
     $pages = array(
-        alt_public_log_url('corrections') => $newest(array_column(is_array($log) ? $log : array(), 'date')),
-        alt_public_log_url('update-log')  => $newest(array_column(is_array($entries) ? $entries : array(), 'date')),
+        alt_public_log_url('corrections') => alt_sitemap_max_date(array_column((array) $log, 'date')),
+        alt_public_log_url('update-log')  => alt_sitemap_max_date(array_column((array) $entries, 'date')),
     );
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($pages as $url => $lastmod) {
-        $xml .= '<url><loc>' . esc_url($url) . '</loc>' . ($lastmod !== '' ? '<lastmod>' . $lastmod . '</lastmod>' : '') . '</url>' . "\n";
+        $xml .= alt_sitemap_url_line($url, $lastmod);
     }
     return $xml . '</urlset>';
 }

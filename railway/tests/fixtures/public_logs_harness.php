@@ -23,6 +23,7 @@ function wp_json_encode($d, $f = 0) { return json_encode($d, $f); }
 function get_option($k, $d = false) { return $d; }
 function update_option($k, $v, $a = null) { return true; }
 
+require dirname($argv[1]) . '/seo-sitemap-meta.php';
 require $argv[1];
 $in = json_decode(file_get_contents($argv[2]), true);
 $log = json_decode(file_get_contents($argv[3]), true);

@@ -192,11 +192,28 @@ add_filter('get_canonical_url', function ($canonical, $post) {
 /** A calendar slot needs at least one dated event before it can enter the index. */
 function alt_report_is_noindex($id, $months = null) {
     if ($id['kind'] === 'week' || $id['kind'] === 'invalid') return true;
-    if ($id['kind'] !== 'month' && $id['kind'] !== 'current') return false;
+    if ($id['kind'] === 'archive') return false;
     $months = $months ?? alt_sitemap_lastmod_by('month');
-    $slug = $id['kind'] === 'current' ? alt_report_default_month() : $id['slug'];
-    return !isset($months[$slug]);
+    if ($id['kind'] === 'month' || $id['kind'] === 'current') {
+        $slug = $id['kind'] === 'current' ? alt_report_default_month() : $id['slug'];
+        return !isset($months[$slug]);
+    }
+    $year = substr($id['slug'], 0, 4);
+    $first = $id['kind'] === 'quarter' ? ((int) substr($id['slug'], -1) - 1) * 3 + 1 : 1;
+    $last = $id['kind'] === 'quarter' ? $first + 2 : 12;
+    for ($month = $first; $month <= $last; $month++) {
+        if (isset($months[sprintf('%s-%02d', $year, $month)])) return false;
+    }
+    return true;
 }
+
+/** The bare report page canonicalizes to a dated report in our sitemap. */
+function alt_report_native_sitemap_entry($entry) {
+    if (($entry['loc'] ?? '') === home_url('/ai-layoff-tracker/report/')) return false;
+    return $entry;
+}
+add_filter('wpseo_sitemap_entry', 'alt_report_native_sitemap_entry');
+add_filter('rank_math/sitemap/entry', 'alt_report_native_sitemap_entry');
 
 function alt_report_filter_robots($robots) {
     if (!alt_report_is_report_page()) return $robots;
@@ -322,22 +339,23 @@ function alt_report_latest_months($n = 3, $now = null) {
 }
 
 /**
- * Indexable report URLs: the archive hub, each year, elapsed quarters and
- * months with data. Weeks are excluded on purpose (see the file header).
- * 2023 is the floor because that is where the archive UI itself starts.
+ * The archive hub and every routable calendar period with data. The archive
+ * UI starts at 2023, but the canonical report routes accept dates from 2015.
  */
 function alt_report_indexable_urls($months) {
     $urls = array(alt_report_clean_url('archive'));
     $now_y = (int) gmdate('Y');
     $now_m = (int) gmdate('n');
-    for ($y = 2023; $y <= $now_y; $y++) {
-        $urls[] = alt_report_clean_url('year', (string) $y);
+    for ($y = 2015; $y <= $now_y; $y++) {
+        if (!alt_report_is_noindex(array('kind' => 'year', 'slug' => (string) $y), $months)) {
+            $urls[] = alt_report_clean_url('year', (string) $y);
+        }
         $m_hi = ($y === $now_y) ? $now_m : 12;
-        for ($q = 1; $q <= 4; $q++) {
-            // Only quarters that have fully elapsed; a part-quarter report would
-            // be resubmitted with different numbers every day.
-            if ($y === $now_y && ($q * 3) > $m_hi) break;
-            $urls[] = alt_report_clean_url('quarter', sprintf('%04d-Q%d', $y, $q));
+        for ($q = 1; $q <= (int) ceil($m_hi / 3); $q++) {
+            $slug = sprintf('%04d-Q%d', $y, $q);
+            if (!alt_report_is_noindex(array('kind' => 'quarter', 'slug' => $slug), $months)) {
+                $urls[] = alt_report_clean_url('quarter', $slug);
+            }
         }
         for ($m = 1; $m <= $m_hi; $m++) {
             $slug = sprintf('%04d-%02d', $y, $m);
