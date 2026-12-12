@@ -1,0 +1,35 @@
+name: Collector dry run (read-only, one custom WARN state)
+
+# Dispatch-only. Runs one sources/warn_custom collector and prints its counts,
+# date range, newest rows and rejects. Writes nothing, posts nothing, no secrets
+# (todo#3253). The state is validated against CUSTOM_STATES in the script.
+
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "Custom WARN state code, e.g. GA"
+        required: true
+      newest:
+        description: "How many newest rows to print (1 to 50)"
+        required: false
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --require-hashes -r $GITHUB_WORKSPACE/railway/requirements.lock
+      - name: Dry run
+        env:
+          DRYRUN_STATE: ${{ inputs.state }}
+          DRYRUN_NEWEST: ${{ inputs.newest }}
+        run: python3 railway/collector_dryrun.py "$DRYRUN_STATE" "$DRYRUN_NEWEST"
