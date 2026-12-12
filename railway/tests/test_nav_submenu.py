@@ -83,6 +83,7 @@ import shutil
 import subprocess
 import sys
 import time
+import os
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -814,3 +815,38 @@ class TheSubmenuRenders(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DarkSubmenuIsPaintedSiteWide(unittest.TestCase):
+    """The header is on every page, so the dark submenu repaint cannot live only
+    in layoffs.css (it loads on tracker pages alone). Pinned from the PHP source:
+    the rule is emitted with the header's own inline style, covers the open phone
+    overlay and the desktop dropdown, and covers both an explicit and an
+    OS-driven dark theme."""
+
+    SRC = open(os.path.join(os.path.dirname(__file__), '..', '..', 'wordpress-plugin',
+                            'ai-layoff-tracker', 'includes', 'nav-submenu.php'),
+               encoding='utf-8').read()
+
+    def test_it_is_attached_to_the_header_style(self):
+        self.assertIn('. alt_nav_dark_submenu_css()', self.SRC)
+
+    def test_it_covers_the_phone_overlay_and_the_dropdown(self):
+        self.assertIn(".wp-block-navigation__responsive-container.is-menu-open ", self.SRC)
+        self.assertIn("'.wp-block-navigation-item__content'", self.SRC)
+        self.assertIn("'li.wp-block-navigation-item'", self.SRC)
+
+    def test_it_covers_explicit_and_os_dark(self):
+        self.assertIn('html:root[data-theme="dark"] ', self.SRC)
+        self.assertIn('html:root:not([data-theme="light"]) ', self.SRC)
+        self.assertIn('prefers-color-scheme:dark', self.SRC)
+
+    def test_text_and_ground_are_a_readable_pair(self):
+        def lum(h):
+            c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        self.assertIn('#191c23', self.SRC)
+        self.assertIn('#e9eaee', self.SRC)
+        hi, lo = sorted((lum('e9eaee'), lum('191c23')), reverse=True)
+        self.assertGreaterEqual((hi + 0.05) / (lo + 0.05), 7.0)
