@@ -42,10 +42,13 @@ def agg(label, **p):
     return d
 
 
-def rows(label, n=10, **p):
-    d = get('/query', **{**WIN, 'per_page': n, 'sort': 'job_count', 'dir': 'desc', **p})
+def rows(label, n=10, broad_only=False, **p):
+    d = get('/query', **{**WIN, 'per_page': 200 if broad_only else n, 'sort': 'job_count', 'dir': 'desc', **p})
     print('ROWS %s total=%s' % (label, d.get('total')))
-    for r in d.get('data', [])[:n]:
+    data = d.get('data', [])
+    if broad_only:
+        data = [r for r in data if not r.get('ai_explicit')]
+    for r in data[:n]:
         print('  id=%s %-28s jobs=%s date=%s ctry=%s rs=%s ann=%s ai=%s cause=%s src=%s' % (
             r.get('id'), str(r.get('company_name'))[:28], r.get('job_count'), r.get('layoff_date'),
             r.get('country'), r.get('review_status'), r.get('announced'), r.get('ai_explicit'),
@@ -89,7 +92,7 @@ def main():
     agg('exclude supersets', exclude_supersets='1')
     rows('largest 2026 rows', 30)
     rows('rows with jobs >= 50000', 30, min_jobs=50000)
-    rows('AI broad, not explicit: biggest', 25, ai_broad='1')
+    rows('AI broad, not explicit: biggest', 25, broad_only=True, ai_broad='1')
     rows('AI explicit: biggest', 15, ai='1')
     print('COMPANY PROBE since 2025-01-01 (how widely reported AI-linked layoffs are tagged)')
     for name in ('Amazon', 'Salesforce', 'Klarna', 'IBM', 'Microsoft', 'Block', 'Workday', 'Accenture',
