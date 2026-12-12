@@ -56,7 +56,7 @@ def test_freshness_comes_from_the_data_endpoint_not_page_metadata():
 def test_crawl_covers_every_sibling_route_family():
     other = "https://asktherecruiter.com/blog/company-layoffs/"
     site = {BASE: (200, ""), other: (200, f'<a href="{other}acme/">a</a>'), other + "acme/": (404, "")}
-    pages, bad_pages, _, _ = fl.crawl([BASE, other], 10, 10, 0, get=lambda u: site[u])
+    pages, bad_pages, _, _, _ = fl.crawl([BASE, other], 10, 10, 0, get=lambda u: site[u])
     assert set(pages) == set(site)
     assert bad_pages == [(other + "acme/", 404)]
     assert fl.in_scope(other + "acme/", (BASE, other))
@@ -83,8 +83,9 @@ def test_crawl_finds_bad_pages_and_bad_links():
         BASE + "gone/": (404, ""),
         "https://asktherecruiter.com/pricing": (500, ""),
     }
-    pages, bad_pages, bad_links, truncated = fl.crawl(BASE, 10, 10, 0, get=lambda u: site[u])
+    pages, bad_pages, bad_links, truncated, not_checked = fl.crawl(BASE, 10, 10, 0, get=lambda u: site[u])
     assert set(pages) == {BASE, BASE + "a/", BASE + "gone/"}
+    assert not_checked == []
     assert bad_pages == [(BASE + "gone/", 404)]
     assert ("https://asktherecruiter.com/pricing", 500, BASE) in bad_links
     assert not truncated
@@ -181,6 +182,41 @@ def test_non_ascii_links_are_requested_percent_encoded():
     assert u == ("https://asktherecruiter.com/blog/ai-layoff-tracker/?country=T%C3%BCrkiye"
                  "&company=Minist%C3%A8re%20de%20l'Education")
     assert fl.iri_to_uri("https://x.test/a%20b?q=1") == "https://x.test/a%20b?q=1"
+
+
+def test_cap_refusal_is_not_checked_not_broken(monkeypatch=None):
+    # The shared hourly blog-read cap (blog_read_cache.ReadLimited) sends no
+    # request at all; run 46360027755 reported its refusals as "broken
+    # internal links (status 0)" -- the exact false positive link_check.py
+    # already fixed for the same cache with its NOT_CHECKED sentinel.
+    orig_urlopen = fl.blog_reads.urlopen
+    try:
+        fl.blog_reads.urlopen = lambda *a, **k: (_ for _ in ()).throw(fl.blog_reads.ReadLimited())
+        status, body = fl._fetch_once("https://asktherecruiter.com/blog/x", 5)
+        assert status == fl.NOT_CHECKED
+        assert status != 0
+    finally:
+        fl.blog_reads.urlopen = orig_urlopen
+
+
+def test_crawl_separates_not_checked_from_broken_links():
+    site = {BASE: (200, f'<a href="{BASE}a/">a</a><a href="https://asktherecruiter.com/capped">c</a>'),
+            BASE + "a/": (200, "")}
+
+    def get(u):
+        if u == "https://asktherecruiter.com/capped":
+            return fl.NOT_CHECKED, ""
+        return site[u]
+
+    pages, bad_pages, bad_links, truncated, not_checked = fl.crawl(BASE, 10, 10, 0, get=get)
+    assert bad_links == []
+    assert not_checked == ["https://asktherecruiter.com/capped"]
+
+
+def test_not_checked_is_reported_but_never_folded_into_broken():
+    why = " | ".join(fl.verdict(_result(not_checked=["https://asktherecruiter.com/capped"])))
+    assert "not checked" in why and "hourly" in why
+    assert "broken internal link" not in why
 
 
 def test_429_is_retried_but_a_lasting_429_is_still_reported(monkeypatch=None):
