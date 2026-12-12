@@ -1,0 +1,38 @@
+name: Nav dark-mode probe
+
+# Read-only: screenshots the public tracker page in dark mode and prints the
+# computed menu colours. Runs on a PR that touches the probe or the menu CSS,
+# and on demand. No secrets, no writes.
+on:
+  pull_request:
+    paths:
+      - railway/nav_probe.py
+      - .github/workflows/nav-probe.yml
+      - wordpress-plugin/ai-layoff-tracker/assets/layoffs.css
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Probe
+        env:
+          PROBE_TAG: n
+          PROBE_CSS: ${{ github.event_name == 'pull_request' && 'wordpress-plugin/ai-layoff-tracker/assets/layoffs.css' || '' }}
+        run: python3 railway/nav_probe.py | tee probe.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nav-probe
+          path: |
+            shots/
+            probe.txt
+          retention-days: 3

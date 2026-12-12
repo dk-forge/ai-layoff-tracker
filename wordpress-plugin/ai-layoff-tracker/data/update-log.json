@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "dark-mobile-menu-contrast",
+   "date": "2026-12-12",
+   "version": "2.20.422",
+   "type": "Fix",
+   "area": "accessibility",
+   "text": "In dark mode the open mobile menu showed its links in near-white text on a white background, so they could not be read. They now use the dark surface and light text."
+  },
+  {
    "slug": "stage-verified-filter",
    "date": "2026-12-12",
    "version": "2.20.421",
