@@ -344,6 +344,7 @@ class InvariantCoverage(unittest.TestCase):
         "comparison_basis_is_visible": ("test_published_figure_guards", "ComparisonBasisTest"),
         "headline_containment": ("test_headline_containment", "TheIncidentItWasWrittenFor"),
         "erm_provenance": ("test_erm_provenance_check", "WiredIntoTheOneRegistry"),
+        "idle_count_rows": ("test_idle_guard", "TheInvariant"),
         "rolling_recall_fresh": ("test_rolling_recall", "WiredIntoTheOneRegistry"),
         "country_coverage_fresh": ("test_country_coverage", "WiredIntoTheOneRegistry"),
         # The page-vs-/query and freshness checks (2026-10-18) are proved
