@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) exit;
 
 function alt_cookie_banner_compact_css() {
     if (is_admin()) return;
-    echo "<style id=\"alt-cookie-compact\">@media (max-width:600px){"
+    echo "<style id=\"alt-cookie-compact\">.cmplz-cookiebanner{transition:none!important;animation:none!important}@media (max-width:600px){"
         . ".cmplz-cookiebanner{padding:10px 12px!important;row-gap:6px!important;max-height:60vh;overflow:auto}"
         . ".cmplz-cookiebanner .cmplz-header{margin:0!important}"
         . ".cmplz-cookiebanner .cmplz-message{font-size:13px!important;line-height:1.4!important;margin:0!important}"
