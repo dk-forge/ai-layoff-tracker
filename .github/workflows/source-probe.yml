@@ -1,0 +1,35 @@
+name: Source probe (read-only WARN host fetch)
+
+# Dispatch-only. One GET of a URL on a host the WARN source modules already
+# read, printing status, size and every regex match. Writes nothing, no secrets.
+# The allowlist lives in railway/source_probe.py, not here (todo#3253).
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "https URL on a WARN source host"
+        required: true
+      pattern:
+        description: "Python regex to print matches of"
+        required: true
+      max_lines:
+        description: "Most matches to print (1 to 500)"
+        required: false
+        default: "40"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        env:
+          PROBE_URL: ${{ inputs.url }}
+          PROBE_PATTERN: ${{ inputs.pattern }}
+          PROBE_MAX: ${{ inputs.max_lines }}
+        run: python3 railway/source_probe.py "$PROBE_URL" "$PROBE_PATTERN" "$PROBE_MAX"
