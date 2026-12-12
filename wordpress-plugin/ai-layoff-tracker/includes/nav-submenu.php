@@ -579,7 +579,21 @@ if (!function_exists('alt_nav_dark_submenu_css')) {
             $explicit[] = 'html:root[data-theme="dark"] ' . $t;
             $auto[] = 'html:root:not([data-theme="light"]) ' . $t;
         }
-        return implode(',', $explicit) . $decl
-            . '@media (prefers-color-scheme:dark){' . implode(',', $auto) . $decl . '}';
+        // The grey description under a dropdown row is the label's ::after
+        // (#5b655e, about 3:1 on the dark surface) and the "Live data" /
+        // "Hiring data" badges are light tints with dark text: both are theme
+        // pseudo-elements, found by listing header pseudo-element content in
+        // the nav probe. Repaint the description lighter and the badges dark.
+        $desc = array();
+        $badge = array();
+        foreach (array('html:root[data-theme="dark"] ', 'html:root:not([data-theme="light"]) ') as $i => $pre) {
+            $desc[$i] = $pre . 'body .wp-block-navigation__submenu-container .wp-block-navigation-item__label::after';
+            $badge[$i] = $pre . 'body header li.wp-block-navigation-item.has-child > .wp-block-navigation-item__content::after';
+        }
+        $descDecl = '{color:#b6becd !important;}';
+        $badgeDecl = '{background-color:#2a2f3a !important;color:#e9eaee !important;}';
+        return implode(',', $explicit) . $decl . $desc[0] . $descDecl . $badge[0] . $badgeDecl
+            . '@media (prefers-color-scheme:dark){' . implode(',', $auto) . $decl
+            . $desc[1] . $descDecl . $badge[1] . $badgeDecl . '}';
     }
 }

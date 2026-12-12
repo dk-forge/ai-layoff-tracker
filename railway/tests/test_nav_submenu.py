@@ -850,3 +850,18 @@ class DarkSubmenuIsPaintedSiteWide(unittest.TestCase):
         self.assertIn('#e9eaee', self.SRC)
         hi, lo = sorted((lum('e9eaee'), lum('191c23')), reverse=True)
         self.assertGreaterEqual((hi + 0.05) / (lo + 0.05), 7.0)
+
+
+class DarkDropdownDescriptionIsReadable(unittest.TestCase):
+    """The grey line under a dropdown row is the label's ::after (theme CSS), not
+    a real element, so only a pseudo-element rule can colour it."""
+
+    SRC = DarkSubmenuIsPaintedSiteWide.SRC
+
+    def test_the_description_pseudo_element_is_repainted_light(self):
+        self.assertIn('.wp-block-navigation-item__label::after', self.SRC)
+        self.assertIn('#b6becd', self.SRC)
+
+    def test_the_badges_get_a_dark_tile_in_dark_mode(self):
+        self.assertIn('li.wp-block-navigation-item.has-child > .wp-block-navigation-item__content::after', self.SRC)
+        self.assertIn('#2a2f3a', self.SRC)
