@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "company-links-analysis",
+   "date": "2026-12-12",
+   "version": "2.20.426",
+   "type": "New",
+   "area": "company-pages",
+   "text": "Company pages and the employer index now link to the AI layoffs 2026 analysis."
+  },
+  {
    "slug": "tracker-links-analysis",
    "date": "2026-12-12",
    "version": "2.20.425",
