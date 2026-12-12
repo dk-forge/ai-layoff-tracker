@@ -1,0 +1,27 @@
+# Read-only description of the sign-up forms and pop-up on a live page (todo#3906, step 1).
+# Dispatch with a url on asktherecruiter.com. No secrets, no writes, no posts (fetch is stubbed).
+name: Sign-up probe (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'https://asktherecruiter.com/... page to describe'
+        required: true
+        default: 'https://asktherecruiter.com/blog/ai-layoff-tracker/'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Describe the sign-up forms
+        env:
+          PROBE_URL: ${{ inputs.url }}
+        run: python3 railway/signup_probe.py
