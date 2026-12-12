@@ -162,6 +162,11 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
+    "seo-hub-probe-read-only:main:51fffc736e37f835": {
+      "first": 1797115699,
+      "last": 1797115699,
+      "subject": "CI RED: SEO hub probe (read-only) \u2014 UNKNOWN: 7 page(s) could not be read"
+    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -193,6 +198,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T22:47:53+00:00",
+  "updated_at": "2026-12-12T22:48:20+00:00",
   "version": 1
 }
