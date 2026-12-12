@@ -1151,7 +1151,6 @@ $alt_hero_basis  = 'counted by filing date';
              who did not click it had ever read it. A caveat nobody sees is not
              a caveat. It is a <section> now, so there is no open state that can
              default shut and no toggle for a later edit to leave closed. */ ?>
-    <details class="alt-fold alt-fold-why"><summary><span class="alt-fold-t">Why our number is lower, and why it&rsquo;s the one to cite</span><span class="alt-fold-d">A documented floor: every cut links to a filing or named report, nothing is estimated.</span></summary>
     <section class="alt-why-lower" aria-labelledby="alt-why-lower-h">
         <h2 class="alt-why-summary" id="alt-why-lower-h">Why our number is lower, and why it&rsquo;s the one to cite</h2>
         <div class="alt-why-body">
@@ -1171,7 +1170,6 @@ $alt_hero_basis  = 'counted by filing date';
         <p class="alt-why-quality">Every figure links to the document or report it came from: a filing, an employer statement, or a named source report. Every correction and merge is disclosed in the <a href="#alt-corrections">open log</a>. Nothing is quietly edited. <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">How we count &rarr;</a></p>
         </div>
     </section>
-    </details>
 
     <?php $alt_expand = '<button type="button" class="alt-expand" aria-label="Expand chart" title="Expand"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>'; ?>
     <?php /* id, not just a class: layoffs.js marks this whole grid busy while

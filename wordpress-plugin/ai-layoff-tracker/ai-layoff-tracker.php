@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.414
+ * Version:           2.20.416
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.414');
+define('ALT_VERSION', '2.20.416');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -33,9 +33,9 @@ if (!function_exists('alt_build_stamp_comment')) {
 require_once ALT_PLUGIN_DIR . 'includes/cpt.php';
 require_once ALT_PLUGIN_DIR . 'includes/postal-address.php';
 require_once ALT_PLUGIN_DIR . 'includes/db.php';
-// Posts-index canonical fix (2.20.301, front page 2.20.302). Guarded: FTPS uploads one file at a time.
+// Posts-index canonical fix (2.20.416, front page 2.20.416). Guarded: FTPS uploads one file at a time.
 if (file_exists(ALT_PLUGIN_DIR . 'includes/blog-canonical.php')) { require_once ALT_PLUGIN_DIR . 'includes/blog-canonical.php'; }
-// A newly named include is intentional. The 2.20.179 deploy transferred
+// A newly named include is intentional. The 2.20.416 deploy transferred
 // includes/db.php and exposed the new version, but the host kept executing old
 // cached bytecode for that long-lived file, so the restoration route stayed
 // absent. A new pathname forces compilation. Guard it because FTPS uploads one
@@ -44,13 +44,13 @@ $alt_restore_merged = ALT_PLUGIN_DIR . 'includes/restore-merged.php';
 if (is_readable($alt_restore_merged)) {
     require_once $alt_restore_merged;
 }
-// Trust tiers (2.20.232): verified / reported / measured. Guarded like every
+// Trust tiers (2.20.416): verified / reported / measured. Guarded like every
 // new include; db.php calls into it only behind function_exists.
 $alt_trust_tiers = ALT_PLUGIN_DIR . 'includes/trust-tiers.php';
 if (is_readable($alt_trust_tiers)) {
     require_once $alt_trust_tiers;
 }
-// Reviewer-declared superset membership (2.20.205). GUARDED with is_readable
+// Reviewer-declared superset membership (2.20.416). GUARDED with is_readable
 // like every new include: FTPS uploads one file at a time. db.php calls into it
 // only behind function_exists, so a half-landed deploy reconciles as before.
 $alt_declared_supersets = ALT_PLUGIN_DIR . 'includes/declared-supersets.php';
@@ -61,13 +61,13 @@ require_once ALT_PLUGIN_DIR . 'includes/api.php';
 if (is_readable(ALT_PLUGIN_DIR . 'includes/public-rate-limits.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/public-rate-limits.php';
 }
-// "By location" table route (2.20.274). NEW file, GUARDED for the FTPS race:
+// "By location" table route (2.20.416). NEW file, GUARDED for the FTPS race:
 // the page's table simply stays empty until it lands.
 $alt_by_location = ALT_PLUGIN_DIR . 'includes/by-location.php';
 if (is_readable($alt_by_location)) {
     require_once $alt_by_location;
 }
-// Visible breadcrumbs + their JSON-LD from one trail (2.20.237). NEW file,
+// Visible breadcrumbs + their JSON-LD from one trail (2.20.416). NEW file,
 // GUARDED for the FTP-deploy race; callers check function_exists.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/breadcrumbs.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/breadcrumbs.php';
@@ -102,7 +102,7 @@ $alt_digest_sections = ALT_PLUGIN_DIR . 'includes/digest-sections.php';
 if (is_readable($alt_digest_sections)) {
     require_once $alt_digest_sections;
 }
-// Account emails (confirm, welcome) in the subscriber design (2.20.246).
+// Account emails (confirm, welcome) in the subscriber design (2.20.416).
 // Guarded like every NEW include; every caller checks function_exists().
 $alt_account_mail = ALT_PLUGIN_DIR . 'includes/account-mail.php';
 if (is_readable($alt_account_mail)) {
@@ -161,51 +161,51 @@ $alt_company_index = ALT_PLUGIN_DIR . 'includes/company-index.php';
 if (is_readable($alt_company_index)) {
     require_once $alt_company_index;
 }
-// Reference data (2.20.223): official statistics stored as labelled macro
+// Reference data (2.20.416): official statistics stored as labelled macro
 // context (/reference/<source>). NEW file, GUARDED with is_readable for the
 // FTP-deploy race described above; nothing else calls into it.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/reference-data.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/reference-data.php';
 }
-// Labour-market context (2.20.225): [alt_labour_context] on the Sources page
+// Labour-market context (2.20.416): [alt_labour_context] on the Sources page
 // and the exact-match stat block on facet pages. NEW file, GUARDED the same
 // way; callers check function_exists.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/labour-context.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/labour-context.php';
 }
-// FRED trend + Census QWI panels and the early-warning view (2.20.227), drawn
+// FRED trend + Census QWI panels and the early-warning view (2.20.416), drawn
 // inside [alt_labour_context]. NEW files, GUARDED; callers check function_exists.
 foreach (array('labour-trends.php', 'early-warning.php') as $alt_lc_file) {
     if (is_readable(ALT_PLUGIN_DIR . 'includes/' . $alt_lc_file)) {
         require_once ALT_PLUGIN_DIR . 'includes/' . $alt_lc_file;
     }
 }
-// Dashboard monthly totals table (2.20.254, #446): server-rendered under
+// Dashboard monthly totals table (2.20.416, #446): server-rendered under
 // [alt_dashboard]. NEW file, GUARDED; the template checks function_exists.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/dashboard-totals.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/dashboard-totals.php';
 }
-// Related link row on shortcode pages (2.20.255, #446 item 4). NEW file,
+// Related link row on shortcode pages (2.20.416, #446 item 4). NEW file,
 // GUARDED; alt_template() checks function_exists.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/related-links.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/related-links.php';
 }
-// Intro + FAQ + FAQPage JSON-LD on shortcode pages (2.20.256, #446 items 2
+// Intro + FAQ + FAQPage JSON-LD on shortcode pages (2.20.416, #446 items 2
 // and 3). NEW file, GUARDED; alt_template() checks function_exists.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/page-faq.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/page-faq.php';
 }
-// Public /corrections/ and /update-log/ pages (2.20.308). NEW file, GUARDED
+// Public /corrections/ and /update-log/ pages (2.20.416). NEW file, GUARDED
 // with is_readable for the FTP-deploy race; nothing else calls into it.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/public-logs.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/public-logs.php';
 }
-// AI exposure by job and city (2.20.231): [alt_ai_exposure] at the end of the
+// AI exposure by job and city (2.20.416): [alt_ai_exposure] at the end of the
 // Sources page. NEW file, GUARDED; callers check function_exists.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/ai-exposure.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/ai-exposure.php';
 }
-// Growth modules (2.20.210): monthly report timing + press summary, the
+// Growth modules (2.20.416): monthly report timing + press summary, the
 // admin-only press list, the author box. NEW files, so GUARDED with
 // is_readable for the FTP-deploy race described above; every caller checks
 // function_exists. Runbook: docs/RUNBOOK_GROWTH.md.
@@ -246,7 +246,7 @@ if (is_readable($alt_backup)) {
 // The ONE route that may read wp_alt_subscribers, and it can only ever emit
 // ciphertext sealed to a public key the owner holds the private half of. It is
 // the off-host copy of the consent records, which existed nowhere but this host
-// until 2.20.174, and it is DISARMED until a recipient key is deployed.
+// until 2.20.416, and it is DISARMED until a recipient key is deployed.
 // GUARDED with is_readable for the same reason as the file above: this file is
 // NEW, so the deploy that introduces it can land this main file first, and a
 // hard require of a not-yet-uploaded include fatals the ENTIRE plugin. Its
@@ -431,7 +431,7 @@ function alt_data_date_modified() {
  * ONE server-rendered citation line, for the pages a citer actually lands on.
  *
  * WHY THIS EXISTS. The tracker's whole differentiator is that every number is
- * traceable, and until 2.20.97 the citation affordance did not survive being
+ * traceable, and until 2.20.416 the citation affordance did not survive being
  * read by a machine. Two defects, both measured on the live site:
  *
  * 1. The tracker page's own "Cite this tracker" box filled its access date from
@@ -672,7 +672,7 @@ function alt_indexnow_urls() {
     $t = home_url('/ai-layoff-tracker/');
     $urls = array($t, $t . 'press/', $t . 'sources/',
                   $t . 'ai-quotes/', $t . 'ai-tracker-health/', $t . 'us-warn-registry/');
-    // The latest complete monthly reports (2.20.267): /report/2026-09/ was
+    // The latest complete monthly reports (2.20.416): /report/2026-09/ was
     // unknown to Google two weeks after it closed. function_exists: FTP race.
     if (function_exists('alt_report_latest_months')) {
         $months = alt_sitemap_lastmod_by('month');
@@ -718,7 +718,7 @@ function alt_indexnow_submit_urls(array $urls, $log_option) {
 }
 
 /**
- * A blog post's FIRST publish submits that one permalink (2.20.235). Updates
+ * A blog post's FIRST publish submits that one permalink (2.20.416). Updates
  * to an already-published post do not re-submit (the protocol asks for real
  * changes, not every save); password-protected posts are never submitted.
  */
@@ -1080,7 +1080,7 @@ function alt_flush_caches_on_deploy() {
         update_option('alt_deploy_sweeps_ran_on', $sweep_day, false);
     }
     // Refresh the Nevada WARN mirror ten minutes from now, from a request that
-    // is not the deploy storm. Until 2.20.193 this was an inline wp_remote_get
+    // is not the deploy storm. Until 2.20.416 this was an inline wp_remote_get
     // to detr.nv.gov with a 45 second timeout, downloading a multi-MB PDF
     // inside the first visitor's request. The importer reads NV from the
     // mirror, so it still refreshes on deploy; it just does not hold the
@@ -1103,7 +1103,7 @@ add_action('init', 'alt_flush_caches_on_deploy');
 /**
  * One rewrite flush per request, not one per module. Five modules each keep a
  * per-version option that says "my rewrite rules changed, flush once", and
- * until 2.20.193 each of them ran its own rewrite flush from
+ * until 2.20.416 each of them ran its own rewrite flush from
  * init priority 99, so the first request after a deploy rebuilt and saved the
  * rewrite table five times over. Each caller keeps its own option (that is
  * its signal, and a module must not depend on another module's flush) but
@@ -1124,7 +1124,7 @@ add_action('init', 'alt_rewrite_flush_if_requested', 100);
 // because the version-gated flush can fire mid-FTP-upload and run against
 // the previous includes/db.php (deploy race, 2026-07-19: role_categories
 // never got created and every roles query silently returned nothing).
-// Kept for reference only. One sentinel was not enough: 2.20.306 added
+// Kept for reference only. One sentinel was not enough: 2.20.416 added
 // created_at, this stayed on updated_at, and every INSERT failed for a day.
 // The guard now compares EVERY declared column with the live table.
 define('ALT_SCHEMA_SENTINEL_COLUMN', 'created_at');
@@ -1263,7 +1263,7 @@ function alt_ensure_contact_page_once() {
 add_action('init', 'alt_ensure_contact_page_once');
 
 /**
- * EVERY PAGE HOOK BELOW RECORDS THAT ITS PAGE EXISTS, SINCE 2.20.199.
+ * EVERY PAGE HOOK BELOW RECORDS THAT ITS PAGE EXISTS, SINCE 2.20.416.
  *
  * They ran on public init at priority 20 and each called get_page_by_path on
  * every request forever, returning early without writing anything down; the
@@ -1709,7 +1709,7 @@ function alt_page_needs_assets() {
     if (function_exists('alt_company_directory_is_request') && alt_company_directory_is_request()) return true;
     if (function_exists('alt_facet_is_request') && alt_facet_is_request()) return true;
     // The employer browse index. Its routes are not `is_singular()` and carry no
-    // shortcode, so without this line it rendered at 2.20.110 with NO stylesheet
+    // shortcode, so without this line it rendered at 2.20.416 with NO stylesheet
     // at all: the A-Z strip came out as a bulleted list of underlined links.
     // Every other custom route on this plugin is listed here for the same
     // reason, and a new one has to be added or it silently ships unstyled.
@@ -2357,7 +2357,7 @@ function alt_live_numbers() {
         //
         // YEAR(layoff_date) is the EFFECTIVE basis and it is deliberate. The
         // tracker page this FAQ is printed on defaults to the FILING basis
-        // (date_basis=notice) since 2.20.4, so these are two answers to two
+        // (date_basis=notice) since 2.20.416, so these are two answers to two
         // different questions sitting inches apart. Measured live on
         // 2026-08-12, before this comment existed: this query published
         // 479,410 verified job cuts for 2026 inside FAQPage JSON-LD while the
@@ -2372,10 +2372,10 @@ function alt_live_numbers() {
         //  * The question is "how many layoffs have there been in <year> so
         //    far", and the plain reading of that is cuts that have happened,
         //    not notices that were filed. That is an effective-date question.
-        //    Same reasoning that kept to_date_* on this basis in 2.20.11
+        //    Same reasoning that kept to_date_* on this basis in 2.20.416
         //    instead of moving it along with the default.
         //  * These figures are also the press page's and the report page's
-        //    documented floor for the same window, and 2.20.11 pinned those
+        //    documented floor for the same window, and 2.20.416 pinned those
         //    surfaces' receipt links to date_basis=effective for exactly that
         //    reason. Moving this one alone would put the structured data on a
         //    third footing rather than a shared one.
@@ -2414,7 +2414,7 @@ function alt_live_numbers() {
         // floors on the smaller). COALESCE(announcement_date, layoff_date) is
         // alt_db_date_col()'s 'notice' expression written out: this file cannot
         // call it without a WP_REST_Request, and a hand-typed copy of a date
-        // basis is the exact defect 2.20.11 and 2.20.12 were both about, so it
+        // basis is the exact defect 2.20.416 and 2.20.416 were both about, so it
         // is named here and pinned by test_date_basis_default.py section 4b.
         $row_filed = $wpdb->get_row($wpdb->prepare(
             "SELECT COUNT(*) entries, COALESCE(SUM(job_count),0) jobs,
