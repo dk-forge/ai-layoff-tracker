@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'railway/signup_probe.py'
+      - 'railway/signup_clickthrough.py'
       - '.github/workflows/signup-probe.yml'
   workflow_dispatch:
     inputs:
@@ -29,3 +30,7 @@ jobs:
         env:
           PROBE_URL: ${{ inputs.url || 'https://asktherecruiter.com/blog/ai-layoff-tracker/' }}
         run: python3 railway/signup_probe.py
+      - name: Click through the form (nothing is sent)
+        env:
+          PROBE_URL: ${{ inputs.url || 'https://asktherecruiter.com/blog/ai-layoff-tracker/' }}
+        run: python3 railway/signup_clickthrough.py
