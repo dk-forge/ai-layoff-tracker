@@ -94,9 +94,14 @@ def breakdown(label, **p):
 def mismatches():
     """ai_explicit=1 rows whose causation is not primary/contributing: they break the stated rule."""
     d = get('/query', **{**WIN, 'per_page': 200, 'ai': '1', 'sort': 'job_count', 'dir': 'desc'})
+    if not d.get('data'):
+        print('MISMATCH UNKNOWN: the call failed or returned no rows')
+        return
     bad = [r for r in d.get('data', []) if r.get('ai_causation') not in ('primary_cause', 'contributing_cause')]
-    print('MISMATCH ai_explicit=1 but causation not primary/contributing: rows=%d jobs=%d (of %s ai rows)' % (
-        len(bad), sum(int(r.get('job_count') or 0) for r in bad), d.get('total')))
+    seen, total = len(d.get('data', [])), int(d.get('total') or 0)
+    print('MISMATCH ai_explicit=1 but causation not primary/contributing: rows=%d jobs=%d (of %d ai rows, read %d)%s' % (
+        len(bad), sum(int(r.get('job_count') or 0) for r in bad), total, seen,
+        ' TRUNCATED: a floor, not a count' if seen < total else ''))
     for r in bad:
         print('  id=%s %-28s jobs=%s date=%s cause=%s rs=%s url=%s' % (
             r.get('id'), str(r.get('company_name'))[:28], r.get('job_count'), r.get('layoff_date'),
