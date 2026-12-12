@@ -1,0 +1,24 @@
+# Read-only audit of the 2026 headline numbers and AI-attribution tiers (owner question, 12 Dec).
+# Public read API only, no secrets, no writes. Runs on PRs that touch it (a new workflow cannot be
+# dispatched before it is on main) and on dispatch.
+name: AI count audit (read-only)
+
+on:
+  pull_request:
+    paths:
+      - 'railway/ai_count_audit.py'
+      - '.github/workflows/ai-count-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 railway/ai_count_audit.py

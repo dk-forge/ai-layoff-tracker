@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Read-only audit of the 2026 headline numbers and the AI-attribution tiers (owner question, 12 Dec).
+
+Asks the PUBLIC read API only (GET /aggregate and /query, browser UA, no keys, no writes)
+and prints, per filter set: entries, jobs, jobs to date, the three AI tiers, the review
+status split, the largest rows, rows at exactly 60,000, and how a list of widely reported
+AI-linked layoffs is tagged. https on asktherecruiter.com only.
+"""
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+
+BASE = (os.environ.get('WP_SITE_URL') or 'https://asktherecruiter.com/blog').rstrip('/') + '/wp-json/layoffs/v1'
+if not BASE.startswith('https://asktherecruiter.com/'):
+    sys.exit('refusing %r' % BASE)
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'}
+WIN = {'from': '2026-01-01', 'to': '2026-12-31'}
+
+
+def get(path, **params):
+    url = BASE + path + '?' + urllib.parse.urlencode(params)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+        return json.loads(r.read().decode('utf-8', 'replace'))
+
+
+def agg(label, **p):
+    d = get('/aggregate', **{**WIN, **p})
+    t = d.get('totals', {})
+    ex = d.get('excluded', {})
+    keys = ['entries', 'jobs', 'to_date_jobs', 'as_of', 'ai_entries', 'ai_jobs', 'ai_primary_entries',
+            'ai_primary_jobs', 'ai_broad_entries', 'ai_broad_jobs', 'ai_verified_entries', 'ai_verified_jobs',
+            'ai_announced_entries', 'ai_announced_jobs', 'announced_entries', 'announced_jobs',
+            'to_date_ai_verified_jobs', 'companies', 'countries']
+    print('AGG %-34s %s | excluded=%s/%s' % (label, ' '.join('%s=%s' % (k, t.get(k)) for k in keys),
+                                              ex.get('entries'), ex.get('jobs')))
+    return d
+
+
+def rows(label, n=10, **p):
+    d = get('/query', **{**WIN, 'per_page': n, 'sort': 'job_count', 'dir': 'desc', **p})
+    print('ROWS %s total=%s' % (label, d.get('total')))
+    for r in d.get('data', [])[:n]:
+        print('  id=%s %-28s jobs=%s date=%s ctry=%s rs=%s ann=%s ai=%s cause=%s src=%s' % (
+            r.get('id'), str(r.get('company'))[:28], r.get('job_count'), r.get('layoff_date'),
+            r.get('country'), r.get('review_status'), r.get('announced'), r.get('ai_explicit'),
+            r.get('ai_causation'), r.get('source_type')))
+    return d
+
+
+def main():
+    agg('ALL 2026')
+    agg('US (job location)', country='US')
+    agg('US (employer HQ)', country='US', country_basis='employer')
+    for rs in ('verified', 'provisional', 'legacy_unreviewed'):
+        agg('review_status=' + rs, review_status=rs)
+    agg('AI explicit only (ai=1)', ai='1')
+    agg('AI broad (ai_broad=1)', ai_broad='1')
+    agg('exclude supersets', exclude_supersets='1')
+    rows('largest 2026 rows', 30)
+    rows('rows with jobs >= 50000', 30, min_jobs=50000)
+    rows('AI broad, not explicit: biggest', 25, ai_broad='1')
+    rows('AI explicit: biggest', 15, ai='1')
+    print('COMPANY PROBE since 2025-01-01 (how widely reported AI-linked layoffs are tagged)')
+    for name in ('Amazon', 'Salesforce', 'Klarna', 'IBM', 'Microsoft', 'Block', 'Workday', 'Accenture',
+                 'UPS', 'Intel', 'Meta', 'Oracle', 'HP', 'Duolingo', 'Chegg', 'Paycom', 'Autodesk', 'Pinterest'):
+        d = get('/query', **{'from': '2025-01-01', 'to': '2026-12-31', 'company': name, 'per_page': 4,
+                             'sort': 'job_count', 'dir': 'desc'})
+        for r in d.get('data', [])[:3]:
+            print('  %-10s id=%s %-24s jobs=%s date=%s ai=%s cause=%s rs=%s' % (
+                name, r.get('id'), str(r.get('company'))[:24], r.get('job_count'), r.get('layoff_date'),
+                r.get('ai_explicit'), r.get('ai_causation'), r.get('review_status')))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
