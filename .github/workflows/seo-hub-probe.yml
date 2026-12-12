@@ -23,4 +23,3 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 railway/seo_hub_probe.py
-        working-directory: railway
