@@ -69,25 +69,66 @@ CHAIN = r"""
 """
 
 
+def mouse(b, x, y):
+    b.call('Input.dispatchMouseEvent', {'type': 'mouseMoved', 'x': x, 'y': y})
+
+
+def center(b, js_sel):
+    return json.loads(b.eval_js(
+        "(function(){var e=document.querySelector(%s);if(!e)return 'null';"
+        "e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();"
+        "return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2});})()" % json.dumps(js_sel)))
+
+
+def scenario(b, width, variant):
+    import time
+    b.resize(width, 900)
+    b.navigate(URL)
+    b.eval_js("document.documentElement.setAttribute('data-theme','dark')")
+    css = os.environ.get('PROBE_CSS')
+    if variant == 'after' and css:
+        b.eval_js("var s=document.createElement('style');s.textContent=%s;document.head.appendChild(s);" % json.dumps(open(css).read()))
+    tag = '%s-%d' % (variant, width)
+    b.eval_js("window.scrollTo(0,0)")
+    snap(b, tag + '-1-top')
+    dump(b, tag + ' top')
+    if width >= 782:
+        pt = center(b, '.wp-block-navigation__container > .has-child')
+        b.eval_js("window.scrollTo(0,0)")
+        pt = json.loads(b.eval_js("(function(){var r=document.querySelector('.wp-block-navigation__container > .has-child').getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2});})()"))
+        mouse(b, pt['x'], pt['y'])
+        time.sleep(0.8)
+        snap(b, tag + '-2-dropdown-hover')
+        dump(b, tag + ' dropdown hover')
+        # keyboard focus ring on a submenu link
+        b.eval_js("var l=document.querySelector('.wp-block-navigation__submenu-container a'); if(l) l.focus();")
+        snap(b, tag + '-3-dropdown-focus')
+        mouse(b, 5, 700)
+        b.eval_js("document.activeElement && document.activeElement.blur()")
+    b.eval_js("window.scrollTo(0,900)")
+    time.sleep(0.5)
+    snap(b, tag + '-4-scrolled-header')
+    dump(b, tag + ' scrolled')
+    for name, sel in (('5-tabs', '#alt-tabs'), ('6-filterbar', '#alt-filterbar-body')):
+        if center(b, sel):
+            time.sleep(0.4)
+            snap(b, '%s-%s' % (tag, name))
+    if width < 782:
+        b.eval_js("window.scrollTo(0,0)")
+        b.eval_js("var o=document.querySelector('.wp-block-navigation__responsive-container-open'); if(o) o.click();")
+        time.sleep(1)
+        snap(b, tag + '-7-menu-open')
+        dump(b, tag + ' menu open')
+        print('CHAIN\n' + b.eval_js(CHAIN))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for width in (1280, 375):
-        with Browser(width=width, height=900) as b:
-            b.resize(width, 900)
-            b.navigate(URL)
-            b.eval_js("document.documentElement.setAttribute('data-theme','dark')")
-            css = os.environ.get('PROBE_CSS')
-            if css:  # prove a not-yet-deployed stylesheet by appending it last
-                b.eval_js("var s=document.createElement('style');s.textContent=%s;document.head.appendChild(s);" % json.dumps(open(css).read()))
-            snap(b, 'dark-%d' % width)
-            dump(b, 'dark %d' % width)
-            if width < 782:
-                b.eval_js("var o=document.querySelector('.wp-block-navigation__responsive-container-open'); if(o) o.click();")
-                import time
-                time.sleep(1)
-                snap(b, 'dark-%d-menu-open' % width)
-                dump(b, 'dark %d menu open' % width)
-                print('CHAIN\n' + b.eval_js(CHAIN))
+    variants = ['before'] + (['after'] if os.environ.get('PROBE_CSS') else [])
+    for variant in variants:
+        for width in (1280, 375):
+            with Browser(width=width, height=900) as b:
+                scenario(b, width, variant)
     return 0
 
 
