@@ -62,11 +62,6 @@
     }
   ],
   "open": {
-    "apply-a-signed-off-correction:main:92056a055ab6b379": {
-      "first": 1797082584,
-      "last": 1797082584,
-      "subject": "CI RED: Apply a signed-off correction \u2014 id(s) [188707] are not rows matching --verify-company '\u5965\u8fea'; refusing"
-    },
     "attach-a-correction-to-a-published-edition:main:e089ad5c38213c8f": {
       "first": 1796727082,
       "last": 1796727082,
@@ -188,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T13:36:24+00:00",
+  "updated_at": "2026-12-12T13:37:46+00:00",
   "version": 1
 }
