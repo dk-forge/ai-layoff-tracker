@@ -987,6 +987,7 @@ $alt_hero_basis  = 'counted by filing date';
                  own removable chip. */ ?>
         <input type="checkbox" id="alt-f-ai-broad" hidden>
         <input type="checkbox" id="alt-f-announced" hidden>
+        <input type="checkbox" id="alt-f-verified-only" hidden>
     </div>
 
     <!-- Active-filter summary. Sits directly under the filter controls and

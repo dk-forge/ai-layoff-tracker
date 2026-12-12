@@ -793,7 +793,7 @@
     var FILTER_STORAGE_KEY = 'altTrackerFilters:v2';
     var FILTER_IDS = ['alt-search', 'alt-f-from', 'alt-f-to', 'alt-f-years', 'alt-f-quarters',
         'alt-f-months', 'alt-f-industry', 'alt-f-country', 'alt-f-state', 'alt-f-reasons', 'alt-f-roles',
-        'alt-f-verification', 'alt-f-company', 'alt-f-keyword', 'alt-f-minjobs', 'alt-f-ai', 'alt-f-ai-broad', 'alt-f-announced'];
+        'alt-f-verification', 'alt-f-company', 'alt-f-keyword', 'alt-f-minjobs', 'alt-f-ai', 'alt-f-ai-broad', 'alt-f-announced', 'alt-f-verified-only'];
 
     function readControl(id) {
         var el = document.getElementById(id);
@@ -861,6 +861,7 @@
         // filter. The two are different columns and different totals.
         if (query.get('ai_broad') === '1') writeControl('alt-f-ai-broad', true);
         if (query.get('stage') === 'announced') writeControl('alt-f-announced', true);
+        if (query.get('stage') === 'verified') writeControl('alt-f-verified-only', true);
         // date_basis was WRITE-only: every share URL carried it, nothing read it
         // back, so a "notice date" link silently reverted the recipient to the
         // effective-date basis while looking like it carried the setting — and
@@ -1080,6 +1081,7 @@
         if (readControl('alt-f-ai')) p.ai = '1';
         if (readControl('alt-f-ai-broad')) p.ai_broad = '1';
         if (readControl('alt-f-announced')) p.stage = 'announced';
+        else if (readControl('alt-f-verified-only')) p.stage = 'verified';
         // ALWAYS explicit, on both bases. This param feeds the API request AND
         // (through syncUrlFromFilters) the address bar, so writing it only for
         // the non-default value made a shared URL mean "whatever the default is
@@ -1510,7 +1512,8 @@
         // The broad AI measure is a filter of its own now, not a reason tag
         // wearing the tile's name. Chip so it is visible and removable.
         { id: 'alt-f-ai-broad', label: '', kind: 'bool', on: 'AI-linked, broad only', color: 'gold' },
-        { id: 'alt-f-announced', label: '', kind: 'bool', on: 'Announced only', color: 'gold' }
+        { id: 'alt-f-announced', label: '', kind: 'bool', on: 'Announced only', color: 'gold' },
+        { id: 'alt-f-verified-only', label: '', kind: 'bool', on: 'Verified only, not announced', color: 'gold' }
     ];
 
     /* ------------------------------------------------------------------ */
@@ -1844,6 +1847,7 @@
         if (readControl('alt-f-ai')) parts.push('AI-attributed rows only');
         if (readControl('alt-f-ai-broad')) parts.push('AI-linked broad rows only');
         if (readControl('alt-f-announced')) parts.push('announced only');
+        else if (readControl('alt-f-verified-only')) parts.push('verified only, not announced');
         return parts;
     }
 
