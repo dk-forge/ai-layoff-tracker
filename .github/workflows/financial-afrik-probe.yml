@@ -1,0 +1,31 @@
+name: Financial Afrik feed probe (temporary, read-only)
+
+# todo#3910: regional_feeds financial_afrik hits TooManyRedirects. Prints the
+# redirect chain of the one hard-coded feed URL from a runner with egress.
+# Writes nothing. Delete with the fix.
+
+on:
+  pull_request:
+    paths: [".github/workflows/financial-afrik-probe.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 5
+    steps:
+      - name: Follow the chain
+        run: |
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'
+          url='https://www.financialafrik.com/feed/'
+          for i in 1 2 3 4 5 6 7 8; do
+            out=$(curl -sS -o /dev/null -A "$UA" --max-time 20 -w '%{http_code} %{redirect_url} %{content_type}' "$url" || echo "curl-failed")
+            echo "hop $i: $url -> $out"
+            next=$(echo "$out" | awk '{print $2}')
+            [ -n "$next" ] && [ "$next" != "$url" ] || break
+            url="$next"
+          done
+          echo "--- with the repo's own UA and cookies off"
+          curl -sSIL --max-redirs 5 -A 'AiLayoffTracker/1.0' --max-time 20 https://www.financialafrik.com/feed/ 2>&1 | grep -iE '^(HTTP|location|content-type|set-cookie)' | head -20
