@@ -4140,6 +4140,15 @@ html:root[data-theme="dark"] body .wp-block-navigation__responsive-container.is-
     }
 }
 
+html:root[data-theme="dark"] body .wp-block-navigation__submenu-container .wp-block-navigation-item__description {
+    color: var(--alt-muted) !important;
+}
+@media (prefers-color-scheme: dark) {
+    html:root:not([data-theme="light"]) body .wp-block-navigation__submenu-container .wp-block-navigation-item__description {
+        color: var(--alt-muted) !important;
+    }
+}
+
 /* ---------------- Theme toggle ----------------
    Three explicit states rather than a two-way switch, because "auto" has to
    be reachable again after a visitor has chosen once. Buttons, not a select,
