@@ -108,6 +108,7 @@ def scenario(b, width, variant):
         mouse(b, pt['x'], pt['y'])
         time.sleep(0.8)
         snap(b, tag + '-2-dropdown-hover')
+        print('CTACHAIN\n' + b.eval_js(CHAIN.replace('Data Sources', 'View AI Layoff')))
         dump(b, tag + ' dropdown hover')
         # keyboard focus ring on a submenu link
         b.eval_js("var l=document.querySelector('.wp-block-navigation__submenu-container a'); if(l) l.focus();")

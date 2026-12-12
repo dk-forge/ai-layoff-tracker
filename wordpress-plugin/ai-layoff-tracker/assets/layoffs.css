@@ -4123,20 +4123,20 @@ a.alt-sb-cell:hover, a.alt-sb-cell:focus-visible { outline: 2px solid var(--alt-
    to the dark surface with light ink, on desktop and in the phone overlay.
    !important because the plain attempt lost (probe run 48995713). Top-level
    items are left alone (they measured 14:1 and a fill there draws a pill). */
-:root[data-theme="dark"] .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+html:root[data-theme="dark"] body .wp-block-navigation__submenu-container li.wp-block-navigation-item,
+html:root[data-theme="dark"] body .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
+html:root[data-theme="dark"] body .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container li.wp-block-navigation-item,
+html:root[data-theme="dark"] body .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
     background-color: var(--alt-surface) !important;
     color: var(--alt-ink) !important;
 }
-:root[data-theme="dark"] .wp-block-navigation__submenu-container .wp-block-navigation-item__content:is(:hover, :focus-visible) {
-    background-color: var(--alt-surface-2, var(--alt-border)) !important;
-}
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+    html:root:not([data-theme="light"]) body .wp-block-navigation__submenu-container li.wp-block-navigation-item,
+    html:root:not([data-theme="light"]) body .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
+    html:root:not([data-theme="light"]) body .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container li.wp-block-navigation-item,
+    html:root:not([data-theme="light"]) body .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
         background-color: var(--alt-surface) !important;
         color: var(--alt-ink) !important;
-    }
-    :root:not([data-theme="light"]) .wp-block-navigation__submenu-container .wp-block-navigation-item__content:is(:hover, :focus-visible) {
-        background-color: var(--alt-surface-2, var(--alt-border)) !important;
     }
 }
 
