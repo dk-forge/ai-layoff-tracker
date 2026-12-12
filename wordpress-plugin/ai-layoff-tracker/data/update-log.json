@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "digest-truncated-source-link",
+   "date": "2026-12-12",
+   "version": "2.20.419",
+   "type": "Fix",
+   "area": "digest",
+   "text": "A source link cut off at its article number no longer goes into the reader digest; the outlet name prints without a link instead, so the daily send is not held back by a dead address."
+  },
+  {
    "slug": "why-our-number-visible",
    "date": "2026-12-12",
    "version": "2.20.415",

@@ -2106,6 +2106,10 @@ function alt_digest_external_link_ok($url) {
         || !in_array(strtolower($parts['scheme']), array('http', 'https'), true)) return false;
     if (isset($parts['user']) || isset($parts['pass'])) return false;
     if (empty($parts['host'])) return false;
+    // A source address cut off at a bare id key (".../articleView.html?idxno")
+    // goes nowhere, and the digest's link gate refuses to send a message that
+    // carries one. Print the outlet name unlinked instead.
+    if (isset($parts['query']) && preg_match('/^[a-z_]*(?:id|no|num|seq|idx[a-z]*)$/i', $parts['query'])) return false;
     // A host with no dot is not a public name; it is localhost, an intranet
     // label, or a typo, and none of the three belongs in a reader's inbox.
     return strpos($parts['host'], '.') !== false;
