@@ -22,11 +22,19 @@ UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/1
 WIN = {'from': '2026-01-01', 'to': '2026-12-31'}
 
 
-def get(path, **params):
+def _get(path, **params):
     url = BASE + path + '?' + urllib.parse.urlencode(params)
     r = reads.get(url, getter=requests.get, headers=UA, timeout=60)
     r.raise_for_status()
     return json.loads(r.text)
+
+
+def get(path, **params):
+    try:
+        return _get(path, **params)
+    except Exception as exc:
+        print('CALL FAILED %s %s: %s' % (path, params, type(exc).__name__))
+        return {}
 
 
 def agg(label, **p):
@@ -36,7 +44,7 @@ def agg(label, **p):
     keys = ['entries', 'jobs', 'to_date_jobs', 'as_of', 'ai_entries', 'ai_jobs', 'ai_primary_entries',
             'ai_primary_jobs', 'ai_broad_entries', 'ai_broad_jobs', 'ai_verified_entries', 'ai_verified_jobs',
             'ai_announced_entries', 'ai_announced_jobs', 'announced_entries', 'announced_jobs',
-            'to_date_ai_verified_jobs', 'companies', 'countries']
+            'to_date_ai_verified_jobs', 'to_date_announced_jobs', 'companies', 'countries']
     print('AGG %-34s %s | excluded=%s/%s' % (label, ' '.join('%s=%s' % (k, t.get(k)) for k in keys),
                                               ex.get('entries'), ex.get('jobs')))
     return d
@@ -65,17 +73,22 @@ def breakdown(label, **p):
         if len(data) >= int(d.get('total') or 0):
             break
         page += 1
-    print('BREAKDOWN %s rows=%d jobs=%d' % (label, len(data), sum(int(r.get('job_count') or 0) for r in data)))
+    total = int(d.get('total') or 0) if data else 0
+    print('BREAKDOWN %s rows=%d of total=%d jobs=%d announced_only_rows=%d announced_only_jobs=%d%s' % (
+        label, len(data), total, sum(int(r.get('job_count') or 0) for r in data),
+        sum(1 for r in data if r.get('announced')), sum(int(r.get('job_count') or 0) for r in data if r.get('announced')),
+        ' TRUNCATED' if len(data) < total else ''))
     for field, key in (('industry', lambda r: r.get('industry') or '(none)'),
                        ('country', lambda r: r.get('country') or '(none)'),
                        ('month', lambda r: str(r.get('layoff_date') or '')[:7])):
         tot = {}
         for r in data:
             k = key(r)
-            e, j = tot.get(k, (0, 0))
-            tot[k] = (e + 1, j + int(r.get('job_count') or 0))
-        for k, (e, j) in sorted(tot.items(), key=lambda kv: (-kv[1][1] if field != 'month' else 0, kv[0])):
-            print('  BY %-8s %-34s entries=%d jobs=%d' % (field, k, e, j))
+            e, j, a = tot.get(k, (0, 0, 0))
+            jobs = int(r.get('job_count') or 0)
+            tot[k] = (e + 1, j + jobs, a + (jobs if r.get('announced') else 0))
+        for k, (e, j, a) in sorted(tot.items(), key=lambda kv: (-kv[1][1] if field != 'month' else 0, kv[0])):
+            print('  BY %-8s %-34s entries=%d jobs=%d of_which_announced_not_yet_in_effect=%d' % (field, k, e, j, a))
 
 
 def main():
@@ -94,7 +107,7 @@ def main():
     rows('rows with jobs >= 50000', 30, min_jobs=50000)
     rows('AI broad, not explicit: biggest', 25, broad_only=True, ai_broad='1')
     rows('AI explicit: biggest', 15, ai='1')
-    print('COMPANY PROBE since 2025-01-01 (how widely reported AI-linked layoffs are tagged)')
+    print('COMPANY PROBE since 2025-01-01: a hand-picked list of 18 names, NOT a tagging rate')
     for name in ('Amazon', 'Salesforce', 'Klarna', 'IBM', 'Microsoft', 'Block', 'Workday', 'Accenture',
                  'UPS', 'Intel', 'Meta', 'Oracle', 'HP', 'Duolingo', 'Chegg', 'Paycom', 'Autodesk', 'Pinterest'):
         d = get('/query', **{'from': '2025-01-01', 'to': '2026-12-31', 'company': name, 'per_page': 4,
