@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "dark-menu-description",
+   "date": "2026-12-12",
+   "version": "2.20.424",
+   "type": "Fix",
+   "area": "accessibility",
+   "text": "In dark mode the small grey description under the first dropdown menu row was hard to read. It is now lighter, and the \"Live data\" and \"Hiring data\" badges use dark tiles with light text."
+  },
+  {
    "slug": "dark-menu-sitewide",
    "date": "2026-12-12",
    "version": "2.20.423",
