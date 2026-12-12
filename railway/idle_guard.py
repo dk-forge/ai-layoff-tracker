@@ -1,0 +1,72 @@
+"""Furloughs, idled workers, hiring freezes and "no layoffs" are not job cuts (2026-12-12).
+
+todo#3938 / #3941: ServiceNow 9,500 (row 188475) and ArcelorMittal Krivoi Rog
+11,000 (row 188490) were stored as layoffs. The sources describe workers sent
+home on partial pay, a hiring freeze or an employer promising NOT to cut. A
+layoff removes the job; a furlough, an idling or a freeze keeps it (or never
+created it), so the count describes no job loss.
+
+Pure and text-based, like buyout_guard: a count is refused only when EVERY
+clause holding it reads as idling/furlough/freeze/denial and NONE names a real
+cut. A sentence that furloughs 300 and lays off 1,200 still counts the 1,200.
+"""
+import re
+
+from buyout_guard import _clause_around, _number_alt
+
+_IDLE = (r"\bfurlough\w*|\bsent\s+(?:them\s+|workers\s+|staff\s+|employees\s+)?home\b"
+         r"|\bpartial(?:ly)?\s+(?:pay|paid|wages?)\b|\b(?:two[\s-]thirds|half|reduced)\s+(?:pay|salary|wages)\b"
+         r"|\bidl(?:e|ed|es|ing)\b|\bdowntime\b|\bshort[\s-]time\s+work\w*|\bkurzarbeit\b"
+         r"|\bunpaid\s+(?:leave|vacation)\b|\bhiring\s+freez\w+|\bfreez(?:e|es|ing)\s+(?:on\s+)?hiring\b"
+         r"|\bfroze\s+hiring\b|\bavoid(?:s|ed|ing)?\s+(?:hiring|new\s+hires|layoffs?|job\s+cuts)\b"
+         r"|\b(?:not|never|no)\s+(?:plan(?:s|ning)?\s+(?:to\s+)?)?(?:lay(?:ing)?\s*off|fir(?:e|ing)|cut(?:ting)?\s+jobs)\b"
+         r"|\bwon[’']?t\s+(?:lay\s*off|fire|cut)\b|\bno\s+(?:plans\s+for\s+)?layoffs?\b|\bwithout\s+(?:any\s+)?layoffs?\b"
+         r"|\bnot\s+(?:be\s+)?laid\s+off\b|\bunfilled\s+(?:roles|positions|vacanc\w+)\b"
+         r"|\battrition\b|\bnot\s+(?:replac|fill)\w*\b|\bheadcount\s+(?:flat|freeze)\b")
+# A real cut, after phrases that DENY a cut have been removed (see _strip_denials).
+_REAL = (r"\blay(?:s|ing)?\s*off\b|\blaid\s+off\b|\blayoffs?\b|\bjob\s+cuts?\b|\beliminat\w+\b"
+         r"|\bredundan\w+\b|\bterminat\w+\b|\bdismiss\w*\b|\bcut(?:s|ting)?\s+[\d,.]+\s+(?:jobs|roles|positions|staff)\b"
+         r"|\bworkforce\s+reductions?\b|\bplant\s+closures?\b|\bshut\s*down\b|\bclos(?:e|es|ed|ing|ure)s?\b")
+_DENIAL = (r"\b(?:will\s+not|won[’']?t|would\s+not|did\s+not|didn[’']?t|does\s+not|doesn[’']?t|not|no|never|"
+           r"without|avoid\w*|rule[sd]?\s+out)\s+(?:plan\w*\s+)?(?:any\s+|further\s+|mass\s+)?"
+           r"(?:to\s+)?(?:lay(?:s|ing)?\s*off|laid\s+off|layoffs?|job\s+cuts?|redundan\w+|dismiss\w*|fir(?:e|ing))\b")
+
+
+def _strip_denials(clause):
+    return re.sub(_DENIAL, " ", clause, flags=re.I)
+
+
+def clause_is_idle(clause):
+    """True when one clause reads as idling or denial and names no real cut."""
+    return bool(re.search(_IDLE, clause, re.I)) and not re.search(
+        _REAL, _strip_denials(clause), re.I)
+
+
+def count_is_idle(job_count, raw_text):
+    """True when job_count appears only beside furlough/idle/freeze/denial language."""
+    if not job_count or not raw_text:
+        return False
+    text = re.sub(r"\s+", " ", str(raw_text))
+    seen = False
+    for m in re.finditer(_number_alt(job_count), text):
+        seen = True
+        if not clause_is_idle(_clause_around(text, m.start(), m.end(), width=120)):
+            return False
+    return seen
+
+
+def idle_rows(rows):
+    """Stored rows whose own evidence excerpt reads as idling for the stored count.
+
+    The excerpt is the model's verbatim receipt for the count, so a row whose
+    receipt fails count_is_idle is exactly the shape of rows 188475 / 188490.
+    """
+    found = []
+    for row in rows or []:
+        try:
+            jobs = int((row or {}).get("job_count") or 0)
+        except (TypeError, ValueError):
+            continue
+        if jobs and count_is_idle(jobs, (row or {}).get("excerpt")):
+            found.append(row)
+    return found
