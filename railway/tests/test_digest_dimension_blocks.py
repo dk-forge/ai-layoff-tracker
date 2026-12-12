@@ -298,6 +298,17 @@ class TheBiggestCutsRowsCarryASourceLink(unittest.TestCase):
         self.assertNotIn('data-alt="source-link"', html)
         self.assertNotIn("javascript:alert", html)
 
+    def test_a_source_url_cut_off_at_a_bare_id_key_is_refused(self):
+        # ".../articleView.html?idxno" 404s and the digest link gate then
+        # refuses to send. The row prints no Source link; a whole id is kept.
+        fx = layoff_fixture()
+        fx["layoff"]["leaders"][0]["source_url"] = "https://www.example.co.kr/news/articleView.html?idxno"
+        fx["layoff"]["leaders"][1]["source_url"] = ""
+        html = compose(fx)["html"]
+        self.assertNotIn("idxno", html)
+        fx["layoff"]["leaders"][0]["source_url"] = "https://www.example.co.kr/news/articleView.html?idxno=123"
+        self.assertIn("idxno=123", compose(fx)["html"])
+
 
 if __name__ == "__main__":
     unittest.main()
