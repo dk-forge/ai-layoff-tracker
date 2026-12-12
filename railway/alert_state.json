@@ -152,11 +152,6 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
-    "vps:offline:asktherecruiter-sandbox": {
-      "first": 1796552914,
-      "last": 1796552914,
-      "subject": "VPS runner offline: asktherecruiter-sandbox"
-    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -188,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T18:42:25+00:00",
+  "updated_at": "2026-12-12T21:29:26+00:00",
   "version": 1
 }
