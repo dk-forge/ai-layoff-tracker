@@ -1,0 +1,25 @@
+# Read-only probe of what Google sees on the tracker hubs. No secrets, no writes.
+# Runs on the whitelisted VPS (the host challenges datacenter IPs). A new workflow
+# cannot be dispatched before it is on main, so it also runs on PRs touching it.
+name: SEO hub probe (read-only)
+
+on:
+  pull_request:
+    paths:
+      - 'railway/seo_hub_probe.py'
+      - '.github/workflows/seo-hub-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 railway/seo_hub_probe.py
