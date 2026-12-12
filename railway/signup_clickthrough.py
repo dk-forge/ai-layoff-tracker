@@ -62,12 +62,24 @@ def focus_and_type(b, selector, text):
     if not ok:
         return False
     b.call('Input.insertText', {'text': text})
-    time.sleep(0.8)
+    time.sleep(0.5)
     return True
 
 
-def pick_first_result(b, list_selector, want=None):
-    """Click the first option whose text contains `want` (or the first option)."""
+def pick_first_result(b, list_selector, want=None, wait=10):
+    """Wait for the list (the places file loads on first use), then click the first
+    option whose text contains `want` (or the first option)."""
+    end = time.time() + wait
+    res = None
+    while time.time() < end:
+        res = _pick(b, list_selector, want)
+        if res and 'picked' in res:
+            return res
+        time.sleep(0.5)
+    return res or js(b, "(function(){var l=document.querySelector(%s);return l?JSON.stringify({hidden:l.hidden,items:l.children.length,status:(l.nextElementSibling||{}).textContent}):'no list element'})()" % json.dumps(list_selector))
+
+
+def _pick(b, list_selector, want=None):
     return js(b, """(function(){var l=document.querySelector(%s);if(!l||l.hidden)return null;
       var items=[].slice.call(l.querySelectorAll('li[role=option]'));
       var w=%s;var it=items.find(function(i){return !w||i.textContent.toLowerCase().indexOf(w)>=0;});
