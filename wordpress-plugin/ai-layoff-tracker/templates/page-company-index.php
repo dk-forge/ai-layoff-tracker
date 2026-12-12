@@ -107,5 +107,6 @@ function alt_company_index_strip($current, array $counts) {
 
     <p>See the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">tracker methodology</a>
     and <a href="<?php echo esc_url(home_url('/contact/')); ?>">submit a correction</a>.</p>
+    <p>Read the analysis: <a href="<?php echo esc_url(home_url('/ai-layoffs-2026-drivers-and-outlook/')); ?>">AI layoffs in 2026, what is driving them and what comes next</a>.</p>
 </main>
 <?php alt_render_page_footer(); ?>

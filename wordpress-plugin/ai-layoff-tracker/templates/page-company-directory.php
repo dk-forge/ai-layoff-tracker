@@ -213,6 +213,7 @@ $alt_verif = array(
 
     <p>See the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">tracker methodology</a>
     and <a href="<?php echo esc_url(home_url('/contact/')); ?>">submit a correction</a>.</p>
+    <p>Read the analysis: <a href="<?php echo esc_url(home_url('/ai-layoffs-2026-drivers-and-outlook/')); ?>">AI layoffs in 2026, what is driving them and what comes next</a>.</p>
 
     <?php // Same pasteable reference as the facet pages. 7,500 company URLs are
           // in the sitemap and every one of them was uncitable by hand.
