@@ -15,6 +15,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
+def _diagnose(state, wc):
+    """GA only: say what the landing page returned (status, size, nonce-shaped text)."""
+    if state != "GA":
+        return
+    import re
+    import requests
+    r = requests.get("https://www.tcsg.edu/warn-public-view/", headers=wc.UA, timeout=wc.TIMEOUT)
+    t = r.text
+    print(f"  landing: status={r.status_code} bytes={len(t)} final_url={r.url}")
+    print(f"  title: {re.findall(r'<title>(.*?)</title>', t, re.S)[:1]}")
+    for needle in ("gv_datatables_data", "nonce", "gravityview", "cf-challenge", "Just a moment"):
+        for m in list(re.finditer(needle, t))[:2]:
+            print(f"  {needle}: ...{t[max(0, m.start() - 60):m.end() + 90]!r}")
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -51,6 +66,10 @@ def main(argv):
     wc._entry = spy
     try:
         entries = fetcher()
+    except Exception as exc:  # show WHY a collector is broken, then exit non-zero
+        print(f"{state}: FETCH FAILED: {type(exc).__name__}: {exc}")
+        _diagnose(state, wc)
+        return 1
     finally:
         wc._entry = real_entry
     dates = sorted(e["layoff_date"] for e in entries if e.get("layoff_date"))
