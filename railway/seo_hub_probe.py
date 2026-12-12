@@ -19,7 +19,7 @@ UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36")
 BASE = "https://asktherecruiter.com/blog"
 URLS = [
-    "/ai-layoff-tracker/", "/company-layoffs/", "/company-layoffs/rockstar-games/",
+    "/ai-layoff-tracker/", "/ai-layoffs-2026-drivers-and-outlook/", "/company-layoffs/", "/company-layoffs/rockstar-games/",
     "/company-layoffs/linde/", "/talent-intelligence-tracker/",
     "/talent-intelligence-tracker/company/starbucks/",
 ]
@@ -96,7 +96,8 @@ def main():
             "fetch_s": round(r.elapsed.total_seconds(), 2) if hasattr(r, "elapsed") else None,
             "html_kb": len(r.text) // 1024, "title": h.title,
             "meta_description": h.meta_description, "canonical": h.canonical,
-            "h1": h.h1, "h2_count": h.h2_count, "jsonld_types": ld_types(h.ld),
+            "h1": h.h1, "h2_count": h.h2_count,
+            "links_to_analysis": "ai-layoffs-2026-drivers-and-outlook/" in r.text, "jsonld_types": ld_types(h.ld),
         }, indent=1))
     if unreadable:
         print("UNKNOWN: %d page(s) could not be read" % unreadable)
