@@ -100,6 +100,26 @@ class ListmonkMirror(unittest.TestCase):
         self.assertGreaterEqual(self.o["status_option"]["counts"]["failed"], 3)
         self.assertFalse(self.o["logs_have_address"])
 
+    def test_failed_opt_out_is_retried_until_the_mirror_confirms(self):
+        out = self.o
+        self.assertEqual(out["retry_queue_after_failure"], [out["retry_row_id"]])
+        self.assertEqual(out["retry_while_down"]["retried"], 1)
+        self.assertEqual(out["retry_while_down"]["cleared"], 0)
+        self.assertEqual(out["retry_when_up"]["cleared"], 1)
+        unlinks = [c for c in out["retry_when_up_writes"] if c["body"] and c["body"].get("action") == "unsubscribe"]
+        self.assertEqual(len(unlinks), 1)
+        self.assertEqual(out["retry_queue_after_success"], [])
+        self.assertFalse(out["retry_queue_has_address"])
+
+    def test_queued_opt_out_survives_a_resignup_and_concurrent_failures(self):
+        out = self.o
+        self.assertEqual(out["resign_status"], "pending")
+        unlinks = [c for c in out["resign_writes"] if c["body"] and c["body"].get("action") == "unsubscribe"]
+        self.assertEqual(len(unlinks), 1)
+        self.assertEqual(out["resign_queue"], [])
+        self.assertEqual(out["two_queued"], 2)
+        self.assertTrue(out["lock_released"])
+
     def test_backfill_only_walks_confirmed_rows(self):
         b = self.o["backfill"]
         self.assertGreaterEqual(b["processed"], 1)
