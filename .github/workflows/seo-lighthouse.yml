@@ -1,0 +1,43 @@
+# Read-only Lighthouse (lab data, mobile, performance only) of the tracker hubs on
+# the whitelisted VPS (the host challenges datacenter IPs). Writes nothing. Runs on
+# dispatch and on same-repo PRs touching these files (before/after for a perf PR).
+name: SEO Lighthouse (read-only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/seo-lighthouse.yml'
+      - 'railway/lighthouse_report.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Find a Chrome
+        id: chrome
+        run: |
+          c="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$c" ]; then echo "UNKNOWN: no Chrome binary on this runner"; exit 3; fi
+          echo "path=$c" >> "$GITHUB_OUTPUT"
+      - name: Lighthouse
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.path }}
+        run: |
+          set -euo pipefail
+          out="$(mktemp -d)"
+          run() { npx --yes lighthouse@12.8.2 "$2" --quiet --only-categories=performance \
+                    --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$out/$1.json"; }
+          run alt https://asktherecruiter.com/blog/ai-layoff-tracker/
+          run tit https://asktherecruiter.com/blog/talent-intelligence-tracker/
+          run article https://asktherecruiter.com/blog/ai-layoffs-2026-drivers-and-outlook/
+          python3 railway/lighthouse_report.py "ALT hub=$out/alt.json" "TIT hub=$out/tit.json" "Analysis article=$out/article.json"
+          rm -rf "$out"
