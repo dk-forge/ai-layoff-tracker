@@ -4071,7 +4071,7 @@ a.alt-sb-cell:hover, a.alt-sb-cell:focus-visible { outline: 2px solid var(--alt-
 }
 :root[data-theme="dark"] .wp-site-blocks > footer .wp-block-group.has-background [style*="#5E6675"],
 :root[data-theme="dark"] .wp-site-blocks > footer .wp-block-group.has-background [style*="#5e6675"] {
-    color: var(--alt-muted) !important;
+    color: var(--alt-ink-warm-2) !important;
 }
 /* NOT a case of "repaint it to the dark end of the pair": the three colour
    rules above sit on the band this stylesheet darkens (--alt-surface), so
@@ -4101,7 +4101,7 @@ a.alt-sb-cell:hover, a.alt-sb-cell:focus-visible { outline: 2px solid var(--alt-
     }
     :root:not([data-theme="light"]) .wp-site-blocks > footer .wp-block-group.has-background [style*="#5E6675"],
     :root:not([data-theme="light"]) .wp-site-blocks > footer .wp-block-group.has-background [style*="#5e6675"] {
-        color: var(--alt-muted) !important;
+        color: var(--alt-ink-warm-2) !important;
     }
     :root:not([data-theme="light"]) .wp-block-navigation-item__label,
     :root:not([data-theme="light"]) .wp-block-navigation .wp-block-navigation-item__content {
@@ -4141,11 +4141,11 @@ html:root[data-theme="dark"] body .wp-block-navigation__responsive-container.is-
 }
 
 html:root[data-theme="dark"] body .wp-block-navigation__submenu-container .wp-block-navigation-item__description {
-    color: var(--alt-muted) !important;
+    color: var(--alt-ink-warm-2) !important;
 }
 @media (prefers-color-scheme: dark) {
     html:root:not([data-theme="light"]) body .wp-block-navigation__submenu-container .wp-block-navigation-item__description {
-        color: var(--alt-muted) !important;
+        color: var(--alt-ink-warm-2) !important;
     }
 }
 
