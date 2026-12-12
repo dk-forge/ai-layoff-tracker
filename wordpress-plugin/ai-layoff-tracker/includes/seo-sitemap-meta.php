@@ -43,7 +43,8 @@ function alt_seo_cap_description($text, $max = 155) {
 /** PURE. A Y-m-d (or datetime) string normalised to a W3C date, or ''. */
 function alt_sitemap_lastmod_value($date) {
     $date = trim((string) $date);
-    if (!preg_match('/^(\d{4}-\d{2}-\d{2})/', $date, $m)) return '';
+    if (!preg_match('/^((\d{4})-(\d{2})-(\d{2}))(?:$|[T ])/', $date, $m)) return '';
+    if (!checkdate((int) $m[3], (int) $m[4], (int) $m[2])) return '';
     if ($m[1] < '2000-01-01') return '';
     $today = gmdate('Y-m-d');
     return $m[1] > $today ? $today : $m[1];
@@ -74,9 +75,36 @@ function alt_sitemap_max_date($dates) {
  */
 function alt_sitemap_entry_date_sql($alias = 'l') {
     $a = preg_replace('/[^a-z_]/', '', (string) $alias);
-    return "LEAST(CURDATE(), GREATEST(COALESCE(DATE($a.updated_at), '1970-01-01'),"
-         . " COALESCE($a.announcement_date, '1970-01-01'), COALESCE($a.layoff_date, '1970-01-01')))";
+    return "LEAST(UTC_DATE(), COALESCE(NULLIF(DATE($a.updated_at), '0000-00-00'),"
+         . " CASE WHEN $a.announcement_date <= UTC_DATE() THEN $a.announcement_date END,"
+         . " CASE WHEN $a.layoff_date <= UTC_DATE() THEN $a.layoff_date END))";
 }
+
+/** Advertise the SEO index from WordPress's virtual robots.txt. */
+function alt_sitemap_robots_txt($output, $public) {
+    if (!$public) return $output;
+    $has_index = (class_exists('RankMath\\Helper') && \RankMath\Helper::is_module_active('sitemap'))
+        || (class_exists('WPSEO_Options') && WPSEO_Options::get('enable_xml_sitemap'));
+    if (!$has_index) return $output;
+
+    $url = home_url('/sitemap_index.xml');
+    $pattern = '/^Sitemap:[ \t]*' . preg_quote($url, '/') . '[ \t]*(?:#.*)?\r?$/mi';
+    if (preg_match($pattern, $output)) return $output;
+    return rtrim($output) . "\n\nSitemap: " . $url . "\n";
+}
+add_filter('robots_txt', 'alt_sitemap_robots_txt', 99, 2);
+
+/** The tracker hub changes on data writes as well as WordPress edits. */
+function alt_tracker_sitemap_entry($entry) {
+    if (($entry['loc'] ?? '') !== home_url('/ai-layoff-tracker/')) return $entry;
+    $data_date = alt_data_date_modified();
+    if ($data_date && $data_date > alt_sitemap_lastmod_value($entry['mod'] ?? '')) {
+        $entry['mod'] = $data_date;
+    }
+    return $entry;
+}
+add_filter('rank_math/sitemap/entry', 'alt_tracker_sitemap_entry');
+add_filter('wpseo_sitemap_entry', 'alt_tracker_sitemap_entry');
 
 /**
  * value => latest entry date, for one grouping column. Cached against
@@ -101,7 +129,9 @@ function alt_sitemap_lastmod_by($column) {
     $out = array();
     foreach ($rows as $r) {
         $d = alt_sitemap_lastmod_value($r['d'] ?? '');
-        if ($d !== '') $out[(string) $r['k']] = $d;
+        // Report eligibility depends on whether the month has rows. A legacy
+        // row can have an effective month but no reliable modification date.
+        if ($d !== '' || $column === 'month') $out[(string) $r['k']] = $d;
     }
     set_transient($key, $out, 6 * HOUR_IN_SECONDS);
     return $memo[$column] = $out;

@@ -22,6 +22,9 @@
  */
 if (!defined('ABSPATH')) exit;
 
+const ALT_DIGEST_PUB_LAYOFF_MARKER = 'AI Layoff Tracker<';
+const ALT_DIGEST_PUB_LIST_LIMIT = 2000;
+
 function alt_digest_pub_table() {
     global $wpdb;
     return $wpdb->prefix . 'alt_digest_public';
@@ -139,7 +142,9 @@ function alt_digest_pub_edition_ref($row) {
     if ($kind === 'weekly') {
         return array('weekly', gmdate('o-\\WW', strtotime($date . ' 12:00:00 UTC')));
     }
-    if ($kind === 'daily' && strpos((string) ($row['html'] ?? ''), 'AI Layoff Tracker<') !== false) {
+    $has_layoffs = $row['has_layoff_section']
+        ?? (strpos((string) ($row['html'] ?? ''), ALT_DIGEST_PUB_LAYOFF_MARKER) !== false);
+    if ($kind === 'daily' && $has_layoffs) {
         return array('daily', $date);
     }
     return null;
@@ -226,7 +231,7 @@ function alt_digest_pub_all() {
     global $wpdb;
     if (!alt_digest_pub_table_ready()) return array();
     $rows = $wpdb->get_results('SELECT edition_date, kind, period_from, subject, saved_at FROM '
-        . alt_digest_pub_table() . ' ORDER BY edition_date DESC LIMIT 2000', ARRAY_A);
+        . alt_digest_pub_table() . ' ORDER BY edition_date DESC LIMIT ' . ALT_DIGEST_PUB_LIST_LIMIT, ARRAY_A);
     return is_array($rows) ? $rows : array();
 }
 
@@ -459,6 +464,35 @@ function alt_digest_pub_render_hub() {
     echo '</div>' . alt_digest_pub_signup_line() . '</div></body></html>';
 }
 
+/**
+ * All readable editions belong in the sitemap, beyond the hub's display limit.
+ * Project only the marker needed for correction matching instead of email HTML.
+ */
+function alt_digest_pub_sitemap_rows() {
+    global $wpdb;
+    if (!alt_digest_pub_table_ready()) return array();
+    $rows = $wpdb->get_results($wpdb->prepare(
+        'SELECT edition_date, kind, saved_at,
+                (kind = \'daily\' AND LOCATE(BINARY %s, html) > 0) AS has_layoff_section
+           FROM ' . alt_digest_pub_table() . ' ORDER BY edition_date DESC', ALT_DIGEST_PUB_LAYOFF_MARKER), ARRAY_A);
+    return (array) $rows;
+}
+
+/** Sitemap for the archive hub and its public editions. */
+function alt_digest_pub_sitemap_xml($editions, $correction_dates = array()) {
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    $hub_editions = array_slice($editions, 0, ALT_DIGEST_PUB_LIST_LIMIT);
+    $xml .= alt_sitemap_url_line(alt_digest_pub_hub_url(), alt_sitemap_max_date(array_column($hub_editions, 'saved_at')));
+    foreach ($editions as $row) {
+        $ref = $correction_dates ? alt_digest_pub_edition_ref($row) : null;
+        $corrected_at = $ref ? ($correction_dates[implode('/', $ref)] ?? '') : '';
+        $lastmod = alt_sitemap_max_date(array($row['saved_at'] ?? '', $corrected_at));
+        $xml .= alt_sitemap_url_line(alt_digest_pub_url($row['edition_date']), $lastmod);
+    }
+    return $xml . '</urlset>';
+}
+
 add_action('template_redirect', function () {
     $mode = (string) get_query_var('alt_digest_pub');
     if ($mode === '') return;
@@ -466,16 +500,8 @@ add_action('template_redirect', function () {
         status_header(200);
         header('Content-Type: application/xml; charset=UTF-8');
         header('X-Robots-Tag: noindex, follow');
-        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-        $all = alt_digest_pub_all();
-        $line = function ($loc, $lm) {
-            return function_exists('alt_sitemap_url_line') ? alt_sitemap_url_line($loc, $lm)
-                : '  <url><loc>' . esc_url($loc) . '</loc></url>' . "\n";
-        };
-        echo $line(alt_digest_pub_hub_url(), $all ? substr($all[0]['saved_at'], 0, 10) : '');
-        foreach ($all as $r) echo $line(alt_digest_pub_url($r['edition_date']), substr($r['saved_at'], 0, 10));
-        echo '</urlset>';
+        $correction_dates = function_exists('alt_edition_correction_lastmods') ? alt_edition_correction_lastmods() : array();
+        echo alt_digest_pub_sitemap_xml(alt_digest_pub_sitemap_rows(), $correction_dates);
         exit;
     }
     if ($mode === 'hub') {
