@@ -1725,6 +1725,14 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
         print(f"Extraction rejected: job_count {job_count} counts people dismissed "
               f"for misconduct, not job cuts - source: {raw_entry.get('source_url')}")
         return None
+    # Furloughs, idled workers, hiring freezes and "no layoffs" statements are
+    # not job cuts (todo#3941: rows 188475 and 188490; railway/idle_guard.py).
+    from idle_guard import count_is_idle
+    if estimate is None and count_is_idle(job_count, raw_text):
+        print(f"Extraction rejected: job_count {job_count} counts people furloughed, "
+              f"idled or covered by a hiring freeze or a no-layoff statement, not job "
+              f"cuts - source: {raw_entry.get('source_url')}")
+        return None
     count_pattern = _number_pattern(job_count)
     count_sentences =[s for s in re.split(r"(?<=[.!?])\s+|[\r\n]+", raw_text)
                        if re.search(count_pattern, s)]

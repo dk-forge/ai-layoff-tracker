@@ -2623,6 +2623,59 @@ class DuplicateArticleInvariant:
                              f"{floor:,} jobs is outside this sweep and is NOT claimed clean")
 
 
+class IdleCountInvariant:
+    """A furlough, an idling or a hiring freeze may not be stored as a layoff.
+
+    todo#3941 (rows 188475 and 188490). Over the largest rows of a trailing
+    window, no row's own evidence excerpt may read as idling/furlough/freeze for
+    its stored job_count (railway/idle_guard.py). One /query page, largest
+    first, like its sibling; the PASS sentence prints the floor it reached.
+    Missing data is UNKNOWN, never a pass.
+    """
+
+    key = "idle_count_rows"
+    label = "No furlough, idling or hiring freeze counted as a layoff"
+    reads_live_data = True
+
+    WINDOW_DAYS = 90
+    ROWS = 200
+
+    def run(self, ctx):
+        from idle_guard import idle_rows
+        since = ctx.today - timedelta(days=self.WINDOW_DAYS)
+        params = {"from": since.isoformat(), "to": ctx.today.isoformat(),
+                  "sort": "job_count", "dir": "desc", "per_page": self.ROWS,
+                  "page": 1, "exclude_supersets": 1, "cb": ctx.cachebust}
+        url = BASE + "query?" + urllib.parse.urlencode(params)
+        try:
+            payload = json.loads(ctx.fetch(url, ctx.timeout)) or {}
+        except urllib.error.HTTPError as exc:
+            why = ("site is in its deploy maintenance window (HTTP 503)"
+                   if exc.code == 503 else f"/query returned HTTP {exc.code}")
+            return Result(self, UNKNOWN, detail=why, error=exc)
+        except Exception as exc:
+            return Result(self, UNKNOWN,
+                          detail=f"could not read /query ({exc})", error=exc)
+        rows = payload.get("data")
+        if not isinstance(rows, list) or not rows:
+            return Result(self, UNKNOWN,
+                          detail="/query returned no rows for the window - this check "
+                                 "did not run, which is not the same as finding nothing")
+        found = idle_rows(rows)
+        scope = f"{len(rows)} largest rows in the last {self.WINDOW_DAYS}d"
+        if found:
+            ids = ", ".join(str(r.get("id")) for r in found[:10])
+            jobs = sum(int(r.get("job_count") or 0) for r in found)
+            return Result(self, FAIL, observed=jobs,
+                          detail=f"{len(found)} row(s) count furloughed, idled or frozen "
+                                 f"roles as layoffs ({jobs:,} jobs): rows {ids}. Verify "
+                                 f"each against its source, then correct through "
+                                 f"correction_specs (never by hand) ({scope})")
+        return Result(self, PASS, observed=0,
+                      detail=f"no stored excerpt reads as a furlough, idling or freeze "
+                             f"({scope}); rows outside this sweep are NOT claimed clean")
+
+
 #: How far back the cross-alias sweep looks, and how many rows it reads. ONE
 #: request, like its sibling. 90 days rather than 180 because this key is
 #: looser than (source_url, job_count) -- it joins rows that cite DIFFERENT
@@ -2963,6 +3016,8 @@ INVARIANTS = (
     # This one asks the other half: same count, same couple of days, one
     # employer, different event ids. See the 2026-09-16 JLR entry in TECHLOG.
     CrossAliasDuplicateInvariant(),
+    # todo#3941: a furlough, idling or hiring freeze stored as a layoff.
+    IdleCountInvariant(),
     MovementInvariant(),
     # The movement guard measures a headline's move against how many ROWS
     # ARRIVED, and a re-scoring moves a headline while nothing arrives. This one
