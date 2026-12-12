@@ -53,7 +53,32 @@ def rows(label, n=10, **p):
     return d
 
 
+def breakdown(label, **p):
+    """AI-tier jobs by industry, country and month, from every matching row (max 200 per page)."""
+    data, page = [], 1
+    while page <= 5:
+        d = get('/query', **{**WIN, 'per_page': 200, 'page': page, **p})
+        data += d.get('data', [])
+        if len(data) >= int(d.get('total') or 0):
+            break
+        page += 1
+    print('BREAKDOWN %s rows=%d jobs=%d' % (label, len(data), sum(int(r.get('job_count') or 0) for r in data)))
+    for field, key in (('industry', lambda r: r.get('industry') or '(none)'),
+                       ('country', lambda r: r.get('country') or '(none)'),
+                       ('month', lambda r: str(r.get('layoff_date') or '')[:7])):
+        tot = {}
+        for r in data:
+            k = key(r)
+            e, j = tot.get(k, (0, 0))
+            tot[k] = (e + 1, j + int(r.get('job_count') or 0))
+        for k, (e, j) in sorted(tot.items(), key=lambda kv: (-kv[1][1] if field != 'month' else 0, kv[0])):
+            print('  BY %-8s %-34s entries=%d jobs=%d' % (field, k, e, j))
+
+
 def main():
+    breakdown('ai strict (ai=1)', ai='1')
+    breakdown('ai strict AND verified', ai='1', review_status='verified')
+    breakdown('ai broad (ai_broad=1)', ai_broad='1')
     agg('ALL 2026')
     agg('US (job location)', country='United States')
     agg('US (employer HQ)', country='United States', country_basis='employer')
