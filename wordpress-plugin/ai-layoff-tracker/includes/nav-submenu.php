@@ -588,7 +588,7 @@ if (!function_exists('alt_nav_dark_submenu_css')) {
         $badge = array();
         foreach (array('html:root[data-theme="dark"] ', 'html:root:not([data-theme="light"]) ') as $i => $pre) {
             $desc[$i] = $pre . 'body .wp-block-navigation__submenu-container .wp-block-navigation-item__label::after';
-            $badge[$i] = $pre . 'body header .wp-block-navigation-item__content::after';
+            $badge[$i] = $pre . 'body header li.wp-block-navigation-item.has-child > .wp-block-navigation-item__content::after';
         }
         $descDecl = '{color:#b6becd !important;}';
         $badgeDecl = '{background-color:#2a2f3a !important;color:#e9eaee !important;}';

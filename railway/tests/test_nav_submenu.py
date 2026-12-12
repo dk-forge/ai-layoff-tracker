@@ -863,5 +863,5 @@ class DarkDropdownDescriptionIsReadable(unittest.TestCase):
         self.assertIn('#b6becd', self.SRC)
 
     def test_the_badges_get_a_dark_tile_in_dark_mode(self):
-        self.assertIn('.wp-block-navigation-item__content::after', self.SRC)
+        self.assertIn('li.wp-block-navigation-item.has-child > .wp-block-navigation-item__content::after', self.SRC)
         self.assertIn('#2a2f3a', self.SRC)
