@@ -87,6 +87,11 @@
       "last": 1797100288,
       "subject": "CI RED: Collector dry run (read-only, one custom WARN state) \u2014 RuntimeError: GA: nonce not found on landing page"
     },
+    "contabo-ops:main:84c9ce0a21b52efe": {
+      "first": 1797114418,
+      "last": 1797114418,
+      "subject": "CI RED: Contabo ops \u2014 urllib.error.HTTPError: HTTP Error 502: Bad Gateway"
+    },
     "deploy-wordpress-plugin:codex-top3-restore-route:9dcbe4b14617f230": {
       "first": 1788899590,
       "last": 1788899590,
@@ -183,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T21:29:26+00:00",
+  "updated_at": "2026-12-12T22:26:58+00:00",
   "version": 1
 }
