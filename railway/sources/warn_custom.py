@@ -361,6 +361,41 @@ def fetch_fl():
     return out
 
 
+def _gv_form(page, anchor):
+    """Flatten the page's GravityView ajax `data` object into form fields."""
+    start = page.rfind("{", 0, anchor)
+    if start < 0:
+        raise RuntimeError("GA: ajax config object not found on landing page")
+    depth, end = 0, None
+    for i in range(start, len(page)):
+        c = page[i]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    try:
+        cfg = json.loads(page[start:end])
+    except (ValueError, TypeError):
+        cfg = {"action": "gv_datatables_data", "view_id": "77460", "post_id": "77462"}
+    out = {}
+
+    def walk(prefix, val):
+        if isinstance(val, dict):
+            for k, v in val.items():
+                walk(f"{prefix}[{k}]" if prefix else k, v)
+        elif isinstance(val, bool):
+            out[prefix] = "true" if val else "false"
+        elif val is None:
+            out[prefix] = ""
+        else:
+            out[prefix] = str(val)
+    walk("", cfg)
+    return out
+
+
 def fetch_ga():
     """TCSG GravityView DataTables endpoint (nonce scraped from the page)."""
     landing = "https://www.tcsg.edu/warn-public-view/"
@@ -370,13 +405,21 @@ def fetch_ga():
         m = re.search(r'"nonce":"([0-9a-f]{10})"[^}]*?"action":"gv_datatables_data"', page)
     if not m:
         raise RuntimeError("GA: nonce not found on landing page")
+    # GravityView now validates the page's whole ajax config (embed, configHash,
+    # signed embed_state); anything less answers stale_config with zero rows. Send
+    # the page's own `data` object, flattened the way jQuery.param does.
+    form = _gv_form(page, m.start())
+    form.update({"nonce": m.group(1), "getData": "false", "draw": "1",
+                 "start": "0", "length": "-1"})
     resp = requests.post(
-        "https://www.tcsg.edu/wp-admin/admin-ajax.php",
-        data={"action": "gv_datatables_data", "view_id": "77460", "post_id": "77462",
-              "nonce": m.group(1), "getData": "false", "draw": "1",
-              "start": "0", "length": "-1"},
+        "https://www.tcsg.edu/wp-admin/admin-ajax.php", data=form,
         headers={**UA, "Referer": landing}, timeout=120)
-    data = resp.json().get("data", [])
+    body = resp.json()
+    if not isinstance(body, dict) or "data" not in body:
+        raise RuntimeError(f"GA: unexpected GravityView answer (HTTP {resp.status_code})")
+    if body.get("gv_error") or (body.get("error") and not body.get("data")):
+        raise RuntimeError(f"GA: GravityView refused the request: {body.get('gv_error') or body.get('error')}")
+    data = body.get("data", [])
     out = []
     for row in data:
         # Rows are heterogeneous: plain arrays OR dicts keyed "0".."4"

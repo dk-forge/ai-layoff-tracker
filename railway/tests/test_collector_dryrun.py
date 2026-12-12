@@ -34,6 +34,19 @@ class DryRun(unittest.TestCase):
         self.assertIn("rejected 1: blank date", out)
         self.assertIn("newest: 2026-11-18 50 Acme", out)
 
+    def test_a_failing_fetcher_is_reported_and_exits_1(self):
+        def boom():
+            raise RuntimeError("nonce not found")
+        wc.CUSTOM_STATES["ZZ"] = boom
+        try:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cd.main(["x", "zz"])
+        finally:
+            del wc.CUSTOM_STATES["ZZ"]
+        self.assertEqual(rc, 1)
+        self.assertIn("ZZ: FETCH FAILED: RuntimeError: nonce not found", buf.getvalue())
+
     def test_unknown_state_and_bad_args_exit_2(self):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(cd.main(["x", "QQ"]), 2)
