@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-first-paint",
+   "date": "2026-12-12",
+   "version": "2.20.428",
+   "type": "Fix",
+   "area": "site",
+   "text": "Tracker pages paint sooner on phones: unused table-of-contents styles no longer block the first paint, and the cookie banner appears without a fade delay. Consent choices are unchanged."
+  },
+  {
    "slug": "ai-flag-follows-cause",
    "date": "2026-12-12",
    "version": "2.20.427",
