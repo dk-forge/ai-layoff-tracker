@@ -25,6 +25,16 @@ def _diagnose(state, wc):
     t = r.text
     print(f"  landing: status={r.status_code} bytes={len(t)} final_url={r.url}")
     print(f"  title: {re.findall(r'<title>(.*?)</title>', t, re.S)[:1]}")
+    m = (re.search(r'"action":"gv_datatables_data"[^}]*?"nonce":"([0-9a-f]{10})"', t)
+         or re.search(r'"nonce":"([0-9a-f]{10})"[^}]*?"action":"gv_datatables_data"', t))
+    if m:
+        p = requests.post("https://www.tcsg.edu/wp-admin/admin-ajax.php",
+                          data={"action": "gv_datatables_data", "view_id": "77460",
+                                "post_id": "77462", "nonce": m.group(1), "getData": "false",
+                                "draw": "1", "start": "0", "length": "-1"},
+                          headers={**wc.UA, "Referer": "https://www.tcsg.edu/warn-public-view/"},
+                          timeout=120)
+        print(f"  ajax: status={p.status_code} bytes={len(p.text)} head={p.text[:400]!r}")
     for needle in ("gv_datatables_data", "nonce", "gravityview", "cf-challenge", "Just a moment"):
         for m in list(re.finditer(needle, t))[:2]:
             print(f"  {needle}: ...{t[max(0, m.start() - 60):m.end() + 90]!r}")
@@ -72,6 +82,9 @@ def main(argv):
         return 1
     finally:
         wc._entry = real_entry
+    if not entries:
+        print(f"{state}: fetcher returned ZERO rows without raising")
+        _diagnose(state, wc)
     dates = sorted(e["layoff_date"] for e in entries if e.get("layoff_date"))
     print(f"{state}: kept={len(entries)} rejected={sum(rejects.values())} "
           f"min_date={dates[0] if dates else None} max_date={dates[-1] if dates else None}")
