@@ -72,6 +72,11 @@
       "last": 1796727082,
       "subject": "CI RED: Attach a correction to a published edition \u2014 FAILED: HTTP 400; the edition was not found or not published"
     },
+    "broken-link-check:main:962170ac75f9fb02": {
+      "first": 1797089641,
+      "last": 1797089641,
+      "subject": "CI RED: Broken-link check \u2014 2 public page(s) not checked: the hourly blog read cap sent no request (/ai-layoff-tracker/, /ai-layoff-tracker/press/)"
+    },
     "ci-noise:2026-w39": {
       "first": 1790014405,
       "last": 1790014405,
@@ -183,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T14:41:59+00:00",
+  "updated_at": "2026-12-12T15:34:01+00:00",
   "version": 1
 }
