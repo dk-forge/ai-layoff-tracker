@@ -2354,7 +2354,7 @@ a.alt-card-h:hover { color: var(--alt-blue-dark); text-decoration: underline; }
 /* Shares the company page's event-list rules deliberately (same markup, same
    375px bar). Only the facet-specific blocks are declared here. */
 .alt-facet-page { max-width: 860px; }
-.alt-facet-summary { color: var(--alt-ink-2); font-size: 14px; margin: 0 0 14px; }
+.alt-facet-summary { color: var(--alt-ink-2); font-size: 14px; margin: 0 0 14px; overflow-wrap: anywhere; }
 .alt-facet-basis { color: var(--alt-muted); font-size: 13px; margin: 0 0 22px; }
 /* Country pages: the "how this country is covered" block. A definition list,
    not a table, for the same reason the page is a list: no horizontal bleed
