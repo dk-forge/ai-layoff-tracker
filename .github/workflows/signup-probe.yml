@@ -3,6 +3,10 @@
 name: Sign-up probe (read-only)
 
 on:
+  pull_request:
+    paths:
+      - 'railway/signup_probe.py'
+      - '.github/workflows/signup-probe.yml'
   workflow_dispatch:
     inputs:
       url:
@@ -23,5 +27,5 @@ jobs:
           persist-credentials: false
       - name: Describe the sign-up forms
         env:
-          PROBE_URL: ${{ inputs.url }}
+          PROBE_URL: ${{ inputs.url || 'https://asktherecruiter.com/blog/ai-layoff-tracker/' }}
         run: python3 railway/signup_probe.py
