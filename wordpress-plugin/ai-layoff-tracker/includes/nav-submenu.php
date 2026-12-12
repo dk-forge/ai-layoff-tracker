@@ -539,7 +539,47 @@ if (!function_exists('alt_nav_header_layout_css')) {
             . 'header.wp-block-template-part '
             . 'nav.wp-block-navigation.is-responsive.items-justified-center'
             . '{justify-content:flex-end !important;}}'
+            . alt_nav_dark_submenu_css()
         );
     }
     add_action('wp_enqueue_scripts', 'alt_nav_header_layout_css', 99);
+}
+
+/**
+ * DARK MODE, SITE-WIDE: THE SUBMENU LINKS WERE WHITE ON WHITE (owner report
+ * 2026-12-12, "hard to see the blog menus on desktop and mobile").
+ *
+ * MEASURED in real Chrome on /blog/ and /talent-intelligence-tracker/ with
+ * data-theme=dark (nav-probe runs 49000761469 and 49000763424): in the open
+ * phone menu every submenu link computed rgb(250,250,248) on its own
+ * background rgb(255,255,255), 1.04:1, and the desktop dropdown's first row
+ * kept a pale tile under near-white text. The white comes from the theme's
+ * `atr-nav-layoff` submenu rule, outside this repo. assets/layoffs.css already
+ * repaints these links for the tracker pages (2.20.422), but it only loads
+ * where alt_page_needs_assets() is true, so the same header on every other page
+ * stayed broken. The header is site-wide, so this rule lives with the header.
+ *
+ * Literal colours, because the tracker's --alt-* tokens are not defined on
+ * pages that do not load layoffs.css: #191c23 is --alt-surface in dark and
+ * #e9eaee is --alt-ink in dark (the pair the audit measured at about 14:1).
+ * !important because the plain attempt lost to the theme rule.
+ */
+if (!function_exists('alt_nav_dark_submenu_css')) {
+    function alt_nav_dark_submenu_css() {
+        $targets = array();
+        foreach (array('', '.wp-block-navigation__responsive-container.is-menu-open ') as $scope) {
+            foreach (array('li.wp-block-navigation-item', '.wp-block-navigation-item__content') as $tgt) {
+                $targets[] = 'body ' . $scope . '.wp-block-navigation__submenu-container ' . $tgt;
+            }
+        }
+        $decl = '{background-color:#191c23 !important;color:#e9eaee !important;}';
+        $explicit = array();
+        $auto = array();
+        foreach ($targets as $t) {
+            $explicit[] = 'html:root[data-theme="dark"] ' . $t;
+            $auto[] = 'html:root:not([data-theme="light"]) ' . $t;
+        }
+        return implode(',', $explicit) . $decl
+            . '@media (prefers-color-scheme:dark){' . implode(',', $auto) . $decl . '}';
+    }
 }

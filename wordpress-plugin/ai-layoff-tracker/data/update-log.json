@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "dark-menu-sitewide",
+   "date": "2026-12-12",
+   "version": "2.20.423",
+   "type": "Fix",
+   "area": "accessibility",
+   "text": "In dark mode the open mobile menu and the desktop dropdown showed near-white link text on white or pale tiles on every page outside the tracker (the blog index, the Talent Intelligence Tracker and other pages). The menu links now use the dark surface and light text site-wide."
+  },
+  {
    "slug": "dark-mobile-menu-contrast",
    "date": "2026-12-12",
    "version": "2.20.422",
