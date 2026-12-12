@@ -54,6 +54,21 @@ def dump(b, label):
             r['tag'], repr(r['text']), r['color'], r['fill'], r['bg'], r['op'], r['y']))
 
 
+CHAIN = r"""
+(function () {
+  var a = Array.prototype.filter.call(document.querySelectorAll('.wp-block-navigation a'),
+    function (x) { return /Data Sources/.test(x.textContent) && x.getBoundingClientRect().width > 0; })[0];
+  var out = [];
+  while (a && a.nodeType === 1) {
+    var c = getComputedStyle(a);
+    out.push(a.tagName + '.' + String(a.className).slice(0, 90) + ' bg=' + c.backgroundColor + ' color=' + c.color + ' inline=' + (a.getAttribute('style') || '').slice(0, 80));
+    a = a.parentElement;
+  }
+  return out.join('\n');
+})()
+"""
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for width in (1280, 375):
@@ -70,6 +85,7 @@ def main():
                 time.sleep(1)
                 snap(b, 'dark-%d-menu-open' % width)
                 dump(b, 'dark %d menu open' % width)
+                print('CHAIN\n' + b.eval_js(CHAIN))
     return 0
 
 
