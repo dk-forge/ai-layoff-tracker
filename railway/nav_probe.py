@@ -123,6 +123,7 @@ def scenario(b, width, variant):
         time.sleep(0.8)
         snap(b, tag + '-2-dropdown-hover')
         print('CTAAFTER ' + str(b.eval_js("(function(){var a=document.querySelector('li.atr-nav-view a');var o=[];['a','li'].forEach(function(k){var e=k==='a'?a:a.parentElement;['::before','::after'].forEach(function(ps){var c=getComputedStyle(e,ps);o.push(k+ps+' '+c.color+' content='+c.content.slice(0,50)+' bg='+c.backgroundColor)})});return o.join(' | ')})()")))
+        print('PSEUDO ' + str(b.eval_js("(function(){var out=[];document.querySelectorAll('header *').forEach(function(e){['::before','::after'].forEach(function(ps){var c=getComputedStyle(e,ps).content;if(c&&c!=='none'&&c!=='normal'&&c.length>6)out.push(e.tagName+'.'+String(e.className).slice(0,50)+ps+' '+c.slice(0,70)+' color='+getComputedStyle(e,ps).color)})});return out.join(' || ')})()")))
         print('CTAHTML ' + str(b.eval_js("(document.querySelector('li.atr-nav-view')||{outerHTML:'none'}).outerHTML.slice(0,900)")))
         print('CTACHAIN\n' + b.eval_js(CHAIN.replace('Data Sources', 'View AI Layoff')))
         dump(b, tag + ' dropdown hover')
