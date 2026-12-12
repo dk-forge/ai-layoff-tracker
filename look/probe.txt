@@ -1,0 +1,628 @@
+saved shots/n-before-1280-1-top.png
+== before-1280 top
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=14
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=127
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=171
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=215
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=259
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=110
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=154
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=198
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=242
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=46
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=90
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=134
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=178
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=222
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=266
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=310
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=325
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=310
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=355
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=399
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=443
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=487
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=531
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=575
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=619
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=14
+  A.wp-block-button__link wp-element-button    'Tailor my resume'       color=rgb(255, 255, 255) fill=rgb(0, 0, 0) bg=rgb(79, 114, 87) op=1 y=10
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(109, 169, 241) op=1 y=998
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(32, 35, 42) op=1 y=998
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(30, 41, 32) op=1 y=998
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(30, 40, 53) op=1 y=998
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=1088
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=134
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=178
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=222
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=266
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=117
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=161
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=206
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=250
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=97
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=141
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=185
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=229
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=273
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=362
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=406
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=450
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=494
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=538
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=582
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=627
+saved shots/n-before-1280-2-dropdown-hover.png
+== before-1280 dropdown hover
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=14
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=127
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=171
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=215
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=259
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=110
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=154
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=198
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=242
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=46
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=90
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=134
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=178
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=222
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=266
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=310
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=325
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=310
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=355
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=399
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=443
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=487
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=531
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=575
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=619
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=14
+  A.wp-block-button__link wp-element-button    'Tailor my resume'       color=rgb(255, 255, 255) fill=rgb(0, 0, 0) bg=rgb(79, 114, 87) op=1 y=10
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=998
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=998
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=998
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=998
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=1088
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=134
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=178
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=222
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=266
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=117
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=161
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=206
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=250
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=97
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=141
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=185
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=229
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=273
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=362
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=406
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=450
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=494
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=538
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=582
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=627
+saved shots/n-before-1280-3-dropdown-focus.png
+saved shots/n-before-1280-4-scrolled-header.png
+== before-1280 scrolled
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=14
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=127
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=171
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=215
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=259
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=110
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=154
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=198
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=242
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=46
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=90
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=134
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=178
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=222
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=266
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=310
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=325
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=310
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=355
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=399
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=443
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=487
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=531
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=575
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=619
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=14
+  A.wp-block-button__link wp-element-button    'Tailor my resume'       color=rgb(255, 255, 255) fill=rgb(0, 0, 0) bg=rgb(79, 114, 87) op=1 y=10
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=98
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=98
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=98
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=98
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=188
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=134
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=178
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=222
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=266
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=117
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=161
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=206
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=250
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=97
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=141
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=185
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=229
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=273
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=362
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=406
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=450
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=494
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=538
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=582
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=627
+saved shots/n-before-1280-5-tabs.png
+saved shots/n-before-1280-6-filterbar.png
+saved shots/n-before-375-1-top.png
+== before-375 top
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=18
+  BUTTON.wp-block-navigation__responsive-container-open ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=16
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=18
+  A.                                           'Check my resume, free'  color=rgb(25, 28, 35) fill=rgb(0, 0, 0) bg=rgb(233, 234, 238) op=1 y=686
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(90, 155, 233) op=1 y=1084
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(85, 87, 92) op=1 y=1136
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(79, 89, 80) op=1 y=1188
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(79, 88, 100) op=1 y=1240
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=1417
+saved shots/n-before-375-4-scrolled-header.png
+== before-375 scrolled
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=-882
+  BUTTON.wp-block-navigation__responsive-container-open ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=-884
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=-882
+  A.                                           'Check my resume, free'  color=rgb(25, 28, 35) fill=rgb(0, 0, 0) bg=rgb(233, 234, 238) op=1 y=-214
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=184
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=236
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=288
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=340
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=517
+saved shots/n-before-375-5-tabs.png
+saved shots/n-before-375-6-filterbar.png
+saved shots/n-before-375-7-menu-open.png
+== before-375 menu open
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=18
+  BUTTON.wp-block-navigation__responsive-container-open ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=16
+  BUTTON.wp-block-navigation__responsive-container-close ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=62
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=181
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=235
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=318
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=370
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=422
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=474
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=558
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=612
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=695
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=747
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=799
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=851
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=935
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=989
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=989
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1041
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1041
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1093
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1093
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=1170
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=1214
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1266
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1318
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1370
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1422
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1474
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1526
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1578
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=1664
+  A.wp-block-navigation-item__content          'Tailor my resume'       color=rgb(28, 28, 28) fill=rgb(0, 0, 0) bg=rgb(156, 192, 161) op=1 y=108
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=18
+  A.                                           'Check my resume, free'  color=rgb(25, 28, 35) fill=rgb(0, 0, 0) bg=rgb(233, 234, 238) op=1 y=686
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=1084
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=1136
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=1188
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=1240
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=1417
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=246
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=331
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=383
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=435
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=487
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=623
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=708
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=760
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=812
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=864
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1002
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1002
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1054
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1054
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1106
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1104
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=1169
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=1228
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1280
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1332
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1384
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1436
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1488
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1540
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1592
+CHAIN
+A.wp-block-navigation-item__content bg=rgb(255, 255, 255) color=rgb(250, 250, 248) inline=
+LI.wp-block-navigation-item wp-block-navigation-link bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+UL.wp-block-navigation__submenu-container atr-nav-layoff wp-block-navigation-submenu bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+LI.wp-block-navigation-item has-child open-on-hover-click current-menu-item atr-nav-layoff wp bg=rgb(37, 37, 37) color=rgb(237, 236, 230) inline=
+UL.wp-block-navigation__container is-responsive items-justified-center wp-block-navigation bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-container-content bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-dialog bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-close bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-container has-modal-open is-menu-open bg=rgb(28, 28, 28) color=rgb(237, 236, 230) inline=
+NAV.is-responsive items-justified-center wp-block-navigation is-content-justification-center i bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+HEADER.wp-block-group atr-header is-content-justification-space-between is-nowrap is-layout-flex  bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=padding-top:16px;padding-right:24px;padding-bottom:16px;padding-left:24px
+HEADER.wp-block-template-part bg=rgb(28, 28, 28) color=rgb(237, 236, 230) inline=
+DIV.wp-site-blocks bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+BODY.wp-singular page-template-default page page-id-6034 page-parent wp-embed-responsive wp-the bg=rgb(28, 28, 28) color=rgb(237, 236, 230) inline=
+HTML.has-modal-open bg=rgba(0, 0, 0, 0) color=rgb(255, 255, 255) inline=
+saved shots/n-after-1280-1-top.png
+== after-1280 top
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=14
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=127
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=171
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=215
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=259
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=110
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=154
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=198
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=242
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=46
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=90
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=134
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=178
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=222
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=266
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=310
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=325
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=310
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=355
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=399
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=443
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=487
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=531
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=575
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=619
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=14
+  A.wp-block-button__link wp-element-button    'Tailor my resume'       color=rgb(255, 255, 255) fill=rgb(0, 0, 0) bg=rgb(79, 114, 87) op=1 y=10
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=998
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=998
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=998
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=998
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=1088
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=134
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=178
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=222
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=266
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=117
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=161
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=206
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=250
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=97
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=141
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=185
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=229
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=273
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=362
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=406
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=450
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=494
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=538
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=582
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=627
+saved shots/n-after-1280-2-dropdown-hover.png
+== after-1280 dropdown hover
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=14
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=127
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=171
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=215
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=259
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=110
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=154
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=198
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=242
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=46
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=90
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=134
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=178
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=222
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=266
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=310
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=325
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=310
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=355
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=399
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=443
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=487
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=531
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=575
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=619
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=14
+  A.wp-block-button__link wp-element-button    'Tailor my resume'       color=rgb(255, 255, 255) fill=rgb(0, 0, 0) bg=rgb(79, 114, 87) op=1 y=10
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=998
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=998
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=998
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=998
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=1088
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=134
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=178
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=222
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=266
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=117
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=161
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=206
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=250
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=97
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=141
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=185
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=229
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=273
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=362
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=406
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=450
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=494
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=538
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=582
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=627
+saved shots/n-after-1280-3-dropdown-focus.png
+saved shots/n-after-1280-4-scrolled-header.png
+== after-1280 scrolled
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=14
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=127
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=171
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=215
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=259
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=46
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=110
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=154
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=198
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=242
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=27
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=46
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=90
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=134
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=178
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=222
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=266
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=310
+  BUTTON.wp-block-navigation__submenu-icon wp-block-navigat ''                       color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=325
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=310
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=355
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=399
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=443
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=487
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=531
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=575
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=619
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(237, 236, 230) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=19
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=14
+  A.wp-block-button__link wp-element-button    'Tailor my resume'       color=rgb(255, 255, 255) fill=rgb(0, 0, 0) bg=rgb(79, 114, 87) op=1 y=10
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=98
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=98
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=98
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=98
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=188
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=134
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=178
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=222
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=266
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=117
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=161
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=206
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=250
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=53
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=97
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=141
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=185
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=229
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=273
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=317
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=362
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=406
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=450
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=494
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=538
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=582
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(25, 28, 35) op=1 y=627
+saved shots/n-after-1280-5-tabs.png
+saved shots/n-after-1280-6-filterbar.png
+saved shots/n-after-375-1-top.png
+== after-375 top
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=18
+  BUTTON.wp-block-navigation__responsive-container-open ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=16
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=18
+  A.                                           'Check my resume, free'  color=rgb(25, 28, 35) fill=rgb(0, 0, 0) bg=rgb(233, 234, 238) op=1 y=686
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(90, 155, 233) op=1 y=1084
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(85, 87, 92) op=1 y=1136
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(79, 89, 80) op=1 y=1188
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(79, 88, 100) op=1 y=1240
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=1417
+saved shots/n-after-375-4-scrolled-header.png
+== after-375 scrolled
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=-882
+  BUTTON.wp-block-navigation__responsive-container-open ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=-884
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=-882
+  A.                                           'Check my resume, free'  color=rgb(25, 28, 35) fill=rgb(0, 0, 0) bg=rgb(233, 234, 238) op=1 y=-214
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=184
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=236
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=288
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=340
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=517
+saved shots/n-after-375-5-tabs.png
+saved shots/n-after-375-6-filterbar.png
+saved shots/n-after-375-7-menu-open.png
+== after-375 menu open
+  A.                                           'atrAsk The Recruiter'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=18
+  BUTTON.wp-block-navigation__responsive-container-open ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=16
+  BUTTON.wp-block-navigation__responsive-container-close ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=62
+  A.wp-block-navigation-item__content          'AI Layoff Tracker'      color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=181
+  A.wp-block-navigation-item__content          'View AI Layoff Tracker →' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=235
+  A.wp-block-navigation-item__content          'Methodology & Sources'  color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=318
+  A.wp-block-navigation-item__content          'Data Sources'           color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=370
+  A.wp-block-navigation-item__content          'Press kit and soundbites' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=422
+  A.wp-block-navigation-item__content          'AI layoffs, in the emplo' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=474
+  A.wp-block-navigation-item__content          'Talent Intelligence Trac' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=558
+  A.wp-block-navigation-item__content          'View Talent Intelligence' color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=612
+  A.wp-block-navigation-item__content          'Where this data comes fr' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=695
+  A.wp-block-navigation-item__content          'Places And Topics We Cov' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=747
+  A.wp-block-navigation-item__content          'How much do we miss?'   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=799
+  A.wp-block-navigation-item__content          'Press and Media Kit'    color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=851
+  A.wp-block-navigation-item__content          'Blog'                   color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=935
+  A.wp-block-navigation-item__content          'Career Growth'          color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=989
+  A.wp-block-navigation-item__content          'Cover Letters'          color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=989
+  A.wp-block-navigation-item__content          'Interview Prep'         color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1041
+  A.wp-block-navigation-item__content          'Job Search'             color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1041
+  A.wp-block-navigation-item__content          'Resume Writing'         color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1093
+  A.wp-block-navigation-item__content          'Salary and Negotiation' color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1093
+  A.wp-block-navigation-item__content          'Students & Grads'       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=1170
+  A.wp-block-navigation-item__content          'View Student Hub →'     color=rgb(79, 114, 87) fill=rgb(0, 0, 0) bg=rgb(238, 243, 239) op=1 y=1214
+  A.wp-block-navigation-item__content          'AI in your job search'  color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1266
+  A.wp-block-navigation-item__content          'Current students'       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1318
+  A.wp-block-navigation-item__content          'For career centers'     color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1370
+  A.wp-block-navigation-item__content          'Graduating soon'        color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1422
+  A.wp-block-navigation-item__content          'Interviews'             color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1474
+  A.wp-block-navigation-item__content          'Job search guide'       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1526
+  A.wp-block-navigation-item__content          'Resume'                 color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(255, 255, 255) op=1 y=1578
+  A.wp-block-navigation-item__content          'Pricing'                color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=1664
+  A.wp-block-navigation-item__content          'Tailor my resume'       color=rgb(28, 28, 28) fill=rgb(0, 0, 0) bg=rgb(156, 192, 161) op=1 y=108
+  BUTTON.atr-theme-toggle                      ''                       color=rgb(250, 250, 248) fill=rgb(0, 0, 0) bg=rgb(37, 37, 37) op=1 y=18
+  A.                                           'Check my resume, free'  color=rgb(25, 28, 35) fill=rgb(0, 0, 0) bg=rgb(233, 234, 238) op=1 y=686
+  A.alt-btn alt-btn-primary                    'Search the record'      color=rgb(18, 20, 26) fill=rgb(0, 0, 0) bg=rgb(111, 171, 242) op=1 y=1084
+  A.alt-btn                                    'How we count'           color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(25, 28, 35) op=1 y=1136
+  A.alt-btn alt-btn-press                      'For press Press kit and ' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 35, 25) op=1 y=1188
+  A.alt-btn alt-btn-digest                     'Weekly or daily Email di' color=rgb(233, 234, 238) fill=rgb(0, 0, 0) bg=rgb(23, 34, 47) op=1 y=1240
+  A.alt-hero-asof-more                         'Why two figures'        color=rgb(183, 208, 187) fill=rgb(0, 0, 0) bg=rgb(28, 28, 28) op=1 y=1417
+  SUB SPAN.wp-block-navigation-item__label     'View AI Layoff Tracker →' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=246
+  SUB SPAN.wp-block-navigation-item__label     'Methodology & Sources'  color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=331
+  SUB SPAN.wp-block-navigation-item__label     'Data Sources'           color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=383
+  SUB SPAN.wp-block-navigation-item__label     'Press kit and soundbites' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=435
+  SUB SPAN.wp-block-navigation-item__label     'AI layoffs, in the emplo' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=487
+  SUB SPAN.wp-block-navigation-item__label     'View Talent Intelligence' color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=623
+  SUB SPAN.wp-block-navigation-item__label     'Where this data comes fr' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=708
+  SUB SPAN.wp-block-navigation-item__label     'Places And Topics We Cov' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=760
+  SUB SPAN.wp-block-navigation-item__label     'How much do we miss?'   color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=812
+  SUB SPAN.wp-block-navigation-item__label     'Press and Media Kit'    color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=864
+  SUB SPAN.wp-block-navigation-item__label     'Career Growth'          color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1002
+  SUB SPAN.wp-block-navigation-item__label     'Cover Letters'          color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1002
+  SUB SPAN.wp-block-navigation-item__label     'Interview Prep'         color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1054
+  SUB SPAN.wp-block-navigation-item__label     'Job Search'             color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1054
+  SUB SPAN.wp-block-navigation-item__label     'Resume Writing'         color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1106
+  SUB SPAN.wp-block-navigation-item__label     'Salary and Negotiation' color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1104
+  SUB SPAN.wp-block-navigation-item__label     'Students & Grads'       color=rgb(233, 234, 238) fill= bg=rgb(37, 37, 37) op=1 y=1169
+  SUB SPAN.wp-block-navigation-item__label     'View Student Hub →'     color=rgb(233, 234, 238) fill= bg=rgb(238, 243, 239) op=1 y=1228
+  SUB SPAN.wp-block-navigation-item__label     'AI in your job search'  color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1280
+  SUB SPAN.wp-block-navigation-item__label     'Current students'       color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1332
+  SUB SPAN.wp-block-navigation-item__label     'For career centers'     color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1384
+  SUB SPAN.wp-block-navigation-item__label     'Graduating soon'        color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1436
+  SUB SPAN.wp-block-navigation-item__label     'Interviews'             color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1488
+  SUB SPAN.wp-block-navigation-item__label     'Job search guide'       color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1540
+  SUB SPAN.wp-block-navigation-item__label     'Resume'                 color=rgb(233, 234, 238) fill= bg=rgb(255, 255, 255) op=1 y=1592
+CHAIN
+A.wp-block-navigation-item__content bg=rgb(255, 255, 255) color=rgb(250, 250, 248) inline=
+LI.wp-block-navigation-item wp-block-navigation-link bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+UL.wp-block-navigation__submenu-container atr-nav-layoff wp-block-navigation-submenu bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+LI.wp-block-navigation-item has-child open-on-hover-click current-menu-item atr-nav-layoff wp bg=rgb(37, 37, 37) color=rgb(237, 236, 230) inline=
+UL.wp-block-navigation__container is-responsive items-justified-center wp-block-navigation bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-container-content bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-dialog bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-close bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+DIV.wp-block-navigation__responsive-container has-modal-open is-menu-open bg=rgb(28, 28, 28) color=rgb(237, 236, 230) inline=
+NAV.is-responsive items-justified-center wp-block-navigation is-content-justification-center i bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+HEADER.wp-block-group atr-header is-content-justification-space-between is-nowrap is-layout-flex  bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=padding-top:16px;padding-right:24px;padding-bottom:16px;padding-left:24px
+HEADER.wp-block-template-part bg=rgb(28, 28, 28) color=rgb(237, 236, 230) inline=
+DIV.wp-site-blocks bg=rgba(0, 0, 0, 0) color=rgb(237, 236, 230) inline=
+BODY.wp-singular page-template-default page page-id-6034 page-parent wp-embed-responsive wp-the bg=rgb(28, 28, 28) color=rgb(237, 236, 230) inline=
+HTML.has-modal-open bg=rgba(0, 0, 0, 0) color=rgb(255, 255, 255) inline=
