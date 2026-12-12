@@ -78,6 +78,19 @@ def ld_types(blobs):
     return sorted(types)
 
 
+def heavy_blocks(html, top=8):
+    """The largest inline script/style blocks: bytes, tag, id/type, first 80 chars."""
+    out = []
+    for m in re.finditer(r"<(script|style)([^>]*)>(.*?)</\1>", html, re.S | re.I):
+        body = m.group(3)
+        attrs = m.group(2)
+        ident = re.search(r'(?:id|type)=["\']([^"\']+)', attrs)
+        out.append((len(body), m.group(1).lower(), ident.group(1) if ident else "",
+                    re.sub(r"\s+", " ", body[:80])))
+    out.sort(reverse=True)
+    return [{"bytes": b, "tag": t, "id_or_type": i, "starts": st} for b, t, i, st in out[:top]]
+
+
 def main():
     unreadable = bad_status = 0
     for path in URLS:
@@ -97,6 +110,8 @@ def main():
             "html_kb": len(r.text) // 1024, "title": h.title,
             "meta_description": h.meta_description, "canonical": h.canonical,
             "h1": h.h1, "h2_count": h.h2_count,
+            "inline_total_kb": sum(b["bytes"] for b in heavy_blocks(r.text, 10**6)) // 1024,
+            "heaviest_inline": heavy_blocks(r.text),
             "links_to_analysis": "ai-layoffs-2026-drivers-and-outlook/" in r.text, "jsonld_types": ld_types(h.ld),
         }, indent=1))
     if unreadable:
