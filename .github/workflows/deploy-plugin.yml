@@ -695,3 +695,25 @@ jobs:
             echo "::warning::Rendered contrast could NOT be measured. This is UNKNOWN, not a pass; the daily Rendered contrast audit goes red if it persists."
           fi
           exit 0
+
+      # What a reader CLICKS THROUGH (todo#3906): the sign-up form is opened, a
+      # country found only by typing, an industry and a role are picked, a list is
+      # ticked and Submit is pressed with the submit intercepted in the page, so
+      # nothing is sent. Same asymmetry as the contrast step: exit 2 (a control is
+      # broken LIVE) fails the deploy; exit 3 (could not run) is a warning and the
+      # daily Sign-up click-through goes red on it.
+      - name: Click through the live sign-up form (nothing is sent)
+        run: |
+          set +e
+          python3 railway/signup_clickthrough.py
+          STATUS=$?
+          if [ "$STATUS" = "2" ]; then
+            echo "::error::The live sign-up form failed its click-through."
+            exit 1
+          fi
+          if [ "$STATUS" = "3" ]; then
+            echo "::warning::The sign-up click-through could NOT run. This is UNKNOWN, not a pass; the daily Sign-up click-through goes red if it persists."
+          elif [ "$STATUS" != "0" ]; then
+            echo "::warning::The sign-up click-through ended with unexpected exit code $STATUS. This is UNKNOWN, not a pass; the daily Sign-up click-through goes red if it persists."
+          fi
+          exit 0
