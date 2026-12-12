@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   probe:
@@ -28,16 +28,6 @@ jobs:
           PROBE_TAG: n
           PROBE_CSS: ${{ github.event_name == 'pull_request' && 'wordpress-plugin/ai-layoff-tracker/assets/layoffs.css' || '' }}
         run: python3 railway/nav_probe.py | tee probe.txt
-      - name: Publish screenshots to a look branch (public page only)
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          set -e
-          B=nav-look/${{ github.run_id }}
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan "$B"; git rm -rfq . >/dev/null 2>&1 || true
-          mkdir -p look; cp shots/*.png probe.txt look/ 2>/dev/null || true
-          git add look; git commit -qm "nav look ${{ github.run_id }}"
-          git push -q origin "$B"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
