@@ -137,6 +137,11 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
+    "send-email-digest:main:b687a09a8969ab43": {
+      "first": 1797074070,
+      "last": 1797074070,
+      "subject": "CI RED: Send email digest \u2014 digest gate: https://www.industrynews.co.kr/news/articleView.html?idxno: 404"
+    },
     "vps:offline:asktherecruiter-sandbox": {
       "first": 1796552914,
       "last": 1796552914,
@@ -178,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T10:18:08+00:00",
+  "updated_at": "2026-12-12T11:14:30+00:00",
   "version": 1
 }
