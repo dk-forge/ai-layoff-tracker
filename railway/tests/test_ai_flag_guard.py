@@ -35,3 +35,4 @@ class AiFlagGuard(unittest.TestCase):
         api = (INC / 'api.php').read_text()
         self.assertIn("alt_ai_explicit_allowed($row['ai_causation'] ?? 'unknown')", db)
         self.assertIn("alt_ai_explicit_allowed($meta_in['ai_causation'] ?? 'unknown')", api)
+        self.assertIn("alt_ai_explicit_allowed($c['ai_cause'])", api)

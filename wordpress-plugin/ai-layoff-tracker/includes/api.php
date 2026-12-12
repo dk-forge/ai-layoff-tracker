@@ -1842,6 +1842,7 @@ function alt_api_dedupe($request) {
             'verif'   => $rank[(string) get_post_meta($id, 'verification_level', true)] ?? 0,
             'ai'      => (bool) get_post_meta($id, 'ai_explicit', true),
             'ai_lang' => (string) get_post_meta($id, 'ai_language', true),
+            'ai_cause' => (string) get_post_meta($id, 'ai_causation', true),
         );
     }
 
@@ -1864,8 +1865,9 @@ function alt_api_dedupe($request) {
             $keeper = $cluster[0];
             if (!$keeper['ai']) {
                 foreach ($cluster as $c) {
-                    if ($c['ai'] && $c['ai_lang'] !== '') {
+                    if ($c['ai'] && $c['ai_lang'] !== '' && alt_ai_explicit_allowed($c['ai_cause'])) {
                         update_post_meta($keeper['id'], 'ai_explicit', true);
+                        update_post_meta($keeper['id'], 'ai_causation', alt_normalize_ai_causation($c['ai_cause']));
                         update_post_meta($keeper['id'], 'ai_language', $c['ai_lang']);
                         break;
                     }

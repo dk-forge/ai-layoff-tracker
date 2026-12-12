@@ -100,8 +100,13 @@ def _run():
         print("WP_SITE_URL / WP_API_KEY / OPENROUTER_API_KEY required")
         return 1
     if IDS:
-        data = api_get("query", {"ai": "1", "per_page": 200, "page": 1, "sort": "id", "dir": "asc"})
-        rows = [r for r in data.get("data", []) if r.get("id") in IDS]
+        pool = []
+        for page in range(1, 11):
+            data = api_get("query", {"ai": "1", "per_page": 200, "page": page, "sort": "id", "dir": "asc"})
+            pool += data.get("data", [])
+            if len(pool) >= int(data.get("total") or 0) or not data.get("data"):
+                break
+        rows = [r for r in pool if r.get("id") in IDS]
         missing = IDS - {r.get("id") for r in rows}
         if missing:
             print(f"ids not among the AI-flagged rows (left alone): {sorted(missing)}")
