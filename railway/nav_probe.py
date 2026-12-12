@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cdp import Browser  # noqa: E402
 
-URL = os.environ.get('PROBE_URL', 'https://asktherecruiter.com/blog/ai-layoff-tracker/')
+URL = os.environ.get('PROBE_URL') or 'https://asktherecruiter.com/blog/ai-layoff-tracker/'
 OUT = os.environ.get('PROBE_OUT', 'shots')
 TAG = os.environ.get('PROBE_TAG', 'run')
 
