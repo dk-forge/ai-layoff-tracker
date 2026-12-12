@@ -21,7 +21,8 @@ def _diagnose(state, wc):
         return
     import re
     import requests
-    r = requests.get("https://www.tcsg.edu/warn-public-view/", headers=wc.UA, timeout=wc.TIMEOUT)
+    r = wc.blog_reads.get("https://www.tcsg.edu/warn-public-view/", getter=requests.get,
+                          headers=wc.UA, timeout=wc.TIMEOUT)
     t = r.text
     print(f"  landing: status={r.status_code} bytes={len(t)} final_url={r.url}")
     print(f"  title: {re.findall(r'<title>(.*?)</title>', t, re.S)[:1]}")

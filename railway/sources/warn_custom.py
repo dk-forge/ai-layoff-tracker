@@ -364,6 +364,8 @@ def fetch_fl():
 def _gv_form(page, anchor):
     """Flatten the page's GravityView ajax `data` object into form fields."""
     start = page.rfind("{", 0, anchor)
+    if start < 0:
+        raise RuntimeError("GA: ajax config object not found on landing page")
     depth, end = 0, None
     for i in range(start, len(page)):
         c = page[i]
@@ -413,6 +415,8 @@ def fetch_ga():
         "https://www.tcsg.edu/wp-admin/admin-ajax.php", data=form,
         headers={**UA, "Referer": landing}, timeout=120)
     body = resp.json()
+    if not isinstance(body, dict) or "data" not in body:
+        raise RuntimeError(f"GA: unexpected GravityView answer (HTTP {resp.status_code})")
     if body.get("gv_error") or (body.get("error") and not body.get("data")):
         raise RuntimeError(f"GA: GravityView refused the request: {body.get('gv_error') or body.get('error')}")
     data = body.get("data", [])

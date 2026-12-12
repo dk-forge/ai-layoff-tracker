@@ -17,7 +17,7 @@ PAGE = ('<script>var x={"url":"\\/wp-admin\\/admin-ajax.php","type":"POST","data
 
 
 def _resp(payload=None, text=""):
-    r = types.SimpleNamespace(text=text)
+    r = types.SimpleNamespace(text=text, status_code=200)
     r.json = lambda: payload
     return r
 
@@ -43,6 +43,18 @@ class GaGravityView(unittest.TestCase):
         err = {"data": [], "error": "x", "gv_error": {"code": "stale_config"}}
         with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text=PAGE)), \
                 mock.patch.object(wc.requests, "post", return_value=_resp(err)):
+            with self.assertRaises(RuntimeError):
+                wc.fetch_ga()
+
+    def test_an_answer_without_data_is_loud(self):
+        for answer in ({}, [], {"error": "x"}):
+            with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text=PAGE)), \
+                    mock.patch.object(wc.requests, "post", return_value=_resp(answer)):
+                with self.assertRaises(RuntimeError):
+                    wc.fetch_ga()
+
+    def test_a_page_with_no_config_object_is_loud(self):
+        with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text='"action":"gv_datatables_data","nonce":"18c8b2283f"')):
             with self.assertRaises(RuntimeError):
                 wc.fetch_ga()
 
