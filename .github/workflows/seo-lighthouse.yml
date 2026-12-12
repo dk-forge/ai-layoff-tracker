@@ -1,0 +1,47 @@
+# One-off, read-only Lighthouse run of the tracker hub on the whitelisted VPS
+# (the host challenges datacenter IPs). Writes nothing. Runs on PRs touching this
+# file (a new workflow cannot be dispatched before it is on main) and on dispatch.
+name: SEO Lighthouse (read-only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/seo-lighthouse.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 15
+    steps:
+      - name: Find a Chrome
+        id: chrome
+        run: |
+          for c in "$(command -v google-chrome || true)" "$(command -v chromium || true)" "$(command -v chromium-browser || true)" "${PLAYWRIGHT_CHROMIUM:-}" ; do
+            if [ -n "$c" ] && [ -x "$c" ]; then echo "path=$c" >> "$GITHUB_OUTPUT"; echo "chrome: $c"; exit 0; fi
+          done
+          P=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null | head -1 || true)
+          if [ -n "$P" ]; then echo "path=$P" >> "$GITHUB_OUTPUT"; echo "chrome: $P"; exit 0; fi
+          echo "UNKNOWN: no Chrome binary on this runner"; exit 3
+      - name: Lighthouse (mobile, performance only)
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.path }}
+        run: |
+          set -o pipefail
+          for u in https://asktherecruiter.com/blog/ai-layoff-tracker/ https://asktherecruiter.com/blog/ai-layoffs-2026-drivers-and-outlook/; do
+            echo "== $u"
+            npx --yes lighthouse@12 "$u" --quiet --only-categories=performance \
+              --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/lh.json
+            python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/lh.json'))
+          a = d['audits']
+          print('performance score:', d['categories']['performance']['score'])
+          for k in ('first-contentful-paint','largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index','interactive','total-byte-weight'):
+              print(' ', k, a[k].get('displayValue'))
+          PY
+          done
