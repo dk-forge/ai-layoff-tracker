@@ -109,7 +109,7 @@
     },
     "live-data-integrity-check:live.data:24f634c770a74434": {
       "first": 1794591452,
-      "last": 1795887397,
+      "last": 1797097035,
       "subject": "CI RED: Live data-integrity check \u2014 PASS    8-K rows are the filer's own current cuts: no 8-K row is announced more than 365 days before its own effective date; 1 row(s) announced "
     },
     "live-data-integrity-check:live.data:8efddd43aa511c6c": {
@@ -183,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T17:06:52+00:00",
+  "updated_at": "2026-12-12T17:37:15+00:00",
   "version": 1
 }
