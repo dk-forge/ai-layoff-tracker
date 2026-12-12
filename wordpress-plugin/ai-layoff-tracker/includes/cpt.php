@@ -81,6 +81,11 @@ function alt_normalize_ai_causation($value) {
     return in_array($value, alt_allowed_ai_causation(), true) ? $value : 'unknown';
 }
 
+/** The one rule for the AI flag: only an employer-attributed cause may set ai_explicit. */
+function alt_ai_explicit_allowed($cause) {
+    return in_array(alt_normalize_ai_causation($cause), array('primary_cause', 'contributing_cause'), true);
+}
+
 function alt_allowed_review_statuses() {
     return array('verified', 'provisional', 'legacy_unreviewed');
 }

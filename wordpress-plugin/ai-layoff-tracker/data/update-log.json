@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "ai-flag-follows-cause",
+   "date": "2026-12-12",
+   "version": "2.20.427",
+   "type": "Fix",
+   "area": "data quality",
+   "text": "The \"AI named as the reason\" flag now follows the cause the employer gave. A new report, or a duplicate report merged into an existing entry, can no longer switch the flag on unless the cause is stated as primary or contributing. Rows that carried the flag with only a passing mention are being re-read against their sources."
+  },
+  {
    "slug": "company-links-analysis",
    "date": "2026-12-12",
    "version": "2.20.426",
