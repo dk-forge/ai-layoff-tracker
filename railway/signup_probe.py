@@ -2,8 +2,8 @@
 """Read-only: describe the sign-up forms and pop-up on a live page (todo#3906, step 1).
 
 Prints, per viewport, the forms, their fields and labels, the buttons that look like
-sign-up triggers, any dialog, and what Escape / a click outside does to it. It
-submits nothing and posts nothing (the page's fetch is replaced by a stub before
+sign-up triggers, any dialog, and what Escape does to it. It
+submits nothing and posts nothing; it does not test outside-click dismissal (the ALT form is inline, there is no pop-up to dismiss) (the page's fetch is replaced by a stub before
 anything is clicked). https on asktherecruiter.com only.
 """
 import json
@@ -67,7 +67,7 @@ def main():
             if not trig:
                 continue
             t = json.loads(trig)
-            for kind in ('click', 'escape', 'outside'):
+            for kind in ('click', 'escape'):
                 if kind == 'click':
                     b.call('Input.dispatchMouseEvent', {'type': 'mousePressed', 'x': t['x'], 'y': t['y'], 'button': 'left', 'clickCount': 1})
                     b.call('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': t['x'], 'y': t['y'], 'button': 'left', 'clickCount': 1})
