@@ -622,7 +622,7 @@ class TheDropdownFixtureMatchesTheShippedBuilderTests(unittest.TestCase):
              "alt-f-months", "alt-f-industry", "alt-f-country", "alt-f-state",
              "alt-f-reasons", "alt-f-verification", "alt-f-roles",
              "alt-f-company", "alt-f-keyword", "alt-f-minjobs", "alt-f-ai",
-             "alt-f-ai-broad", "alt-f-announced"],
+             "alt-f-ai-broad", "alt-f-announced", "alt-f-verified-only"],
             ids,
             "a filter was added, removed or reordered in the template")
 
