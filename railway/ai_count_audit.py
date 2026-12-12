@@ -108,7 +108,21 @@ def mismatches():
             r.get('ai_causation'), r.get('review_status'), str(r.get('source_url'))[:90]))
 
 
+def page_basis():
+    """The numbers the tracker page itself draws: years=2026, filing date (date_basis=notice)."""
+    for label, extra in (('PAGE notice basis, all stages', {}),
+                         ('PAGE notice basis, stage=verified (in effect)', {'stage': 'verified'}),
+                         ('PAGE effective-date basis, stage=verified', {'stage': 'verified', 'date_basis': 'layoff_date'})):
+        p = {'years': '2026', 'date_basis': 'notice', **extra}
+        d = get('/aggregate', **p)
+        t = d.get('totals', {})
+        print('PAGEAGG %-46s jobs=%s entries=%s ai_entries=%s ai_jobs=%s ai_primary_jobs=%s ai_broad_entries=%s ai_broad_jobs=%s ai_verified_entries=%s ai_verified_jobs=%s ai_announced_jobs=%s' % (
+            label, t.get('jobs'), t.get('entries'), t.get('ai_entries'), t.get('ai_jobs'), t.get('ai_primary_jobs'),
+            t.get('ai_broad_entries'), t.get('ai_broad_jobs'), t.get('ai_verified_entries'), t.get('ai_verified_jobs'), t.get('ai_announced_jobs')))
+
+
 def main():
+    page_basis()
     mismatches()
     breakdown('ai strict (ai=1)', ai='1')
     breakdown('ai strict AND verified', ai='1', review_status='verified')
