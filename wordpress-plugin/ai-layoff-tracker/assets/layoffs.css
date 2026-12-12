@@ -4114,16 +4114,18 @@ a.alt-sb-cell:hover, a.alt-sb-cell:focus-visible { outline: 2px solid var(--alt-
    (nav-probe run 48995539275): every submenu link computed
    color rgb(250,250,248) on its OWN background rgb(255,255,255), 1.04:1.
    The white comes from a rule outside this repo (the theme's `atr-nav-layoff`
-   submenu styling), so the link itself is repainted here, scoped to the open
+   submenu styling), so the link itself is repainted here (!important: the outside rule won on the first, plain attempt, nav-probe run 48995713), scoped to the open
    overlay so the desktop dropdown (measured fine, 14:1) is untouched. */
-:root[data-theme="dark"] .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
-    background-color: var(--alt-surface);
-    color: var(--alt-ink);
+:root[data-theme="dark"] .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content,
+:root[data-theme="dark"] .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+    background-color: var(--alt-surface) !important;
+    color: var(--alt-ink) !important;
 }
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
-        background-color: var(--alt-surface);
-        color: var(--alt-ink);
+    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content,
+    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+        background-color: var(--alt-surface) !important;
+        color: var(--alt-ink) !important;
     }
 }
 
