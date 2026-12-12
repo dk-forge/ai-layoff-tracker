@@ -31,7 +31,7 @@ jobs:
       - name: Build the site-wide nav CSS the PHP would print (PR runs only)
         if: github.event_name == 'pull_request'
         run: |
-          php -r 'function wp_add_inline_style(){} if(!function_exists("add_action")){function add_action(){}} $s=file_get_contents("wordpress-plugin/ai-layoff-tracker/includes/nav-submenu.php"); $a=strpos($s,"if (!function_exists(\"alt_nav_dark_submenu_css\"))"); if($a===false){$a=strpos($s,"if (!function_exists('alt_nav_dark_submenu_css'))");} $b=strpos($s,"\n}\n",$a); eval(substr($s,$a,$b-$a+2)); echo alt_nav_dark_submenu_css();' > sitewide.css
+          php railway/nav_css_dump.php > sitewide.css
           wc -c sitewide.css
       - name: Probe
         env:
