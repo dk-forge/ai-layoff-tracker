@@ -35,6 +35,9 @@ def _diagnose(state, wc):
                           headers={**wc.UA, "Referer": "https://www.tcsg.edu/warn-public-view/"},
                           timeout=120)
         print(f"  ajax: status={p.status_code} bytes={len(p.text)} head={p.text[:400]!r}")
+    i = t.find("gv_datatables_data")
+    if i >= 0:
+        print(f"  ajax_cfg: {t[max(0, i - 300):i + 900]!r}")
     for needle in ("gv_datatables_data", "nonce", "gravityview", "cf-challenge", "Just a moment"):
         for m in list(re.finditer(needle, t))[:2]:
             print(f"  {needle}: ...{t[max(0, m.start() - 60):m.end() + 90]!r}")
