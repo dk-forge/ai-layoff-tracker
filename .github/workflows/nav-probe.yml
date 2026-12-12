@@ -26,6 +26,7 @@ jobs:
       - name: Probe
         env:
           PROBE_TAG: ${{ github.sha }}
+          PROBE_CSS: ${{ github.event_name == 'pull_request' && 'wordpress-plugin/ai-layoff-tracker/assets/layoffs.css' || '' }}
         run: python3 railway/nav_probe.py | tee probe.txt
       - uses: actions/upload-artifact@v4
         if: always()

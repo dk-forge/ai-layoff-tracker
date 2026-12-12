@@ -76,7 +76,9 @@ def main():
             b.resize(width, 900)
             b.navigate(URL)
             b.eval_js("document.documentElement.setAttribute('data-theme','dark')")
-            b.navigate(URL) if False else None
+            css = os.environ.get('PROBE_CSS')
+            if css:  # prove a not-yet-deployed stylesheet by appending it last
+                b.eval_js("var s=document.createElement('style');s.textContent=%s;document.head.appendChild(s);" % json.dumps(open(css).read()))
             snap(b, 'dark-%d' % width)
             dump(b, 'dark %d' % width)
             if width < 782:
