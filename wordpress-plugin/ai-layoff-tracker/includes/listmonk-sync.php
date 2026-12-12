@@ -354,17 +354,46 @@ function alt_listmonk_sync_row($row) {
  */
 define('ALT_LISTMONK_UNLINK_MAX_TRIES', 96);
 
+/**
+ * The queue is one option, so every read-modify-write runs under a short
+ * add_option() lock (an INSERT against a UNIQUE column: of two concurrent
+ * callers exactly one wins). A lock older than 30 seconds is a crashed
+ * request and is cleared. If the lock cannot be had in about a second the
+ * change goes ahead unlocked: a possible lost update is better than
+ * dropping an opt-out on the floor.
+ */
+function alt_listmonk_queue_edit(callable $edit) {
+    $lock = 'alt_listmonk_unlink_lock';
+    $held = false;
+    for ($i = 0; $i < 20 && !$held; $i++) {
+        $held = (bool) add_option($lock, (string) time(), '', 'no');
+        if ($held) break;
+        $since = (int) get_option($lock, 0);
+        if ($since && (time() - $since) > 30) delete_option($lock);
+        usleep(50000);
+    }
+    try {
+        $queue = get_option('alt_listmonk_unlink_retry', array());
+        if (!is_array($queue)) $queue = array();
+        $queue = $edit($queue);
+        update_option('alt_listmonk_unlink_retry', $queue, false);
+        return $queue;
+    } finally {
+        if ($held) delete_option($lock);
+    }
+}
+
 function alt_listmonk_unlink_pending($row, $failed) {
     $id = (int) ($row['id'] ?? 0);
     if ($id <= 0) return;
-    $queue = get_option('alt_listmonk_unlink_retry', array());
-    if (!is_array($queue)) $queue = array();
-    if ($failed) {
-        $queue[$id] = (int) ($queue[$id] ?? 0);
-    } else {
-        unset($queue[$id]);
-    }
-    update_option('alt_listmonk_unlink_retry', $queue, false);
+    alt_listmonk_queue_edit(function ($queue) use ($id, $failed) {
+        if ($failed) {
+            $queue[$id] = (int) ($queue[$id] ?? 0);
+        } else {
+            unset($queue[$id]);
+        }
+        return $queue;
+    });
 }
 
 /** One pass over the remembered rows. Returns array(retried, cleared, gave_up). */
@@ -373,18 +402,29 @@ function alt_listmonk_retry_unlinks() {
     $out = array('retried' => 0, 'cleared' => 0, 'gave_up' => 0);
     $queue = get_option('alt_listmonk_unlink_retry', array());
     if (!is_array($queue) || !$queue || !function_exists('alt_subscribers_table')) return $out;
-    foreach ($queue as $id => $tries) {
+    foreach (array_keys($queue) as $id) {
         $row = $wpdb->get_row($wpdb->prepare(
             'SELECT * FROM ' . alt_subscribers_table() . ' WHERE id = %d', (int) $id), ARRAY_A);
-        if (!$row) { unset($queue[$id]); $out['cleared']++; continue; }
-        $out['retried']++;
-        $result = alt_listmonk_sync_row($row);
-        $queue = get_option('alt_listmonk_unlink_retry', array());   // sync_row edits it
-        if (!is_array($queue)) $queue = array();
-        if ($result !== 'failed') { unset($queue[$id]); $out['cleared']++; }
-        elseif ((int) $tries + 1 >= ALT_LISTMONK_UNLINK_MAX_TRIES) { unset($queue[$id]); $out['gave_up']++; }
-        else { $queue[$id] = (int) $tries + 1; }
-        update_option('alt_listmonk_unlink_retry', $queue, false);
+        $done = false;
+        if (!$row) {
+            $done = true;
+        } else {
+            $out['retried']++;
+            // A re-signup turns the row 'pending'; the opt-out still has to
+            // reach the mirror, and the new confirmation re-adds the lists.
+            if (($row['status'] ?? '') === 'pending') $row['status'] = 'unsubscribed';
+            $done = alt_listmonk_sync_row($row) !== 'failed';
+        }
+        $gave_up = false;
+        alt_listmonk_queue_edit(function ($q) use ($id, $done, &$gave_up) {
+            $tries = (int) ($q[$id] ?? 0);
+            if ($done) { unset($q[$id]); }
+            elseif ($tries + 1 >= ALT_LISTMONK_UNLINK_MAX_TRIES) { unset($q[$id]); $gave_up = true; }
+            else { $q[$id] = $tries + 1; }
+            return $q;
+        });
+        if ($done) $out['cleared']++;
+        if ($gave_up) $out['gave_up']++;
     }
     return $out;
 }
