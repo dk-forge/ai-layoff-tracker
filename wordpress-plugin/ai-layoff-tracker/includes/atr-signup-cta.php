@@ -30,6 +30,18 @@ function alt_atr_cta_url($campaign, $content = '') {
     return add_query_arg($query, rtrim(alt_resume_cta_base(), '/') . '/resume-score');
 }
 
+/**
+ * The tracker page the bar sits on, as a utm_content slug (todo#3247): the last
+ * path segment, so sign-ups can be credited to a page. 'sticky_bar' when there
+ * is no path (the dashboard root has its own slug, so this is only a fallback).
+ */
+function alt_atr_cta_page_slug() {
+    $path = (string) parse_url(isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
+    $parts = array_values(array_filter(explode('/', trim($path, '/')), 'strlen'));
+    $slug = $parts ? preg_replace('/[^a-z0-9_-]/', '', strtolower((string) end($parts))) : '';
+    return $slug !== '' ? substr($slug, 0, 64) : 'sticky_bar';
+}
+
 function alt_atr_cta_line_html($campaign, $company = '') {
     $company = trim((string) $company);
     $lead = $company !== ''
@@ -163,7 +175,7 @@ function alt_atr_cta_blog_url() {
  */
 function alt_atr_cta_sticky_bar() {
     if (alt_atr_cta_is_tracker_page()) {
-        $url = alt_atr_cta_url('sticky_bar', 'sticky_bar');
+        $url = alt_atr_cta_url('sticky_bar', alt_atr_cta_page_slug());
     } elseif (alt_atr_cta_is_blog_page()) {
         $url = alt_atr_cta_blog_url();
     } else {
