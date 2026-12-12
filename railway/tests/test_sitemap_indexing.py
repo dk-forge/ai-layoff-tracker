@@ -36,10 +36,11 @@ class SitemapIndexing(unittest.TestCase):
             function alt_facet_sitemap_url() { return home_url('/layoff-facets-sitemap.xml'); }
             function alt_report_sitemap_url() { return home_url('/layoff-reports-sitemap.xml'); }
             function alt_edition_sitemap_url() { return home_url('/layoff-editions-sitemap.xml'); }
-            function alt_facet_index() { return [['url' => '/fake/']]; }
+            function alt_facet_index() { return [['url' => '/fake/', 'dim' => 'industry', 'value' => 'x', 'display' => 'X']]; }
             function alt_editions_table_present() { return false; }
         """ + "".join(_fn(INCLUDES / (module + ".php"), name) for module, name in [
             ("company-directory", "alt_company_directory_sitemap_index_entry"),
+            ("facet-pages", "alt_facet_sitemap_entries"),
             ("facet-pages", "alt_facet_sitemap_index_entry"),
             ("report-seo", "alt_report_sitemap_index_entry"),
             ("digest-archive", "alt_edition_sitemap_index_entry"),
