@@ -649,7 +649,7 @@ function alt_company_directory_indexable_lastmods() {
     // sitemap and the 301 target can never disagree.
     $rows = $wpdb->get_results($wpdb->prepare(
         "SELECT SUBSTRING_INDEX(GROUP_CONCAT(d.slug ORDER BY CHAR_LENGTH(d.slug) ASC, d.id ASC), ',', 1) AS canon_slug,
-                d.company_key AS company_key
+                d.company_key AS company_key, MAX(d.updated_at) AS directory_updated
            FROM $directory d
            INNER JOIN ($supported) s ON s.company_key = d.company_key AND s.supported >= %d
           WHERE d.review_status = 'approved'
@@ -657,7 +657,8 @@ function alt_company_directory_indexable_lastmods() {
     $dates = function_exists('alt_sitemap_lastmod_by') ? alt_sitemap_lastmod_by('company_key') : array();
     $out = array();
     foreach ($rows as $r) {
-        $out[alt_company_directory_url((string) $r['canon_slug'])] = (string) ($dates[(string) $r['company_key']] ?? '');
+        $out[alt_company_directory_url((string) $r['canon_slug'])] = alt_sitemap_max_date(
+            array($dates[(string) $r['company_key']] ?? '', $r['directory_updated'] ?? ''));
     }
     set_transient($cache_key, $out, 15 * MINUTE_IN_SECONDS);
     return $out;
@@ -737,7 +738,8 @@ function alt_company_directory_render_sitemap() {
 }
 add_action('template_redirect', 'alt_company_directory_render_sitemap', 0);
 function alt_company_directory_sitemap_index_entry($xml) {
-    if (!alt_company_directory_indexable_urls()) return $xml;
+    // The browse hub is listed even when no employer clears the index floor.
+    if (!function_exists('alt_company_index_url') && !alt_company_directory_indexable_urls()) return $xml;
     return $xml . '<sitemap><loc>' . esc_url(alt_company_directory_sitemap_url()) . '</loc></sitemap>' . "\n";
 }
 add_filter('wpseo_sitemap_index', 'alt_company_directory_sitemap_index_entry');

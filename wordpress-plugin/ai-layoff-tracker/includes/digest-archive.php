@@ -922,23 +922,39 @@ function alt_edition_sitemap_urls() {
 
 /**
  * url => lastmod for the editions sitemap: an edition's newest correction,
- * else its publish date; the hub takes the newest edition's date.
+ * else its publish date. The hub lists daily and weekly editions and changes
+ * when either is published.
  */
 function alt_edition_sitemap_lastmods() {
     $out = array(alt_edition_index_url() => '');
-    $all = array();
+    $published = array();
     foreach (alt_edition_all() as $row) {
+        $publish_date = (string) ($row['published_at'] ?? '');
+        $published[] = $publish_date;
         if (!alt_edition_indexable($row['freq'])) continue;
-        $dates = array((string) ($row['published_at'] ?? ''));
-        foreach ((array) ($row['corrections'] ?? array()) as $c) {
-            if (is_array($c)) $dates[] = (string) ($c['at'] ?? '');
-        }
-        $d = alt_sitemap_max_date($dates);
-        $out[alt_edition_url($row['freq'], $row['slug'])] = $d;
-        $all[] = $d;
+        $out[alt_edition_url($row['freq'], $row['slug'])] = alt_sitemap_max_date(
+            array($publish_date, alt_edition_correction_lastmod($row['corrections'] ?? array())));
     }
-    $out[alt_edition_index_url()] = alt_sitemap_max_date($all);
+    $out[alt_edition_index_url()] = alt_sitemap_max_date($published);
     return $out;
+}
+
+function alt_edition_correction_lastmod($corrections) {
+    return alt_sitemap_max_date(array_column((array) $corrections, 'at'));
+}
+
+/** Dates of corrections shown on both archived layoff editions and public copies. */
+function alt_edition_correction_lastmods() {
+    global $wpdb;
+    if (!alt_editions_table_present()) return array();
+    $rows = $wpdb->get_results('SELECT freq, slug, corrections FROM ' . alt_editions_table()
+        . " WHERE published_at IS NOT NULL AND corrections IS NOT NULL AND corrections <> ''", ARRAY_A);
+    $dates = array();
+    foreach ((array) $rows as $row) {
+        $dates[$row['freq'] . '/' . $row['slug']] =
+            alt_edition_correction_lastmod(json_decode($row['corrections'], true));
+    }
+    return $dates;
 }
 
 function alt_edition_sitemap_url() { return home_url('/layoff-editions-sitemap.xml'); }
@@ -963,7 +979,7 @@ add_action('template_redirect', function () {
 }, 0);
 
 function alt_edition_sitemap_index_entry($xml) {
-    if (!alt_editions_table_present()) return $xml;
+    // The hub is indexable even before the first edition is archived.
     return $xml . '<sitemap><loc>' . esc_url(alt_edition_sitemap_url()) . '</loc></sitemap>' . "\n";
 }
 add_filter('wpseo_sitemap_index', 'alt_edition_sitemap_index_entry');
