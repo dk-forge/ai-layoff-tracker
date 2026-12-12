@@ -42,6 +42,14 @@ MEASURE = r"""
     rows.push({tag: 'SUB ' + el.tagName + '.' + String(el.className).slice(0, 40), text: el.textContent.trim().slice(0, 24),
       color: cs(el, 'color'), fill: '', bg: bg, op: cs(el, 'opacity'), y: Math.round(r.top)});
   });
+  document.querySelectorAll('.wp-block-navigation__submenu-container *').forEach(function (el) {
+    if (el.children.length === 0 && /Free daily|^Where|^Read/.test(el.textContent) && el.getBoundingClientRect().width > 0) {
+      var bgE = el, b2 = 'rgba(0, 0, 0, 0)';
+      while (bgE && (b2 === 'rgba(0, 0, 0, 0)')) { b2 = cs(bgE, 'backgroundColor'); bgE = bgE.parentElement; }
+      rows.push({tag: 'DESC ' + el.tagName + '.' + String(el.className).slice(0, 40), text: el.textContent.trim().slice(0, 24),
+        color: cs(el, 'color'), fill: 'op' + cs(el, 'opacity'), bg: b2, op: cs(el, 'opacity'), y: 0});
+    }
+  });
   return JSON.stringify(rows);
 })()
 """
