@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "stage-verified-filter",
+   "date": "2026-12-12",
+   "version": "2.20.421",
+   "type": "New",
+   "area": "tracker",
+   "text": "The tracker page now reads and writes `stage=verified`, with a \"Verified only, not announced\" chip, so a shared link reproduces the verified-only figure."
+  },
+  {
    "slug": "methodology-explainer-open",
    "date": "2026-12-12",
    "version": "2.20.420",
