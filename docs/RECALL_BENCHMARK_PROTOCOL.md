@@ -81,3 +81,6 @@ Publication now requires only the two key-holder steps in
 `recall-reference-sets/CA_US_2026_06_PUBLICATION_CHECKLIST.md`: commit the
 reviewed manifest at a stable public URL, then post the bounded figures to
 the keyed endpoint with that URL. No recall number is public until then.
+
+## Keep source names out of committed files (todo#3860)
+Weekly benchmark files in `docs/benchmarks/` say "a public aggregator" or "a second aggregator", never a site name, domain or figure from a named competitor. Names live only in the local private benchmark. `railway/tests/test_no_competitor_names_in_docs.py` fails the build on a banned name; add any new name to its list when you meet one. Git history is not rewritten, so older commits keep the names.

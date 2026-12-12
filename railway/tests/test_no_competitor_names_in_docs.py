@@ -32,6 +32,8 @@ BANNED = (
     "layoffalert",
     "eurolayoffs",
     "intellizence",
+    "ailayoffs",
+    "goodallresearch",
 )
 
 
