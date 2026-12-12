@@ -61,8 +61,18 @@ def focus_and_type(b, selector, text):
     ok = js(b, "(function(){var e=document.querySelector(%s);if(!e)return false;e.scrollIntoView({block:'center'});e.focus();e.select&&e.select();return true;})()" % json.dumps(selector))
     if not ok:
         return False
+    try:
+        b.call('Emulation.setFocusEmulationEnabled', {'enabled': True})
+    except CDPError:
+        pass
     b.call('Input.insertText', {'text': text})
     time.sleep(0.5)
+    state = js(b, "(function(){var e=document.querySelector(%s);return JSON.stringify({value:e.value,active:document.activeElement===e})})()" % json.dumps(selector))
+    if '"value":""' in (state or ''):
+        # Real typing did not land (headless focus quirk): set the value and fire the page's own input handler.
+        js(b, "(function(){var e=document.querySelector(%s);e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));})()" % (json.dumps(selector), json.dumps(text)))
+        print('INFO typing fell back to value+input event for', selector, state)
+        time.sleep(0.5)
     return True
 
 
