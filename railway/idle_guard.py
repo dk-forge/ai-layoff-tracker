@@ -12,7 +12,7 @@ cut. A sentence that furloughs 300 and lays off 1,200 still counts the 1,200.
 """
 import re
 
-from buyout_guard import _clause_around, _number_alt
+from buyout_guard import _number_alt
 
 _IDLE = (r"\bfurlough\w*|\bsent\s+(?:them\s+|workers\s+|staff\s+|employees\s+)?home\b"
          r"|\bpartial(?:ly)?\s+(?:pay|paid|wages?)\b|\b(?:two[\s-]thirds|half|reduced)\s+(?:pay|salary|wages)\b"
@@ -42,15 +42,31 @@ def clause_is_idle(clause):
         _REAL, _strip_denials(clause), re.I)
 
 
+def _sentence_around(text, start, end):
+    """The whole sentence holding text[start:end], the count itself kept in it."""
+    left = max((text.rfind(c, 0, start) for c in ".!?\n"), default=-1)
+    # A decimal or thousands separator is not a sentence end: only ". " is.
+    while left >= 0 and text[left] == "." and not text[left + 1:left + 2].isspace():
+        left = max((text.rfind(c, 0, left) for c in ".!?\n"), default=-1)
+    m = re.search(r"[.!?](?=\s)|\n", text[end:])
+    right = end + m.end() if m else len(text)
+    return text[left + 1:right]
+
+
 def count_is_idle(job_count, raw_text):
-    """True when job_count appears only beside furlough/idle/freeze/denial language."""
+    """True when job_count appears only in sentences about idling, a freeze or a denial.
+
+    Judged per SENTENCE with the count left in it, so "cut 1,200 jobs following
+    a hiring freeze" is a real cut and an unrelated layoff sentence beside a
+    furlough does not rescue the furlough count.
+    """
     if not job_count or not raw_text:
         return False
-    text = re.sub(r"\s+", " ", str(raw_text))
+    text = re.sub(r"[ \t]+", " ", str(raw_text))
     seen = False
     for m in re.finditer(_number_alt(job_count), text):
         seen = True
-        if not clause_is_idle(_clause_around(text, m.start(), m.end(), width=120)):
+        if not clause_is_idle(_sentence_around(text, m.start(), m.end())):
             return False
     return seen
 

@@ -62,6 +62,15 @@ class IdlingIsNotACut(unittest.TestCase):
         self.assertFalse(count_is_idle(1200, REAL))
         self.assertIsNotNone(finalize_extraction(_parsed(1200), _entry(REAL)))
 
+    def test_an_explicit_cut_after_a_freeze_still_counts(self):
+        self.assertFalse(count_is_idle(1200, "Acme will cut 1,200 jobs following a hiring freeze."))
+
+    def test_a_layoff_in_a_neighbouring_sentence_does_not_rescue_a_furlough(self):
+        self.assertTrue(count_is_idle(1200, "Acme furloughed 1,200 employees. It announced layoffs last year."))
+
+    def test_a_decimal_is_not_a_sentence_end(self):
+        self.assertTrue(count_is_idle(1200, "Revenue fell 1.5% and Acme furloughed 1,200 employees on partial pay."))
+
     def test_a_count_absent_from_the_text_is_not_idle(self):
         self.assertFalse(count_is_idle(777, SERVICENOW))
         self.assertFalse(count_is_idle(0, SERVICENOW))
