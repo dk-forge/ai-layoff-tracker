@@ -82,6 +82,11 @@
       "last": 1790014405,
       "subject": "CI noise, week 2026-w39: 3 noisy run(s) in ai-layoff-tracker"
     },
+    "collector-dry-run-read-only-one-custom-warn-stat:main:3b9814c4baa4df60": {
+      "first": 1797100288,
+      "last": 1797100288,
+      "subject": "CI RED: Collector dry run (read-only, one custom WARN state) \u2014 RuntimeError: GA: nonce not found on landing page"
+    },
     "deploy-wordpress-plugin:codex-top3-restore-route:9dcbe4b14617f230": {
       "first": 1788899590,
       "last": 1788899590,
@@ -183,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T17:37:15+00:00",
+  "updated_at": "2026-12-12T18:31:28+00:00",
   "version": 1
 }
