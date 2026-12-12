@@ -116,6 +116,7 @@ def scenario(b, width, variant):
         mouse(b, pt['x'], pt['y'])
         time.sleep(0.8)
         snap(b, tag + '-2-dropdown-hover')
+        print('CTAAFTER ' + str(b.eval_js("(function(){var a=document.querySelector('li.atr-nav-view a');var c=getComputedStyle(a,'::after');return c.color+' content='+c.content.slice(0,40)+' op='+c.opacity})()")))
         print('CTAHTML ' + str(b.eval_js("(document.querySelector('li.atr-nav-view')||{outerHTML:'none'}).outerHTML.slice(0,900)")))
         print('CTACHAIN\n' + b.eval_js(CHAIN.replace('Data Sources', 'View AI Layoff')))
         dump(b, tag + ' dropdown hover')
