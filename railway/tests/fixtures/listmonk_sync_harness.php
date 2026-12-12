@@ -11,6 +11,7 @@ $GLOBALS['__lm_fail'] = false;
 $GLOBALS['__lm_existing'] = array();   // email => id
 
 class WP_Error {}
+if (!function_exists('add_filter')) { function add_filter(...$a) {} }
 function is_wp_error($x) { return $x instanceof WP_Error; }
 function wp_remote_request($url, $args) {
     $path = parse_url($url, PHP_URL_PATH);
@@ -20,7 +21,8 @@ function wp_remote_request($url, $args) {
         'timeout' => $args['timeout']);
     if ($GLOBALS['__lm_fail'] === 'transport') return new WP_Error();
     if ($GLOBALS['__lm_fail'] === 'throw') throw new RuntimeException('boom reader@example.com');
-    if ($GLOBALS['__lm_fail']) return array('code' => 500, 'body' => '');
+    if ($GLOBALS['__lm_fail'] === 'writes_503' && $args['method'] !== 'GET') return array('code' => 503, 'body' => '');
+    if ($GLOBALS['__lm_fail'] && $GLOBALS['__lm_fail'] !== 'writes_503') return array('code' => 500, 'body' => '');
     if ($args['method'] === 'GET') {
         parse_str($query, $q);
         $results = array();
@@ -131,5 +133,23 @@ $GLOBALS['__lm_existing']['segmented@example.com'] = 88;
 calls_reset();
 alt_listmonk_sync_email('segmented@example.com');
 $out['existing_segments'] = writes(calls());
+
+// 8. An opt-out whose unlink fails once is retried until the mirror confirms.
+signup_as('retry@example.com', array('layoff'));
+confirm_as('retry@example.com');
+$GLOBALS['__lm_existing']['retry@example.com'] = 99;
+$GLOBALS['__lm_fail'] = 'writes_503';
+unsub_as('retry@example.com');
+$out['retry_queue_after_failure'] = array_keys(get_option('alt_listmonk_unlink_retry', array()));
+$out['retry_row_id'] = (int) row('retry@example.com')['id'];
+$GLOBALS['__lm_fail'] = 'writes_503';
+$still = alt_listmonk_retry_unlinks();
+$out['retry_while_down'] = $still;
+$GLOBALS['__lm_fail'] = false;
+calls_reset();
+$out['retry_when_up'] = alt_listmonk_retry_unlinks();
+$out['retry_when_up_writes'] = writes(calls());
+$out['retry_queue_after_success'] = array_keys(get_option('alt_listmonk_unlink_retry', array()));
+$out['retry_queue_has_address'] = strpos(json_encode(get_option('alt_listmonk_unlink_retry')), '@') !== false;
 
 echo json_encode($out), "\n";

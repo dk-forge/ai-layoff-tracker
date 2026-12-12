@@ -284,15 +284,21 @@ function alt_listmonk_sync_row($row) {
             $id = alt_listmonk_find_id($email, $cfg, $code);
             if ($id === 0) {
                 // No contact (a 200 with no result) is the outcome asked for.
-                if (alt_listmonk_ok($code)) { alt_listmonk_record('unlinked', $code); return 'unlinked'; }
+                if (alt_listmonk_ok($code)) { alt_listmonk_record('unlinked', $code); alt_listmonk_unlink_pending($row, false); return 'unlinked'; }
                 alt_listmonk_record('failed', $code);
+                alt_listmonk_unlink_pending($row, true);
                 return 'failed';
             }
             list($code) = alt_listmonk_call('PUT', '/api/subscribers/lists', array(
                 'ids' => array($id), 'action' => 'unsubscribe', 'target_list_ids' => $plan['leave'],
             ), $cfg);
-            if (!alt_listmonk_ok($code)) { alt_listmonk_record('failed', $code); return 'failed'; }
+            if (!alt_listmonk_ok($code)) {
+                alt_listmonk_record('failed', $code);
+                alt_listmonk_unlink_pending($row, true);
+                return 'failed';
+            }
             alt_listmonk_record('unlinked', $code);
+            alt_listmonk_unlink_pending($row, false);
             return 'unlinked';
         }
 
@@ -339,6 +345,61 @@ function alt_listmonk_sync_row($row) {
         if (function_exists('alt_listmonk_record')) alt_listmonk_record('failed', 0);
         return 'failed';
     }
+}
+
+/**
+ * An opt-out must reach the mirror even when Listmonk answers 5xx once.
+ * Rows whose unlink failed are remembered BY ROW ID (never by address) and
+ * retried every 15 minutes until the mirror confirms, for at most 96 tries.
+ */
+define('ALT_LISTMONK_UNLINK_MAX_TRIES', 96);
+
+function alt_listmonk_unlink_pending($row, $failed) {
+    $id = (int) ($row['id'] ?? 0);
+    if ($id <= 0) return;
+    $queue = get_option('alt_listmonk_unlink_retry', array());
+    if (!is_array($queue)) $queue = array();
+    if ($failed) {
+        $queue[$id] = (int) ($queue[$id] ?? 0);
+    } else {
+        unset($queue[$id]);
+    }
+    update_option('alt_listmonk_unlink_retry', $queue, false);
+}
+
+/** One pass over the remembered rows. Returns array(retried, cleared, gave_up). */
+function alt_listmonk_retry_unlinks() {
+    global $wpdb;
+    $out = array('retried' => 0, 'cleared' => 0, 'gave_up' => 0);
+    $queue = get_option('alt_listmonk_unlink_retry', array());
+    if (!is_array($queue) || !$queue || !function_exists('alt_subscribers_table')) return $out;
+    foreach ($queue as $id => $tries) {
+        $row = $wpdb->get_row($wpdb->prepare(
+            'SELECT * FROM ' . alt_subscribers_table() . ' WHERE id = %d', (int) $id), ARRAY_A);
+        if (!$row) { unset($queue[$id]); $out['cleared']++; continue; }
+        $out['retried']++;
+        $result = alt_listmonk_sync_row($row);
+        $queue = get_option('alt_listmonk_unlink_retry', array());   // sync_row edits it
+        if (!is_array($queue)) $queue = array();
+        if ($result !== 'failed') { unset($queue[$id]); $out['cleared']++; }
+        elseif ((int) $tries + 1 >= ALT_LISTMONK_UNLINK_MAX_TRIES) { unset($queue[$id]); $out['gave_up']++; }
+        else { $queue[$id] = (int) $tries + 1; }
+        update_option('alt_listmonk_unlink_retry', $queue, false);
+    }
+    return $out;
+}
+
+if (function_exists('add_action') && function_exists('add_filter')) {
+    add_action('alt_listmonk_retry_unlinks_event', 'alt_listmonk_retry_unlinks');
+    add_filter('cron_schedules', function ($s) {
+        $s['alt_every_15_minutes'] = array('interval' => 900, 'display' => 'Every 15 minutes');
+        return $s;
+    });
+    add_action('init', function () {
+        if (!wp_next_scheduled('alt_listmonk_retry_unlinks_event')) {
+            wp_schedule_event(time() + 300, 'alt_every_15_minutes', 'alt_listmonk_retry_unlinks_event');
+        }
+    });
 }
 
 /** Mirror whatever the table now says about this address. Never throws. */
