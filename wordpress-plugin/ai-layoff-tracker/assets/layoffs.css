@@ -4109,23 +4109,34 @@ a.alt-sb-cell:hover, a.alt-sb-cell:focus-visible { outline: 2px solid var(--alt-
     }
 }
 
-/* MOBILE MENU, DARK: LINKS PAINTED WHITE ON WHITE (owner report 2026-12-12).
-   Measured on the live page in real Chrome at 375px with the menu open
-   (nav-probe run 48995539275): every submenu link computed
-   color rgb(250,250,248) on its OWN background rgb(255,255,255), 1.04:1.
-   The white comes from a rule outside this repo (the theme's `atr-nav-layoff`
-   submenu styling), so the link itself is repainted here (!important: the outside rule won on the first, plain attempt, nav-probe run 48995713), scoped to the open
-   overlay so the desktop dropdown (measured fine, 14:1) is untouched. */
-:root[data-theme="dark"] .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content,
-:root[data-theme="dark"] .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+/* DROPDOWN AND MOBILE MENU LINKS, DARK (owner report 2026-12-12: "hard to see
+   the blog menus on desktop and mobile").
+   Measured on the live page in real Chrome (nav-probe run 48995539275, then
+   the screenshots of run 48996499919):
+   - phone, menu open: every submenu link computed rgb(250,250,248) on its own
+     background rgb(255,255,255), 1.04:1;
+   - desktop dropdown: the first row ("View ... ->") keeps a pale-green tile
+     (rgb(238,243,239)) while the rule above this one paints every menu label
+     near-white, so that row's text is ~1.1:1.
+   The white and the tile come from a rule outside this repo (the theme's
+   `atr-nav-layoff` submenu styling). So the submenu LINKS are repainted here
+   to the dark surface with light ink, on desktop and in the phone overlay.
+   !important because the plain attempt lost (probe run 48995713). Top-level
+   items are left alone (they measured 14:1 and a fill there draws a pill). */
+:root[data-theme="dark"] .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
     background-color: var(--alt-surface) !important;
     color: var(--alt-ink) !important;
 }
+:root[data-theme="dark"] .wp-block-navigation__submenu-container .wp-block-navigation-item__content:is(:hover, :focus-visible) {
+    background-color: var(--alt-surface-2, var(--alt-border)) !important;
+}
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content,
-    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+    :root:not([data-theme="light"]) .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
         background-color: var(--alt-surface) !important;
         color: var(--alt-ink) !important;
+    }
+    :root:not([data-theme="light"]) .wp-block-navigation__submenu-container .wp-block-navigation-item__content:is(:hover, :focus-visible) {
+        background-color: var(--alt-surface-2, var(--alt-border)) !important;
     }
 }
 

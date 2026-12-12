@@ -33,6 +33,15 @@ MEASURE = r"""
       color: cs(el, 'color'), fill: cs(el, 'fill'), bg: bg, op: cs(el, 'opacity'),
       y: Math.round(r.top)});
   });
+  document.querySelectorAll('.wp-block-navigation__submenu-container *').forEach(function (el) {
+    var own = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+    var r = el.getBoundingClientRect();
+    if (!own || r.width < 1 || r.height < 1 || el.tagName === 'A') return;
+    var bgEl = el, bg = 'rgba(0, 0, 0, 0)';
+    while (bgEl && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) { bg = cs(bgEl, 'backgroundColor'); bgEl = bgEl.parentElement; }
+    rows.push({tag: 'SUB ' + el.tagName + '.' + String(el.className).slice(0, 40), text: el.textContent.trim().slice(0, 24),
+      color: cs(el, 'color'), fill: '', bg: bg, op: cs(el, 'opacity'), y: Math.round(r.top)});
+  });
   return JSON.stringify(rows);
 })()
 """
