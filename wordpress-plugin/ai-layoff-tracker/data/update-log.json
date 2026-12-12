@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "why-our-number-visible",
+   "date": "2026-12-12",
+   "version": "2.20.415",
+   "type": "Fix",
+   "area": "tracker",
+   "text": "The \"Why our number is lower\" explanation is open on the page again instead of sitting inside a collapsed panel, so every reader can see why our figure differs from a national estimate."
+  },
+  {
    "slug": "tracker-bar-utm-content-page",
    "date": "2026-12-12",
    "version": "2.20.412",

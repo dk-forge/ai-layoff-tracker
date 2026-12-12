@@ -128,7 +128,7 @@ def template_markup():
     src = TEMPLATE.read_text()
     html = re.sub(r"<\?php.*?\?>", "", src, flags=re.S)
     start = html.index('<div class="alt-datepresets"')
-    end = html.index('<details class="alt-fold alt-fold-why"')
+    end = html.index('<section class="alt-why-lower"')
     frag = html[start:end]
     # The accordions ship closed (owner, 9 Dec); these measurements are of the
     # tiles themselves, so open them here. The closed state is pinned by
