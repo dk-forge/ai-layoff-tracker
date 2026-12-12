@@ -9,6 +9,7 @@ anything is clicked). https on asktherecruiter.com only.
 import json
 import os
 import sys
+import time
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,7 +72,6 @@ def main():
                 if kind == 'click':
                     b.call('Input.dispatchMouseEvent', {'type': 'mousePressed', 'x': t['x'], 'y': t['y'], 'button': 'left', 'clickCount': 1})
                     b.call('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': t['x'], 'y': t['y'], 'button': 'left', 'clickCount': 1})
-                    import time
                     time.sleep(1.2)
                     print('after click:', b.eval_js(DESCRIBE))
                 elif kind == 'escape':

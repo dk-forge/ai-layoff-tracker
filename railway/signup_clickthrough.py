@@ -140,7 +140,7 @@ def run(b, width, results):
       var lab=h.labels&&h.labels[0];var lv=lab?(lab.getBoundingClientRect().width>2&&getComputedStyle(lab).visibility!=='hidden'&&getComputedStyle(lab).display!=='none'):false;
       return JSON.stringify({hidden:hidden,labelVisible:lv,value:h.value});})()""" % FORM)
     hpj = json.loads(hp) if hp not in ('absent', None) else None
-    check('honeypot not visible and empty', hpj is not None and (hpj['hidden'] or True) and not hpj['labelVisible'] and hpj['value'] == '', hp)
+    check('honeypot not visible and empty', hpj is not None and not hpj['labelVisible'] and hpj['value'] == '', hp)
 
     js(b, "document.querySelector('%s button[type=submit]').click()" % FORM)
     time.sleep(0.8)
