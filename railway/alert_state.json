@@ -62,11 +62,6 @@
     }
   ],
   "open": {
-    "adjudicate-one-row-two-referees:main:b179c6db329823d2": {
-      "first": 1797115805,
-      "last": 1797115805,
-      "subject": "CI RED: Adjudicate one row (two referees) \u2014 UNKNOWN: the referees did not agree. Nothing applied. A human decides. Spec: /opt/actions-runners/ai-layoff-tracker/_work/ai-layoff-trac"
-    },
     "apply-a-signed-off-correction:main:c6ecb17e82ee40ba": {
       "first": 1797083673,
       "last": 1797083673,
@@ -193,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T22:50:06+00:00",
+  "updated_at": "2026-12-12T22:51:35+00:00",
   "version": 1
 }
