@@ -40,6 +40,9 @@ JOB = "reclassify-legacy-ai"
 UA = "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"
 SITE = os.environ.get("WP_SITE_URL", "").rstrip("/")
 KEY = os.environ.get("WP_API_KEY", "")
+#: Optional comma-separated row ids: re-read exactly these AI-flagged rows (any review status)
+#: instead of the legacy queue. Same narrow reassessment: no counts, dates, sources or deletes.
+IDS = {int(i) for i in re.findall(r"\d+", os.environ.get("RECLASSIFY_IDS", ""))}
 BATCH = max(1, min(100, int(os.environ.get("RECLASSIFY_BATCH", "5"))))
 DEADLINE_SECONDS = max(60, min(1100, int(os.environ.get("RECLASSIFY_DEADLINE_SECONDS", "900"))))
 
@@ -96,8 +99,20 @@ def _run():
     if not (SITE and KEY and os.environ.get("OPENROUTER_API_KEY")):
         print("WP_SITE_URL / WP_API_KEY / OPENROUTER_API_KEY required")
         return 1
-    data = api_get("query",{"ai": "1", "review_status": "legacy_unreviewed", "per_page": BATCH, "page": 1, "sort": "id", "dir": "asc"})
-    rows = data.get("data", [])
+    if IDS:
+        pool = []
+        for page in range(1, 11):
+            data = api_get("query", {"ai": "1", "per_page": 200, "page": page, "sort": "id", "dir": "asc"})
+            pool += data.get("data", [])
+            if len(pool) >= int(data.get("total") or 0) or not data.get("data"):
+                break
+        rows = [r for r in pool if r.get("id") in IDS]
+        missing = IDS - {r.get("id") for r in rows}
+        if missing:
+            print(f"ids not among the AI-flagged rows (left alone): {sorted(missing)}")
+    else:
+        data = api_get("query",{"ai": "1", "review_status": "legacy_unreviewed", "per_page": BATCH, "page": 1, "sort": "id", "dir": "asc"})
+        rows = data.get("data", [])
     if not rows:
         print("No legacy AI rows pending reclassification")
         return 0

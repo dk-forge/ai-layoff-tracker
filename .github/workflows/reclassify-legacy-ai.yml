@@ -11,6 +11,10 @@ on:
         description: 'Rows to reassess (1-100; scheduled default is 5)'
         required: false
         default: '5'
+      ids:
+        description: 'Optional comma-separated row ids to re-read instead of the legacy queue (AI-flagged rows only)'
+        required: false
+        default: ''
 
 permissions:
   contents: write   # commit the deferral ledger, and only when it changed
@@ -57,6 +61,7 @@ jobs:
           WP_API_KEY: ${{ secrets.WP_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           RECLASSIFY_BATCH: ${{ github.event.inputs.batch || '5' }}
+          RECLASSIFY_IDS: ${{ github.event.inputs.ids || '' }}
           # A source fetch plus one model retry can be slow. Leave a clear
           # margin below the 20-minute Actions hard limit and resume next day.
           RECLASSIFY_DEADLINE_SECONDS: '900'
