@@ -1588,7 +1588,7 @@ $alt_hero_basis  = 'counted by filing date';
              question a reporter arrives with, and it was measured at 4px wide
              on a rendered page because it defaulted shut. The short version
              above it is not collapsible at all. */ ?>
-    <details class="alt-methodology">
+    <details class="alt-methodology" open>
         <summary>Why our numbers differ from other trackers</summary>
         <div class="alt-method-body">
             <p><b>Every tracker measures a different thing, so the numbers should differ.</b> We count <em>verified entries</em>: cuts with a filing or named-outlet source behind them, each one clickable. The big announcement trackers count <em>corporate intentions</em>. Neither is wrong; they answer different questions. Our total sits below the headline announcement estimates, and the gap is fully explainable, here is exactly why, and why we treat it as a feature, not a shortfall.</p>

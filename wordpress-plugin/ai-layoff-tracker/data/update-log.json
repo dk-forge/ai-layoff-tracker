@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "methodology-explainer-open",
+   "date": "2026-12-12",
+   "version": "2.20.420",
+   "type": "Fix",
+   "area": "tracker",
+   "text": "\"Why our numbers differ from other trackers\" now opens by default, so the long explanation of why our total sits below announcement estimates is readable without a click."
+  },
+  {
    "slug": "digest-truncated-source-link",
    "date": "2026-12-12",
    "version": "2.20.419",
