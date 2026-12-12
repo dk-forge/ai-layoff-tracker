@@ -82,6 +82,11 @@
       "last": 1790014405,
       "subject": "CI noise, week 2026-w39: 3 noisy run(s) in ai-layoff-tracker"
     },
+    "collector-dry-run-read-only-one-custom-warn-stat:claude-project-thread-ziiau2-ga-:a3fca05762f36a78": {
+      "first": 1797100729,
+      "last": 1797100729,
+      "subject": "CI RED: Collector dry run (read-only, one custom WARN state) \u2014 GA: FETCH FAILED: RuntimeError: GA: GravityView refused the request: {'code': 'stale_config', 'correlation_id': 'f5d0"
+    },
     "collector-dry-run-read-only-one-custom-warn-stat:main:3b9814c4baa4df60": {
       "first": 1797100288,
       "last": 1797100288,
@@ -188,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-12T18:31:28+00:00",
+  "updated_at": "2026-12-12T18:38:49+00:00",
   "version": 1
 }
