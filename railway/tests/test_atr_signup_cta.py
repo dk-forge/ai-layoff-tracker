@@ -151,6 +151,17 @@ class ThePhoneBar(unittest.TestCase):
                                 "utm_campaign": ["sticky_bar"],
                                 "utm_content": ["sticky_bar"]})
 
+    def test_tracker_bar_credits_the_page_in_utm_content(self):
+        for uri, slug in (("/blog/company-layoffs/woodward/", "woodward"),
+                          ("/blog/country-layoffs/ireland/?x=1", "ireland"),
+                          ("/blog/ai-layoff-tracker/sources", "sources")):
+            html = _run_php("$_SERVER['REQUEST_URI'] = '%s'; $GLOBALS['alt_test_tracker'] = true; "
+                            "alt_atr_cta_sticky_bar();" % uri)
+            (url,) = _hrefs(html)
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            self.assertEqual(query["utm_content"], [slug], uri)
+            self.assertEqual(query["utm_campaign"], ["sticky_bar"])
+
     def test_bar_is_phone_only_dismissible_and_accessible(self):
         html = _run_php("$GLOBALS['alt_test_tracker'] = true; alt_atr_cta_sticky_bar();")
         self.assertIn("Adapt my resume, free", html)
