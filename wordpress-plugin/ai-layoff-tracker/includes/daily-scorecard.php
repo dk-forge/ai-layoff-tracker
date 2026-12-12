@@ -52,6 +52,11 @@ function alt_daily_scorecard_compute($last_month) {
             if ($entries < 1) continue;
             $pages[$type]++;
             if ($entries < alt_facet_indexable_floor()) continue;
+            if ($type === 'country') {
+                // Same content gate as the page and the sitemap.
+                $events = alt_facet_events(alt_facet_query_params('country', $value));
+                if (!alt_facet_country_summary($display, $events)['indexable']) continue;
+            }
             $indexable[] = array('type' => $type, 'url' => alt_facet_url($type, $display), 'entries' => $entries);
         }
     }

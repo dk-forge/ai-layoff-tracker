@@ -48,19 +48,22 @@ function alt_company_directory_indexable_floor() { return 2; }
 function alt_company_directory_url($slug) { return home_url('/company/' . $slug . '/'); }
 function alt_facet_catalogue() {
     return $GLOBALS['mode'] === 'empty' ? [] : [
-        'country' => ['thin' => 'Thin', 'zero' => 'Zero', 'wide' => 'Wide'],
+        'country' => ['thin' => 'Thin', 'zero' => 'Zero', 'wide' => 'Wide', 'gated' => 'Gated'],
         'industry' => array_combine(range(1, 12), range(1, 12)),
         'state' => ['AA' => 'Alpha'],
     ];
 }
 function alt_facet_counts() {
     return [
-        'country' => ['thin' => 3, 'wide' => 30],
+        'country' => ['thin' => 3, 'wide' => 30, 'gated' => 30],
         'industry' => array_fill_keys(range(1, 12), 10),
         'state' => ['AA' => 30],
     ];
 }
 function alt_facet_indexable_floor() { return 10; }
+function alt_facet_query_params($dim, $value) { return $value; }
+function alt_facet_events($value) { return $value; }
+function alt_facet_country_summary($display, $value) { return ['indexable' => $value !== 'gated']; }
 function alt_facet_url($dim, $label) { return home_url('/' . $dim . '/' . strtolower($label) . '/'); }
 function alt_sitemap_lastmod_by($column) { return $GLOBALS['mode'] === 'empty' ? [] : ['2025-11' => '2025-12-01']; }
 class FixtureDB {
@@ -118,7 +121,7 @@ class DailyScorecard(unittest.TestCase):
         self.assertEqual(feed["indexable_pages"], 16)
         now = datetime.now(timezone.utc)
         self.assertEqual(feed["pages_per_type"], {
-            "company": 3, "country": 2, "state": 1, "industry": 12,
+            "company": 3, "country": 3, "state": 1, "industry": 12,
             "month": (now.year - 2023) * 12 + now.month,
         })
         pages = feed["top_pages_by_entries"]
@@ -130,6 +133,7 @@ class DailyScorecard(unittest.TestCase):
             {"type": "state", "url": "https://tracker.example/blog/state/alpha/", "entries": 30},
         ])
         self.assertNotIn("/company/b/", json.dumps(pages))
+        self.assertNotIn("/country/gated/", json.dumps(pages))
 
     def test_empty_data_has_no_date_or_indexable_pages(self):
         feed = self.run_route("empty")["response"]
