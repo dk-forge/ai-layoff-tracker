@@ -58,6 +58,7 @@ class OwnerMap(unittest.TestCase):
             BASE + "ai-layoffs-dashboard/",
             BASE + "ai-layoff-tracker/us-warn-registry/",
             BASE + "ai-layoff-tracker/methodology/",
+            BASE + "ai-layoffs-2026-drivers-and-outlook/",
             BASE + "ai-layoff-tracker/sources/"])
 
     def test_every_mapped_page_links_sources_except_sources(self):

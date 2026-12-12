@@ -21,6 +21,7 @@ function alt_related_links_targets() {
         'report'      => array('Monthly Report', 'ai-layoff-tracker/report/'),
         'quarterly'   => array('State of Layoffs', 'ai-layoff-tracker/state-of-layoffs/'),
         'press'       => array('Press', 'ai-layoff-tracker/press/'),
+        'analysis'    => array('AI Layoffs 2026: Drivers and Outlook', 'ai-layoffs-2026-drivers-and-outlook/'),
         'health'      => array('Tracker Health', 'ai-layoff-tracker/ai-tracker-health/'),
     );
 }
@@ -30,7 +31,7 @@ function alt_related_links_map() {
     return array(
         'page-dashboard.php'          => array('methodology', 'sources', 'tracker'),
         'page-us-registry.php'        => array('tracker'),
-        'page-tracker.php'            => array('dashboard', 'registry', 'methodology'),
+        'page-tracker.php'            => array('dashboard', 'registry', 'methodology', 'analysis'),
         'page-methodology.php'        => array('tracker', 'dashboard'),
         'page-sources.php'            => array('tracker', 'methodology', 'health'),
         'page-ai-quotes.php'          => array('tracker', 'methodology'),
