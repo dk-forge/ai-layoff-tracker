@@ -4149,6 +4149,18 @@ html:root[data-theme="dark"] body .wp-block-navigation__submenu-container .wp-bl
     }
 }
 
+/* The grey description under the first dropdown row is a ::after on the link
+   (its markup has no description element, probe CTAHTML in run 48997xxx), so
+   it is coloured through the pseudo-element. */
+html:root[data-theme="dark"] body .wp-block-navigation__submenu-container li.atr-nav-view .wp-block-navigation-item__content::after {
+    color: var(--alt-ink-warm-2) !important;
+}
+@media (prefers-color-scheme: dark) {
+    html:root:not([data-theme="light"]) body .wp-block-navigation__submenu-container li.atr-nav-view .wp-block-navigation-item__content::after {
+        color: var(--alt-ink-warm-2) !important;
+    }
+}
+
 /* ---------------- Theme toggle ----------------
    Three explicit states rather than a two-way switch, because "auto" has to
    be reachable again after a visitor has chosen once. Buttons, not a select,
