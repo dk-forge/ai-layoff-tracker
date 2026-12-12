@@ -85,5 +85,16 @@ class Marker(unittest.TestCase):
         self.assertEqual(posted, [])
 
 
+class WorkflowTriggerTest(unittest.TestCase):
+    def test_workflow_does_not_use_pull_request_target(self):
+        # GitHub blocks pull_request_target on public repos by default; the
+        # workflow then ends in startup_failure and no review ever runs.
+        import pathlib
+        text = (pathlib.Path(__file__).resolve().parents[2]
+                / ".github/workflows/codex-security-review.yml").read_text()
+        triggers = [l for l in text.splitlines() if not l.lstrip().startswith("#")]
+        self.assertFalse(any("pull_request_target" in l for l in triggers))
+
+
 if __name__ == "__main__":
     unittest.main()
