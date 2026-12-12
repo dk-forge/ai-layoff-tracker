@@ -13,6 +13,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cdp import Browser  # noqa: E402
 
 URL = os.environ.get('PROBE_URL') or 'https://asktherecruiter.com/blog/ai-layoff-tracker/'
+from urllib.parse import urlparse  # noqa: E402
+
+_u = urlparse(URL)
+if _u.scheme != 'https' or _u.hostname not in ('asktherecruiter.com', 'www.asktherecruiter.com') or _u.port not in (None, 443):
+    sys.exit('refusing to probe %r: https on asktherecruiter.com only' % URL)
+
 OUT = os.environ.get('PROBE_OUT', 'shots')
 TAG = os.environ.get('PROBE_TAG', 'run')
 
