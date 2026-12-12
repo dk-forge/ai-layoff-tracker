@@ -370,13 +370,23 @@ def fetch_ga():
         m = re.search(r'"nonce":"([0-9a-f]{10})"[^}]*?"action":"gv_datatables_data"', page)
     if not m:
         raise RuntimeError("GA: nonce not found on landing page")
+    # GravityView now also requires the page's own `embed` token (else it answers
+    # error stale_config with zero rows). Read it from the same JSON object.
+    obj_start = page.rfind("{", 0, m.start())
+    obj = page[obj_start:m.end() + 400]
+    emb = re.search(r'"embed":"([0-9a-f]+)"', obj)
+    form = {"action": "gv_datatables_data", "view_id": "77460", "post_id": "77462",
+            "nonce": m.group(1), "getData": "false", "draw": "1",
+            "start": "0", "length": "-1"}
+    if emb:
+        form["embed"] = emb.group(1)
     resp = requests.post(
-        "https://www.tcsg.edu/wp-admin/admin-ajax.php",
-        data={"action": "gv_datatables_data", "view_id": "77460", "post_id": "77462",
-              "nonce": m.group(1), "getData": "false", "draw": "1",
-              "start": "0", "length": "-1"},
+        "https://www.tcsg.edu/wp-admin/admin-ajax.php", data=form,
         headers={**UA, "Referer": landing}, timeout=120)
-    data = resp.json().get("data", [])
+    body = resp.json()
+    if body.get("gv_error") or (body.get("error") and not body.get("data")):
+        raise RuntimeError(f"GA: GravityView refused the request: {body.get('gv_error') or body.get('error')}")
+    data = body.get("data", [])
     out = []
     for row in data:
         # Rows are heterogeneous: plain arrays OR dicts keyed "0".."4"
