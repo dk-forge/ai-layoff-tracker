@@ -29,3 +29,24 @@ jobs:
           done
           echo "--- with the repo's own UA and cookies off"
           curl -sSIL --max-redirs 5 -A 'AiLayoffTracker/1.0' --max-time 20 https://www.financialafrik.com/feed/ 2>&1 | grep -iE '^(HTTP|location|content-type|set-cookie)' | head -20
+      - name: Fetch exactly like the collector
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          sys.path.insert(0, "railway")
+          src = open("railway/sources/regional_feeds.py").read()
+          ua = re.search(r'UA = \{"User-Agent": (.*?)\}', src, re.S).group(1)
+          ua = "".join(re.findall(r'"([^"]*)"', ua))
+          import requests
+          print("UA:", ua[:80])
+          try:
+              r = requests.get("https://www.financialafrik.com/feed/", headers={"User-Agent": ua}, timeout=30)
+              print("status", r.status_code, "history", [(h.status_code, h.headers.get("location")) for h in r.history][:5], "bytes", len(r.content))
+          except Exception as e:
+              print("ERR", type(e).__name__, str(e)[:200])
+              try:
+                  r = requests.get("https://www.financialafrik.com/feed/", headers={"User-Agent": ua}, timeout=30, allow_redirects=False)
+                  print("first hop", r.status_code, r.headers.get("location"), r.headers.get("set-cookie", "")[:80])
+              except Exception as e2:
+                  print("ERR2", e2)
+          PY
