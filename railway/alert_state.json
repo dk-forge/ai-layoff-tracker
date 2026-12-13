@@ -124,7 +124,7 @@
     },
     "live-data-integrity-check:main:a3cde0067ab8e2ac": {
       "first": 1795196216,
-      "last": 1795196216,
+      "last": 1797183402,
       "subject": "CI RED: Live data-integrity check \u2014 worldwide_all_time: CONTAINMENT FAILED on a pair this slice is part of, baseline deliberately NOT advanced (the finding is the difference betwee"
     },
     "national-denominators-measurement:main:ee973e4020d0a49c": {
@@ -178,6 +178,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-13T15:34:52+00:00",
+  "updated_at": "2026-12-13T17:36:42+00:00",
   "version": 1
 }
