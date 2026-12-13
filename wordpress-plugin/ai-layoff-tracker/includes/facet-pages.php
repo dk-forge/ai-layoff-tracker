@@ -482,7 +482,7 @@ function alt_facet_data($dim, $slug) {
         'ai_jobs'    => (int) ($totals['ai_jobs'] ?? 0),
         'companies'  => (int) ($totals['companies'] ?? 0),
         'min_date'   => (string) ($totals['min_date'] ?? ''),
-        'max_date'   => (string) ($totals['max_date'] ?? ''),
+        'max_date'   => alt_facet_clamp_today((string) ($totals['max_date'] ?? '')),
         'events'     => $events,
         'shown'      => count($events),
         'employers'  => $employers,
@@ -615,6 +615,16 @@ function alt_facet_phrase($dim, $display) {
     return $display;
 }
 
+/**
+ * A planned layoff can carry a future effective date (the US page printed
+ * "2002 to 2028"). Anything we print as the span's end, or use as lastmod,
+ * stops at today.
+ */
+function alt_facet_clamp_today($date) {
+    $today = gmdate('Y-m-d');
+    return ($date !== '' && substr($date, 0, 10) > $today) ? $today : $date;
+}
+
 /** "Layoffs in Germany", "Layoffs in the United States", "Technology layoffs". */
 function alt_facet_heading($data) {
     if ($data['dim'] === 'industry') return $data['display'] . ' layoffs';
@@ -629,10 +639,15 @@ function alt_facet_title($data) {
         // so the tab, the search snippet and the heading agree (2026-10-13).
         return $data['display'] . ' layoffs and WARN notices ' . (int) $data['warn']['year'];
     }
-    // Industry pages (2.20.292): the same query-led shape as company pages.
-    if ($data['dim'] === 'industry' && function_exists('alt_seo_layoff_title')) {
-        return alt_seo_layoff_title($data['display'], (string) $data['max_date'], (int) $data['jobs'], false, time(),
-            alt_seo_year_jobs($data['timeline'] ?? array(), (int) gmdate('Y')), (string) $data['min_date']);
+    // Industry pages: query-led, NO job totals (Dk/coordinator 2026-12-13: no
+    // live totals in titles until the audit settles).
+    if ($data['dim'] === 'industry') {
+        $now_year = (int) gmdate('Y');
+        $latest = (int) substr((string) $data['max_date'], 0, 4);
+        $name = $data['display'];
+        if ($latest >= $now_year) $t = $name . ' layoffs ' . $now_year . ': dates and sources';
+        else $t = $name . ' layoffs: ' . ($latest > 0 ? $latest . ' and history' : 'dates and sources');
+        return mb_strlen($t, 'UTF-8') < 60 ? $t : $name . ' layoffs ' . $now_year;
     }
     $heading = alt_facet_heading($data);
     $title = $heading . ': dates and sources';
@@ -644,37 +659,23 @@ function alt_facet_title($data) {
  * AI-attributed event says nothing about AI rather than printing a zero.
  */
 function alt_facet_description($data) {
-    if ($data['dim'] === 'industry' && function_exists('alt_seo_layoff_description')) {
-        $n = (int) $data['companies'];
-        return alt_seo_layoff_description($data['display'], (int) $data['entries'], (int) $data['jobs'],
-            (string) $data['max_date'], false, (int) $data['ai_entries'], time(),
-            $n > 0 ? ' at ' . number_format($n) . ($n === 1 ? ' employer' : ' employers') : '',
-            alt_seo_year_jobs($data['timeline'] ?? array(), (int) gmdate('Y')), (string) $data['min_date']);
-    }
-    $bits = number_format((int) $data['entries']) . ' recorded layoff '
-          . ($data['entries'] === 1 ? 'entry' : 'entries') . ' '
-          . ($data['dim'] === 'industry'
-              ? 'in the ' . $data['display'] . ' sector'
-              : 'in ' . alt_facet_phrase($data['dim'], $data['display']));
+    // No counts or job totals (2026-12-13): the page shows them with their
+    // basis; a snippet must not carry a number that can move under the audit.
+    $where = $data['dim'] === 'industry'
+        ? 'in the ' . $data['display'] . ' sector'
+        : 'in ' . alt_facet_phrase($data['dim'], $data['display']);
+    $bits = 'Recorded layoffs ' . $where;
     if ($data['min_date'] !== '' && $data['max_date'] !== '') {
         $from = substr($data['min_date'], 0, 4);
         $to = substr($data['max_date'], 0, 4);
         $bits .= ($from === $to) ? ', ' . $from : ', ' . $from . ' to ' . $to;
     }
-    $bits .= '. ';
-    if ((int) $data['jobs'] > 0) {
-        $bits .= number_format((int) $data['jobs']) . ' jobs across '
-              . number_format((int) $data['companies'])
-              . ((int) $data['companies'] === 1 ? ' employer. ' : ' employers. ');
-    }
+    $bits .= ', by employer and month. ';
     if ((int) $data['ai_entries'] > 0) {
-        $bits .= number_format((int) $data['ai_entries']) . ' of them the employer attributed to AI. ';
+        $bits .= 'Cases the employer attributed to AI are flagged. ';
     }
     if ($data['dim'] === 'state' && !empty($data['warn']['notices'])) {
-        $w = $data['warn'];
-        $bits = number_format((int) $w['notices']) . ' WARN ' . ((int) $w['notices'] === 1 ? 'notice' : 'notices')
-              . ' in ' . $data['display'] . ' in ' . (int) $w['year'] . ' so far, covering '
-              . number_format((int) $w['jobs']) . ' jobs, by month, employer and city. ' . $bits;
+        $bits = $data['display'] . ' WARN notices for ' . (int) $data['warn']['year'] . ', by month, employer and city. ' . $bits;
     }
     return $bits . 'Every entry links to the filing, WARN notice or report behind it.';
 }

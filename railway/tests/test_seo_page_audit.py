@@ -48,6 +48,26 @@ class PageSeo(unittest.TestCase):
         for title in result:
             self.assertLess(len(title), 60, title)
 
+    def test_facet_meta_has_no_totals_and_no_future_year(self):
+        facet = (PLUGIN / "includes/facet-pages.php").read_text()
+        result = _php(
+            "".join(_fn(facet, name) for name in (
+                "alt_facet_article_countries", "alt_facet_phrase", "alt_facet_heading", "alt_facet_title",
+                "alt_facet_description", "alt_facet_clamp_today",
+            ))
+            + """$d = ['dim'=>'country','display'=>'United States','entries'=>52156,'jobs'=>7009418,
+                'companies'=>31363,'ai_entries'=>30,'min_date'=>'2002-01-01',
+                'max_date'=>alt_facet_clamp_today('2028-06-30')];
+            $i = ['dim'=>'industry','display'=>'Technology','entries'=>5028,'jobs'=>2221764,'companies'=>2555,
+                'ai_entries'=>3,'min_date'=>'2002-01-01','max_date'=>gmdate('Y-m-d'),'timeline'=>[]];
+            echo json_encode([alt_facet_description($d), alt_facet_description($i), alt_facet_title($i), $d['max_date']]);"""
+        )
+        for text in result[:3]:
+            self.assertNotRegex(text, r"\d{2,3},\d{3}", text)
+        self.assertNotIn("2028", result[0])
+        self.assertLessEqual(result[3], __import__("datetime").date.today().isoformat())
+        self.assertIn("Technology layoffs", result[2])
+
     def test_report_head_has_description_and_leaves_canonical_to_wordpress(self):
         head = _php(
             """
