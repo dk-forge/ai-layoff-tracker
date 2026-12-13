@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.429
+ * Version:           2.20.430
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.429');
+define('ALT_VERSION', '2.20.430');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -1900,8 +1900,26 @@ function alt_enqueue_assets() {
     // jQuery went with it: those six call sites were the only ones in the
     // file, so alt-js no longer declares it as a dependency.
 
+    // LAZY CHART.JS (2026-12-13). On the dashboard page only, Chart.js is not a
+    // script tag of its own: layoffs.js injects it after first paint (idle, or
+    // when the first chart nears the viewport) and then redraws every chart
+    // from the data it already holds. Parsing and running the library before
+    // that delayed the cookie banner, the page's LCP element. Any page that
+    // also needs Chart.js for something else (sources, labour context, AI
+    // tracker, company history, widget) keeps the eager tag below.
+    $alt_chart_eager_codes = array('alt_sources', 'alt_labour_context', 'alt_ai_tracker', 'alt_company_history', 'alt_tracker_health', 'alt_publisher_tools', 'alt_report', 'alt_quarterly_report', 'alt_press_media');
+    $alt_chart_lazy = $alt_page_content && has_shortcode($alt_page_content, 'alt_tracker') && !alt_is_widget_request();
+    if ($alt_chart_lazy) {
+        foreach ($alt_chart_eager_codes as $c) {
+            if (has_shortcode($alt_page_content, $c)) { $alt_chart_lazy = false; break; }
+        }
+    }
+    $alt_chart_src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js';
+
     // Chart.js (UMD build, no dependencies)
-    wp_enqueue_script(
+    if ($alt_chart_lazy) {
+        wp_register_script('chartjs', $alt_chart_src, array(), '4.4.0', array('in_footer' => true, 'strategy' => 'defer'));
+    } else wp_enqueue_script(
         'chartjs',
         'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js',
         array(),
@@ -1929,7 +1947,7 @@ function alt_enqueue_assets() {
     wp_enqueue_script(
         'alt-js',
         ALT_PLUGIN_URL . 'assets/layoffs.js',
-        array('chartjs'),
+        $alt_chart_lazy ? array() : array('chartjs'),
         $alt_asset_ver('assets/layoffs.js'),
         // Autoptimize defers our remaining dependency (chartjs). Since our
         // file is AO-excluded it MUST defer too, or it executes before the
@@ -1953,6 +1971,8 @@ function alt_enqueue_assets() {
     // Pass data to JS
     wp_localize_script('alt-js', 'altData', array(
         'apiUrl'    => esc_url_raw(rest_url('layoffs/v1/')),
+        // Set only when Chart.js is NOT an enqueued tag (see LAZY CHART.JS above).
+        'chartSrc'  => $alt_chart_lazy ? $alt_chart_src : '',
         // Self-hosted, pinned map libraries and atlases (assets/vendor,
         // todo#1881 item 7); versioned so a deploy busts the cache.
         'vendorUrl' => esc_url_raw(ALT_PLUGIN_URL . 'assets/vendor/'),

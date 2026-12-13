@@ -560,6 +560,50 @@
         return MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
     }
     function chartsAvailable() { return typeof window.Chart !== 'undefined'; }
+
+    // LAZY CHART.JS: when PHP sets altData.chartSrc the library is not a script
+    // tag, so it cannot compete with the cookie banner for the first paint.
+    // It is injected once, after load (idle) or when the first chart nears the
+    // viewport, whichever comes first; on arrival every chart is redrawn from
+    // the data already held (LAST_AGG), which renderCharts() does anyway on
+    // every filter change. Until then chartsAvailable() is false and the chart
+    // draws are skipped exactly as they are when the CDN is blocked.
+    var CHART_LOAD = 'idle';
+    function loadChartLib() {
+        var src = window.altData && window.altData.chartSrc;
+        if (!src || CHART_LOAD !== 'idle' || chartsAvailable()) return;
+        CHART_LOAD = 'loading';
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = function () {
+            CHART_LOAD = 'ready';
+            readTheme();
+            window.Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+            window.Chart.defaults.color = INK.muted;
+            initConversionChart();
+            if (LAST_AGG) renderCharts(LAST_AGG);
+        };
+        s.onerror = function () { CHART_LOAD = 'failed'; };
+        document.head.appendChild(s);
+    }
+    function scheduleChartLib() {
+        if (!(window.altData && window.altData.chartSrc) || window.altData.embed) return;
+        var go = function () { loadChartLib(); };
+        var idle = function () {
+            if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 3000 });
+            else setTimeout(go, 1500);
+        };
+        if (document.readyState === 'complete') idle();
+        else window.addEventListener('load', idle, { once: true });
+        var cv = document.querySelector('.alt-dashboard canvas');
+        if (cv && 'IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (es) {
+                if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); }
+            }, { rootMargin: '600px 0px' });
+            io.observe(cv);
+        }
+    }
     function paletteFor(entries) { return entries.map(function (_, i) { return PALETTE[i % PALETTE.length]; }); }
 
     /* API access ------------------------------------------------------- */
@@ -761,6 +805,7 @@
                 };
             }
         }
+        if (!chartsAvailable()) return null;
         if (CHARTS[canvasId]) { CHARTS[canvasId].destroy(); delete CHARTS[canvasId]; }
         CHARTS[canvasId] = new Chart(canvas, config);
         return CHARTS[canvasId];
@@ -6771,6 +6816,7 @@
             Chart.defaults.color = INK.muted;
             initConversionChart();
         }
+        scheduleChartLib();
         DASH_PRESENT = !!document.querySelector('.alt-dashboard');
         if (DASH_PRESENT) initShareEmbed();
 
