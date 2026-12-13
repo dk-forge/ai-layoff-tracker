@@ -7,8 +7,15 @@ KEYS = ("first-contentful-paint", "largest-contentful-paint", "total-blocking-ti
         "cumulative-layout-shift", "speed-index", "interactive", "total-byte-weight")
 
 
-def summarise(path, label):
-    d = json.load(open(path))
+def summarise(paths, label):
+    """paths: comma-separated JSON files (repeat runs). One run on a shared box
+    swings about 15 points, so the detail shown is the MEDIAN-score run."""
+    runs = sorted((json.load(open(q)) for q in paths.split(",")),
+                  key=lambda r: r["categories"]["performance"]["score"] or 0)
+    d = runs[len(runs) // 2]
+    if len(runs) > 1:
+        print("== %s: %d runs, scores %s, median shown" % (
+            label, len(runs), [round((r["categories"]["performance"]["score"] or 0) * 100) for r in runs]))
     a = d["audits"]
     print("==", label, "(lab data, mobile profile)")
     print("performance score:", d["categories"]["performance"]["score"])
