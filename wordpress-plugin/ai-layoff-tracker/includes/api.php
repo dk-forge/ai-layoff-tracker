@@ -1451,6 +1451,10 @@ function alt_api_add($request) {
     // WARN notices are exempt: one company can legitimately file several within
     // 30 days (e.g. separate store closures), so they rely on the exact hash.
     $incoming_source = sanitize_text_field($meta_in['source_type'] ?? '');
+    // An event an editor already trashed stays trashed when another outlet tells it again.
+    if ($incoming_source !== 'warn' && function_exists('alt_trashed_event_match') && alt_trashed_event_match($company, $layoff_date, $job_count)) {
+        return new WP_Error('alt_suppressed', 'An editor trashed this event (same company, headcount and week); the import must not re-create it.', array('status' => 409));
+    }
     if ($held_reason === '' && $incoming_source !== 'warn' && ($match_id = alt_fuzzy_dupe_exists($company, $layoff_date, $job_count))) {
         global $wpdb;
         $existing_row = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM " . alt_db_table() . " WHERE post_id = %d", $match_id));

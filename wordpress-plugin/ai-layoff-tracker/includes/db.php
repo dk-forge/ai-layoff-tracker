@@ -789,6 +789,41 @@ function alt_is_suppressed($hash) {
 }
 
 /**
+ * Trashed EVENTS, not just trashed hashes. A hash blocks only the exact source
+ * report: the same layoff told again by another outlet has another hash, and
+ * once the trashed row is gone the fuzzy guard (published rows only) has nothing
+ * to match, so the story came back (VW 50,000, row 179106 trashed, row 188906
+ * ingested the same night). Each trash records company key, headcount and date;
+ * a new non-WARN row with the same company key and headcount within
+ * ALT_TRASHED_EVENT_DAYS of that date is refused. Editorial scale, capped.
+ */
+if (!defined('ALT_TRASHED_EVENT_DAYS')) define('ALT_TRASHED_EVENT_DAYS', 7);
+function alt_trashed_events() {
+    $v = get_option('alt_trashed_events');
+    return is_array($v) ? $v : array();
+}
+function alt_record_trashed_event($company, $date, $count) {
+    $count = (int) $count;
+    $key = function_exists('alt_company_key') ? alt_company_key((string) $company) : '';
+    if ($key === '' || $count <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date)) return false;
+    $list = alt_trashed_events();
+    $list[] = array('k' => $key, 'n' => $count, 'd' => (string) $date);
+    update_option('alt_trashed_events', array_slice($list, -500), false);
+    return true;
+}
+function alt_trashed_event_match($company, $date, $count) {
+    $count = (int) $count;
+    $key = function_exists('alt_company_key') ? alt_company_key((string) $company) : '';
+    if ($key === '' || $count <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date)) return false;
+    $t = strtotime($date . ' 00:00:00 UTC');
+    foreach (alt_trashed_events() as $e) {
+        if ($e['k'] !== $key || (int) $e['n'] !== $count) continue;
+        if (abs($t - strtotime($e['d'] . ' 00:00:00 UTC')) <= ALT_TRASHED_EVENT_DAYS * DAY_IN_SECONDS) return true;
+    }
+    return false;
+}
+
+/**
  * A layoff date is stored only if it is a real calendar date. A bare
  * format regex let "2026-03-32" through, which MySQL coerced to the zero
  * date '0000-00-00' — that then sorted FIRST on ascending sorts, became
@@ -5060,8 +5095,9 @@ function alt_api_warn_transparency_post(WP_REST_Request $r) {
  * than counted as zero, because "this entry is coming back" is a fact the
  * caller has to be able to read.
  */
-function alt_trash_suppress($hash, $id, $reason, array &$out) {
+function alt_trash_suppress($hash, $id, $reason, array &$out, $row = null) {
     $hash = (string) $hash;
+    if ($row && isset($row->company, $row->layoff_date, $row->job_count)) alt_record_trashed_event($row->company, $row->layoff_date, $row->job_count);
     if ($hash !== '') {
         alt_suppress_hash($hash, 'trashed: ' . $reason);
         $out['suppressed']++;
@@ -5106,14 +5142,14 @@ function alt_api_trash(WP_REST_Request $r) {
     foreach ((array) $r->get_param('ids') as $tid) {
         $tid = (int) $tid;
         $row = $tid ? $wpdb->get_row($wpdb->prepare(
-            "SELECT id, post_id, event_id, dedup_hash, job_count, country, employer_country FROM $table WHERE id = %d", $tid)) : null;
+            "SELECT id, post_id, event_id, dedup_hash, job_count, company, layoff_date, country, employer_country FROM $table WHERE id = %d", $tid)) : null;
         if (!$row) {
             $out['not_found'][] = $tid;
             continue;
         }
         $jobs_removed += max(0, (int) $row->job_count);
         if (alt_row_in_us_headline($row->country, $row->employer_country)) $us_removed += max(0, (int) $row->job_count);
-        alt_trash_suppress($row->dedup_hash, $tid, $reason, $out);
+        alt_trash_suppress($row->dedup_hash, $tid, $reason, $out, $row);
         if ($row->post_id) {
             wp_trash_post((int) $row->post_id);
             $wpdb->delete($table, array('id' => (int) $row->id)); // belt & braces
@@ -5137,11 +5173,11 @@ function alt_api_trash(WP_REST_Request $r) {
             // not the hash until 2.20.201, which made every removal through it
             // silently temporary.
             $tr = $wpdb->get_row($wpdb->prepare(
-                "SELECT job_count, dedup_hash, country, employer_country FROM $table WHERE post_id = %d", $pid));
+                "SELECT job_count, dedup_hash, company, layoff_date, country, employer_country FROM $table WHERE post_id = %d", $pid));
             $jc = $tr ? $tr->job_count : null;
             if ($jc === null) { $jobs_measured = false; } else { $jobs_removed += max(0, (int) $jc); }
             if ($jc !== null && alt_row_in_us_headline($tr->country, $tr->employer_country)) $us_removed += max(0, (int) $jc);
-            alt_trash_suppress($tr ? $tr->dedup_hash : '', $pid, $reason, $out);
+            alt_trash_suppress($tr ? $tr->dedup_hash : '', $pid, $reason, $out, $tr);
             wp_trash_post($pid);
             $out['trashed_posts'][] = $pid;
         } elseif ($pid) {
@@ -5154,14 +5190,14 @@ function alt_api_trash(WP_REST_Request $r) {
         // the hash is gone, and a removal that suppresses nothing is undone by
         // the next import.
         $tr = $rid ? $wpdb->get_row($wpdb->prepare(
-            "SELECT job_count, dedup_hash, country, employer_country FROM $table WHERE id = %d AND post_id IS NULL", $rid)) : null;
+            "SELECT job_count, dedup_hash, company, layoff_date, country, employer_country FROM $table WHERE id = %d AND post_id IS NULL", $rid)) : null;
         $jc = $tr ? $tr->job_count : null;
         $deleted = $rid ? $wpdb->delete($table, array('id' => $rid, 'post_id' => null)) : 0;
         if ($deleted) {
             $out['deleted_rows'][] = $rid;
             if ($jc === null) { $jobs_measured = false; } else { $jobs_removed += max(0, (int) $jc); }
             if ($jc !== null && alt_row_in_us_headline($tr->country, $tr->employer_country)) $us_removed += max(0, (int) $jc);
-            alt_trash_suppress($tr ? $tr->dedup_hash : '', $rid, $reason, $out);
+            alt_trash_suppress($tr ? $tr->dedup_hash : '', $rid, $reason, $out, $tr);
         } elseif ($rid) { $out['not_found'][] = $rid; }
     }
 
