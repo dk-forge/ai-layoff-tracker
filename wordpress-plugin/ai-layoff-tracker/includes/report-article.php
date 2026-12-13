@@ -21,7 +21,7 @@ function alt_report_article_node($kind, $slug, $label, $url, $modified) {
     $node = array(
         '@context'         => 'https://schema.org',
         '@type'            => 'Article',
-        'headline'         => $label . ($kind === 'year' ? ' Layoffs in Review' : ' Layoffs Report') . ': Verified Job Cuts',
+        'headline'         => ($kind === 'year' ? 'Layoffs ' . $label . ': Verified Job Cuts by Company' : $label . ' Layoffs Report: Verified Job Cuts'),
         'datePublished'    => $start,
         'mainEntityOfPage' => $url,
         'url'              => $url,

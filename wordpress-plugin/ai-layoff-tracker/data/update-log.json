@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "layoffs-year-title",
+   "date": "2026-12-13",
+   "version": "2.20.438",
+   "type": "Improvement",
+   "area": "seo",
+   "text": "The yearly report is now titled \"Layoffs 2026: Verified Job Cuts by Company\", leading with the words people search for. Monthly and quarterly reports are unchanged."
+  },
+  {
    "slug": "report-key-points-verified",
    "date": "2026-12-13",
    "version": "2.20.436",

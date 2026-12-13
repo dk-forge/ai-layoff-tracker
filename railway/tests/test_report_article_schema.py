@@ -41,6 +41,7 @@ class Behaviour(unittest.TestCase):
         self.assertNotIn("dateModified", q)
         y = json.loads(_run("echo json_encode(alt_report_article_node('year','2025','2025','u','2025-12-30'));"))
         self.assertEqual(y["datePublished"], "2025-01-01")
+        self.assertEqual(y["headline"], "Layoffs 2025: Verified Job Cuts by Company")
 
     def test_no_node_for_noindex_kinds(self):
         for k in ("week", "invalid", "archive", "current"):
