@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.431
+ * Version:           2.20.432
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.431');
+define('ALT_VERSION', '2.20.432');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2188,13 +2188,23 @@ function alt_tracker_title_text() {
     return 'AI Layoff Tracker: Worldwide Layoffs Tracker';
 }
 
+/**
+ * The SEARCH title, with the year (hub: position 9.0, 705 impressions, 0.4% CTR
+ * in the 28 days to 10 Dec; company pages at similar positions get 4 to 33%).
+ * The visible H1 stays alt_tracker_title_text(). Both keep the two phrases the
+ * page targets, "AI Layoff Tracker" and "Layoffs Tracker".
+ */
+function alt_tracker_seo_title_text() {
+    return 'AI Layoff Tracker ' . gmdate('Y') . ': Worldwide Layoffs Tracker';
+}
+
 function alt_tracker_seo_title($title) {
-    return is_page('ai-layoff-tracker') ? alt_tracker_title_text() : $title;
+    return is_page('ai-layoff-tracker') ? alt_tracker_seo_title_text() : $title;
 }
 add_filter('rank_math/frontend/title', 'alt_tracker_seo_title', 5);
 add_filter('wpseo_title', 'alt_tracker_seo_title', 5);
 add_filter('document_title_parts', function ($parts) {
-    return is_page('ai-layoff-tracker') ? array('title' => alt_tracker_title_text()) : $parts;
+    return is_page('ai-layoff-tracker') ? array('title' => alt_tracker_seo_title_text()) : $parts;
 }, 5);
 add_filter('rank_math/opengraph/facebook/og_title', 'alt_tracker_seo_title', 5);
 add_filter('rank_math/opengraph/twitter/twitter_title', 'alt_tracker_seo_title', 5);

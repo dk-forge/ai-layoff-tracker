@@ -224,7 +224,7 @@ class PageSeo(unittest.TestCase):
             function apply_filters($hook, $value) { return $value; }
             """
             + "".join(_fn(MAIN, name) for name in (
-                "alt_seo_head", "alt_tracker_title_text", "alt_tracker_meta_description",
+                "alt_seo_head", "alt_tracker_title_text", "alt_tracker_seo_title_text", "alt_tracker_meta_description",
             ))
             + "ob_start(); alt_seo_head(); echo json_encode(ob_get_clean());"
         )

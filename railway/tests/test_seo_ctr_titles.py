@@ -140,7 +140,7 @@ class Titles(unittest.TestCase):
             function has_shortcode($content, $shortcode) { return $content === "[$shortcode]"; }
             function esc_html($text) { return htmlspecialchars($text); }
         """
-        code += "".join(_fn(MAIN, name) for name in ("alt_tracker_title_text", "alt_tracker_seo_title"))
+        code += "".join(_fn(MAIN, name) for name in ("alt_tracker_title_text", "alt_tracker_seo_title_text", "alt_tracker_seo_title"))
         code += "".join(_fn(shortcodes, name) for name in (
             "alt_drop_theme_post_title", "alt_page_supplies_its_own_h1", "alt_own_h1_shortcodes",
         ))
@@ -156,7 +156,9 @@ class Titles(unittest.TestCase):
         )
         title, heading, intro, other_title, other_heading = _php(code)
         self.assertLess(len(title), 60)
-        self.assertEqual(heading, f'<h1 class="wp-block-post-title">{title}</h1>')
+        # The H1 keeps the plain name; the search title adds the year.
+        self.assertEqual(heading, '<h1 class="wp-block-post-title">AI Layoff Tracker: Worldwide Layoffs Tracker</h1>')
+        self.assertRegex(title, r"^AI Layoff Tracker 20\d\d: Worldwide Layoffs Tracker$")
         for text in (title, heading, " ".join(intro.split()[:100])):
             self.assertIn("ai layoff tracker", text.lower())
             self.assertIn("layoffs tracker", text.lower())
