@@ -28,7 +28,7 @@ _EXECUTED = re.compile(
     r"|\b(?:laid\s+off|let\s+go|fired|dismissed)\s+(?:about\s+|around\s+|some\s+)?[\d,.]+"
     r"|\b(?:were|are\s+being|was)\s+(?:laid\s+off|let\s+go|cut|dismissed)\b"
     r"|\bWARN\b|\bnotif(?:ied|ication|y)\b|\bnotices?\b|\bfiled\b|\bfiling\b"
-    r"|\b(?:began|begun|started|underway|already)\b",
+    r"|\b(?:began|begun|started|starts|starting|underway|already|effective|estimate[sd]?)\b",
     re.I)
 
 

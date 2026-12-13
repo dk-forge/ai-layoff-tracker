@@ -28,6 +28,8 @@ EXECUTED = [
     "Acme began laying off staff at its Ohio plant",
     "Acme cuts 500 jobs at its Leeds site",
     "Workers were laid off at the Acme plant",
+    "Kroger starts corporate layoffs as part of plan to cut 3,000 jobs",
+    "GM will permanently lay off 1,140 employees effective Jan. 5",
 ]
 
 
