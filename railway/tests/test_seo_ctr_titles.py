@@ -167,29 +167,24 @@ class Titles(unittest.TestCase):
         self.assertEqual(other_title, "Original title")
         self.assertEqual(other_heading, '<h1 class="wp-block-post-title">Old heading</h1>')
 
-    def test_hub_description_handles_live_and_missing_figures(self):
+    def test_hub_description_carries_the_year_and_no_totals(self):
         code = """
             $page = 'ai-layoff-tracker';
             function is_page($slug) { return $GLOBALS['page'] === $slug; }
-            function alt_live_numbers() { return $GLOBALS['numbers']; }
-            $numbers = ['jobs' => 62000, 'jobs_filed' => 58000, 'ai_jobs' => 9200,
-                        'ai_jobs_filed' => 7100, 'y' => 2026];
         """
         code += _fn(MAIN, "alt_tracker_meta_description")
         code += """
-            $live = alt_tracker_meta_description('Previous description');
-            $numbers = [];
-            $fallback = alt_tracker_meta_description('Previous description');
+            $hub = alt_tracker_meta_description('Previous description');
             $page = 'other-page';
-            echo json_encode([$live, $fallback, alt_tracker_meta_description('Previous description')]);
+            echo json_encode([$hub, alt_tracker_meta_description('Previous description'), gmdate('Y')]);
         """
-        live, fallback, other = _php(code)
-        self.assertIn("50,000+ jobs cut in 2026, including 7,000+", live)
-        for description in (live, fallback):
-            self.assertLess(len(description), 155, description)
-            self.assertIn("employers attribute to AI", description)
-            for source in ("SEC 8-K", "US state WARN", "worldwide news"):
-                self.assertIn(source, description)
+        hub, other, year = _php(code)
+        self.assertLess(len(hub), 155, hub)
+        self.assertIn("Verified %s layoffs" % year, hub)
+        self.assertIn("employers attribute to AI", hub)
+        for source in ("SEC 8-K", "US WARN", "worldwide news"):
+            self.assertIn(source, hub)
+        self.assertNotRegex(hub.replace(year, "").replace("SEC 8-K", ""), r"\d", "a figure other than the year: " + hub)
         self.assertEqual(other, "Previous description")
 
     def test_latest_months_are_complete_months_newest_first(self):

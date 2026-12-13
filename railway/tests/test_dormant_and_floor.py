@@ -161,23 +161,6 @@ class ADormantCollectorStillReportsItself(unittest.TestCase):
 
 class TheSnippetFigureIsAFloorUnderThePage(unittest.TestCase):
 
-    def test_the_description_floors_on_the_smaller_of_the_two_bases(self):
-        """It rounded down from the effective-basis figure while the page it
-        describes publishes on the filing basis, so the 'floor' sat above the
-        cite line. Comments are stripped, so a comment claiming a floor cannot
-        satisfy this."""
-        body = _plugin_fn("alt_tracker_meta_description")
-        self.assertRegex(
-            body, r"min\(",
-            "the description does not take the smaller of the two bases before "
-            "rounding, so its 'N+' claim is only a floor under one of the page's "
-            "two totals: %s" % body[-700:])
-        self.assertRegex(
-            body, r"jobs_filed",
-            "the description never reads the filing-basis figure, so it cannot "
-            "know which of the two is smaller")
-        self.assertRegex(body, r"floor\(", "the round-down is gone")
-
     def test_the_filing_basis_pair_is_computed_where_the_others_are(self):
         """One cached row, one hour, both bases. A second query somewhere else
         is a second cache with a second staleness."""
@@ -189,14 +172,13 @@ class TheSnippetFigureIsAFloorUnderThePage(unittest.TestCase):
         self.assertRegex(body, r"'jobs_filed'\s*=>",
                          "the filing-basis figure never reaches the caller")
 
-    def test_the_description_still_reads_the_faq_numbers(self):
-        """Regression bar, named in the module docstring. It already did this."""
+    def test_the_description_publishes_no_totals_and_runs_no_query(self):
+        """Owner ruling 13 Dec: no totals in snippets. The FAQ keeps
+        alt_live_numbers(); the description must not grow its own figures
+        or its own query."""
         body = _plugin_fn("alt_tracker_meta_description")
-        self.assertIn("alt_live_numbers()", body)
-        self.assertNotRegex(
-            body, r"\$wpdb->(get_row|get_var|prepare)",
-            "the description grew its own query, which is its own basis and its "
-            "own cache one edit later")
+        self.assertNotIn("alt_live_numbers", body)
+        self.assertNotRegex(body, r"\$wpdb->(get_row|get_var|prepare)")
 
 
 if __name__ == "__main__":
