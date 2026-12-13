@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-toc-handle",
+   "date": "2026-12-13",
+   "version": "2.20.429",
+   "type": "Fix",
+   "area": "site",
+   "text": "Follow-up to the faster first paint on tracker pages: the unused table-of-contents stylesheet is now actually removed there (its handle is `eztoc`). No visible change for readers."
+  },
+  {
    "slug": "hub-first-paint",
    "date": "2026-12-12",
    "version": "2.20.428",
