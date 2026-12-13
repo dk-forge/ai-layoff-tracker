@@ -35,3 +35,10 @@ jobs:
         env:
           PROBE_URL: ${{ inputs.url }}
         run: python3 railway/signup_clickthrough.py
+      # The blog newsletter form: the same component, placed under a post. On 1 Jan 2027 this
+      # URL becomes the 2027 page; update it then (the step fails loudly on a 404, never passes).
+      - name: Click through the blog newsletter form (nothing is sent)
+        if: ${{ !cancelled() && inputs.url == '' }}
+        env:
+          PROBE_URL: https://asktherecruiter.com/blog/ai-layoffs-2026/
+        run: python3 railway/signup_clickthrough.py
