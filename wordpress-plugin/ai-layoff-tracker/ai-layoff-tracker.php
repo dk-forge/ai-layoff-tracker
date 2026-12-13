@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.432
+ * Version:           2.20.433
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.432');
+define('ALT_VERSION', '2.20.433');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2158,27 +2158,11 @@ add_action('wp_head', 'alt_seo_head', 20);
 /** SERP description for the hub. Use live figures when they fit the snippet. */
 function alt_tracker_meta_description($desc) {
     if (!is_page('ai-layoff-tracker')) return $desc;
-    $summary = 'AI layoff tracker for verified layoffs from SEC 8-K filings, US state WARN notices and worldwide news. See which cuts employers attribute to AI.';
-    if (!function_exists('alt_live_numbers')) return $summary;
-    $n = alt_live_numbers();
-    if (empty($n['jobs']) || (int) $n['jobs'] < 50000 || (int) $n['ai_jobs'] < 5000) return $summary;
-    // Round DOWN, and round down from the SMALLER of the two bases. A "N+"
-    // claim is only defensible if it sits under every figure on the page it
-    // describes, and the page publishes its totals on the filing basis while
-    // these figures are counted on the effective one. A 0 means the second
-    // query found nothing, which is a reason to fall back to the one basis we
-    // do have rather than floor the description to zero.
-    $jobs_basis = ((int) ($n['jobs_filed'] ?? 0) > 0)
-        ? min((int) $n['jobs'], (int) $n['jobs_filed']) : (int) $n['jobs'];
-    $ai_basis   = ((int) ($n['ai_jobs_filed'] ?? 0) > 0)
-        ? min((int) $n['ai_jobs'], (int) $n['ai_jobs_filed']) : (int) $n['ai_jobs'];
-    $jobs = (int) (floor($jobs_basis / 10000) * 10000);
-    $ai   = (int) (floor($ai_basis / 1000) * 1000);
-    if ($jobs === 0 || $ai === 0) return $summary;
-    $with_figures = sprintf(
-        'AI layoff tracker: %s+ jobs cut in %d, including %s+ jobs employers attribute to AI. SEC 8-K, US state WARN and worldwide news.',
-        number_format($jobs), (int) $n['y'], number_format($ai));
-    return strlen($with_figures) < 155 ? $with_figures : $summary;
+    // No totals on purpose: the page publishes two bases and a snippet figure
+    // is one more number to keep in step. The year is the only figure.
+    return sprintf(
+        'Verified %d layoffs from SEC 8-K filings, US WARN notices and worldwide news, each with its source link. See which cuts employers attribute to AI.',
+        (int) gmdate('Y'));
 }
 add_filter('rank_math/frontend/description', 'alt_tracker_meta_description', 20);
 add_filter('wpseo_metadesc', 'alt_tracker_meta_description', 20);

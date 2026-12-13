@@ -233,4 +233,4 @@ class PageSeo(unittest.TestCase):
         self.assertNotIn("the exact quote and a link to the source behind every entry", dataset["description"])
         self.assertIn("source links", dataset["description"])
         self.assertEqual(faq["mainEntity"][0]["acceptedAnswer"]["text"], "Test answer")
-        self.assertIn('<meta name="description" content="AI layoff tracker', html)
+        self.assertIn('<meta name="description" content="Verified ', html)

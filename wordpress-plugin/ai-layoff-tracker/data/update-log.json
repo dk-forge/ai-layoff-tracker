@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-meta-no-totals",
+   "date": "2026-12-13",
+   "version": "2.20.433",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The tracker's search-result description no longer carries job totals. It names the year, the three sources and the AI attribution view, each entry sourced."
+  },
+  {
    "slug": "hub-seo-title-year",
    "date": "2026-12-13",
    "version": "2.20.432",

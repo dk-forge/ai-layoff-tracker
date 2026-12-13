@@ -581,16 +581,12 @@ class TheStructuredDataTotalNamesItsOwnBasis(unittest.TestCase):
                               "the FAQ names the %s basis in different words than the "
                               "rest of the page: %r is not %r" % (basis, answer[:400], head))
 
-    def test_the_meta_description_rides_the_same_numbers(self):
-        """The SERP description is built from alt_live_numbers() too, so it
-        inherits whatever basis that function is on. If a later change gives the
-        description its own query, it gets its own basis and its own drift."""
+    def test_the_meta_description_publishes_no_basis_of_its_own(self):
+        """The SERP description carries no totals, so it cannot drift from the
+        page's bases. It must not grow a query or a figure."""
         desc = _plugin_fn("alt_tracker_meta_description")
-        self.assertIn("alt_live_numbers()", desc,
-                      "the meta description no longer reads the same figures as the FAQ")
-        self.assertNotRegex(desc, r"\$wpdb->(get_row|get_var|prepare)",
-                            "the meta description grew its own query; it would then "
-                            "publish a basis nothing on the page labels")
+        self.assertNotIn("alt_live_numbers", desc)
+        self.assertNotRegex(desc, r"\$wpdb->(get_row|get_var|prepare)")
 
     def test_the_citeline_comment_does_not_claim_the_two_agree(self):
         """A prose check, deliberately, and the only one here. The reason this
