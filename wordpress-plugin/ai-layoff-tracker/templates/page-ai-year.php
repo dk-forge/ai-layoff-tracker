@@ -11,6 +11,7 @@ alt_render_page_header();
 $alt_y = (int) $alt_d['year'];
 $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : array();
 ?>
+<style>.alt-ai-year-list{list-style:none;margin:0 0 1.5rem;padding:0}.alt-ai-year-list li{display:block;padding:.6rem 0;border-bottom:1px solid rgba(128,128,128,.25);overflow-wrap:anywhere}.alt-ai-year-list .alt-ai-meta{display:block;opacity:.85}</style>
 <main class="alt-wrap alt-facet-page">
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_ai_year_trail($alt_d)); ?>
     <p class="alt-eyebrow">Employer-attributed, source-linked</p>
@@ -22,7 +23,7 @@ $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : arra
 
     <?php if ($alt_d['rows']) : ?>
     <h2>Largest cuts the employer attributed to AI</h2>
-    <ul class="alt-facet-links">
+    <ul class="alt-ai-year-list">
     <?php foreach ($alt_d['rows'] as $alt_r) :
         $alt_name = trim((string) $alt_r['company']);
         $alt_curl = ($alt_name !== '' && function_exists('alt_company_directory_url_for_company')) ? alt_company_directory_url_for_company($alt_name) : '';
@@ -30,10 +31,8 @@ $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : arra
         $alt_src_ok = (bool) preg_match('#^https?://#i', $alt_src);
     ?>
         <li>
-            <b><?php echo $alt_curl ? '<a href="' . esc_url($alt_curl) . '">' . esc_html($alt_name) . '</a>' : esc_html($alt_name); ?></b>:
-            <?php echo number_format((int) $alt_r['job_count']); ?> jobs,
-            <?php echo esc_html((string) $alt_r['layoff_date']); ?><?php echo $alt_r['country'] !== '' ? ', ' . esc_html((string) $alt_r['country']) : ''; ?>
-            <?php if ($alt_src_ok) : ?> · <a href="<?php echo esc_url($alt_src); ?>" target="_blank" rel="noopener nofollow">Source</a><?php endif; ?>
+            <b><?php echo $alt_curl ? '<a href="' . esc_url($alt_curl) . '">' . esc_html($alt_name) . '</a>' : esc_html($alt_name); ?></b>
+            <span class="alt-ai-meta"><?php echo number_format((int) $alt_r['job_count']); ?> jobs · <?php echo esc_html((string) $alt_r['layoff_date']); ?><?php echo $alt_r['country'] !== '' ? ' · ' . esc_html((string) $alt_r['country']) : ''; ?><?php if ($alt_src_ok) : ?> · <a href="<?php echo esc_url($alt_src); ?>" target="_blank" rel="noopener nofollow">Source</a><?php endif; ?></span>
         </li>
     <?php endforeach; ?>
     </ul>
@@ -41,14 +40,14 @@ $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : arra
 
     <?php if (count($alt_d['industries']) > 1) : ?>
     <h2>Industries with the most AI-attributed cuts</h2>
-    <ul class="alt-facet-links">
+    <ul class="alt-ai-year-list">
     <?php foreach ($alt_d['industries'] as $alt_i) :
         $alt_ind = (string) $alt_i['industry'];
         $alt_iurl = isset($alt_cat['industry'][$alt_ind]) && function_exists('alt_facet_url') && alt_facet_count('industry', $alt_ind) >= alt_facet_indexable_floor()
             ? alt_facet_url('industry', $alt_ind) : '';
     ?>
-        <li><?php echo $alt_iurl ? '<a href="' . esc_url($alt_iurl) . '">' . esc_html($alt_ind) . '</a>' : esc_html($alt_ind); ?>:
-            <?php echo number_format((int) $alt_i['jobs']); ?> jobs in <?php echo number_format((int) $alt_i['entries']); ?> entries</li>
+        <li><b><?php echo $alt_iurl ? '<a href="' . esc_url($alt_iurl) . '">' . esc_html($alt_ind) . '</a>' : esc_html($alt_ind); ?></b>
+            <span class="alt-ai-meta"><?php echo number_format((int) $alt_i['jobs']); ?> jobs in <?php echo number_format((int) $alt_i['entries']); ?> entries</span></li>
     <?php endforeach; ?>
     </ul>
     <?php endif; ?>
