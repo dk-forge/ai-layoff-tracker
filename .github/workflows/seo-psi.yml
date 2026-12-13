@@ -1,0 +1,38 @@
+# Read-only PageSpeed Insights (mobile, performance) of the tracker hubs. Writes nothing.
+# Needs repo secret PSI_API_KEY (restricted to the PageSpeed Insights API). Dispatch only.
+name: SEO PageSpeed Insights (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  psi:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 15
+    steps:
+      - name: PSI mobile
+        env:
+          PSI_API_KEY: ${{ secrets.PSI_API_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${PSI_API_KEY:-}" ]; then echo "UNKNOWN: PSI_API_KEY not set"; exit 3; fi
+          for u in https://asktherecruiter.com/blog/ai-layoff-tracker/ https://asktherecruiter.com/blog/talent-intelligence-tracker/; do
+            for i in 1 2 3; do
+              body="$(curl -sS --max-time 120 -G "https://www.googleapis.com/pagespeedonline/v5/runPagespeed" \
+                --data-urlencode "url=$u" -d strategy=mobile -d category=performance --data-urlencode "key=$PSI_API_KEY")" || { echo "$u run$i curl failed"; continue; }
+              echo "$body" | python3 -c '
+import json,sys
+d=json.load(sys.stdin)
+if "error" in d:
+    print("ERROR", d["error"].get("code"), d["error"].get("message","")[:120]); sys.exit()
+lh=d["lighthouseResult"]; a=lh["audits"]
+print("score", round(lh["categories"]["performance"]["score"]*100),
+      "LCP", a["largest-contentful-paint"]["displayValue"],
+      "TBT", a["total-blocking-time"]["displayValue"],
+      "CLS", a["cumulative-layout-shift"]["displayValue"])
+' | sed "s|^|$u run$i: |"
+            done
+          done
