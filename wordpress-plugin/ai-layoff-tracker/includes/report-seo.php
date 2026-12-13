@@ -281,7 +281,9 @@ function alt_report_seo_title($title) {
         case 'archive':
             return 'Layoff Reports Archive: Every Month, Quarter and Year';
         case 'year':
-            return $label . ' ' . $us . 'Layoffs in Review: Verified Job Cuts';
+            // Query-led (SEO probe 2026-12-13: "layoffs 2026" sat on page 2).
+            // Starts with the words people type; the H1 is the text before ': '.
+            return $us . 'Layoffs ' . $label . ': Verified Job Cuts by Company';
         case 'quarter':
         case 'month':
             return $label . ' ' . $us . 'Layoffs Report: Verified Job Cuts';
