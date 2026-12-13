@@ -1,5 +1,5 @@
 ---
-version: 2.20.437
+version: 2.20.439
 type: fix
 area: data
 date: 2026-12-13

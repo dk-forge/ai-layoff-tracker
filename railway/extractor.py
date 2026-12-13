@@ -1915,8 +1915,11 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
     extracted["ai_explicit"] = ai_explicit_from_causation(causation)
     # Announcement-stage vs executed/filed: SEC filings and WARN notices are by
     # definition filed events, so only news can carry the announced flag.
+    # plan_guard.py: plan language ("board backs", "will cut", "up to N", "by
+    # 2030") sets the flag whatever the model said (row 188906, VW 50,000).
+    from plan_guard import text_announces_plan
     extracted["announced"] = (
-        bool(extracted.get("announced"))
+        (bool(extracted.get("announced")) or text_announces_plan(extracted.get("excerpt") or raw_text))
         and raw_entry.get("source_type") == "news"
     )
     if not quote_supported:
