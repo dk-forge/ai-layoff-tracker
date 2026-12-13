@@ -446,8 +446,9 @@ class RenderingTests(unittest.TestCase):
         self.assertIn("alt_facet_phrase($alt_f['dim'], $alt_f['display'])", TEMPLATE)
 
     def test_plurals_agree_with_their_counts(self):
-        # Live at 2.19.239: "4,000 jobs across 1 employers".
-        self.assertIn("=== 1 ? ' employer. ' : ' employers. '", MODULE)
+        # Live at 2.19.239: "4,000 jobs across 1 employers". The meta
+        # description no longer prints counts (2.20.431), so only the page
+        # template can still get this wrong.
         self.assertIn("=== 1 ? 'employer' : 'employers'", TEMPLATE)
 
     def test_no_em_dashes_in_rendered_copy(self):

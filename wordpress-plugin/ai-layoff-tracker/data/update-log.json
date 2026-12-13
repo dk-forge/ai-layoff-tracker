@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "facet-meta-no-totals",
+   "date": "2026-12-13",
+   "version": "2.20.431",
+   "type": "Fix",
+   "area": "seo",
+   "text": "Country, state and industry pages no longer put job totals or a future end year (\"2002 to 2028\") in their search titles and descriptions. The figures stay on the page with their basis."
+  },
+  {
    "slug": "lazy-chartjs",
    "date": "2026-12-13",
    "version": "2.20.430",
