@@ -8,8 +8,8 @@ the model said. Pure and text-based: no model, no network.
 
 A row is a plan when the opening of the text carries plan language
 ("board backs", "plans to", "will cut", "to cut", "up to N jobs", "by 2030")
-AND nothing in it says the cuts are executed, underway or filed (laid off,
-has cut, notified, WARN notice, began). The executed cues win: "will lay off
+AND nothing in it says the cuts are executed or underway (laid off, has cut,
+notified, WARN, began, starts, effective). The executed cues win: "will lay off
 1,200 workers, per a WARN notice filed Monday" is a filing, not a plan.
 """
 import re
@@ -27,9 +27,14 @@ _EXECUTED = re.compile(
     r"\b(?:has|have|had)\s+(?:\w+\s+)?(?:cut|laid\s+off|eliminated|let\s+go|axed|shed|fired)\b"
     r"|\b(?:laid\s+off|let\s+go|fired|dismissed)\s+(?:about\s+|around\s+|some\s+)?[\d,.]+"
     r"|\b(?:were|are\s+being|was)\s+(?:laid\s+off|let\s+go|cut|dismissed)\b"
-    r"|\bWARN\b|\bnotif(?:ied|ication|y)\b|\bnotices?\b|\bfiled\b|\bfiling\b"
-    r"|\b(?:began|begun|started|starts|starting|underway|already|effective|estimate[sd]?)\b",
+    r"|\bWARN\b|\bnotified\b"
+    r"|\bnotices?\s+(?:was\s+|were\s+)?filed\b|\bfiled\s+(?:an?\s+|its\s+)?(?:WARN|notices?)\b"
+    r"|\b(?:began|begun|started|starts|starting|underway|effective)\b"
+    r"|^\s*estimate:",
     re.I)
+# Not executed cues on purpose: "filing", "filed", "notice", "already", "estimate".
+# A plan headline can cite an SEC filing, a notice period or an earlier
+# announcement and is still a plan (the VW bug again if these fell back to verified).
 
 
 def text_announces_plan(text, window=900):

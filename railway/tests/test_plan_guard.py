@@ -20,6 +20,10 @@ PLANS = [
     "Acme to cut up to 3,000 jobs as it restructures",
     "Acme says it could eliminate roles by 2030 as part of a cost programme",
     "Acme seeks to shed 800 staff",
+    "Acme plans to cut 1,000 jobs, according to an SEC filing",
+    "Acme will cut 900 roles after a 60-day notice period, it already told investors",
+    "Estimate-based coverage aside, Acme plans to cut 700 jobs",
+    "Acme board backs 4,000 job cuts, already approved in principle",
 ]
 EXECUTED = [
     "Acme has cut 1,200 jobs this week, the company confirmed",
@@ -30,6 +34,8 @@ EXECUTED = [
     "Workers were laid off at the Acme plant",
     "Kroger starts corporate layoffs as part of plan to cut 3,000 jobs",
     "GM will permanently lay off 1,140 employees effective Jan. 5",
+    "Estimate: 9% x 12,300 employees = 1,107 (rounded) will be cut",
+    "Acme will cut 300 jobs, a notice was filed with the state",
 ]
 
 
