@@ -17,7 +17,7 @@ jobs:
   lighthouse:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, contabo]
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,8 +36,12 @@ jobs:
           out="$(mktemp -d)"
           run() { npx --yes lighthouse@12.8.2 "$2" --quiet --only-categories=performance \
                     --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$out/$1.json"; }
-          run alt https://asktherecruiter.com/blog/ai-layoff-tracker/
-          run tit https://asktherecruiter.com/blog/talent-intelligence-tracker/
-          run article https://asktherecruiter.com/blog/ai-layoffs-2026-drivers-and-outlook/
-          python3 railway/lighthouse_report.py "ALT hub=$out/alt.json" "TIT hub=$out/tit.json" "Analysis article=$out/article.json"
+          for i in 1 2 3; do
+            run alt$i https://asktherecruiter.com/blog/ai-layoff-tracker/
+            run tit$i https://asktherecruiter.com/blog/talent-intelligence-tracker/
+            run article$i https://asktherecruiter.com/blog/ai-layoffs-2026-drivers-and-outlook/
+          done
+          python3 railway/lighthouse_report.py "ALT hub=$out/alt1.json,$out/alt2.json,$out/alt3.json" \
+            "TIT hub=$out/tit1.json,$out/tit2.json,$out/tit3.json" \
+            "Analysis article=$out/article1.json,$out/article2.json,$out/article3.json"
           rm -rf "$out"
