@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.433
+ * Version:           2.20.434
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.433');
+define('ALT_VERSION', '2.20.434');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2220,7 +2220,7 @@ function alt_is_tracker_surface() {
 /**
  * The 1200x630 social card. Static by design: a rendered figure inside an image
  * is a number no cache ever refreshes, so the card carries the tracker's name
- * and its promise and lets the og:description carry the live numbers.
+ * and its promise. The og:description carries the year and sources, no totals.
  */
 function alt_social_card_url() {
     return ALT_PLUGIN_URL . 'assets/social-card.png?v=' . ALT_VERSION;

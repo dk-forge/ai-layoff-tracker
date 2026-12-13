@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-meta-docblock",
+   "date": "2026-12-13",
+   "version": "2.20.434",
+   "type": "Fix",
+   "area": "seo",
+   "text": "Corrected a stale code comment that said the social description carries live numbers. It carries none."
+  },
+  {
    "slug": "hub-meta-no-totals",
    "date": "2026-12-13",
    "version": "2.20.433",
