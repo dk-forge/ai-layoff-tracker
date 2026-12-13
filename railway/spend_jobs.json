@@ -8,157 +8,6 @@
    "complete": false,
    "completion_tokens": 0,
    "cost_usd": 0.0,
-   "date": "2026-10-13",
-   "items": 203,
-   "job": "edgar-history-sweep",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "38352184386",
-   "stored": 0,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.01,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-13",
-   "items": 0,
-   "job": "enrich-roles",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "38347854191",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.025,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-13",
-   "items": 0,
-   "job": "industry-backfill",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "38349330646",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "calls": 0,
-   "ceiling_usd": 0.2,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0,
-   "date": "2026-10-13",
-   "gate_mode": "live",
-   "items": 1226,
-   "job": "railway-cron",
-   "max_call_usd": 0,
-   "prompt_tokens": 0,
-   "run_id": "railway-20261013T2211",
-   "sources": {
-    "edgar": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 19,
-     "kept": 0,
-     "stored": 0
-    },
-    "gdelt": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 815,
-     "kept": 0,
-     "stored": 0
-    },
-    "google_news": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 135,
-     "kept": 0,
-     "stored": 0
-    },
-    "local_news": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 249,
-     "kept": 0,
-     "stored": 0
-    },
-    "national_feeds": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 7,
-     "kept": 0,
-     "stored": 0
-    },
-    "warn_mn_letters": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 1,
-     "kept": 0,
-     "stored": 0
-    }
-   },
-   "stored": 0,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.005,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-13",
-   "items": 0,
-   "job": "reason-backfill",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "38348923617",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.005,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-13",
-   "items": 0,
-   "job": "reclassify-legacy-ai",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "38343332662",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.15,
-   "changed": null,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
    "date": "2026-10-14",
    "items": 174,
    "job": "edgar-history-sweep",
@@ -7965,6 +7814,146 @@
     }
    },
    "stored": 4
+  },
+  {
+   "cached_prompt_tokens": 322429,
+   "calls": 1339,
+   "ceiling_usd": 0.2,
+   "complete": true,
+   "completion_tokens": 77307,
+   "cost_usd": 0.097087,
+   "date": "2026-12-13",
+   "gate_mode": "live",
+   "items": 1006,
+   "job": "railway-cron",
+   "max_call_usd": 0.000375,
+   "prompt_tokens": 951828,
+   "run_id": "railway-20261213T0028",
+   "sources": {
+    "gdelt": {
+     "calls": 671,
+     "cost_usd": 0.033339,
+     "dropped": 603,
+     "items": 637,
+     "kept": 34,
+     "stored": 1
+    },
+    "google_news": {
+     "calls": 222,
+     "cost_usd": 0.022457,
+     "dropped": 16,
+     "items": 119,
+     "kept": 103,
+     "stored": 7
+    },
+    "local_news": {
+     "calls": 441,
+     "cost_usd": 0.040862,
+     "dropped": 51,
+     "items": 246,
+     "kept": 195,
+     "stored": 1
+    },
+    "press_releases": {
+     "calls": 1,
+     "cost_usd": 2e-05,
+     "dropped": 1,
+     "items": 1,
+     "kept": 0,
+     "stored": 0
+    },
+    "regional_feeds": {
+     "calls": 2,
+     "cost_usd": 7.7e-05,
+     "dropped": 2,
+     "items": 2,
+     "kept": 0,
+     "stored": 0
+    },
+    "warn_mn_letters": {
+     "calls": 2,
+     "cost_usd": 0.000332,
+     "dropped": 0,
+     "items": 1,
+     "kept": 1,
+     "stored": 0
+    }
+   },
+   "stored": 9
+  },
+  {
+   "cached_prompt_tokens": 311242,
+   "calls": 1213,
+   "ceiling_usd": 0.2,
+   "complete": true,
+   "completion_tokens": 75860,
+   "cost_usd": 0.092296,
+   "date": "2026-12-13",
+   "gate_mode": "live",
+   "items": 886,
+   "job": "railway-cron",
+   "max_call_usd": 0.000458,
+   "prompt_tokens": 899637,
+   "run_id": "railway-20261213T1223",
+   "sources": {
+    "gdelt": {
+     "calls": 542,
+     "cost_usd": 0.027724,
+     "dropped": 488,
+     "items": 515,
+     "kept": 27,
+     "stored": 0
+    },
+    "google_news": {
+     "calls": 225,
+     "cost_usd": 0.022478,
+     "dropped": 17,
+     "items": 121,
+     "kept": 104,
+     "stored": 5
+    },
+    "local_news": {
+     "calls": 438,
+     "cost_usd": 0.041377,
+     "dropped": 50,
+     "items": 244,
+     "kept": 194,
+     "stored": 0
+    },
+    "national_feeds": {
+     "calls": 3,
+     "cost_usd": 0.000272,
+     "dropped": 1,
+     "items": 2,
+     "kept": 1,
+     "stored": 0
+    },
+    "press_releases": {
+     "calls": 1,
+     "cost_usd": 2e-05,
+     "dropped": 1,
+     "items": 1,
+     "kept": 0,
+     "stored": 0
+    },
+    "regional_feeds": {
+     "calls": 2,
+     "cost_usd": 7.7e-05,
+     "dropped": 2,
+     "items": 2,
+     "kept": 0,
+     "stored": 0
+    },
+    "warn_mn_letters": {
+     "calls": 2,
+     "cost_usd": 0.000347,
+     "dropped": 0,
+     "items": 1,
+     "kept": 1,
+     "stored": 0
+    }
+   },
+   "stored": 5
   }
  ],
  "v": 1
