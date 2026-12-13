@@ -1719,6 +1719,7 @@ function alt_page_needs_assets() {
     // Every other custom route on this plugin is listed here for the same
     // reason, and a new one has to be added or it silently ships unstyled.
     if (function_exists('alt_company_index_is_request') && alt_company_index_is_request()) return true;
+    if (function_exists('alt_ai_year_is_request') && alt_ai_year_is_request()) return true;
     if (!is_singular()) return false;
     if (is_singular('layoffs')) return true;   // per-entry permalink pages
     $post = get_post();

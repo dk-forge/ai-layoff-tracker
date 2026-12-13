@@ -23,6 +23,15 @@ class Wiring(unittest.TestCase):
         self.assertIn("includes/ai-year-page.php';", (PLUGIN / "ai-layoff-tracker.php").read_text())
         self.assertTrue((PLUGIN / "templates/page-ai-year.php").exists())
 
+    def test_the_virtual_route_gets_the_shared_assets(self):
+        # A route that is not is_singular() ships with NO stylesheet unless it is
+        # listed in alt_page_needs_assets() (Codex finding on #863).
+        self.assertIn("alt_ai_year_is_request()) return true",
+                      (PLUGIN / "ai-layoff-tracker.php").read_text())
+
+    def test_rewrite_flush_is_keyed_on_version_and_year(self):
+        self.assertIn("ALT_VERSION . '|' . alt_ai_year_value()", MOD.read_text())
+
     def test_sitemap_and_route_registered(self):
         src = MOD.read_text()
         self.assertIn("layoff-ai-year-sitemap", src)

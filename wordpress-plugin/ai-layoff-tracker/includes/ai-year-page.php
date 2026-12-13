@@ -105,9 +105,11 @@ add_action('init', function () {
 }, 1);
 add_filter('query_vars', function ($vars) { $vars[] = 'alt_ai_year'; return $vars; });
 add_action('init', function () {
-    if (get_option('alt_ai_year_rewrite_version') === ALT_VERSION) return;
+    // Version AND year: the rule names the year, so New Year must re-register it.
+    $mark = ALT_VERSION . '|' . alt_ai_year_value();
+    if (get_option('alt_ai_year_rewrite_version') === $mark) return;
     alt_request_rewrite_flush();
-    update_option('alt_ai_year_rewrite_version', ALT_VERSION, false);
+    update_option('alt_ai_year_rewrite_version', $mark, false);
 }, 99);
 
 add_filter('template_include', function ($template) {
