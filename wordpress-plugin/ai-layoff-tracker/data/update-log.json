@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-seo-title-year",
+   "date": "2026-12-13",
+   "version": "2.20.432",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The tracker's search-result title now carries the year (\"AI Layoff Tracker 2026: Worldwide Layoffs Tracker\"). The page heading is unchanged."
+  },
+  {
    "slug": "facet-meta-no-totals",
    "date": "2026-12-13",
    "version": "2.20.431",
