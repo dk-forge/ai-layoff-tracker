@@ -4,10 +4,18 @@
   {
    "slug": "trashed-event-guard",
    "date": "2026-12-13",
-   "version": "2.20.439",
+   "version": "2.20.441",
    "type": "Fix",
    "area": "data",
    "text": "An entry an editor trashes now also blocks the same event coming back through another outlet: a new report for the same company, headcount and week (within 7 days) is refused at import. Previously only the exact source report was blocked, so the same layoff could return from a different article."
+  },
+  {
+   "slug": "ai-layoffs-year-page",
+   "date": "2026-12-13",
+   "version": "2.20.440",
+   "type": "New",
+   "area": "seo",
+   "text": "New page: AI layoffs 2026. It lists the largest cuts employers attributed to AI this year, by company and industry, each with its source link. The count uses the same basis as the yearly report."
   },
   {
    "slug": "layoffs-year-title",
