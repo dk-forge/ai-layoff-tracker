@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "ai-year-list-layout",
+   "date": "2026-12-13",
+   "version": "2.20.442",
+   "type": "Fix",
+   "area": "site",
+   "text": "Fixed the layout of the AI layoffs 2026 page on phones: each entry now shows the company on its own line with the details below, and the source link is no longer cut off."
+  },
+  {
    "slug": "ai-layoffs-year-page",
    "date": "2026-12-13",
    "version": "2.20.440",
