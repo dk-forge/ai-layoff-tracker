@@ -444,3 +444,63 @@ function alt_report_filter_post_title($title, $post_id = 0) {
     return $h === '' ? $title : esc_html($h);
 }
 add_filter('the_title', 'alt_report_filter_post_title', 10, 2);
+
+/**
+ * PURE. Key points and a short FAQ for one report period, from the figures the
+ * report card already prints (effective-date basis, named in the copy). A figure
+ * that is 0 or missing drops its sentence; it is never printed as 0. $d keys:
+ * label, kind, us (bool), jobs, entries, countries, ai_jobs, ai_pct, delta
+ * (int or null), prev_label, top_company, top_jobs, top_industry.
+ */
+function alt_report_key_points($d) {
+    $nf = function ($v) { return number_format((float) $v); };
+    $label = (string) ($d['label'] ?? '');
+    $scope = !empty($d['us']) ? 'US' : 'worldwide';
+    $jobs = (int) ($d['jobs'] ?? 0); $entries = (int) ($d['entries'] ?? 0);
+    if ($label === '' || $jobs <= 0 || $entries <= 0) return null;
+    $ai = (int) ($d['ai_jobs'] ?? 0);
+    $points = array();
+    $points[] = $nf($jobs) . ' verified job cuts across ' . $nf($entries) . ' layoff entries, ' . $scope . ', in ' . $label . ', counted by effective date.';
+    if (!empty($d['countries']) && empty($d['us'])) $points[] = 'Entries come from ' . $nf($d['countries']) . ' countries.';
+    if ($ai > 0) $points[] = $nf($ai) . ' of those job cuts (' . (int) ($d['ai_pct'] ?? 0) . '%) were attributed to AI or automation by the employer, in its own words.';
+    else $points[] = 'No verified cut in this period had an employer attribute it to AI.';
+    if (($d['delta'] ?? null) !== null && !empty($d['prev_label'])) {
+        $dl = (int) $d['delta'];
+        $points[] = ($dl === 0 ? 'Level with ' : abs($dl) . '% ' . ($dl > 0 ? 'above ' : 'below ')) . $d['prev_label'] . '.';
+    }
+    if (!empty($d['top_company']) && (int) ($d['top_jobs'] ?? 0) > 0)
+        $points[] = 'Largest single cut: ' . $d['top_company'] . ', ' . $nf($d['top_jobs']) . ' jobs.';
+    if (!empty($d['top_industry'])) $points[] = 'Most affected industry by jobs cut: ' . $d['top_industry'] . '.';
+
+    $faq = array(
+        array('How many layoffs were there in ' . $label . '?',
+            'The tracker records ' . $nf($jobs) . ' verified job cuts across ' . $nf($entries) . ' entries ' . ($scope === 'US' ? 'in the United States' : 'worldwide') . ' for ' . $label . ', counted by effective date. Each entry links to the filing, WARN notice or report behind it.'),
+        array('How many ' . $label . ' layoffs were blamed on AI?',
+            ($ai > 0
+                ? $nf($ai) . ' job cuts in ' . $label . ' were attributed to AI or automation by the employer. '
+                : 'No verified cut in ' . $label . ' had an employer attribute it to AI. ')
+            . 'We count a cut as AI-attributed only when the company, its filing or a named report gives AI or automation as a reason. That records what the source said, not that AI caused the cut.'),
+        array('Where does this data come from?',
+            'SEC 8-K filings, US state WARN notices, the European Restructuring Monitor and named news reports. The methodology page explains how each entry is checked and counted.'),
+    );
+    return array('points' => $points, 'faq' => $faq);
+}
+
+/** PURE. The visible block and its FAQPage JSON-LD, from the same strings. */
+function alt_report_key_points_html($c) {
+    if (!$c) return '';
+    $li = '';
+    foreach ($c['points'] as $p) $li .= '<li>' . esc_html($p) . '</li>';
+    $qa = '';
+    $main = array();
+    foreach ($c['faq'] as $f) {
+        $qa .= '<h3 style="font-size:1.05em;margin:16px 0 4px">' . esc_html($f[0]) . '</h3><p style="margin:0">' . esc_html($f[1]) . '</p>';
+        $main[] = array('@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => array('@type' => 'Answer', 'text' => $f[1]));
+    }
+    $ld = array('@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $main);
+    return '<section class="alt-report-keypoints" aria-label="Key points" style="margin:24px 0 8px">'
+        . '<h2>Key points</h2><ul>' . $li . '</ul>'
+        . '<h2>Common questions</h2>' . $qa
+        . '<script type="application/ld+json">' . wp_json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>'
+        . '</section>';
+}
