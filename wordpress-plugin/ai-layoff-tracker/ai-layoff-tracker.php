@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.428
+ * Version:           2.20.429
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.428');
+define('ALT_VERSION', '2.20.429');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -1847,7 +1847,7 @@ add_action('wp_head', 'alt_theme_boot', 1);
  */
 function alt_dequeue_toc_css_on_tracker_pages() {
     if (is_singular('post') || !function_exists('alt_page_needs_assets') || !alt_page_needs_assets()) return;
-    foreach (array('ez-toc', 'ez-toc-sticky', 'ez-toc-js-icon-com', 'ez-toc-gutenberg') as $h) {
+    foreach (array('eztoc', 'ez-toc', 'ez-toc-sticky', 'ez-toc-js-icon-com', 'ez-toc-gutenberg') as $h) {
         wp_dequeue_style($h);
     }
 }
