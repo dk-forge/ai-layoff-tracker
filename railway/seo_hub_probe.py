@@ -22,6 +22,10 @@ URLS = [
     "/ai-layoff-tracker/", "/ai-layoffs-2026-drivers-and-outlook/", "/company-layoffs/", "/company-layoffs/rockstar-games/",
     "/company-layoffs/linde/", "/talent-intelligence-tracker/",
     "/talent-intelligence-tracker/company/starbucks/",
+    # rollup page types (gap check 2026-12-13)
+    "/ai-layoff-tracker/report/2026/", "/ai-layoff-tracker/report/2026-11/",
+    "/country-layoffs/united-states/", "/state-layoffs/california/",
+    "/industry-layoffs/technology/",
 ]
 
 
