@@ -474,14 +474,22 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     </footer>
   </article>
   <?php // Key points + FAQ AFTER the card (the PNG/PDF export captures only #alt-report-card).
+  // The lead says "verified", so the largest cut and the top industry are taken from
+  // verified rows only (announced=0), not from the card's all-rows lists.
   if (function_exists('alt_report_key_points')) {
+      $alt_kp_co = $wpdb->get_row($wpdb->prepare(
+          "SELECT company, job_count FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
+           ORDER BY job_count DESC, id DESC LIMIT 1", $alt_from, $alt_to), ARRAY_A) ?: array();
+      $alt_kp_ind = $wpdb->get_row($wpdb->prepare(
+          "SELECT industry FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND industry <> ''$alt_geo
+           GROUP BY industry ORDER BY SUM(job_count) DESC LIMIT 1", $alt_from, $alt_to), ARRAY_A) ?: array();
       echo alt_report_key_points_html(alt_report_key_points(array(
           'label' => $alt_label, 'kind' => $alt_kind, 'us' => $alt_us,
           'jobs' => $alt_v, 'entries' => (int) ($alt_cur['verified_events'] ?? 0),
           'countries' => (int) ($alt_cur['countries'] ?? 0), 'ai_jobs' => $alt_ai_v, 'ai_pct' => $alt_ai_pct,
           'delta' => $alt_delta, 'prev_label' => $alt_plabel,
-          'top_company' => $alt_largest[0]['company'] ?? '', 'top_jobs' => (int) ($alt_largest[0]['job_count'] ?? 0),
-          'top_industry' => $alt_inds[0]['industry'] ?? '',
+          'top_company' => $alt_kp_co['company'] ?? '', 'top_jobs' => (int) ($alt_kp_co['job_count'] ?? 0),
+          'top_industry' => $alt_kp_ind['industry'] ?? '',
       )));
   } ?>
   <?php if ($alt_mr && function_exists('alt_mr_pitch')) : ?>

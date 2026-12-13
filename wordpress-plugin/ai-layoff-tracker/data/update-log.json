@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "report-key-points-verified",
+   "date": "2026-12-13",
+   "version": "2.20.436",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The report key points now name the largest cut and the most affected industry from verified rows only, matching the \"verified\" lead. Announced cuts not yet in effect are left out."
+  },
+  {
    "slug": "report-key-points",
    "date": "2026-12-13",
    "version": "2.20.435",

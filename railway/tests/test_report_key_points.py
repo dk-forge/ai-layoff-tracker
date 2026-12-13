@@ -68,6 +68,11 @@ class KeyPoints(unittest.TestCase):
         card_end = TEMPLATE.index("</article>")
         self.assertGreater(TEMPLATE.index("alt_report_key_points_html"), card_end)
 
+    def test_largest_cut_and_industry_use_verified_rows_only(self):
+        start = TEMPLATE.index("alt_kp_co =")
+        block = TEMPLATE[start:TEMPLATE.index("alt_report_key_points_html", start)]
+        self.assertEqual(block.count("announced=0"), 2, block)
+
 
 if __name__ == "__main__":
     unittest.main()
