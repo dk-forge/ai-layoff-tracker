@@ -473,6 +473,17 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
       <p><?php if (function_exists('alt_mr_csv_url')) : ?><b>Data:</b> <a href="<?php echo esc_url(alt_mr_csv_url($alt_from, $alt_to, $alt_us)); ?>">Download this period as CSV</a> (CC BY 4.0) · <?php endif; ?><b>Press contact:</b> <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>, reporter requests answered first.</p>
     </footer>
   </article>
+  <?php // Key points + FAQ AFTER the card (the PNG/PDF export captures only #alt-report-card).
+  if (function_exists('alt_report_key_points')) {
+      echo alt_report_key_points_html(alt_report_key_points(array(
+          'label' => $alt_label, 'kind' => $alt_kind, 'us' => $alt_us,
+          'jobs' => $alt_v, 'entries' => (int) ($alt_cur['verified_events'] ?? 0),
+          'countries' => (int) ($alt_cur['countries'] ?? 0), 'ai_jobs' => $alt_ai_v, 'ai_pct' => $alt_ai_pct,
+          'delta' => $alt_delta, 'prev_label' => $alt_plabel,
+          'top_company' => $alt_largest[0]['company'] ?? '', 'top_jobs' => (int) ($alt_largest[0]['job_count'] ?? 0),
+          'top_industry' => $alt_inds[0]['industry'] ?? '',
+      )));
+  } ?>
   <?php if ($alt_mr && function_exists('alt_mr_pitch')) : ?>
   <details class="alt-mr-press-summary">
     <summary>Press release summary for <?php echo esc_html($alt_mr['label']); ?> (copy and paste)</summary>
