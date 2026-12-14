@@ -87,6 +87,17 @@ function alt_follows_install() {
 }
 add_action('init', 'alt_follows_install', 5);
 
+/** Counts only: follows grouped by source tag and status, e.g. ['search:top' => ['pending' => 2, 'active' => 1]]. */
+function alt_follows_count_by_src() {
+    global $wpdb;
+    $t = alt_follows_table();
+    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $t)) !== $t) return array();
+    $rows = $wpdb->get_results("SELECT src, status, COUNT(*) AS n FROM $t WHERE src <> '' GROUP BY src, status", ARRAY_A);
+    $out = array();
+    foreach ((array) $rows as $r) $out[$r['src']][$r['status']] = (int) $r['n'];
+    return $out;
+}
+
 /** The small form. $kind 'company' (value = company_key), 'state' (value = 2-letter code) or 'city' (value = "ST|City", only when enabled). */
 function alt_follow_form_html($kind, $value, $label, $slot = 'bottom') {
     if ($kind === 'city' && !alt_follow_city_enabled()) return '';
