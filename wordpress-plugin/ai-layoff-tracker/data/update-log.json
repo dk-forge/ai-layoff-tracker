@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "quotes-signup-top",
+   "date": "2026-12-14",
+   "version": "2.20.446",
+   "type": "Improvement",
+   "area": "ui",
+   "text": "The email digest sign-up on the AI quotes page now sits near the top, under the page intro, instead of after the whole list of quotes."
+  },
+  {
    "slug": "follows-by-source-stats",
    "date": "2026-12-14",
    "version": "2.20.445",

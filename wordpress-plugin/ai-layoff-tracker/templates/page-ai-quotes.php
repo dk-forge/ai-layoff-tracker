@@ -79,6 +79,11 @@ $src_label = function ($t) {
        the anchor takes the reader to the section rather than the top. */ ?>
   <p><a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">&larr; Back to the tracker</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>#m-ai">How the AI tag works</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data sources</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/press/')); ?>">Press kit and soundbites</a></p>
 
+  <?php // Digest signup moved from the foot of the page to the first screens
+        // (2026-12-14): it sat about 22,000 px down. Still once per page, see
+        // includes/subscribe-placements.php.
+        if (function_exists('alt_digest_placement')) echo alt_digest_placement('quotes'); ?>
+
   <div class="alt-qw-summary">
     <b><?php echo number_format($alt_total); ?></b> AI attributions<?php echo $alt_total > $LIMIT ? ' (showing the ' . $LIMIT . ' most recent)' : ''; ?> · <b><?php echo number_format($alt_jobs); ?></b> jobs · <?php echo $alt_year ? esc_html($alt_year) : 'all-time'; ?> · each with the employer's quote and its source.
   </div>
@@ -153,6 +158,4 @@ $src_label = function ($t) {
 
   <p class="alt-qw-foot alt-muted"><b>How these are chosen:</b> a cut appears here only when the employer named AI or automation as a cause in words we can quote, confirmed by two independent passes, with the source on file. Investment in AI, a future projection, or AI used to pick who goes does not qualify. This is the strict, quotable standard; the tracker also has a broader AI-linked measure, labelled separately. <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">Full methodology &rarr;</a></p>
 
-  <?php // Our own digest signup, once. See includes/subscribe-placements.php.
-        if (function_exists('alt_digest_placement')) echo alt_digest_placement('quotes'); ?>
 </main>
