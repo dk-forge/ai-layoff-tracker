@@ -38,7 +38,7 @@ global $wpdb;
 $wpdb->pdo->exec('CREATE TABLE wp_alt_follows (id INTEGER PRIMARY KEY AUTOINCREMENT,
     subscriber_id INTEGER NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL,
     label TEXT NOT NULL DEFAULT "", url TEXT NOT NULL DEFAULT "",
-    status TEXT NOT NULL DEFAULT "pending", created_at TEXT NOT NULL, activated_at TEXT NULL,
+    status TEXT NOT NULL DEFAULT "pending", src TEXT NOT NULL DEFAULT "", created_at TEXT NOT NULL, activated_at TEXT NULL,
     UNIQUE (subscriber_id, kind, value))');
 $wpdb->pdo->exec('CREATE TABLE wp_alt_layoffs (id INTEGER PRIMARY KEY, company TEXT, job_count INTEGER,
     announcement_date TEXT, layoff_date TEXT, state TEXT, country TEXT, company_key TEXT,

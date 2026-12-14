@@ -91,7 +91,7 @@ add_action('init', 'alt_follows_install', 5);
 function alt_follows_count_by_src() {
     global $wpdb;
     $t = alt_follows_table();
-    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $t)) !== $t) return array();
+    if (!function_exists('alt_digest_table_present') || !alt_digest_table_present($t)) return array();
     $rows = $wpdb->get_results("SELECT src, status, COUNT(*) AS n FROM $t WHERE src <> '' GROUP BY src, status", ARRAY_A);
     $out = array();
     foreach ((array) $rows as $r) $out[$r['src']][$r['status']] = (int) $r['n'];
