@@ -53,6 +53,9 @@ $alt_verif = array(
           // The same employer in the hiring tracker (includes/cross-links.php).
           if (function_exists('alt_cross_links_html')) echo alt_cross_links_html('company', $alt_company['slug'] ?? '', $alt_label); ?>
 
+    <?php // Company alert, top slot: same follow as the bottom one, placed where search readers land.
+          if (function_exists('alt_follow_form_html')) echo alt_follow_form_html('company', $alt_company['company_key'], $alt_name, 'top'); ?>
+
     <?php if (!$alt_dir['indexable']) : ?>
         <p class="alt-directory-notice">This record is published for direct research and citation, and is
         kept out of search results: with
