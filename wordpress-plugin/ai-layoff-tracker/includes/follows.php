@@ -78,6 +78,7 @@ function alt_follows_install() {
         label VARCHAR(255) NOT NULL DEFAULT '',
         url VARCHAR(255) NOT NULL DEFAULT '',
         status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        src VARCHAR(32) NOT NULL DEFAULT '',
         created_at DATETIME NOT NULL,
         activated_at DATETIME NULL,
         PRIMARY KEY (id), UNIQUE KEY sub_target (subscriber_id, kind, value), KEY status (status)
@@ -87,24 +88,33 @@ function alt_follows_install() {
 add_action('init', 'alt_follows_install', 5);
 
 /** The small form. $kind 'company' (value = company_key), 'state' (value = 2-letter code) or 'city' (value = "ST|City", only when enabled). */
-function alt_follow_form_html($kind, $value, $label) {
+function alt_follow_form_html($kind, $value, $label, $slot = 'bottom') {
     if ($kind === 'city' && !alt_follow_city_enabled()) return '';
+    $slot = $slot === 'top' ? 'top' : 'bottom';
     $sent = isset($_GET['alt_follow']) && $_GET['alt_follow'] === 'sent';
-    $out = '<section class="alt-follow" aria-labelledby="alt-follow-h"><h2 id="alt-follow-h">Follow ' . esc_html($label) . '</h2>';
+    $hid = $slot === 'top' ? 'alt-follow-h-top' : 'alt-follow-h';
+    // The company alert is the same follow (one table, one double opt-in), worded as what the
+    // reader gets. Same heading top and bottom so the two placements read as one offer.
+    $head = $kind === 'company' ? 'Get alerted when ' . esc_html($label) . ' has new layoffs' : 'Follow ' . esc_html($label);
+    $out = '<section class="alt-follow alt-follow-' . $slot . '" aria-labelledby="' . $hid . '"><h2 id="' . $hid . '">' . $head . '</h2>';
     if ($sent) {
         return $out . '<p role="status">Check your inbox. The follow starts when you click the confirmation link.</p></section>';
     }
     $what = alt_follow_is_talent($kind)
         ? 'Get new hiring signals for ' . esc_html($label) . ' in the talent digest, weekly unless you choose daily on your preferences page.'
         : 'Get new entries for ' . esc_html($label) . ' in the weekly digest.';
+    // alt_src: "search" when the reader arrived from a search engine, else "direct"; stored with the
+    // follow so search sign-ups can be counted. Set by assets/reach.js (no inline script); absent without JS.
     return $out . '<p>' . $what . ' We email you a confirmation link first; unsubscribe any time.</p>'
         . '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
         . '<input type="hidden" name="action" value="alt_follow">'
         . '<input type="hidden" name="alt_follow_kind" value="' . esc_attr($kind) . '">'
         . '<input type="hidden" name="alt_follow_value" value="' . esc_attr($value) . '">'
+        . '<input type="hidden" name="alt_src" value="" data-alt-src="' . $slot . '">'
         . '<input type="text" name="alt_hp" class="alt-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
         . '<label>Email <input type="email" name="alt_follow_email" required autocomplete="email"></label> '
-        . '<button type="submit" class="alt-btn">Follow</button></form></section>';
+        . '<button type="submit" class="alt-btn">' . ($kind === 'company' ? 'Alert me' : 'Follow') . '</button></form>'
+        . '</section>';
 }
 
 /**
@@ -173,6 +183,8 @@ function alt_follow_submit() {
     if (!empty($_POST['alt_hp'])) { wp_safe_redirect($back); exit; }
     $kind = sanitize_key(wp_unslash($_POST['alt_follow_kind'] ?? ''));
     $value = sanitize_text_field(wp_unslash($_POST['alt_follow_value'] ?? ''));
+    $src = sanitize_text_field(wp_unslash($_POST['alt_src'] ?? ''));
+    $src = preg_match('/^(search|direct):(top|bottom)$/', $src) ? $src : '';
     $email = strtolower(sanitize_email(wp_unslash($_POST['alt_follow_email'] ?? '')));
     $city_ok = ($kind === 'city' && alt_follow_city_enabled());
     $talent_ok = alt_follow_is_talent($kind) && function_exists('tit_follow_resolve');
@@ -206,9 +218,9 @@ function alt_follow_submit() {
     }
     if ($sub) {
         $wpdb->query($wpdb->prepare(
-            'INSERT IGNORE INTO ' . alt_follows_table() . ' (subscriber_id, kind, value, label, url, status, created_at)
-             VALUES (%d, %s, %s, %s, %s, %s, %s)',
-            (int) $sub['id'], $kind, $value, $target[0], $target[1], 'pending', gmdate('Y-m-d H:i:s')));
+            'INSERT IGNORE INTO ' . alt_follows_table() . ' (subscriber_id, kind, value, label, url, status, src, created_at)
+             VALUES (%d, %s, %s, %s, %s, %s, %s, %s)',
+            (int) $sub['id'], $kind, $value, $target[0], $target[1], 'pending', $src, gmdate('Y-m-d H:i:s')));
         // INSERT IGNORE: a follow already stored (pending or active) is left
         // exactly as it is, so a stranger re-submitting cannot reset it.
     }

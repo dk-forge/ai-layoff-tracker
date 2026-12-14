@@ -162,5 +162,23 @@ class Delivery(unittest.TestCase):
                                                     "a@example.com", "b@example.com"))
 
 
+class CompanyAlertPlacement(unittest.TestCase):
+    """Search readers land on the top of a company page: the alert is offered there and attributed."""
+
+    def test_company_page_offers_the_alert_top_and_bottom_with_one_heading(self):
+        tpl = (PLUGIN / "templates" / "page-company-directory.php").read_text(encoding="utf-8")
+        self.assertIn("'top')", tpl)
+        self.assertEqual(tpl.count("alt_follow_form_html('company'"), 2)
+        body = _fn("alt_follow_form_html")
+        self.assertIn("Get alerted when", body)
+        self.assertNotEqual(body.count("alt-follow-h-top"), 0)
+
+    def test_submit_stores_only_a_known_source_value(self):
+        body = _fn("alt_follow_submit")
+        self.assertIn("(search|direct):(top|bottom)", body)
+        self.assertIn("src", body)
+        self.assertIn("src VARCHAR(32)", _src())
+
+
 if __name__ == "__main__":
     unittest.main()
