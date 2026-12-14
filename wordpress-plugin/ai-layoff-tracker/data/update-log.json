@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "follows-by-source-stats",
+   "date": "2026-12-14",
+   "version": "2.20.445",
+   "type": "New",
+   "area": "ops",
+   "text": "The keyed subscriber-stats report now includes counts of follow sign-ups by source (search or direct) and slot (top or bottom). Counts only, no addresses."
+  },
+  {
    "slug": "company-alert-top",
    "date": "2026-12-14",
    "version": "2.20.444",

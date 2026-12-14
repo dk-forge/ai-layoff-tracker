@@ -8496,6 +8496,9 @@ function alt_digest_stats() {
         'articles' => $count("status = 'confirmed' AND consent_articles = 1"),
     );
     $out['pending'] = $count("status = 'pending'");
+    // Follow forms by where the reader came from (search or direct) and slot (top or bottom), counts only:
+    // the search sign-up number. Empty until a follow carries a source (2.20.444).
+    $out['follows_by_src'] = function_exists('alt_follows_count_by_src') ? alt_follows_count_by_src() : array();
     $out['unsubscribed'] = $count("status = 'unsubscribed'");
     // Counted apart from unsubscribed because they are different facts: one is
     // a person who asked us to stop, the other is a mailbox that does not

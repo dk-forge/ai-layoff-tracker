@@ -180,5 +180,13 @@ class CompanyAlertPlacement(unittest.TestCase):
         self.assertIn("src VARCHAR(32)", _src())
 
 
+class SearchSignupCount(unittest.TestCase):
+    def test_stats_payload_carries_follow_counts_by_source_and_no_address(self):
+        body = _fn("alt_follows_count_by_src")
+        self.assertIn("GROUP BY src, status", body)
+        self.assertNotIn("email", body)
+        self.assertIn("alt_follows_count_by_src", _fn("alt_digest_stats", SUB))
+
+
 if __name__ == "__main__":
     unittest.main()
