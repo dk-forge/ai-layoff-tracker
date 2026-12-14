@@ -104,7 +104,7 @@ function alt_follow_form_html($kind, $value, $label, $slot = 'bottom') {
         ? 'Get new hiring signals for ' . esc_html($label) . ' in the talent digest, weekly unless you choose daily on your preferences page.'
         : 'Get new entries for ' . esc_html($label) . ' in the weekly digest.';
     // alt_src: "search" when the reader arrived from a search engine, else "direct"; stored with the
-    // follow so search sign-ups can be counted. Set by the script below; absent without JS.
+    // follow so search sign-ups can be counted. Set by assets/reach.js (no inline script); absent without JS.
     return $out . '<p>' . $what . ' We email you a confirmation link first; unsubscribe any time.</p>'
         . '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
         . '<input type="hidden" name="action" value="alt_follow">'
@@ -114,16 +114,7 @@ function alt_follow_form_html($kind, $value, $label, $slot = 'bottom') {
         . '<input type="text" name="alt_hp" class="alt-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
         . '<label>Email <input type="email" name="alt_follow_email" required autocomplete="email"></label> '
         . '<button type="submit" class="alt-btn">' . ($kind === 'company' ? 'Alert me' : 'Follow') . '</button></form>'
-        . alt_follow_src_script() . '</section>';
-}
-
-/** Marks every follow form on the page with how the reader arrived. Printed once per request. */
-function alt_follow_src_script() {
-    static $done = false;
-    if ($done) return '';
-    $done = true;
-    return '<script>(function(){var r=document.referrer||"",s=/^https?:\/\/([a-z0-9-]+\.)*(google|bing|duckduckgo|yahoo|ecosia|brave|startpage|yandex)\./i.test(r)?"search":"direct";'
-        . 'document.querySelectorAll("input[data-alt-src]").forEach(function(i){i.value=s+":"+i.getAttribute("data-alt-src");});})();</script>';
+        . '</section>';
 }
 
 /**

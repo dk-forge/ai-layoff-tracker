@@ -130,6 +130,12 @@ var AltReach = (function () {
         });
     }
 
-    function boot() { d.querySelectorAll('[data-alt-share]').forEach(initShare); }
+    // Follow forms: record whether the reader came from a search engine (document.referrer only, nothing stored).
+    function tagFollowSource() {
+        var s = /^https?:\/\/([a-z0-9-]+\.)*(google|bing|duckduckgo|yahoo|ecosia|brave|startpage|yandex)\./i.test(d.referrer || '') ? 'search' : 'direct';
+        d.querySelectorAll('input[data-alt-src]').forEach(function (i) { i.value = s + ':' + i.getAttribute('data-alt-src'); });
+    }
+
+    function boot() { d.querySelectorAll('[data-alt-share]').forEach(initShare); tagFollowSource(); }
     d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', boot) : boot();
 })();
