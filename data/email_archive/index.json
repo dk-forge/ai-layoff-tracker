@@ -1,6 +1,16 @@
 {
   "editions": [
     {
+      "date": "2026-12-14",
+      "kind": "daily",
+      "path": "2026/12/2026-12-14-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-14-daily",
+      "subject": "\ud83d\ude80 Who's hiring: KJS Cement, Nissan, Enaire + 6 more \u00b7 Dec 14"
+    },
+    {
       "date": "2026-12-13",
       "kind": "weekly",
       "path": "2026/12/2026-12-13-weekly.html",
