@@ -152,6 +152,11 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
+    "sandbox-main-green-check:main:604d3a86309a507c": {
+      "first": 1797243663,
+      "last": 1797243663,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: frontend-ci.yml FAIL (newest completed run is failure on 573ee265)"
+    },
     "seo-hub-probe-read-only:main:51fffc736e37f835": {
       "first": 1797115699,
       "last": 1797115699,
@@ -188,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-14T08:54:06+00:00",
+  "updated_at": "2026-12-14T10:21:03+00:00",
   "version": 1
 }
