@@ -132,6 +132,11 @@
       "last": 1797193906,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: AI-attributed jobs, all time: OPEN INCIDENT, opened 0d ago (2026-12-13T17:36:26Z): Worldw"
     },
+    "mailbox-janitor:main:09cd0cb19bd940f2": {
+      "first": 1797238446,
+      "last": 1797238446,
+      "subject": "CI RED: Mailbox janitor \u2014 The sandbox mailbox holds NEW mail a human should read. The janitor worked and the credential is fine. See the job summary."
+    },
     "national-denominators-measurement:main:ee973e4020d0a49c": {
       "first": 1797006997,
       "last": 1797006997,
@@ -183,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-13T20:31:46+00:00",
+  "updated_at": "2026-12-14T08:54:06+00:00",
   "version": 1
 }
