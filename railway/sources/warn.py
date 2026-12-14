@@ -13,7 +13,12 @@ import hashlib
 import os
 import re
 import subprocess
+import sys
 import tempfile
+from pathlib import Path
+
+GUARDED_STATES = frozenset({"GA", "AZ"})
+GUARDED_ACCESS_EXIT = 2
 
 # Official WARN program page per state — the fallback link when a notice has
 # no per-row detail URL of its own.
@@ -239,8 +244,12 @@ def _run_scraper(states, workdir):
     """Scrape each state as its own subprocess with a per-state timeout, so a
     single slow or broken state site can't kill the whole sweep."""
     for st in states:
-        cmd = ["warn-scraper", "--data-dir", workdir,
-               "--cache-dir", os.path.join(workdir, "cache"), "-l", "error", st]
+        cmd = ["warn-scraper"]
+        if st in GUARDED_STATES:
+            guarded = Path(__file__).resolve().parents[1] / "warn_guarded_scraper.py"
+            cmd = [sys.executable, str(guarded)]
+        cmd += ["--data-dir", workdir, "--cache-dir", os.path.join(workdir, "cache"),
+                "-l", "error", st]
         try:
             proc = subprocess.run(cmd, check=False, timeout=420)
             # check=False is deliberate — one dead state must not kill the sweep.
@@ -250,7 +259,9 @@ def _run_scraper(states, workdir):
             # error anywhere in the log. The drift tripwire still caught it, but
             # only after a day, and the cause took a log dig to find. Name the
             # failure at the moment it happens.
-            if proc.returncode != 0:
+            if st in GUARDED_STATES and proc.returncode == GUARDED_ACCESS_EXIT:
+                print(f"::warning:: WARN {st} access failed; see the access reason above.")
+            elif proc.returncode != 0:
                 print(f"::warning:: warn-scraper {st} exited {proc.returncode} — "
                       f"no data for {st} this run (its module raised; the "
                       f"traceback is above). If this repeats, the state's site "

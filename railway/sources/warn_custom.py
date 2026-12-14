@@ -30,6 +30,7 @@ import time
 import requests
 
 from .warn import _count, _to_iso_date, STATE_WARN_URL
+from .warn_access import WarnAccessError, WarnSession
 from .warn_llm import llm_count_from_text
 
 UA = {"User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -398,8 +399,17 @@ def _gv_form(page, anchor):
 
 def fetch_ga():
     """TCSG GravityView DataTables endpoint (nonce scraped from the page)."""
-    landing = "https://www.tcsg.edu/warn-public-view/"
-    page = blog_reads.get(landing, getter=requests.get, headers=UA, timeout=TIMEOUT).text
+    with WarnSession() as session:
+        try:
+            return _fetch_ga(session)
+        except (WarnAccessError, requests.RequestException) as exc:
+            SOURCE_UNREACHABLE["GA"] = str(exc)
+            raise
+
+
+def _fetch_ga(session):
+    landing = STATE_WARN_URL["GA"]
+    page = session.get(landing, timeout=TIMEOUT).text
     m = re.search(r'"action":"gv_datatables_data"[^}]*?"nonce":"([0-9a-f]{10})"', page)
     if not m:
         m = re.search(r'"nonce":"([0-9a-f]{10})"[^}]*?"action":"gv_datatables_data"', page)
@@ -411,9 +421,9 @@ def fetch_ga():
     form = _gv_form(page, m.start())
     form.update({"nonce": m.group(1), "getData": "false", "draw": "1",
                  "start": "0", "length": "-1"})
-    resp = requests.post(
+    resp = session.post(
         "https://www.tcsg.edu/wp-admin/admin-ajax.php", data=form,
-        headers={**UA, "Referer": landing}, timeout=120)
+        headers={"Referer": landing}, timeout=120)
     body = resp.json()
     if not isinstance(body, dict) or "data" not in body:
         raise RuntimeError(f"GA: unexpected GravityView answer (HTTP {resp.status_code})")
