@@ -123,7 +123,6 @@ function alt_follow_src_script() {
     if ($done) return '';
     $done = true;
     return '<script>(function(){var r=document.referrer||"",s=/^https?:\/\/([a-z0-9-]+\.)*(google|bing|duckduckgo|yahoo|ecosia|brave|startpage|yandex)\./i.test(r)?"search":"direct";'
-        . 'try{var k="alt_src";if(s==="search")sessionStorage.setItem(k,"search");else s=sessionStorage.getItem(k)||"direct";}catch(e){}'
         . 'document.querySelectorAll("input[data-alt-src]").forEach(function(i){i.value=s+":"+i.getAttribute("data-alt-src");});})();</script>';
 }
 
