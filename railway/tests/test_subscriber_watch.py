@@ -129,6 +129,23 @@ class TrendRules(unittest.TestCase):
         self.assertLessEqual(len(sw.merge_history(long, h[-1])), sw.HISTORY_DAYS)
 
 
+class SearchFollows(unittest.TestCase):
+    def line(self, **extra):
+        p = payload()
+        p.update(extra)
+        return [l for l in sw.summary([sw.parse(p, "2026-12-14")], []).splitlines() if "Search follows" in l][0]
+
+    def test_empty_php_array_means_zero_not_unknown(self):
+        self.assertIn("Search follows (all statuses): 0", self.line(follows_by_src=[]))
+
+    def test_absent_field_is_unknown(self):
+        self.assertIn("UNKNOWN", self.line())
+
+    def test_counts_search_sources_only(self):
+        l = self.line(follows_by_src={"search:top": {"pending": 2, "active": 1}, "direct:top": {"pending": 5}})
+        self.assertIn("Search follows (all statuses): 3", l)
+
+
 if __name__ == "__main__":
     unittest.main()
 

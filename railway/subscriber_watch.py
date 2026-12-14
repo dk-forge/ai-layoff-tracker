@@ -85,6 +85,8 @@ def parse(payload: dict, today: str) -> dict:
     if isinstance(f, dict):
         snap["follows"] = {"added": _int(f.get("added")), "stopped": _int(f.get("stopped"))}
     fs = p.get("follows_by_src")
+    if fs == []:   # PHP encodes an empty array as []: no source-tagged follows yet is 0, not UNKNOWN
+        fs = {}
     if isinstance(fs, dict):
         snap["follows_by_src"] = {k: {st: n for st, n in v.items() if _int(n) is not None}
                                   for k, v in fs.items() if isinstance(v, dict)}
@@ -212,7 +214,8 @@ def summary(history: list, warns: list) -> str:
     if fs is None:
         lines.append(f"- Search follows: {UNKNOWN} (not in the stats route)")
     else:
-        search = sum(n for k, v in fs.items() if k.startswith("search:") for n in v.values())
+        search = sum(n for k, v in fs.items() if k.startswith("search:")
+                     for n in v.values() if _int(n) is not None)
         lines.append(f"- Search follows (all statuses): {search}; by source/slot: "
                      + (", ".join(f"{k} {sum(v.values())}" for k, v in sorted(fs.items())) or "none yet"))
     w = s.get("welcome")
