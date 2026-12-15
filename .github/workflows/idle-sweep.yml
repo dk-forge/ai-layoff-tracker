@@ -20,4 +20,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: pip install --require-hashes -r $GITHUB_WORKSPACE/railway/requirements-min.lock
       - run: python3 railway/idle_sweep.py
