@@ -105,6 +105,32 @@ def _status(url: str) -> int | None:
     return None
 
 
+def _is_own_host(url: str) -> bool:
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    return host == "asktherecruiter.com" or host.endswith(".asktherecruiter.com")
+
+
+def unlink_dead(html: str, dead) -> str:
+    """Replace each <a href=dead>text</a> with its text, matching on the DECODED
+    href (so &amp; and WordPress's &#038; both match). Pure."""
+    gone = {u for u in (dead or ())}
+    if not gone:
+        return html
+
+    def repl(m):
+        href = _html.unescape(m.group(2)).strip()
+        return m.group(3) if href in gone else m.group(0)
+
+    return re.sub(r"""<a\b[^>]*?href=(["'])(.*?)\1[^>]*>(.*?)</a>""", repl, html, flags=re.S | re.I)
+
+
+def strip_dead_text(text: str, dead) -> str:
+    """Remove each dead URL from the plain-text alternative, keeping the story. Pure."""
+    for url in dead or ():
+        text = text.replace(url, "")
+    return text
+
+
 def check_links(urls, status=_status) -> tuple:
     """(failures, warnings) over unique urls. `status` is injectable."""
     urls = list(urls)[:MAX_LINKS]
@@ -139,11 +165,21 @@ def run_gate(messages, check_network=False, status=_status) -> dict:
     links = [u for u in links if not re.search(r"[?&](token|t|unsub|key)=", u, re.I)
              and "unsubscribe" not in u.lower() and "preferences" not in u.lower()
              and "/manage" not in u.lower()]
+    dead = []
     if check_network:
         f, w = check_links(links, status)
-        failures += f
+        # A dead link on someone else's site drops that one link (logged, never
+        # blocks the send). A dead link on OUR OWN host is still a render bug.
+        for item in f:
+            url = item.rsplit(": ", 1)[0]
+            if _is_own_host(url):
+                failures.append(item)
+            else:
+                dead.append(url)
+                warnings.append(f"dropped dead source link {item}")
         warnings += w
     return {"ok": not failures, "failures": failures, "warnings": warnings,
+            "dead_links": dead,
             "checked": {"messages": len(messages),
                         "links": len(links) if check_network else 0,
                         "html_bytes": [len((m.html or "").encode("utf-8"))
