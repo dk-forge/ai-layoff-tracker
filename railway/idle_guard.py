@@ -25,7 +25,7 @@ _IDLE = (r"\bfurlough\w*|\bsent\s+(?:them\s+|workers\s+|staff\s+|employees\s+)?h
          r"|\battrition\b|\bnot\s+(?:replac|fill)\w*\b|\bheadcount\s+(?:flat|freeze)\b"
          # Temporary-suspension schemes (todo#4115, Ford Spain ERTE): the job stays.
          r"|\berte\b|\bregulaci[oó]n\s+temporal\b|\btemporary\s+(?:work\s+)?(?:suspension|layoff)s?\b"
-         r"|\bch[oô]mage\s+partiel\b|\bcassa\s+integrazione\b|\bsuspensi[oó]n\s+temporal\b")
+         r"|\bsuspensi[oó]n\s+temporal\b")
 # A real cut, after phrases that DENY a cut have been removed (see _strip_denials).
 _REAL = (r"\blay(?:s|ing)?\s*off\b|\blaid\s+off\b|\blayoffs?\b|\bjob\s+cuts?\b|\beliminat\w+\b"
          r"|\bredundan\w+\b|\bterminat\w+\b|\bdismiss\w*\b|\bcut(?:s|ting)?\s+[\d,.]+\s+(?:jobs|roles|positions|staff)\b"

@@ -62,7 +62,9 @@ class IdlingIsNotACut(unittest.TestCase):
         # A real Spanish or French dismissal plan beside an ERTE still counts (review of #872).
         self.assertFalse(count_is_idle(1200, "Ford presenta un ERE de extincion para 1.200 trabajadores y un ERTE para 300."))
         self.assertFalse(count_is_idle(1200, "Ford anuncia el despido de 1.200 trabajadores y un ERTE para 300."))
-        self.assertFalse(count_is_idle(1200, "Ford annonce un PSE avec 1 200 licenciements et du chomage partiel pour 300."))
+        self.assertFalse(count_is_idle(1200, "Ford annonce un PSE avec 1 200 licenciements et un ERTE pour 300."))
+        # cassa integrazione / chomage partiel are NOT idling words: often a step before dismissal (Seli Overseas, 188163).
+        self.assertFalse(count_is_idle(300, "Terzo valico: l'Inps non paghera la cassa integrazione ai 300 lavoratori"))
         # A real dismissal plan beside an ERTE still counts.
         self.assertFalse(count_is_idle(1200, "The firm will lay off 1,200 workers and run an ERTE for 300."))
 
