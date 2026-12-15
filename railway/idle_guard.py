@@ -29,7 +29,11 @@ _IDLE = (r"\bfurlough\w*|\bsent\s+(?:them\s+|workers\s+|staff\s+|employees\s+)?h
 # A real cut, after phrases that DENY a cut have been removed (see _strip_denials).
 _REAL = (r"\blay(?:s|ing)?\s*off\b|\blaid\s+off\b|\blayoffs?\b|\bjob\s+cuts?\b|\beliminat\w+\b"
          r"|\bredundan\w+\b|\bterminat\w+\b|\bdismiss\w*\b|\bcut(?:s|ting)?\s+[\d,.]+\s+(?:jobs|roles|positions|staff)\b"
-         r"|\bworkforce\s+reductions?\b|\bplant\s+closures?\b|\bshut\s*down\b|\bclos(?:e|es|ed|ing|ure)s?\b")
+         r"|\bworkforce\s+reductions?\b|\bplant\s+closures?\b|\bshut\s*down\b|\bclos(?:e|es|ed|ing|ure)s?\b"
+         # The same words in the languages the tracker reads: a real dismissal
+         # plan beside a temporary scheme must still count (review of ALT#872).
+         r"|\bERE\b|\bextinci[oó]n\b|\bdespid\w+|\bdespido\w*|\blicenci\w+|\bPSE\b|\bsuppressions?\s+d[’']emplois?\b"
+         r"|\bentlass\w+|\bstellenabbau\b|\bkündigung\w*|\blicenziament\w+|\besuberi\b|\bdemiss\w+")
 _DENIAL = (r"\b(?:will\s+not|won[’']?t|would\s+not|did\s+not|didn[’']?t|does\s+not|doesn[’']?t|not|no|never|"
            r"without|avoid\w*|rule[sd]?\s+out)\s+(?:plan\w*\s+)?(?:any\s+|further\s+|mass\s+)?"
            r"(?:to\s+)?(?:lay(?:s|ing)?\s*off|laid\s+off|layoffs?|job\s+cuts?|redundan\w+|dismiss\w*|fir(?:e|ing))\b")

@@ -59,6 +59,10 @@ class IdlingIsNotACut(unittest.TestCase):
         en = "Ford will put 4,205 workers on a temporary suspension scheme (ERTE) next year."
         self.assertTrue(count_is_idle(4205, es))
         self.assertTrue(count_is_idle(4205, en))
+        # A real Spanish or French dismissal plan beside an ERTE still counts (review of #872).
+        self.assertFalse(count_is_idle(1200, "Ford presenta un ERE de extincion para 1.200 trabajadores y un ERTE para 300."))
+        self.assertFalse(count_is_idle(1200, "Ford anuncia el despido de 1.200 trabajadores y un ERTE para 300."))
+        self.assertFalse(count_is_idle(1200, "Ford annonce un PSE avec 1 200 licenciements et du chomage partiel pour 300."))
         # A real dismissal plan beside an ERTE still counts.
         self.assertFalse(count_is_idle(1200, "The firm will lay off 1,200 workers and run an ERTE for 300."))
 
