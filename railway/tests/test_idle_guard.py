@@ -61,6 +61,7 @@ class IdlingIsNotACut(unittest.TestCase):
         self.assertTrue(count_is_idle(4205, en))
         self.assertTrue(count_is_idle(4205, "Ford announced temporary layoffs for 4,205 workers under an ERTE."))
         self.assertFalse(count_is_idle(1200, "Ford announced temporary layoffs for 300 workers and will lay off 1,200 workers permanently."))
+        self.assertFalse(count_is_idle(900, "VW streicht 900 Stellen und meldet Kurzarbeit fuer 300 an, ein ERTE-aehnliches Modell."))
         # A real Spanish or French dismissal plan beside an ERTE still counts (review of #872).
         self.assertFalse(count_is_idle(1200, "Ford presenta un ERE de extincion para 1.200 trabajadores y un ERTE para 300."))
         self.assertFalse(count_is_idle(1200, "Ford anuncia el despido de 1.200 trabajadores y un ERTE para 300."))
