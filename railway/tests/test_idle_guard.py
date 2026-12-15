@@ -52,6 +52,16 @@ class IdlingIsNotACut(unittest.TestCase):
         self.assertTrue(count_is_idle(2000, FREEZE))
         self.assertTrue(count_is_idle(5000, NO_LAYOFFS))
 
+    def test_a_temporary_suspension_scheme_is_refused(self):
+        # todo#4115: Ford Spain, 4,205 workers in an ERTE for 2027 (RTVE, 9 Dec).
+        es = ("Ford negocia un expediente de regulacion temporal de empleo (ERTE) "
+              "que afectaria a 4.205 trabajadores de Almussafes durante 2027.")
+        en = "Ford will put 4,205 workers on a temporary suspension scheme (ERTE) next year."
+        self.assertTrue(count_is_idle(4205, es))
+        self.assertTrue(count_is_idle(4205, en))
+        # A real dismissal plan beside an ERTE still counts.
+        self.assertFalse(count_is_idle(1200, "The firm will lay off 1,200 workers and run an ERTE for 300."))
+
     def test_a_real_cut_beside_a_furlough_still_counts(self):
         self.assertFalse(count_is_idle(1200, MIXED))
         row = finalize_extraction(_parsed(1200), _entry(MIXED))
