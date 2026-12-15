@@ -167,6 +167,11 @@
       "last": 1797330037,
       "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on 1752a898); frontend-ci.yml FAIL (newe"
     },
+    "send-email-digest:main:24358792cd8206f3": {
+      "first": 1797333403,
+      "last": 1797333403,
+      "subject": "CI RED: Send email digest \u2014 digest gate: https://propnewstime.com/latestnewsstories/NDI2ODY: 404"
+    },
     "seo-hub-probe-read-only:main:51fffc736e37f835": {
       "first": 1797115699,
       "last": 1797115699,
@@ -208,6 +213,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-15T10:20:38+00:00",
+  "updated_at": "2026-12-15T11:16:43+00:00",
   "version": 1
 }
