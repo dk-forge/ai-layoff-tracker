@@ -39,8 +39,13 @@ _DENIAL = (r"\b(?:will\s+not|won[’']?t|would\s+not|did\s+not|didn[’']?t|does
            r"(?:to\s+)?(?:lay(?:s|ing)?\s*off|laid\s+off|layoffs?|job\s+cuts?|redundan\w+|dismiss\w*|fir(?:e|ing))\b")
 
 
+_TEMPORARY = r"\btemporary\s+(?:work\s+)?(?:suspension|layoff|lay-off)s?\b"
+
+
 def _strip_denials(clause):
-    return re.sub(_DENIAL, " ", clause, flags=re.I)
+    # A "temporary layoff" is the scheme, not a cut: strip it before looking for
+    # a real cut, so a permanent one stated beside it still counts (Codex, ALT#872).
+    return re.sub(_TEMPORARY, " ", re.sub(_DENIAL, " ", clause, flags=re.I), flags=re.I)
 
 
 def clause_is_idle(clause):
