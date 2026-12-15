@@ -25,7 +25,7 @@ UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/1
 FROM = os.environ.get('SWEEP_FROM', '2025-01-01')
 TO = os.environ.get('SWEEP_TO', '2026-12-31')
 PER_PAGE = 200
-MAX_PAGES = int(os.environ.get('SWEEP_PAGES', '25'))
+MAX_PAGES = int(os.environ.get('SWEEP_PAGES', '60'))
 
 
 def fetch_page(page):
