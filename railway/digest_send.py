@@ -561,6 +561,9 @@ def _fill_open_roles_slot(parts: list, html: str, text: str) -> bool:
     return False
 
 
+DEAD_LINKS: set = set()  # filled by _quality_gate from the link check
+
+
 def build_message(payload: dict, recipient: dict, from_addr: str,
                   reply_to: str) -> Message | None:
     """One rendered digest, or None when this person has nothing due.
@@ -613,6 +616,9 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     # An unfilled slot never reaches a reader.
     parts = [(p[0], _strip_slot(p[1], _SLOT_HTML), _strip_slot(p[2], _SLOT_TEXT, "\n"), *p[3:])
              for p in parts]
+    # Source links the gate found dead (4xx on another host) are unlinked, not sent.
+    if DEAD_LINKS:
+        parts = [(p[0], digest_gate.unlink_dead(p[1], DEAD_LINKS), p[2], *p[3:]) for p in parts]
 
     # A way to change WHAT you get, beside the way to stop everything. One
     # click unsubscribe is a blunt instrument: a reader who wants one of three
@@ -1090,6 +1096,7 @@ def _quality_gate(payload: dict, from_addr: str, reply_to: str):
     print(f"digest gate: {report['checked']['messages']} message(s) [{sizes}], "
           f"{report['checked']['links']} link(s) checked, "
           f"{len(report['failures'])} failure(s), {len(report['warnings'])} warning(s)")
+    DEAD_LINKS.update(report.get("dead_links") or [])
     for w in report["warnings"]:
         print(f"::warning::digest gate: {w}")
     for f in report["failures"]:

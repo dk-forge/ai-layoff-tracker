@@ -41,16 +41,15 @@ class Structural(unittest.TestCase):
 
 
 class Links(unittest.TestCase):
-    def test_4xx_fails_3xx_ok_blockers_warn_unreachable_warns(self):
+    def test_external_4xx_is_dropped_3xx_ok_blockers_warn_unreachable_warns(self):
         codes = {"https://a.test/gone": 404, "https://a.test/moved": 301,
                  "https://b.test/walled": 403, "https://c.test/down": None}
         html = "".join(f"<a href='{u}'>l</a>" for u in codes)
         r = digest_gate.run_gate([msg(html)], check_network=True,
                                  status=lambda u: codes[u])
-        self.assertFalse(r["ok"])
-        self.assertEqual(len(r["failures"]), 1)
-        self.assertIn("404", r["failures"][0])
-        self.assertEqual(len(r["warnings"]), 2)
+        self.assertTrue(r["ok"])  # a dead link on another host drops that link only
+        self.assertEqual(r["dead_links"], ["https://a.test/gone"])
+        self.assertEqual(len(r["warnings"]), 3)
 
     def test_reader_links_are_never_requested(self):
         asked = []
