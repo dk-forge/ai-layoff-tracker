@@ -111,13 +111,24 @@ def _is_own_host(url: str) -> bool:
 
 
 def unlink_dead(html: str, dead) -> str:
-    """Replace each <a href=dead>text</a> with its text. Pure."""
+    """Replace each <a href=dead>text</a> with its text, matching on the DECODED
+    href (so &amp; and WordPress's &#038; both match). Pure."""
+    gone = {u for u in (dead or ())}
+    if not gone:
+        return html
+
+    def repl(m):
+        href = _html.unescape(m.group(2)).strip()
+        return m.group(3) if href in gone else m.group(0)
+
+    return re.sub(r"""<a\b[^>]*?href=(["'])(.*?)\1[^>]*>(.*?)</a>""", repl, html, flags=re.S | re.I)
+
+
+def strip_dead_text(text: str, dead) -> str:
+    """Remove each dead URL from the plain-text alternative, keeping the story. Pure."""
     for url in dead or ():
-        pat = r'<a\b[^>]*href="' + re.escape(_html.escape(url, quote=True)) + r'"[^>]*>(.*?)</a>'
-        html = re.sub(pat, r"\1", html, flags=re.S)
-        pat = r'<a\b[^>]*href="' + re.escape(url) + r'"[^>]*>(.*?)</a>'
-        html = re.sub(pat, r"\1", html, flags=re.S)
-    return html
+        text = text.replace(url, "")
+    return text
 
 
 def check_links(urls, status=_status) -> tuple:

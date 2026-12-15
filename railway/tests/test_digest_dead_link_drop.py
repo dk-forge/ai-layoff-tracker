@@ -33,6 +33,14 @@ class DeadLinkDrop(unittest.TestCase):
                                       ["https://other.example/a"])
         self.assertEqual(out, 'Story and <a href="https://k.example/">K</a>')
 
+    def test_entity_encoded_href_and_text_alternative(self):
+        url = "https://other.example/story?a=1&b=2"
+        html = '<a href="https://other.example/story?a=1&#038;b=2">Story</a> <a href="https://other.example/story?a=1&amp;b=2">Again</a>'
+        self.assertEqual(digest_gate.unlink_dead(html, [url]), "Story Again")
+        sq = "<a class='x' href='https://other.example/story?a=1&#38;b=2'>Single</a> <a href=\"https://keep.example/\">K</a>"
+        self.assertEqual(digest_gate.unlink_dead(sq, [url]), 'Single <a href="https://keep.example/">K</a>')
+        self.assertEqual(digest_gate.strip_dead_text("Story " + url + " end", [url]), "Story  end")
+
 
 if __name__ == "__main__":
     unittest.main()

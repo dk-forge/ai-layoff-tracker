@@ -618,7 +618,8 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
              for p in parts]
     # Source links the gate found dead (4xx on another host) are unlinked, not sent.
     if DEAD_LINKS:
-        parts = [(p[0], digest_gate.unlink_dead(p[1], DEAD_LINKS), p[2], *p[3:]) for p in parts]
+        parts = [(p[0], digest_gate.unlink_dead(p[1], DEAD_LINKS),
+                  digest_gate.strip_dead_text(p[2], DEAD_LINKS), *p[3:]) for p in parts]
 
     # A way to change WHAT you get, beside the way to stop everything. One
     # click unsubscribe is a blunt instrument: a reader who wants one of three
