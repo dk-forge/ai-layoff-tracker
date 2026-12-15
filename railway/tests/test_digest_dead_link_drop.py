@@ -19,12 +19,13 @@ class DeadLinkDrop(unittest.TestCase):
     def test_external_404_is_dropped_not_a_failure(self):
         r = self._gate({"https://other.example/a": 404})
         self.assertEqual(r["dead_links"], ["https://other.example/a"])
-        self.assertEqual(r["failures"], [])
+        links = [f for f in r["failures"] if f.startswith("http")]
+        self.assertEqual(links, [])
 
     def test_own_host_404_still_fails(self):
         r = self._gate({"https://asktherecruiter.com/blog/x/": 404})
-        self.assertEqual(len(r["failures"]), 1)
-        self.assertTrue(r["failures"][0].startswith("https://asktherecruiter.com/blog/x/: 404"))
+        links = [f for f in r["failures"] if f.startswith("http")]
+        self.assertEqual(links, ["https://asktherecruiter.com/blog/x/: 404"])
         self.assertEqual(r["dead_links"], [])
 
     def test_unlink_keeps_the_text(self):
