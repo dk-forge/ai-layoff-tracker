@@ -52,6 +52,25 @@ class IdlingIsNotACut(unittest.TestCase):
         self.assertTrue(count_is_idle(2000, FREEZE))
         self.assertTrue(count_is_idle(5000, NO_LAYOFFS))
 
+    def test_a_temporary_suspension_scheme_is_refused(self):
+        # todo#4115: Ford Spain, 4,205 workers in an ERTE for 2027 (RTVE, 9 Dec).
+        es = ("Ford negocia un expediente de regulacion temporal de empleo (ERTE) "
+              "que afectaria a 4.205 trabajadores de Almussafes durante 2027.")
+        en = "Ford will put 4,205 workers on a temporary suspension scheme (ERTE) next year."
+        self.assertTrue(count_is_idle(4205, es))
+        self.assertTrue(count_is_idle(4205, en))
+        self.assertTrue(count_is_idle(4205, "Ford announced temporary layoffs for 4,205 workers under an ERTE."))
+        self.assertFalse(count_is_idle(1200, "Ford announced temporary layoffs for 300 workers and will lay off 1,200 workers permanently."))
+        self.assertFalse(count_is_idle(900, "VW streicht 900 Stellen und meldet Kurzarbeit fuer 300 an, ein ERTE-aehnliches Modell."))
+        # A real Spanish or French dismissal plan beside an ERTE still counts (review of #872).
+        self.assertFalse(count_is_idle(1200, "Ford presenta un ERE de extincion para 1.200 trabajadores y un ERTE para 300."))
+        self.assertFalse(count_is_idle(1200, "Ford anuncia el despido de 1.200 trabajadores y un ERTE para 300."))
+        self.assertFalse(count_is_idle(1200, "Ford annonce un PSE avec 1 200 licenciements et un ERTE pour 300."))
+        # cassa integrazione / chomage partiel are NOT idling words: often a step before dismissal (Seli Overseas, 188163).
+        self.assertFalse(count_is_idle(300, "Terzo valico: l'Inps non paghera la cassa integrazione ai 300 lavoratori"))
+        # A real dismissal plan beside an ERTE still counts.
+        self.assertFalse(count_is_idle(1200, "The firm will lay off 1,200 workers and run an ERTE for 300."))
+
     def test_a_real_cut_beside_a_furlough_still_counts(self):
         self.assertFalse(count_is_idle(1200, MIXED))
         row = finalize_extraction(_parsed(1200), _entry(MIXED))

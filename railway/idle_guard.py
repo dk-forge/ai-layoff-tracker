@@ -22,18 +22,30 @@ _IDLE = (r"\bfurlough\w*|\bsent\s+(?:them\s+|workers\s+|staff\s+|employees\s+)?h
          r"|\b(?:not|never|no)\s+(?:plan(?:s|ning)?\s+(?:to\s+)?)?(?:lay(?:ing)?\s*off|fir(?:e|ing)|cut(?:ting)?\s+jobs)\b"
          r"|\bwon[’']?t\s+(?:lay\s*off|fire|cut)\b|\bno\s+(?:plans\s+for\s+)?layoffs?\b|\bwithout\s+(?:any\s+)?layoffs?\b"
          r"|\bnot\s+(?:be\s+)?laid\s+off\b|\bunfilled\s+(?:roles|positions|vacanc\w+)\b"
-         r"|\battrition\b|\bnot\s+(?:replac|fill)\w*\b|\bheadcount\s+(?:flat|freeze)\b")
+         r"|\battrition\b|\bnot\s+(?:replac|fill)\w*\b|\bheadcount\s+(?:flat|freeze)\b"
+         # Temporary-suspension schemes (todo#4115, Ford Spain ERTE): the job stays.
+         r"|\berte\b|\bregulaci[oó]n\s+temporal\b|\btemporary\s+(?:work\s+)?(?:suspension|layoff)s?\b"
+         r"|\bsuspensi[oó]n\s+temporal\b")
 # A real cut, after phrases that DENY a cut have been removed (see _strip_denials).
 _REAL = (r"\blay(?:s|ing)?\s*off\b|\blaid\s+off\b|\blayoffs?\b|\bjob\s+cuts?\b|\beliminat\w+\b"
          r"|\bredundan\w+\b|\bterminat\w+\b|\bdismiss\w*\b|\bcut(?:s|ting)?\s+[\d,.]+\s+(?:jobs|roles|positions|staff)\b"
-         r"|\bworkforce\s+reductions?\b|\bplant\s+closures?\b|\bshut\s*down\b|\bclos(?:e|es|ed|ing|ure)s?\b")
+         r"|\bworkforce\s+reductions?\b|\bplant\s+closures?\b|\bshut\s*down\b|\bclos(?:e|es|ed|ing|ure)s?\b"
+         # The same words in the languages the tracker reads: a real dismissal
+         # plan beside a temporary scheme must still count (review of ALT#872).
+         r"|\bERE\b|\bextinci[oó]n\b|\bdespid\w+|\bdespido\w*|\blicenci\w+|\bPSE\b|\bsuppressions?\s+d[’']emplois?\b"
+         r"|\bentlass\w+|\bstreich\w+|\bstellenabbau\b|\bkündigung\w*|\blicenziament\w+|\besuberi\b|\bdemiss\w+")
 _DENIAL = (r"\b(?:will\s+not|won[’']?t|would\s+not|did\s+not|didn[’']?t|does\s+not|doesn[’']?t|not|no|never|"
            r"without|avoid\w*|rule[sd]?\s+out)\s+(?:plan\w*\s+)?(?:any\s+|further\s+|mass\s+)?"
            r"(?:to\s+)?(?:lay(?:s|ing)?\s*off|laid\s+off|layoffs?|job\s+cuts?|redundan\w+|dismiss\w*|fir(?:e|ing))\b")
 
 
+_TEMPORARY = r"\btemporary\s+(?:work\s+)?(?:suspension|layoff|lay-off)s?\b"
+
+
 def _strip_denials(clause):
-    return re.sub(_DENIAL, " ", clause, flags=re.I)
+    # A "temporary layoff" is the scheme, not a cut: strip it before looking for
+    # a real cut, so a permanent one stated beside it still counts (Codex, ALT#872).
+    return re.sub(_TEMPORARY, " ", re.sub(_DENIAL, " ", clause, flags=re.I), flags=re.I)
 
 
 def clause_is_idle(clause):
