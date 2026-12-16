@@ -1343,6 +1343,23 @@
       "rules": 3,
       "unknown": 3,
       "unmatched": 23
+    },
+    {
+      "candidates": 10,
+      "causes": {
+        "not_wired": 6,
+        "vocabulary_gap": 2
+      },
+      "date": "2026-12-16",
+      "dropped": 0,
+      "independent_recall_pct": 20.0,
+      "matched": 2,
+      "method": "m5",
+      "recall_high_pct": 51.0,
+      "recall_low_pct": 5.7,
+      "rules": 0,
+      "unknown": 3,
+      "unmatched": 8
     }
   ],
   "quiet_runs": 1
