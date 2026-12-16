@@ -1653,12 +1653,16 @@ function alt_digest_unsubscribe() {
     }
 
     if ($row && $row['status'] !== 'unsubscribed') {
-        $wpdb->update(alt_subscribers_table(), array(
+        $updated = $wpdb->update(alt_subscribers_table(), array(
             'status'          => 'unsubscribed',
             'unsubscribed_at' => gmdate('Y-m-d H:i:s'),
             'pending_prefs'   => null,
             'confirm_token'   => null,
         ), array('id' => $row['id']));
+        if ($updated === false) {
+            wp_die('We could not save your unsubscribe request. Please try again.',
+                'Unsubscribe not saved', array('response' => 503));
+        }
         alt_digest_mirror($row['email']);
     }
 

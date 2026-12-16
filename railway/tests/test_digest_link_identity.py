@@ -181,6 +181,7 @@ class TheNewRouteReachesTheSameHandler(_Harness):
                 self.assertEqual(got["row"]["status"], "confirmed")
                 self.assertIsNone(got["row"]["unsubscribed_at"])
                 self.assertTrue(got["row"]["unsub_token"])
+                self.assertIn(got["row"]["id"], got["due_ids"])
 
     def test_pressing_that_button_unsubscribes(self):
         self.assertEqual(self.routes["public_unsub_button_status"], "unsubscribed",
