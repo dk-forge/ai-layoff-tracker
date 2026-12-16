@@ -171,6 +171,17 @@ class TheNewRouteReachesTheSameHandler(_Harness):
                              "client, so the only button must work without "
                              "any script")
 
+    def test_failed_unsubscribe_write_is_retryable_for_human_and_provider(self):
+        for caller in ("human", "provider"):
+            with self.subTest(caller=caller):
+                got = self.routes["failed_unsub_" + caller]
+                self.assertEqual(got["code"], 503)
+                self.assertFalse(got["redirected"])
+                self.assertIn("try again", got["body"].lower())
+                self.assertEqual(got["row"]["status"], "confirmed")
+                self.assertIsNone(got["row"]["unsubscribed_at"])
+                self.assertTrue(got["row"]["unsub_token"])
+
     def test_pressing_that_button_unsubscribes(self):
         self.assertEqual(self.routes["public_unsub_button_status"], "unsubscribed",
                          "the confirmation page's own button did not work")

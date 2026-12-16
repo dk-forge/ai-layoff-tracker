@@ -304,6 +304,7 @@ class FakeWpdb {
         return $n;
     }
     public function update($table, $data, $where) {
+        if (!empty($GLOBALS["__fail_subscriber_update"]) && $table === alt_subscribers_table()) return false;
         $set = array(); $cond = array();
         foreach ($data as $k => $v) $set[] = "$k = " . ($v === null ? 'NULL' : $this->pdo->quote((string) $v));
         foreach ($where as $k => $v) $cond[] = $v === null ? "$k IS NULL" : "$k = " . $this->pdo->quote((string) $v);
@@ -917,6 +918,18 @@ $routes['legacy_unsub_get_code'] = $r['code'];
 $routes['legacy_unsub_get_body'] = $r['body'];
 $routes['legacy_unsub_result'] = $r['state'];
 $routes['legacy_unsub_status'] = row('unsuboldget@example.com')['status'];
+
+// A failed local write cannot claim success or alter eligibility. Both human and provider POSTs retry.
+foreach (array('provider' => array('List-Unsubscribe' => 'One-Click'),
+               'human' => array('alt_unsub_confirm' => '1')) as $caller => $post) {
+    $p = $seed_pending('failed-' . $caller . '@example.com');
+    $wpdb->update(alt_subscribers_table(), array('status' => 'confirmed'), array('id' => $p['id']));
+    $GLOBALS['__fail_subscriber_update'] = true;
+    $r = $request(alt_digest_unsub_url($p['unsub_token']), 'POST', $post);
+    $GLOBALS['__fail_subscriber_update'] = false;
+    $routes['failed_unsub_' . $caller] = array('code' => $r['code'], 'body' => $r['body'],
+        'redirected' => $r['redirected'], 'row' => row('failed-' . $caller . '@example.com'));
+}
 
 // (f2) A GET carrying the human marker in its QUERY STRING must still not
 //      write anything. The marker is read from $_POST alone for this reason.
