@@ -224,17 +224,35 @@ def _tx_archive_copy(url):
 _TX_EMAIL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "tx_twc_email")
 
 
+def _tx_notice_key(r):
+    """Identity of a notice across emailed workbooks: everything but the layoff
+    date, which TWC corrects between mailings (a corrected date would otherwise
+    hash to a second entry and double count the notice)."""
+    return (str(r.get("job_site_name") or "").strip().lower(),
+            str(r.get("city_name") or "").strip().lower(),
+            str(r.get("notice_date") or "")[:10],
+            _count(str(r.get("total_layoff_number") or "")))
+
+
 def _tx_email_entries():
-    out, seen = [], set()
+    # Files are cumulative and sorted oldest first: the NEWEST file's row for a
+    # notice wins, so a date TWC corrected replaces the earlier one.
+    by_notice = {}
     for path in sorted(glob.glob(os.path.join(_TX_EMAIL_DIR, "*.xlsx"))):
         try:
             with open(path, "rb") as fh:
-                rows = _tx_rows_to_entries(_tx_workbook_rows(fh.read()), _TX_PAGE)
-            # TWC's emailed workbooks are cumulative: a notice recurs in every later file.
-            out += [e for e in rows if e["dedup_hash"] not in seen]
-            seen.update(e["dedup_hash"] for e in rows)
+                rows = _tx_workbook_rows(fh.read())
+            for r in rows:
+                es = _tx_rows_to_entries([r], _TX_PAGE)
+                if es:
+                    by_notice[_tx_notice_key(r)] = es[0]
         except Exception as exc:                           # noqa: BLE001
             print(f"    TX emailed workbook {os.path.basename(path)}: parse failed ({exc})")
+    out, seen = [], set()
+    for e in by_notice.values():
+        if e["dedup_hash"] not in seen:
+            seen.add(e["dedup_hash"])
+            out.append(e)
     if out:
         print(f"    TX: {len(out)} notice(s) from emailed TWC workbook(s)")
     return out
