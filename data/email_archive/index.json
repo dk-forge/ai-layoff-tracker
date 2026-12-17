@@ -1,6 +1,16 @@
 {
   "editions": [
     {
+      "date": "2026-12-17",
+      "kind": "daily",
+      "path": "2026/12/2026-12-17-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-17-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Etihad Airways, Danfoss, Schwarz-Gruppe + 13 more \u00b7 Dec 17"
+    },
+    {
       "date": "2026-12-15",
       "kind": "daily",
       "path": "2026/12/2026-12-15-daily.html",
