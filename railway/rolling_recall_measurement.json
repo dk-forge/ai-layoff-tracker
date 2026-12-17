@@ -3,58 +3,61 @@
     "sec_item_205_us",
     "state_warn_official_totals"
   ],
-  "measured_at": "2026-12-10T16:37:48Z",
+  "measured_at": "2026-12-17T16:35:04Z",
   "note": "Rolling recall against denominators the tracker does not construct. Written by rolling-recall.yml. Committed on purpose: the data being measured changes without a commit. NEVER hand-edit a figure here \u2014 re-run the module. Recall is a BAND, not a point, because no editor adjudicated these matches; see the module docstring.",
   "slices": {
     "sec_item_205_us": {
-      "absent": 0,
-      "absent_filings": [],
-      "confirmed": 44,
+      "absent": 1,
+      "absent_filings": [
+        {
+          "accession": "0001193125-26-441751",
+          "filer": "FTI CONSULTING, INC",
+          "filing_date": "2026-10-30",
+          "stated_job_count": 8200,
+          "tracker_event_ids": []
+        }
+      ],
+      "confirmed": 41,
       "confirmed_interval": [
-        0.9197016822179859,
-        0.9999999999999999
+        0.8177467866338279,
+        0.9765410298271597
       ],
       "denominator_basis": "closed_enumeration_primary_regulator_index",
-      "detail": "recall is between 44/44 = 100.0% (count-confirmed) and 44/44 = 100.0% (name+window proposed, unadjudicated); 64 of 223 enumerated filings UNKNOWN, 115 out of scope (percentage only), 0 unreachable",
-      "enumerated_filings": 223,
+      "detail": "recall is between 41/44 = 93.2% (count-confirmed) and 43/44 = 97.7% (name+window proposed, unadjudicated); 65 of 224 enumerated filings UNKNOWN, 115 out of scope (percentage only), 0 unreachable",
+      "enumerated_filings": 224,
       "enumeration_query": "\"Item 2.05\"",
       "in_scope": 44,
       "judged": 44,
       "key": "sec_item_205_us",
       "label": "US SEC 8-K Item 2.05 (exit/disposal costs) with a stated headcount",
       "out_of_scope": 115,
-      "proposed": 0,
-      "proposed_filings": [],
-      "recall_confirmed": 1.0,
-      "recall_upper": 1.0,
+      "proposed": 2,
+      "proposed_filings": [
+        {
+          "accession": "0001628280-26-064102",
+          "filer": "Foghorn Therapeutics Inc.",
+          "filing_date": "2026-10-01",
+          "stated_job_count": 65,
+          "tracker_event_ids": [
+            161059
+          ]
+        },
+        {
+          "accession": "0001815776-26-000056",
+          "filer": "LENZ Therapeutics, Inc.",
+          "filing_date": "2026-10-28",
+          "stated_job_count": 40,
+          "tracker_event_ids": [
+            161057
+          ]
+        }
+      ],
+      "recall_confirmed": 0.9318181818181818,
+      "recall_upper": 0.9772727272727273,
       "settle_days": 45,
       "state": "measured",
-      "undecidable": 64,
+      "undecidable": 65,
       "undecidable_filings": [
-        {
-          "accession": "0001104659-25-097097",
-          "filer": "APPLIED DNA SCIENCES INC",
-          "filing_date": "2025-10-06",
-          "why": "headcount_may_be_exhibit_only"
-        },
-        {
-          "accession": "0001104659-25-096964",
-          "filer": "Trinseo PLC",
-          "filing_date": "2025-10-06",
-          "why": "headcount_may_be_exhibit_only"
-        },
-        {
-          "accession": "0001060822-25-000157",
-          "filer": "CARTERS INC",
-          "filing_date": "2025-10-27",
-          "why": "headcount_may_be_exhibit_only"
-        },
-        {
-          "accession": "0001306830-25-000203",
-          "filer": "Celanese Corp",
-          "filing_date": "2025-10-28",
-          "why": "headcount_may_be_exhibit_only"
-        },
         {
           "accession": "0001193125-25-268036",
           "filer": "TripAdvisor, Inc.",
@@ -414,18 +417,48 @@
           "filer": "Leslie's, Inc.",
           "filing_date": "2026-09-30",
           "why": "headcount_may_be_exhibit_only"
+        },
+        {
+          "accession": "0001193125-26-414965",
+          "filer": "HUBSPOT INC",
+          "filing_date": "2026-10-06",
+          "why": "headcount_may_be_exhibit_only"
+        },
+        {
+          "accession": "0001193125-26-415559",
+          "filer": "Caribou Biosciences, Inc.",
+          "filing_date": "2026-10-06",
+          "why": "headcount_may_be_exhibit_only"
+        },
+        {
+          "accession": "0001193125-26-424755",
+          "filer": "EyePoint, Inc.",
+          "filing_date": "2026-10-19",
+          "why": "headcount_may_be_exhibit_only"
+        },
+        {
+          "accession": "0001193125-26-428302",
+          "filer": "FRACTYL HEALTH, INC.",
+          "filing_date": "2026-10-22",
+          "why": "headcount_may_be_exhibit_only"
+        },
+        {
+          "accession": "0001193125-26-432806",
+          "filer": "Artiva Biotherapeutics, Inc.",
+          "filing_date": "2026-10-27",
+          "why": "headcount_may_be_exhibit_only"
         }
       ],
       "unreachable": 0,
       "unreachable_filings": [],
       "upper_interval": [
-        0.9197016822179859,
-        0.9999999999999999
+        0.8819202086846235,
+        0.9959768516143629
       ],
       "window": {
         "date_field": "EDGAR file_date",
-        "from": "2025-10-01",
-        "to": "2026-09-30"
+        "from": "2025-11-01",
+        "to": "2026-10-31"
       }
     },
     "state_warn_official_totals": {
