@@ -1,5 +1,7 @@
 # AI Layoff Tracker: orientation for Claude Code
 
+> **RULES CHANGED 18 Dec 2026 11:16 Amsterdam (Dk).** Only the five rules in [dk-forge/todo docs/UNIVERSAL_STANDARD.md](https://github.com/dk-forge/todo/blob/main/docs/UNIVERSAL_STANDARD.md) apply: 1) close before you open (every PR closes a card, 2 closed per card opened); 2) merge needs green CI and the other agent's review, never your own PR; 3) production needs a ready rollback and a check after; 4) ask Dk first only for production data deletes, money, database plan changes, restarting the job import; 5) never close the lawyer cards ("Legal after revenue"). Any older rule, rule number, priority order or open-PR cap in this file (including the 25-open-PR cap) is superseded.
+
 **Shared rules** (one page: priority order, proof, merge, who asks Dk) live once in [dk-forge/todo docs/UNIVERSAL_STANDARD.md](https://github.com/dk-forge/todo/blob/main/docs/UNIVERSAL_STANDARD.md). Lessons: dk-forge/todo `docs/LEARNINGS.md`. Short form: **1 production errors, 2 user feedback (trackers deploy live), 3 GitHub at zero, 4 tech debt, 5 roadmap; never start a lower line while a higher one has work.** Host is ChemiCloud, never say Bluehost (`railway/tests/test_no_bluehost_outside_history.py`). A Codex security finding blocks the merge.
 
 Live tracker of verified layoffs (SEC 8-K, US state WARN, worldwide news via GDELT), flagging the ones companies attribute to AI.
