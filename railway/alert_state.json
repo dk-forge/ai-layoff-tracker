@@ -152,6 +152,11 @@
       "last": 1797238446,
       "subject": "CI RED: Mailbox janitor \u2014 The sandbox mailbox holds NEW mail a human should read. The janitor worked and the credential is fine. See the job summary."
     },
+    "mailbox-janitor:main:819dd5ba32cdd289": {
+      "first": 1797583953,
+      "last": 1797583953,
+      "subject": "CI RED: Mailbox janitor \u2014 The mailbox could not be read. UNKNOWN, not a pass."
+    },
     "national-denominators-measurement:main:ee973e4020d0a49c": {
       "first": 1797006997,
       "last": 1797006997,
@@ -223,6 +228,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-18T08:29:10+00:00",
+  "updated_at": "2026-12-18T08:52:34+00:00",
   "version": 1
 }
