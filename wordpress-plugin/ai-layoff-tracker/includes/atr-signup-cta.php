@@ -80,6 +80,17 @@ function alt_layoff_resume_url($company, $medium, $slug = '') {
     ), rtrim(alt_resume_cta_base(), '/') . '/resume-score');
 }
 
+/**
+ * The href the line carries: through the click counter (includes/resume-click.php)
+ * when it is loaded, which redirects to alt_layoff_resume_url(); the direct
+ * tagged link when it is not, so an FTPS race costs the count, never the link.
+ */
+function alt_layoff_resume_href($company, $medium, $slug = '') {
+    return function_exists('alt_resume_click_url')
+        ? alt_resume_click_url($company, $medium, $slug)
+        : alt_layoff_resume_url($company, $medium, $slug);
+}
+
 /** The lead sentence and the link text, kept apart so HTML and text share them. */
 function alt_layoff_resume_copy($company) {
     $company = trim((string) $company);
@@ -94,14 +105,14 @@ function alt_layoff_resume_line_html($company, $slug = '') {
     list($lead, $link) = alt_layoff_resume_copy($company);
     return '<p class="alt-atr-cta alt-layoff-resume" data-alt="layoff-resume">'
         . '<b>' . esc_html($lead) . '</b> '
-        . '<a href="' . esc_url(alt_layoff_resume_url($company, 'company-page', $slug)) . '" target="_blank" rel="noopener nofollow">'
+        . '<a href="' . esc_url(alt_layoff_resume_href($company, 'company-page', $slug)) . '" target="_blank" rel="noopener nofollow">'
         . esc_html($link) . '</a></p>';
 }
 
 /** In a digest: array(html, text). No target or rel: mail clients open links in a browser anyway. */
 function alt_layoff_resume_email_parts($company) {
     list($lead, $link) = alt_layoff_resume_copy($company);
-    $url = alt_layoff_resume_url($company, 'digest-email');
+    $url = alt_layoff_resume_href($company, 'digest-email');
     return array(
         '<p data-alt="layoff-resume"><b>' . esc_html($lead) . '</b> '
             . '<a href="' . esc_url($url) . '">' . esc_html($link) . '</a></p>',
