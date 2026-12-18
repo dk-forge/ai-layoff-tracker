@@ -132,6 +132,11 @@
       "last": 1797183402,
       "subject": "CI RED: Live data-integrity check \u2014 worldwide_all_time: CONTAINMENT FAILED on a pair this slice is part of, baseline deliberately NOT advanced (the finding is the difference betwee"
     },
+    "live-surface-check:live.data:a776cc402ee88703": {
+      "first": 1797582549,
+      "last": 1797582549,
+      "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: live API returned HTTP 500 \u2014 server regression, not a blip"
+    },
     "live-surface-check:live.data:dff9ed7c20db45c1": {
       "first": 1797193906,
       "last": 1797193906,
@@ -218,6 +223,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-18T08:19:00+00:00",
+  "updated_at": "2026-12-18T08:29:10+00:00",
   "version": 1
 }
