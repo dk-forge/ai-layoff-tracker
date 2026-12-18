@@ -48,6 +48,14 @@ def _strip_denials(clause):
     return re.sub(_TEMPORARY, " ", re.sub(_DENIAL, " ", clause, flags=re.I), flags=re.I)
 
 
+# A scheme name in the headline or lead with the count in a LATER sentence
+# ("Nuevo ERTE en Ford...", then "afectara a los 4.200 trabajadores"): the count
+# sentence alone names no scheme, so the per-sentence test misses it
+# (Ford Spain row 189039, todo#4112 line 4115).
+_SCHEME = (r"\berte\b|\bregulaci[oó]n\s+temporal\b|\bsuspensi[oó]n\s+temporal\b"
+           r"|\bkurzarbeit\b|\btemporary\s+(?:work\s+)?suspension\b")
+
+
 def clause_is_idle(clause):
     """True when one clause reads as idling or denial and names no real cut."""
     return bool(re.search(_IDLE, clause, re.I)) and not re.search(
@@ -76,11 +84,19 @@ def count_is_idle(job_count, raw_text):
         return False
     text = re.sub(r"[ \t]+", " ", str(raw_text))
     seen = False
+    unproven = False
     for m in re.finditer(_number_alt(job_count), text):
         seen = True
         if not clause_is_idle(_sentence_around(text, m.start(), m.end())):
-            return False
-    return seen
+            unproven = True
+    if not seen:
+        return False
+    if not unproven:
+        return True
+    # The count sentence named no scheme. It is still idle when the document
+    # names a temporary scheme and states no real cut ANYWHERE in it.
+    return bool(re.search(_SCHEME, text, re.I)) and not re.search(
+        _REAL, _strip_denials(text), re.I)
 
 
 def idle_rows(rows):

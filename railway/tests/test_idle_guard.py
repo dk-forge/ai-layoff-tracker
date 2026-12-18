@@ -71,6 +71,19 @@ class IdlingIsNotACut(unittest.TestCase):
         # A real dismissal plan beside an ERTE still counts.
         self.assertFalse(count_is_idle(1200, "The firm will lay off 1,200 workers and run an ERTE for 300."))
 
+    def test_a_scheme_named_in_the_headline_covers_a_later_count_sentence(self):
+        # Ford Spain row 189039 (todo#4112 line 4115): ERTE in the headline, the
+        # count in a later sentence that names no scheme.
+        es = ("Nuevo ERTE en Ford Almussafes: prevé un máximo de 70 días de parón en 2027. "
+              "La medida afectará a los 4.200 trabajadores de la planta. El pacto establece "
+              "que percibirán el 90% del salario.")
+        self.assertTrue(count_is_idle(4200, es))
+        # A real cut ANYWHERE in the text keeps the count.
+        self.assertFalse(count_is_idle(4200, es + " Además, la empresa presenta un ERE de extinción."))
+        self.assertFalse(count_is_idle(4200, "Ford plans an ERTE for 300. Ford will lay off 4,200 workers."))
+        # No scheme word at all: untouched.
+        self.assertFalse(count_is_idle(4200, "Ford anuncia cambios. La medida afectará a los 4.200 trabajadores."))
+
     def test_a_real_cut_beside_a_furlough_still_counts(self):
         self.assertFalse(count_is_idle(1200, MIXED))
         row = finalize_extraction(_parsed(1200), _entry(MIXED))
