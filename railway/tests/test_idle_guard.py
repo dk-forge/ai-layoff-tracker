@@ -81,6 +81,16 @@ class IdlingIsNotACut(unittest.TestCase):
         # A real cut ANYWHERE in the text keeps the count.
         self.assertFalse(count_is_idle(4200, es + " Además, la empresa presenta un ERE de extinción."))
         self.assertFalse(count_is_idle(4200, "Ford plans an ERTE for 300. Ford will lay off 4,200 workers."))
+        # Real cuts worded with verbs the _REAL list lacks keep the count (review of #877).
+        for cut in ("Ford will shed 4,200 jobs.", "Ford will axe 4,200 positions.",
+                    "Ford will slash 4,200 jobs.", "Ford will cut its workforce by 4,200.",
+                    "Ford will reduce headcount by 4,200.", "Ford reducirá la plantilla en 4.200 trabajadores.",
+                    "Ford prevé un ajuste de plantilla de 4.200 personas.",
+                    "Ford anuncia el cierre de la planta con 4.200 trabajadores.",
+                    "Ford ofrece bajas incentivadas a 4.200 trabajadores."):
+            self.assertFalse(count_is_idle(4200, "Ford negocia un ERTE para otra planta. " + cut), cut)
+        # A scheme buried far from the lead does not cover the count.
+        self.assertFalse(count_is_idle(4200, "Ford informa de resultados. " + "x " * 120 + "Hay un ERTE. Afectará a 4.200 trabajadores."))
         # No scheme word at all: untouched.
         self.assertFalse(count_is_idle(4200, "Ford anuncia cambios. La medida afectará a los 4.200 trabajadores."))
 
