@@ -71,6 +71,35 @@ class IdlingIsNotACut(unittest.TestCase):
         # A real dismissal plan beside an ERTE still counts.
         self.assertFalse(count_is_idle(1200, "The firm will lay off 1,200 workers and run an ERTE for 300."))
 
+    def test_a_scheme_named_in_the_headline_covers_a_later_count_sentence(self):
+        # Ford Spain row 189039 (todo#4112 line 4115): ERTE in the headline, the
+        # count in a later sentence that names no scheme.
+        es = ("Nuevo ERTE en Ford Almussafes: prevé un máximo de 70 días de parón en 2027. "
+              "La medida afectará a los 4.200 trabajadores de la planta. El pacto establece "
+              "que percibirán el 90% del salario.")
+        self.assertTrue(count_is_idle(4200, es))
+        # A real cut ANYWHERE in the text keeps the count.
+        self.assertFalse(count_is_idle(4200, es + " Además, la empresa presenta un ERE de extinción."))
+        self.assertFalse(count_is_idle(4200, "Ford plans an ERTE for 300. Ford will lay off 4,200 workers."))
+        # Real cuts worded with verbs the _REAL list lacks keep the count (review of #877).
+        for cut in ("Ford will shed 4,200 jobs.", "Ford will axe 4,200 positions.",
+                    "Ford will slash 4,200 jobs.", "Ford will cut its workforce by 4,200.",
+                    "Ford will reduce headcount by 4,200.", "Ford reducirá la plantilla en 4.200 trabajadores.",
+                    "Ford prevé un ajuste de plantilla de 4.200 personas.",
+                    "Ford anuncia el cierre de la planta con 4.200 trabajadores.",
+                    "Ford ofrece bajas incentivadas a 4.200 trabajadores."):
+            self.assertFalse(count_is_idle(4200, "Ford negocia un ERTE para otra planta. " + cut), cut)
+        for cut in ("Eliminará 4.200 puestos.", "Ford will trim 4,200 roles.", "Ford will downsize by 4,200 roles.",
+                    "Ford will scrap 4,200 roles.", "Ford will drop 4,200 roles.",
+                    "Ford is shrinking its staff by 4,200.", "La reestructuración afectará a 4.200 trabajadores.",
+                    "The restructuring affects 4,200 workers.", "Saldrán 4.200 trabajadores.",
+                    "Ford suprimirá 4.200 empleos.", "Ford has 4,200 workers at the plant."):
+            self.assertFalse(count_is_idle(4200, "Ford negocia un ERTE para otra planta. " + cut), cut)
+        # A scheme buried far from the lead does not cover the count.
+        self.assertFalse(count_is_idle(4200, "Ford informa de resultados. " + "x " * 120 + "Hay un ERTE. Afectará a 4.200 trabajadores."))
+        # No scheme word at all: untouched.
+        self.assertFalse(count_is_idle(4200, "Ford anuncia cambios. La medida afectará a los 4.200 trabajadores."))
+
     def test_a_real_cut_beside_a_furlough_still_counts(self):
         self.assertFalse(count_is_idle(1200, MIXED))
         row = finalize_extraction(_parsed(1200), _entry(MIXED))

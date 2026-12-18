@@ -48,6 +48,27 @@ def _strip_denials(clause):
     return re.sub(_TEMPORARY, " ", re.sub(_DENIAL, " ", clause, flags=re.I), flags=re.I)
 
 
+# A scheme name in the headline or lead with the count in a LATER sentence
+# ("Nuevo ERTE en Ford...", then "afectara a los 4.200 trabajadores"): the count
+# sentence alone names no scheme, so the per-sentence test misses it
+# (Ford Spain row 189039, todo#4112 line 4115).
+_SCHEME = (r"\berte\b|\bregulaci[oó]n\s+temporal\b|\bsuspensi[oó]n\s+temporal\b"
+           r"|\bkurzarbeit\b|\btemporary\s+(?:work\s+)?suspension\b")
+
+
+# Cut vocabulary beyond _REAL. If the COUNT's own sentence uses any of these the
+# document-level scheme fallback must not apply (review of ALT#877).
+_CUT_MORE = (r"\bshed\w*|\baxe[sd]?\b|\baxing\b|\bslash\w*|\breduc\w+|\bworkforce\b|\bheadcount\b"
+             r"|\bplantilla\b|\bajuste\w*|\brecort\w+|\bcierre\w*|\bbajas?\b|\bprejubil\w+"
+             r"|\bjob\s+losses\b|\blet\s+go\b|\bpart\s+ways\b|\bsupprim\w+|\bsuprim\w+|\bsuppress\w+|\bstellen\b"
+             r"|\b(?:re)?restructur\w+|\b(?:re)?estructur\w+|\breestructur\w+|\beliminar\w*|\belimin\w+"
+             r"|\btrim\w*|\bdownsiz\w+|\bscrap\w*|\bshrink\w*|\bshrunk\b|\bdrop\w*|\bsald\w+|\bsalir\w*")
+# The count sentence must SAY the scheme covers people. Anything else keeps the count.
+_COVERAGE = r"\bafect\w+|\baffect\w*|\bcover\w*|\bcubr\w+|\bapplies\b|\bapply\w*|\baplic\w+"
+#: The scheme must be in the headline/lead, not buried in a later paragraph.
+_SCHEME_WINDOW = 200
+
+
 def clause_is_idle(clause):
     """True when one clause reads as idling or denial and names no real cut."""
     return bool(re.search(_IDLE, clause, re.I)) and not re.search(
@@ -76,11 +97,25 @@ def count_is_idle(job_count, raw_text):
         return False
     text = re.sub(r"[ \t]+", " ", str(raw_text))
     seen = False
+    unproven = []
     for m in re.finditer(_number_alt(job_count), text):
         seen = True
-        if not clause_is_idle(_sentence_around(text, m.start(), m.end())):
-            return False
-    return seen
+        sentence = _sentence_around(text, m.start(), m.end())
+        if not clause_is_idle(sentence):
+            unproven.append(sentence)
+    if not seen:
+        return False
+    if not unproven:
+        return True
+    # The count sentence named no scheme. It is still idle when the headline or
+    # lead names a temporary scheme, no sentence holding the count uses cut
+    # vocabulary, and the document states no real cut ANYWHERE in it.
+    if not re.search(_SCHEME, text[:_SCHEME_WINDOW], re.I):
+        return False
+    if any(re.search(_CUT_MORE, x, re.I) or not re.search(_COVERAGE, x, re.I)
+           for x in unproven):
+        return False
+    return not re.search(_REAL, _strip_denials(text), re.I)
 
 
 def idle_rows(rows):
