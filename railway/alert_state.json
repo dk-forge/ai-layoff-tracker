@@ -97,6 +97,11 @@
       "last": 1791216897,
       "subject": "CI RED: Depth source snapshot (test only) \u2014 nothing added to commit but untracked files present (use \"git add\" to track)"
     },
+    "dmarc-report-check:main:27939f9597a6c6c5": {
+      "first": 1797581940,
+      "last": 1797581940,
+      "subject": "CI RED: DMARC report check \u2014 DMARC reports could not be read. That is UNKNOWN, not a pass."
+    },
     "finish-line-weekly:main:a4c9bb7cd8144f4a": {
       "first": 1795037055,
       "last": 1796625681,
@@ -213,6 +218,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-17T01:28:47+00:00",
+  "updated_at": "2026-12-18T08:19:00+00:00",
   "version": 1
 }
