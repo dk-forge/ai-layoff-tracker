@@ -89,6 +89,12 @@ class IdlingIsNotACut(unittest.TestCase):
                     "Ford anuncia el cierre de la planta con 4.200 trabajadores.",
                     "Ford ofrece bajas incentivadas a 4.200 trabajadores."):
             self.assertFalse(count_is_idle(4200, "Ford negocia un ERTE para otra planta. " + cut), cut)
+        for cut in ("Eliminará 4.200 puestos.", "Ford will trim 4,200 roles.", "Ford will downsize by 4,200 roles.",
+                    "Ford will scrap 4,200 roles.", "Ford will drop 4,200 roles.",
+                    "Ford is shrinking its staff by 4,200.", "La reestructuración afectará a 4.200 trabajadores.",
+                    "The restructuring affects 4,200 workers.", "Saldrán 4.200 trabajadores.",
+                    "Ford suprimirá 4.200 empleos.", "Ford has 4,200 workers at the plant."):
+            self.assertFalse(count_is_idle(4200, "Ford negocia un ERTE para otra planta. " + cut), cut)
         # A scheme buried far from the lead does not cover the count.
         self.assertFalse(count_is_idle(4200, "Ford informa de resultados. " + "x " * 120 + "Hay un ERTE. Afectará a 4.200 trabajadores."))
         # No scheme word at all: untouched.

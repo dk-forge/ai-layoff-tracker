@@ -60,7 +60,11 @@ _SCHEME = (r"\berte\b|\bregulaci[oó]n\s+temporal\b|\bsuspensi[oó]n\s+temporal\
 # document-level scheme fallback must not apply (review of ALT#877).
 _CUT_MORE = (r"\bshed\w*|\baxe[sd]?\b|\baxing\b|\bslash\w*|\breduc\w+|\bworkforce\b|\bheadcount\b"
              r"|\bplantilla\b|\bajuste\w*|\brecort\w+|\bcierre\w*|\bbajas?\b|\bprejubil\w+"
-             r"|\bjob\s+losses\b|\blet\s+go\b|\bpart\s+ways\b|\bsupprim\w+|\bsuppress\w+|\bstellen\b")
+             r"|\bjob\s+losses\b|\blet\s+go\b|\bpart\s+ways\b|\bsupprim\w+|\bsuprim\w+|\bsuppress\w+|\bstellen\b"
+             r"|\b(?:re)?restructur\w+|\b(?:re)?estructur\w+|\breestructur\w+|\beliminar\w*|\belimin\w+"
+             r"|\btrim\w*|\bdownsiz\w+|\bscrap\w*|\bshrink\w*|\bshrunk\b|\bdrop\w*|\bsald\w+|\bsalir\w*")
+# The count sentence must SAY the scheme covers people. Anything else keeps the count.
+_COVERAGE = r"\bafect\w+|\baffect\w*|\bcover\w*|\bcubr\w+|\bapplies\b|\bapply\w*|\baplic\w+"
 #: The scheme must be in the headline/lead, not buried in a later paragraph.
 _SCHEME_WINDOW = 200
 
@@ -108,7 +112,8 @@ def count_is_idle(job_count, raw_text):
     # vocabulary, and the document states no real cut ANYWHERE in it.
     if not re.search(_SCHEME, text[:_SCHEME_WINDOW], re.I):
         return False
-    if any(re.search(_CUT_MORE, x, re.I) for x in unproven):
+    if any(re.search(_CUT_MORE, x, re.I) or not re.search(_COVERAGE, x, re.I)
+           for x in unproven):
         return False
     return not re.search(_REAL, _strip_denials(text), re.I)
 
