@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+Sitemap: https://www.tcsg.edu/wp-sitemap.xml
+User-agent: *
+Crawl-Delay: 3
+
+User-agent: *
+Crawl-Delay: 3
+
+User-agent: *
+Crawl-Delay: 3

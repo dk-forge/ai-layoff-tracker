@@ -130,12 +130,14 @@ class RobotsGate:
     """Per-host robots.txt verdicts with a bounded request cost. Thread-safe."""
 
     def __init__(self, user_agent=PUBLISHER_UA, ttl_seconds=DEFAULT_TTL_SECONDS,
-                 fetch=None, clock=time.monotonic, sleep=time.sleep):
+                 fetch=None, clock=time.monotonic, sleep=time.sleep,
+                 parser_factory=urllib.robotparser.RobotFileParser):
         self.user_agent = user_agent
         self.ttl_seconds = ttl_seconds
         self._fetch = fetch or _default_fetch
         self._clock = clock
         self._sleep = sleep
+        self._parser_factory = parser_factory
         self._lock = threading.Lock()
         self._host_locks = {}
         self._cache = {}          # host -> (expires_at, state, note, parser)
@@ -227,7 +229,7 @@ class RobotsGate:
         except Exception as exc:
             return UNKNOWN, f"robots.txt unreachable ({type(exc).__name__}); treated as not allowed", None
         if status in _NO_FILE_STATUSES:
-            parser = urllib.robotparser.RobotFileParser()
+            parser = self._parser_factory()
             parser.parse([])           # no file: no rules; can_fetch answers True
             return ALLOW, "no robots.txt (HTTP %d): unrestricted" % status, parser
         if status in _REFUSED_STATUSES:
@@ -239,7 +241,7 @@ class RobotsGate:
             return UNKNOWN, "robots.txt redirected to a page that is not a robots file; treated as not allowed", None
         if status != 200:
             return UNKNOWN, "robots.txt HTTP %d; treated as not allowed" % status, None
-        parser = urllib.robotparser.RobotFileParser()
+        parser = self._parser_factory()
         try:
             parser.parse(text.splitlines())
         except Exception as exc:
