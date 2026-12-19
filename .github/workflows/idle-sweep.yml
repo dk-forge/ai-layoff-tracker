@@ -1,0 +1,24 @@
+# Read-only sweep for furlough, idling and hiring-freeze rows stored as layoffs (todo#3941).
+# Public read API only, no secrets, no writes. Runs on PRs that touch it and on dispatch.
+name: Idle-count sweep (read-only)
+
+on:
+  pull_request:
+    paths:
+      - 'railway/idle_sweep.py'
+      - '.github/workflows/idle-sweep.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --require-hashes -r $GITHUB_WORKSPACE/railway/requirements-min.lock
+      - run: python3 railway/idle_sweep.py

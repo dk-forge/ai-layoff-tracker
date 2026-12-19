@@ -1,6 +1,36 @@
 {
   "editions": [
     {
+      "date": "2026-12-18",
+      "kind": "daily",
+      "path": "2026/12/2026-12-18-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-18-daily",
+      "subject": "\ud83d\ude80 Who's hiring: National Cyber Crime Investigation Agency, KDDI, Kuka + 25 more \u00b7 Dec 18"
+    },
+    {
+      "date": "2026-12-17",
+      "kind": "daily",
+      "path": "2026/12/2026-12-17-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-17-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Etihad Airways, Danfoss, Schwarz-Gruppe + 13 more \u00b7 Dec 17"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "daily",
+      "path": "2026/12/2026-12-15-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-15-daily",
+      "subject": "\ud83d\ude80 Who's hiring: International Breweries, LuLu Group, SS Innovations + 33 more \u00b7 Dec 15"
+    },
+    {
       "date": "2026-12-14",
       "kind": "daily",
       "path": "2026/12/2026-12-14-daily.html",

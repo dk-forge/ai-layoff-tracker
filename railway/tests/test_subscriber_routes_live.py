@@ -226,9 +226,12 @@ class TheRouteIsStillReachableByConstruction(unittest.TestCase):
         # resolve" rather than "the token was rejected". The two are different
         # defects with different fixes.
         for match in re.finditer(r"'response'\s*=>\s*(\d+)", SUBSCRIBE):
-            self.assertLess(int(match.group(1)), 400,
-                            "a subscriber handler now answers with an error status; "
-                            "a 404 in the log stops being decidable")
+            # A failed database write now deliberately returns 503 (todo#3606).
+            # That is a real service failure, not a missing route. Keep 404
+            # reserved for routing failures; the offline handler harness also
+            # checks unknown/purged tokens still return a successful one-click response.
+            self.assertNotEqual(int(match.group(1)), 404,
+                                "a 404 in the log must still mean the route did not resolve")
 
 
 class OpsStatusWatchesTheseRoutes(unittest.TestCase):

@@ -46,11 +46,11 @@
    "units": "number"
   }
  },
- "rows": 10025,
- "bytes": 253361,
- "sha256": "6bcbabfba9a0bcfbb595bb433be99f3bcd78e429924e5e2962b689f51854dc6e",
+ "rows": 10038,
+ "bytes": 253691,
+ "sha256": "3618acf8b5f27a2a1402e3d8c200c1c6da20e3526cf6f4eb85bdc5ef8501c0d6",
  "first_date": "1939-01-01",
- "latest_date": "2026-11-07",
+ "latest_date": "2026-12-05",
  "licence": "Public domain (U.S. government data via FRED); cite FRED",
  "attribution": "Source: Federal Reserve Bank of St. Louis, FRED (Federal Reserve Economic Data), https://fred.stlouisfed.org/, series as named. Underlying data from the U.S. Bureau of Labor Statistics and the U.S. Employment and Training Administration (public domain)."
 }

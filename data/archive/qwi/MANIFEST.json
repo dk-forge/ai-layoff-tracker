@@ -66,44 +66,44 @@
    "sha256": "f9239729969fbec5169cb9e836bbc8e15ec6fad798526049697041f487e7ef31"
   },
   "2024-Q2": {
-   "rows": 2314,
-   "bytes": 129084,
-   "sha256": "6713a9f7e69afa232820b20669718cb30f2cf384081544157e4456788e5ca719"
+   "rows": 2313,
+   "bytes": 129037,
+   "sha256": "5637e94baccc8635f1fa1cf23c32b71f89639f4a8016a25a66309fcfb595f573"
   },
   "2024-Q3": {
    "rows": 2316,
    "bytes": 129170,
-   "sha256": "318856782f2be0b9e17ed0026045868566c2fa2db704ecc42dac191ca424705b"
+   "sha256": "dcb7f0bab01c750e7901bf510867c353e0a30508e8b8bb9f316deb9fc35f2593"
   },
   "2024-Q4": {
    "rows": 2318,
-   "bytes": 129161,
-   "sha256": "4d2df25d67a280b9989780bf455256453d5c78562fa1181e28d2ed5ff9c886ac"
+   "bytes": 129160,
+   "sha256": "60388c094373a2e7cb6363d825ed19d29375be6738f66df6563f3a753e6f6825"
   },
   "2025-Q1": {
    "rows": 2317,
-   "bytes": 128784,
-   "sha256": "36833cbb2e5b79598e2353c70f61293bfe26b9253e8bb2ba59e875c25058ffc0"
+   "bytes": 128781,
+   "sha256": "4aa43c83a608a486ff620e6e2633c3d9a229f6e219fb7587df63b2b55cd65a57"
   },
   "2025-Q2": {
    "rows": 2316,
-   "bytes": 129162,
-   "sha256": "8cae3b454a22b803ee41402a9c649804a28feca8085ac7a210acad7b0a01d13b"
+   "bytes": 129159,
+   "sha256": "92048d0413a2cc4ad9cae2361da79ab2cf2b7e51450ec88a25038c50ba873943"
   },
   "2025-Q3": {
    "rows": 2312,
-   "bytes": 128987,
-   "sha256": "edd6bb46e034bbaf4818d495a982a8de8fd2258224f7c368b590c863f6620a9b"
+   "bytes": 128985,
+   "sha256": "7d09655b429ee21018f5c388a9981f7e3b0135ae7a9e8357a513ed3ce2a7f6c8"
   },
   "2025-Q4": {
    "rows": 2309,
-   "bytes": 123311,
-   "sha256": "1200b8a5ed2fdc1b44dedaff9affc05d3c3ac35d5fc2923073a2809d95466f41"
+   "bytes": 128239,
+   "sha256": "0439fa6737128b6dca75681596e8befc25a7e999ec3c955ae6c0febe1aa9859f"
   },
   "2026-Q1": {
-   "rows": 1789,
-   "bytes": 81004,
-   "sha256": "726e678ee7fd50626e0ab70757409aa6743f7d93be632bac8b0c039e0ef149b5"
+   "rows": 2262,
+   "bytes": 102401,
+   "sha256": "31097c1a6230d1eb538f23819c2ce4ef2dbd08b245627efe41998f725e769f60"
   }
  }
 }

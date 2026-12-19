@@ -424,6 +424,9 @@ if (!function_exists('alt_resume_cta_base')) {
 }
 $alt_atr_cta = dirname($argv[1]) . '/atr-signup-cta.php';
 if (is_file($alt_atr_cta)) require_once $alt_atr_cta;
+// And resume-click.php, which routes that line through the click counter.
+$alt_resume_click = dirname($argv[1]) . '/resume-click.php';
+if (is_file($alt_resume_click)) require_once $alt_resume_click;
 
 /*
   PROBE MODE. The window, validation, period and last-sent-column helpers are

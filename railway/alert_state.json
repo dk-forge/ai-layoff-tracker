@@ -97,6 +97,11 @@
       "last": 1791216897,
       "subject": "CI RED: Depth source snapshot (test only) \u2014 nothing added to commit but untracked files present (use \"git add\" to track)"
     },
+    "dmarc-report-check:main:27939f9597a6c6c5": {
+      "first": 1797581940,
+      "last": 1797581940,
+      "subject": "CI RED: DMARC report check \u2014 DMARC reports could not be read. That is UNKNOWN, not a pass."
+    },
     "finish-line-weekly:main:a4c9bb7cd8144f4a": {
       "first": 1795037055,
       "last": 1796625681,
@@ -127,20 +132,30 @@
       "last": 1797183402,
       "subject": "CI RED: Live data-integrity check \u2014 worldwide_all_time: CONTAINMENT FAILED on a pair this slice is part of, baseline deliberately NOT advanced (the finding is the difference betwee"
     },
+    "live-surface-check:live.data:a776cc402ee88703": {
+      "first": 1797582549,
+      "last": 1797582549,
+      "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: live API returned HTTP 500 \u2014 server regression, not a blip"
+    },
     "live-surface-check:live.data:dff9ed7c20db45c1": {
       "first": 1797193906,
       "last": 1797193906,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: AI-attributed jobs, all time: OPEN INCIDENT, opened 0d ago (2026-12-13T17:36:26Z): Worldw"
+    },
+    "live-surface-check:main:2fe99f6576b13653": {
+      "first": 1797409939,
+      "last": 1797409939,
+      "subject": "CI RED: Live surface check \u2014 no error line could be extracted from the log"
     },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1797238446,
       "last": 1797238446,
       "subject": "CI RED: Mailbox janitor \u2014 The sandbox mailbox holds NEW mail a human should read. The janitor worked and the credential is fine. See the job summary."
     },
-    "national-denominators-measurement:main:ee973e4020d0a49c": {
-      "first": 1797006997,
-      "last": 1797006997,
-      "subject": "CI RED: National denominators measurement \u2014 a declared country could not be measured (exit 3). UNKNOWN is not a pass - read the slice detail above."
+    "mailbox-janitor:main:819dd5ba32cdd289": {
+      "first": 1797583953,
+      "last": 1797583953,
+      "subject": "CI RED: Mailbox janitor \u2014 The mailbox could not be read. UNKNOWN, not a pass."
     },
     "new-error-watch:fix-sentry-watch-query:228fa1d96faf886a": {
       "first": 1789615249,
@@ -161,6 +176,11 @@
       "first": 1797243663,
       "last": 1797243663,
       "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: frontend-ci.yml FAIL (newest completed run is failure on 573ee265)"
+    },
+    "sandbox-main-green-check:main:ffebee3fff354364": {
+      "first": 1797330037,
+      "last": 1797330037,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on 1752a898); frontend-ci.yml FAIL (newe"
     },
     "seo-hub-probe-read-only:main:51fffc736e37f835": {
       "first": 1797115699,
@@ -203,6 +223,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-14T16:24:42+00:00",
+  "updated_at": "2026-12-18T16:53:09+00:00",
   "version": 1
 }

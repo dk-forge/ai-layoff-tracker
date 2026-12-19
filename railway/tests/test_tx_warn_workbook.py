@@ -268,3 +268,25 @@ class EmailedWorkbookIsRead(unittest.TestCase):
         self.assertGreater(len(out), 100)
         self.assertTrue(all(e["state"] == "TX" for e in out))
         self.assertEqual(len({e["dedup_hash"] for e in out}), len(out))
+
+    def test_a_corrected_layoff_date_replaces_the_earlier_row_not_doubles_it(self):
+        tmp = Path(tempfile.mkdtemp())
+
+        def book(layoff):
+            wb = Workbook()
+            ws = wb.active
+            ws.append(["NOTICE_DATE", "JOB_SITE_NAME", "COUNTY_NAME", "WDA_NAME",
+                       "TOTAL_LAYOFF_NUMBER", "LayOff_Date", "WFDD_RECEIVED_DATE", "CITY_NAME"])
+            ws.append([datetime(2026, 9, 30), "Charter Next Generation", "Dallas", "x", 56,
+                       layoff, datetime(2026, 9, 30), "Grand Prairie"])
+            buf = io.BytesIO()
+            wb.save(buf)
+            return buf.getvalue()
+
+        (tmp / "2026-12-09.xlsx").write_bytes(book(datetime(2026, 11, 30)))
+        (tmp / "2026-12-16.xlsx").write_bytes(book(datetime(2027, 4, 2)))
+        wc._TX_EMAIL_DIR = str(tmp)
+        self.addCleanup(setattr, wc, "_TX_EMAIL_DIR", tempfile.mkdtemp())
+        out = wc._tx_email_entries()
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["layoff_date"], "2027-04-02")

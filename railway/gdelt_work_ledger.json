@@ -1,57 +1,5 @@
 {
   "slots": {
-    "broad|f060b27756|20261129T083845Z|20261130T203845Z": {
-      "family": "broad",
-      "window_start": "20261129T083845Z",
-      "window_end": "20261130T203845Z",
-      "status": "complete",
-      "returned": 6790,
-      "cap_hit": false,
-      "attempts": 1,
-      "first_seen": "20261130T220918Z",
-      "updated": "20261130T220918Z",
-      "oldest": "20261129T084500Z",
-      "newest": "20261130T203000Z"
-    },
-    "broad|f060b27756|20261130T083751Z|20261201T203751Z": {
-      "family": "broad",
-      "window_start": "20261130T083751Z",
-      "window_end": "20261201T203751Z",
-      "status": "complete",
-      "returned": 8384,
-      "cap_hit": false,
-      "attempts": 1,
-      "first_seen": "20261201T220842Z",
-      "updated": "20261201T220842Z",
-      "oldest": "20261130T084500Z",
-      "newest": "20261201T203000Z"
-    },
-    "broad|f060b27756|20261201T083756Z|20261202T203756Z": {
-      "family": "broad",
-      "window_start": "20261201T083756Z",
-      "window_end": "20261202T203756Z",
-      "status": "complete",
-      "returned": 8825,
-      "cap_hit": false,
-      "attempts": 1,
-      "first_seen": "20261202T220842Z",
-      "updated": "20261202T220842Z",
-      "oldest": "20261201T084500Z",
-      "newest": "20261202T203000Z"
-    },
-    "broad|f060b27756|20261202T083707Z|20261203T203707Z": {
-      "family": "broad",
-      "window_start": "20261202T083707Z",
-      "window_end": "20261203T203707Z",
-      "status": "complete",
-      "returned": 8114,
-      "cap_hit": false,
-      "attempts": 1,
-      "first_seen": "20261203T220751Z",
-      "updated": "20261203T220751Z",
-      "oldest": "20261202T084500Z",
-      "newest": "20261203T203000Z"
-    },
     "broad|f060b27756|20261203T083702Z|20261204T203702Z": {
       "family": "broad",
       "window_start": "20261203T083702Z",
@@ -259,6 +207,110 @@
       "updated": "20261214T121225Z",
       "oldest": "20261212T224500Z",
       "newest": "20261214T103000Z"
+    },
+    "broad|f060b27756|20261213T104533Z|20261214T224533Z": {
+      "family": "broad",
+      "window_start": "20261213T104533Z",
+      "window_end": "20261214T224533Z",
+      "status": "complete",
+      "returned": 5884,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261215T001601Z",
+      "updated": "20261215T001601Z",
+      "oldest": "20261213T110000Z",
+      "newest": "20261214T224500Z"
+    },
+    "broad|f060b27756|20261213T224327Z|20261215T104327Z": {
+      "family": "broad",
+      "window_start": "20261213T224327Z",
+      "window_end": "20261215T104327Z",
+      "status": "complete",
+      "returned": 6873,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261215T121359Z",
+      "updated": "20261215T121359Z",
+      "oldest": "20261213T224500Z",
+      "newest": "20261215T103000Z"
+    },
+    "broad|f060b27756|20261214T104449Z|20261215T224449Z": {
+      "family": "broad",
+      "window_start": "20261214T104449Z",
+      "window_end": "20261215T224449Z",
+      "status": "complete",
+      "returned": 8684,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261216T001535Z",
+      "updated": "20261216T001535Z",
+      "oldest": "20261214T104500Z",
+      "newest": "20261215T223000Z"
+    },
+    "broad|f060b27756|20261214T224117Z|20261216T104117Z": {
+      "family": "broad",
+      "window_start": "20261214T224117Z",
+      "window_end": "20261216T104117Z",
+      "status": "complete",
+      "returned": 8189,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261216T121149Z",
+      "updated": "20261216T121149Z",
+      "oldest": "20261214T224500Z",
+      "newest": "20261216T103000Z"
+    },
+    "broad|f060b27756|20261215T104238Z|20261216T224238Z": {
+      "family": "broad",
+      "window_start": "20261215T104238Z",
+      "window_end": "20261216T224238Z",
+      "status": "complete",
+      "returned": 8614,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261217T001318Z",
+      "updated": "20261217T001318Z",
+      "oldest": "20261215T104500Z",
+      "newest": "20261216T223000Z"
+    },
+    "broad|f060b27756|20261215T224106Z|20261217T104106Z": {
+      "family": "broad",
+      "window_start": "20261215T224106Z",
+      "window_end": "20261217T104106Z",
+      "status": "complete",
+      "returned": 7236,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261217T121139Z",
+      "updated": "20261217T121139Z",
+      "oldest": "20261215T224500Z",
+      "newest": "20261217T103000Z"
+    },
+    "broad|f060b27756|20261216T104306Z|20261217T224306Z": {
+      "family": "broad",
+      "window_start": "20261216T104306Z",
+      "window_end": "20261217T224306Z",
+      "status": "complete",
+      "returned": 8165,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261218T001348Z",
+      "updated": "20261218T001348Z",
+      "oldest": "20261216T104500Z",
+      "newest": "20261217T223000Z"
+    },
+    "broad|f060b27756|20261216T224147Z|20261218T104147Z": {
+      "family": "broad",
+      "window_start": "20261216T224147Z",
+      "window_end": "20261218T104147Z",
+      "status": "complete",
+      "returned": 7511,
+      "cap_hit": false,
+      "attempts": 1,
+      "first_seen": "20261218T121219Z",
+      "updated": "20261218T121219Z",
+      "oldest": "20261216T224500Z",
+      "newest": "20261218T103000Z"
     }
   }
 }
