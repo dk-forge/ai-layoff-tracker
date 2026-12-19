@@ -35,6 +35,7 @@ sys.path.insert(0, str(HERE.parent))
 import test_atr_signup_cta as cta_t  # noqa: E402
 import test_digest_briefing as brief_t  # noqa: E402
 import digest_utm  # noqa: E402
+import test_resume_click_counter as counter_t  # noqa: E402
 
 PHP = shutil.which("php")
 COPY_TAIL = "Check your resume against open jobs, free."
@@ -50,7 +51,9 @@ def _links(html):
 
 
 def _resume_links(html):
-    return [(u, t) for u, t in _links(html) if "/resume-score" in u]
+    # Direct, or through the click counter (includes/resume-click.php), which
+    # tests/test_resume_click_counter.py proves lands on the same tagged URL.
+    return [(u, t) for u, t in _links(html) if "/resume-score" in u or "/resume-go" in u]
 
 
 def _assert_full_utm(tc, url, medium, slug):
@@ -119,7 +122,8 @@ class DigestLine(unittest.TestCase):
                 url, text = links[0]
                 self.assertEqual(text, COPY_TAIL)
                 # The lead row of "Biggest cuts" is the largest verified cut.
-                _assert_full_utm(self, url, "digest-email", "crothall-healthcare")
+                # Since the click counter, the link goes through it.
+                counter_t.assert_counter(self, url, "digest-email", "crothall-healthcare")
                 self.assertIn("Laid off from Crothall Healthcare? " + COPY_TAIL, out["text"])
                 self.assertIn(url, out["text"])
 
@@ -133,9 +137,9 @@ class DigestLine(unittest.TestCase):
         hosts = digest_utm.own_hosts("https://asktherecruiter.com/blog/unsub")
         html = digest_utm.tag_html(out["html"], "weekly", hosts)
         text = digest_utm.tag_text(out["text"], "weekly", hosts)
-        _assert_full_utm(self, _resume_links(html)[0][0], "digest-email", "crothall-healthcare")
-        url = [u for u in re.findall(r"https://\S+", text) if "/resume-score" in u][0]
-        _assert_full_utm(self, url, "digest-email", "crothall-healthcare")
+        counter_t.assert_counter(self, _resume_links(html)[0][0], "digest-email", "crothall-healthcare")
+        url = [u for u in re.findall(r"https://\S+", text) if "/resume-go" in u][0]
+        counter_t.assert_counter(self, url, "digest-email", "crothall-healthcare")
 
 
 if __name__ == "__main__":

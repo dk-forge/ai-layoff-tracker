@@ -51,6 +51,34 @@ constant. `test_resume_cta.py` fails if the two literals differ.
 Railway hostname, in page source. **Test:** `railway/tests/test_resume_cta.py`,
 `test_digest_sender.py` (footer parity across the three renderers).
 
+### 1b. Layoff-to-resume line and its click counter (todo#2983)
+
+**What it does.** One line on every company page and in the daily and weekly
+digest: "Laid off from <company>? Check your resume against open jobs, free."
+The link goes to `/blog/wp-json/layoffs/v1/resume-go?m=<medium>&c=<slug>`,
+which adds 1 to a daily total and redirects (302) to `/resume-score` with
+`utm_source=ai-layoff-tracker&utm_medium=company-page|digest-email&utm_campaign=layoff-resume-loop&utm_content=<slug>`.
+It exists because PostHog sees no `/blog` session at all, so it could not say
+whether anyone clicked (2026-12-18: 0 campaign sessions, 56 site-wide in 24 days).
+
+**What is stored.** `wp_alt_resume_clicks`: day, medium, slug, human, bot.
+No address, no user agent. A bot-like or empty user agent counts as `bot`; a
+HEAD is not counted; one address adds at most `ALT_RESUME_CLICK_CEILING` per ten
+minutes. The reader is always redirected. A mail scanner with a browser user
+agent counts as human, so read `digest-email` and `company-page` apart.
+
+**Read it.** `WP_API_KEY=... python3 railway/resume_loop_report.py --days 28`
+(keyed `GET /layoffs/v1/resume-clicks?days=N`). Exit 3 is UNKNOWN, never zero.
+
+**Where.** `includes/resume-click.php` (counter, routes),
+`includes/atr-signup-cta.php` (`alt_layoff_resume_*`, the line and the href),
+`includes/digest-briefing.php` (the digest line after "Biggest cuts").
+Without `resume-click.php` loaded the line links straight to `/resume-score`.
+
+**Broken looks like.** The report reads zero human clicks while company pages
+get traffic, or `/resume-go` does not answer 302. **Test:**
+`railway/tests/test_resume_click_counter.py`, `test_layoff_resume_loop.py`.
+
 ## 2. Company, country and US state pages
 
 **What it does.** Every employer with a source-linked event has
