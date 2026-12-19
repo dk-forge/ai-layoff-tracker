@@ -78,6 +78,7 @@ class FakeWpdb {
     public $prefix = 'wp_';
     public $pdo;
     public $last_error = '';
+    public $fail_reads = false;
     public function __construct($path) {
         $this->pdo = new PDO('sqlite:' . $path);
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -103,6 +104,7 @@ class FakeWpdb {
         return $r === false ? null : $r;
     }
     public function get_results($sql, $output = OBJECT) {
+        if ($this->fail_reads) { $this->last_error = 'simulated read failure'; return null; }
         $rows = $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         return $output === ARRAY_A ? $rows : array_map(function ($r) { return (object) $r; }, $rows);
     }
@@ -117,6 +119,7 @@ $wpdb = new FakeWpdb($argv[2]);
 $GLOBALS['wpdb'] = $wpdb;
 $MODE = $argv[3] ?? 'install';
 $ARGS = json_decode($argv[4] ?? '{}', true) ?: array();
+$wpdb->fail_reads = !empty($ARGS['fail_reads']);
 
 require_once $INC . '/atr-signup-cta.php';
 if (empty($ARGS['without_counter'])) require_once $INC . '/resume-click.php';
