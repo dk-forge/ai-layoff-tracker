@@ -77,6 +77,11 @@
       "last": 1790014405,
       "subject": "CI noise, week 2026-w39: 3 noisy run(s) in ai-layoff-tracker"
     },
+    "collector-dry-run-read-only-one-custom-warn-stat:codex-task-20261214-1850:06e095376a784e19": {
+      "first": 1797643843,
+      "last": 1797643843,
+      "subject": "CI RED: Collector dry run (read-only, one custom WARN state) \u2014 no custom collector for AZ; known: CO, FL, GA, ID, KY, LA, MA, MI, MN, NC, NV, NY, OH, RI, TX"
+    },
     "collector-dry-run-read-only-one-custom-warn-stat:main:3b9814c4baa4df60": {
       "first": 1797100288,
       "last": 1797100288,
@@ -223,6 +228,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-18T16:53:09+00:00",
+  "updated_at": "2026-12-19T01:30:44+00:00",
   "version": 1
 }
