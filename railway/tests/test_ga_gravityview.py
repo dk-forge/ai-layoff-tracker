@@ -22,6 +22,29 @@ def _resp(payload=None, text=""):
     return r
 
 
+class _FakeSession:
+    """Stands in for WarnSession: the robots check has its own tests."""
+
+    def __init__(self, page, post):
+        self._page, self._post = page, post
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def get(self, url, **kw):
+        return self._page
+
+    def post(self, url, **kw):
+        return self._post(url, **kw)
+
+
+def _session(page, post):
+    return mock.patch.object(wc, "WarnSession", lambda: _FakeSession(page, post))
+
+
 class GaGravityView(unittest.TestCase):
     def test_embed_token_is_sent_with_the_nonce(self):
         sent = {}
@@ -29,8 +52,7 @@ class GaGravityView(unittest.TestCase):
         def post(url, data=None, **kw):
             sent.update(data)
             return _resp({"data": []})
-        with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text=PAGE)), \
-                mock.patch.object(wc.requests, "post", side_effect=post):
+        with _session(_resp(text=PAGE), post):
             wc.fetch_ga()
         self.assertEqual(sent["embed"], "523d5378892e")
         self.assertEqual(sent["nonce"], "18c8b2283f")
@@ -41,20 +63,19 @@ class GaGravityView(unittest.TestCase):
 
     def test_a_gravityview_error_is_loud_not_zero_rows(self):
         err = {"data": [], "error": "x", "gv_error": {"code": "stale_config"}}
-        with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text=PAGE)), \
-                mock.patch.object(wc.requests, "post", return_value=_resp(err)):
+        with _session(_resp(text=PAGE), lambda url, **kw: _resp(err)):
             with self.assertRaises(RuntimeError):
                 wc.fetch_ga()
 
     def test_an_answer_without_data_is_loud(self):
         for answer in ({}, [], {"error": "x"}):
-            with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text=PAGE)), \
-                    mock.patch.object(wc.requests, "post", return_value=_resp(answer)):
+            with _session(_resp(text=PAGE), lambda url, a=answer, **kw: _resp(a)):
                 with self.assertRaises(RuntimeError):
                     wc.fetch_ga()
 
     def test_a_page_with_no_config_object_is_loud(self):
-        with mock.patch.object(wc.blog_reads, "get", return_value=_resp(text='"action":"gv_datatables_data","nonce":"18c8b2283f"')):
+        page = _resp(text='"action":"gv_datatables_data","nonce":"18c8b2283f"')
+        with _session(page, lambda url, **kw: _resp({"data": []})):
             with self.assertRaises(RuntimeError):
                 wc.fetch_ga()
 
