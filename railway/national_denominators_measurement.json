@@ -10,7 +10,7 @@
     "pl_group_layoffs",
     "is_hopuppsagnir"
   ],
-  "measured_at": "2026-12-11T16:36:19Z",
+  "measured_at": "2026-12-18T16:52:43Z",
   "note": "Coverage against national collective-redundancy denominators the tracker does not construct. Written by national-denominators.yml. NEVER hand-edit a figure here — re-run the module. Every figure is a BAND (strict job location .. inclusive employer basis) and describes the NOTIFIED population only, never 'layoffs in the country'. These denominators are NOT comparable across countries and must never be summed — see combine().",
   "slices": {
     "ee_collective_redundancy_notices": {
@@ -21,38 +21,38 @@
         "'Teade 1' vs 'Teade 2' is undefined in the file's own legend; Teade 2 runs at 84-89% of Teade 1 every year, so they are two stages of one duty and are never summed. The wider one is used, which cannot flatter us"
       ],
       "confirmed_interval": [
-        0.16696465805427052,
-        0.1962245086113955
+        0.1584866374012278,
+        0.1846241793656401
       ],
       "country": "Estonia",
       "counts": "persons named in redundancy notices (notice type 'Teade 1')",
-      "coverage_lower": 0.1811349116873356,
-      "coverage_upper": 0.1811349116873356,
-      "denominator": 2661,
+      "coverage_lower": 0.17115987460815046,
+      "coverage_upper": 0.17115987460815046,
+      "denominator": 3190,
       "denominator_basis": "national_notification_aggregate",
-      "detail": "of the 2,661 workers notified to Eesti Töötukassa in 2025-10..2026-09, we hold between 482 (18.1%) and 482 (18.1%) jobs",
+      "detail": "of the 3,190 workers notified to Eesti Töötukassa in 2025-11..2026-10, we hold between 546 (17.1%) and 546 (17.1%) jobs",
       "held_detail": {
-        "entries_any": 4,
-        "entries_strict": 4
+        "entries_any": 5,
+        "entries_strict": 5
       },
-      "held_jobs_any": 482,
-      "held_jobs_strict": 482,
+      "held_jobs_any": 546,
+      "held_jobs_strict": 546,
       "key": "ee_collective_redundancy_notices",
       "label": "Estonia koondamisteated — recipients of collective redundancy notices filed with Töötukassa",
       "licence": "CC BY-NC 3.0 — non-commercial. Used here to MEASURE, never republished to a reader-facing surface",
       "period": {
-        "from": "2025-10-01",
+        "from": "2025-11-01",
         "kind": "months_12",
-        "label": "2025-10..2026-09",
-        "to": "2026-09-30"
+        "label": "2025-11..2026-10",
+        "to": "2026-10-31"
       },
-      "period_age_days": 72,
+      "period_age_days": 48,
       "publisher_updated": "2026-12-08T08:33:26.647Z",
       "robots": "avaandmed.eesti.ee and andmed.eesti.ee both serve no robots.txt (404). tootukassa.ee allows the statistics path with Crawl-delay: 10, and is not fetched by this collector",
       "secondary": {
         "note": "summed over 12 months, so an employer filing in two months counts twice",
         "unit": "employers",
-        "value": 117
+        "value": 121
       },
       "source_url": "https://andmed.eesti.ee/api/v2/datasets/4c2af1b0-711a-4b7f-9751-be90f8963a5e/distribution/38d297d0-4f7b-4d26-b31a-f93261952221/file",
       "state": "measured",
@@ -68,27 +68,39 @@
         "'[c]' marks confidential suppression and is read as MISSING, never 0",
         "official statistics in development, and revisable"
       ],
+      "confirmed_interval": [
+        0.19520119007235864,
+        0.19805986385598273
+      ],
       "country": "United Kingdom",
       "counts": "potential redundancies on HR1 forms, by month of RECEIPT",
-      "denominator": 291423,
+      "coverage_lower": 0.19662660337339663,
+      "coverage_upper": 0.30102346564320104,
+      "denominator": 297030,
       "denominator_basis": "national_notification_aggregate",
-      "detail": "the newest settled period ends 102 days ago (ceiling 100 for a monthly series) — the publisher has probably stopped or moved the file. The denominator is STALE, so no coverage figure is reported",
+      "detail": "of the 297,030 workers notified to Insolvency Service, published by ONS in 2025-10..2026-10, we hold between 58,404 (19.7%) and 89,413 (30.1%) jobs",
+      "held_detail": {
+        "entries_any": 43,
+        "entries_strict": 39
+      },
+      "held_jobs_any": 89413,
+      "held_jobs_strict": 58404,
       "key": "gb_hr1_potential_redundancies",
       "label": "Great Britain HR1 potential redundancies (TULRCA 1992 s.193)",
       "licence": "Open Government Licence v3.0",
       "period": {
-        "from": "2025-08-01",
+        "from": "2025-10-01",
         "kind": "months_12",
-        "label": "2025-08..2026-08",
-        "to": "2026-08-31"
+        "label": "2025-10..2026-10",
+        "to": "2026-10-31"
       },
-      "period_age_days": 102,
-      "publisher_updated": "2026-11-17T00:00:00.000Z",
+      "period_age_days": 48,
+      "publisher_updated": "2026-12-15T00:00:00.000Z",
       "robots": "ons.gov.uk serves no robots.txt (404) — no directive to obey",
       "secondary": {
         "note": "summed over 12 months, so an employer filing in two months counts twice",
         "unit": "employers",
-        "value": 3879
+        "value": 4017
       },
       "series_breaks": [
         {
@@ -96,8 +108,8 @@
           "why": "Employment Rights Act 2025 s.195A regulations widen the collective consultation duty beyond a single establishment. Expect a definitional step-change in HR1 volumes — a series break, not an anomaly"
         }
       ],
-      "source_url": "https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/hr1potentialredundancies/november2026/hr1nov2026.xlsx",
-      "state": "unknown",
+      "source_url": "https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/hr1potentialredundancies/december2026/hr1dec2026.xlsx",
+      "state": "measured",
       "unit": "workers"
     },
     "is_hopuppsagnir": {
@@ -130,9 +142,9 @@
       ],
       "country": "United Kingdom",
       "counts": "proposed redundancies, by financial year (April-March)",
-      "denominator": 2760,
+      "denominator": 2700,
       "denominator_basis": "national_notification_aggregate",
-      "detail": "the denominator IS published and was read live (2,760 workers, 2024/25), and no matching numerator exists: the denominator covers Northern Ireland alone and the tracker's country vocabulary has no NI split — every NI row is stored as 'United Kingdom'. A UK numerator over an NI denominator is not a coverage figure (it measured 177% on the first run). The denominator is read and kept fresh so that this becomes measurable the day rows carry a UK region",
+      "detail": "the denominator IS published and was read live (2,700 workers, 2024/25), and no matching numerator exists: the denominator covers Northern Ireland alone and the tracker's country vocabulary has no NI split — every NI row is stored as 'United Kingdom'. A UK numerator over an NI denominator is not a coverage figure (it measured 177% on the first run). The denominator is read and kept fresh so that this becomes measurable the day rows carry a UK region",
       "key": "ni_proposed_redundancies",
       "label": "Northern Ireland proposed redundancies (Employment Rights (NI) Order 1996)",
       "licence": "accredited official statistics, Open Government Licence",
@@ -142,15 +154,15 @@
         "label": "2024/25",
         "to": "2025-03-31"
       },
-      "period_age_days": 620,
-      "publisher_updated": "2026-11",
+      "period_age_days": 627,
+      "publisher_updated": "2026-12",
       "robots": "www.nisra.gov.uk's robots.txt disallows '/*.xlsx', '/*.ods' and '/*.zip' for every agent (re-read 2026-09-04), so the redundancy workbook and the ODS bundle are refused to us and are NOT fetched; the refusal is recorded in country_coverage.REFUSAL_LEDGER, whose ruling names the HTML report as the alternative. The two www.nisra.gov.uk HTML pages read to find the latest report are 'Allow' under the same file. datavis.nisra.gov.uk serves no readable robots.txt: /robots.txt answers HTTP 200 with the host's HTML 'Unavailable' placeholder, which robots_gate reads as UNKNOWN",
       "secondary": {
         "label": "confirmed redundancies (GB has no counterpart)",
         "unit": "workers",
-        "value": 2310
+        "value": 2290
       },
-      "source_url": "https://datavis.nisra.gov.uk/economy-and-labour-market/labour-market-report-november-2026.html",
+      "source_url": "https://datavis.nisra.gov.uk/economy-and-labour-market/labour-market-report-december-2026.html",
       "state": "not_measurable",
       "unit": "workers"
     },
@@ -214,7 +226,7 @@
         "label": "2025",
         "to": "2025-12-31"
       },
-      "period_age_days": 345,
+      "period_age_days": 352,
       "publisher_updated": "20260611T154255",
       "robots": "apiservice.mol.gov.tw returns an F5 'Request Rejected' page for /robots.txt itself, so no directive could be read. The data endpoints answer 200 to our own identifying agent string under an explicit open-data licence, and no block aimed at agents was found. Recorded as PERMITTED WITH THE ROBOTS FILE UNREADABLE — if that ever becomes a 403 to this agent it is a refusal and stays one. statfy.mol.gov.tw was unreachable and its robots.txt has never been read: treat as NOT permitted",
       "secondary": {
