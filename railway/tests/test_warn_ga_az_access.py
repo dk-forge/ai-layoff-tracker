@@ -168,3 +168,27 @@ class WarnAccessTests(unittest.TestCase):
         self.assertEqual(self.requests, [
             ("GET", AZ_ROBOTS), ("GET", AZ), ("GET", f"{destination}/robots.txt"),
         ])
+
+
+    def test_a_two_hop_redirect_chain_is_followed_and_each_hop_is_checked(self):
+        first, second = "https://hop1.example/a", "https://hop2.example/b"
+
+        def hop(target):
+            def route(request):
+                result = response(request, 301)
+                result.headers["Location"] = target
+                return result
+            return route
+
+        self.routes[AZ_ROBOTS] = (404,)
+        self.routes[AZ] = hop(first)
+        self.routes[first] = hop(second)
+        self.routes[second] = (200, None, "text/html", b"ok")
+        for host in ("hop1.example", "hop2.example"):
+            self.routes[f"https://{host}/robots.txt"] = (404,)
+        with WarnSession() as session:
+            result = session.get(AZ)
+        self.assertEqual(result.status_code, 200)
+        urls = [u for _, u in self.requests]
+        for expected in (first, second, "https://hop1.example/robots.txt", "https://hop2.example/robots.txt"):
+            self.assertIn(expected, urls)

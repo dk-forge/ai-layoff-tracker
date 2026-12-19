@@ -51,7 +51,11 @@ class WarnSession(requests.Session):
         request.headers["User-Agent"] = WARN_UA
         kwargs["timeout"] = kwargs.get("timeout") or 40
         response = super().send(request, **kwargs)
-        if response.status_code >= 300:
+        # requests calls send() once per redirect hop with allow_redirects=False,
+        # and each next hop passes through the robots check above, so a 3xx is
+        # returned to it. Anything else at 300 or above is a failure.
+        hop = 300 <= response.status_code < 400 and kwargs.get("allow_redirects") is False
+        if response.status_code >= 300 and not hop:
             detail = " (Wordfence access block)" if (
                 response.status_code == 503 and "Wordfence" in response.text
                 and "access to this service has been limited" in response.text.lower()
