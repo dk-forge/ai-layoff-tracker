@@ -110,7 +110,8 @@ function alt_resume_click_is_bot($ua) {
 function alt_resume_click_may_count() {
     $ip = function_exists('alt_public_client_ip') ? alt_public_client_ip() : null;
     if ($ip === null) $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    $key = 'alt_rgo_' . md5($ip);
+    // Salted when WordPress is there, so the stored key cannot be reversed to an address.
+    $key = 'alt_rgo_' . (function_exists('wp_hash') ? wp_hash($ip) : md5($ip));
     $hits = (int) get_transient($key);
     set_transient($key, $hits + 1, 10 * MINUTE_IN_SECONDS);
     return $hits < ALT_RESUME_CLICK_CEILING;
@@ -170,6 +171,11 @@ function alt_api_resume_clicks($request) {
             'SELECT medium, slug, SUM(human) AS human, SUM(bot) AS bot FROM ' . alt_resume_clicks_table()
             . ' WHERE day >= %s AND day <= %s GROUP BY medium, slug ORDER BY SUM(human) DESC, SUM(bot) DESC, slug ASC',
             $from, $to), ARRAY_A);
+        // A failed read is not a measured zero: answer 503 so the report script reports UNKNOWN.
+        if ($rows === null || !empty($wpdb->last_error)) {
+            return new WP_REST_Response(array('error' => 'click totals could not be read'), 503,
+                array('Cache-Control' => 'no-store, private'));
+        }
         foreach ((array) $rows as $r) {
             $m = alt_resume_click_medium((string) $r['medium']);
             $totals[$m]['human'] += (int) $r['human'];

@@ -193,6 +193,14 @@ class Report(Harness):
         self.assertEqual(d["totals"], {"company-page": {"human": 0, "bot": 0},
                                        "digest-email": {"human": 0, "bot": 0}})
 
+    def test_a_failed_read_is_a_503_not_a_zero(self):
+        # Codex P2 on #878: a query error must reach the report script as UNKNOWN.
+        self.go({"params": {"m": "company-page", "c": "amazon"}})
+        out = self.php("report", params={"days": 7}, fail_reads=True)
+        self.assertEqual(out["status"], 503)
+        self.assertNotIn("totals", out["data"])
+        self.assertEqual(self.php("report", params={"days": 7})["status"], 200)
+
     def test_days_is_clamped(self):
         d = self.php("report", params={"days": 99999}, today="2026-12-18")["data"]
         self.assertEqual(d["from"], "2025-11-14")   # 400 days back, inclusive
