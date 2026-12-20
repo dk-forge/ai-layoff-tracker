@@ -829,7 +829,7 @@ def main():
     # sweep; set WARN_SKIP_NEW_STATES=1 to disable if a source ever breaks.
     if os.environ.get("WARN_SKIP_NEW_STATES") != "1":
         try:
-            from sources.warn_new_states import NEW_CUSTOM_STATES
+            from sources.warn_new_states import MS_OFFLINE, NEW_CUSTOM_STATES
         except Exception as exc:
             NEW_CUSTOM_STATES = {}
             print(f"WARN new-states module unavailable: {exc}")
@@ -838,6 +838,7 @@ def main():
         _wanted_new = list(wanted)
         new_entries = []
         drift_states = []
+        offline = {}
         for st in wanted:
             try:
                 if _relay and st in _relay["new"]:
@@ -858,6 +859,8 @@ def main():
             except Exception as exc:
                 drift_states.append(st)
                 _new_errors.add(st)
+                if st == "MS" and str(exc) == MS_OFFLINE:
+                    offline[st] = MS_OFFLINE
                 print(f"WARN {st} (new importer) failed: {exc}")
         # PARTIAL collapse, the failure this tier could not see. Until now the
         # only tripwire here was `len(got) == 0`, so a state could lose most of
@@ -888,15 +891,17 @@ def main():
                   "from this run's counts.")
         _new_drift = sorted(set(drift_states) | set(_collapse_n))
         if _new_drift:
-            _detail = ", ".join(
-                f"{st}={_new_by_state.get(st, 0)}"
-                + (f" (floor {int(_floors_n[st])})" if st in _floors_n else "")
-                for st in _new_drift)
-            report_source_health("warn_custom_states", "degraded", 0,
-                                  "Custom WARN scraper(s) returned 0 / errored / collapsed "
-                                  "against their own history — likely site drift: " + _detail)
-            print(f"::warning:: new-states WARN scraper(s) collapsed vs their own "
-                  f"history — likely site drift: {_detail}")
+            parts = []
+            if offline:
+                parts.append("source offline: " + describe_state_drift(
+                    offline, _new_by_state, _floors_n, offline))
+            suspect = [st for st in _new_drift if st not in offline]
+            if suspect:
+                parts.append("likely site drift: " + describe_state_drift(
+                    suspect, _new_by_state, _floors_n))
+            _detail = "Custom WARN: " + "; ".join(parts)
+            report_source_health("warn_custom_states", "degraded", 0, _detail)
+            print(f"::warning:: {_detail}")
         elif wanted:
             # Explicit OK so a resolved drift clears (HI stayed red for 8h after
             # it moved to its own OCR importer and left this list entirely).

@@ -31,7 +31,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sources"))
+# Import through the package above. Adding sources/ would shadow the installed warn package.
 
 import tests._requests_stub  # noqa: F401  (installs the shared requests stub)
 
