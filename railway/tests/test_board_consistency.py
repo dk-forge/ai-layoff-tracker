@@ -237,6 +237,17 @@ class CapRefusalExit(unittest.TestCase):
 
 class RenderedAt390AndDesktop(Clocked):
 
+    def test_one_missing_board_cannot_borrow_the_other_widths_tiles(self):
+        for missing in (390, 1280):
+            def render(width):
+                tiles = [] if width == missing else [("2026-10-18", "2026-10-18", 2)]
+                return {"tiles": tiles, "cards": 25, "table_total": 4827}
+
+            with self.subTest(missing=missing):
+                r = bc.BoardTilesRender(render=render).run(ctx(Live("", GOOD)))
+                self.assertEqual(r.state, di.FAIL)
+                self.assertIn(f"{missing}px", r.detail)
+
     def test_rendered_zero_fails_at_390(self):
         def render(width):
             n = 0 if width == 390 else 2
