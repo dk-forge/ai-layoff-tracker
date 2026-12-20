@@ -492,7 +492,11 @@ function alt_render_status_header() {
                  trust line ("Every entry links to...") stays the only trust
                  claim on the first screen. */ ?>
         <span class="alt-fine-say">No figure appears unless its source states it.</span>
+        <?php if (function_exists('is_page') && is_page('ai-layoff-tracker')) : ?>
+        <span class="alt-fine-say">By Ask The Recruiter Editorial Team</span>
+        <?php else : ?>
         <span class="alt-brand">by <strong>AskTheRecruiter.com</strong></span>
+        <?php endif; ?>
     </div>
     <?php
     return ob_get_clean();

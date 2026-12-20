@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "dashboard-editorial-credit",
+   "date": "2026-12-20",
+   "version": "2.20.454",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The tracker now credits the Ask The Recruiter Editorial Team on the page and in its article metadata."
+  },
+  {
    "slug": "quotes-signup-top",
    "date": "2026-12-14",
    "version": "2.20.446",

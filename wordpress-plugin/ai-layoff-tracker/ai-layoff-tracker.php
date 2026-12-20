@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.453
+ * Version:           2.20.454
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.453');
+define('ALT_VERSION', '2.20.454');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2328,6 +2328,22 @@ function alt_json_ld_freshness($data, $jsonld = null) {
     return $data;
 }
 add_filter('rank_math/json_ld', 'alt_json_ld_freshness', 20, 2);
+
+/** The dashboard's editorial byline is independent of the WP account and publisher.
+ * Run after freshness filters. Leave linked articles and other schema intact.
+ */
+function alt_dashboard_author($data) {
+    if (!is_array($data) || !is_page('ai-layoff-tracker')) return $data;
+    $page = home_url('/ai-layoff-tracker/') . '#webpage';
+    foreach ($data as $key => $node) {
+        if (!is_array($node) || ($node['@type'] ?? '') !== 'Article') continue;
+        if (($node['mainEntityOfPage']['@id'] ?? '') !== $page) continue;
+        $data[$key]['author'] = array('@type' => 'Organization', 'name' => 'Ask The Recruiter Editorial Team');
+    }
+    return $data;
+}
+add_filter('rank_math/json_ld', 'alt_dashboard_author', 30);
+
 
 // og:updated_time is emitted from the post's modified date and was showing the
 // same frozen 2026-07-14 stamp. Same source of truth as the JSON-LD above.
