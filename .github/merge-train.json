@@ -19,6 +19,8 @@
     "do-not-merge",
     "blocked"
   ],
+  "_required_statuses": "Dk 20 Dec 2026: a PR merges only with a green independent-review status on its exact head (railway/independent_review.py). Absent counts as not started.",
+  "required_statuses": ["independent-review"],
   "fixture_prefix": "fixture:",
   "unstick_enabled": true,
   "_mechanical": "The ONLY conflicts the train may resolve. docs/TECHLOG.md is append-only, so both entries are kept. Nothing here is program logic, and ALT_VERSION is deliberately absent: it lives inside a PHP source file, and a version collision is already owned by version-collision.yml and fixed with a fresh bump, by a person.",
