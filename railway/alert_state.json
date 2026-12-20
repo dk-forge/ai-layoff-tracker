@@ -142,6 +142,11 @@
       "last": 1797193906,
       "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: AI-attributed jobs, all time: OPEN INCIDENT, opened 0d ago (2026-12-13T17:36:26Z): Worldw"
     },
+    "live-surface-check:live.data:ed2b7d92e283d6b7": {
+      "first": 1797776951,
+      "last": 1797776951,
+      "subject": "CI RED: Live surface check \u2014 AssertionError: Spirit Airlines counts once (news vs WARN): 15212 jobs (bound < 11000): the May-5 news 4,000 is stacking on top of the ~6-7k May-2 WARN"
+    },
     "live-surface-check:main:2fe99f6576b13653": {
       "first": 1797409939,
       "last": 1797409939,
@@ -223,6 +228,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-20T13:07:41+00:00",
+  "updated_at": "2026-12-20T14:29:12+00:00",
   "version": 1
 }
