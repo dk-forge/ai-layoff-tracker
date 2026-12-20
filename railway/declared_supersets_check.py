@@ -35,23 +35,37 @@ def _di():
 def declared_superset_findings(declarations):
     """Pure. The declarations that the live rows do NOT reflect, with why."""
     bad = []
+    seen_members = set()
     for d in declarations:
         if not isinstance(d, dict):
             bad.append({"member_id": None, "why": "malformed declaration"})
             continue
         member, primary = d.get("member_id"), d.get("primary_id")
-        if not d.get("member_exists"):
+        # The store is keyed by member, not primary. Multiple members may
+        # share a total, but one member must never contribute jobs twice.
+        if any(type(row_id) is not int or row_id <= 0 for row_id in (member, primary)):
+            why = "missing or invalid member or primary ID"
+        elif member == primary:
+            why = "member points to itself"
+        elif member in seen_members:
+            why = "duplicate member declaration"
+        elif d.get("member_exists") is False:
             why = "member row no longer exists; withdraw the declaration"
-        elif not d.get("primary_exists"):
+        elif d.get("primary_exists") is False:
             why = (f"primary {primary} no longer exists, so the member counts again; "
                    "re-declare against the surviving total or withdraw")
-        elif d.get("member_superset_of") != primary:
+        elif d.get("member_exists") is not True or d.get("primary_exists") is not True:
+            why = "missing or invalid row existence flags"
+        elif type(d.get("member_superset_of")) is not int or d["member_superset_of"] != primary:
             why = (f"live superset_of is {d.get('member_superset_of')}, declared {primary}: "
                    "the reconciler did not re-apply it")
-        elif d.get("primary_superset_of"):
+        elif type(d.get("primary_superset_of")) is not int:
+            why = f"primary {primary} has no valid live superset mark"
+        elif d["primary_superset_of"]:
             why = (f"primary {primary} is itself marked a member of "
                    f"{d.get('primary_superset_of')} (chain)")
         else:
+            seen_members.add(member)
             continue
         bad.append({"member_id": member, "primary_id": primary, "why": why})
     return bad
@@ -80,7 +94,7 @@ class DeclaredSupersetsInvariant:
                              detail=f"could not read /declared-supersets ({exc})", error=exc)
 
         decls = payload.get("declarations") if isinstance(payload, dict) else None
-        if not isinstance(decls, list) or payload.get("count") != len(decls):
+        if not isinstance(decls, list) or type(payload.get("count")) is not int or payload["count"] != len(decls):
             return di.Result(self, di.UNKNOWN,
                              detail="/declared-supersets answered without a coherent "
                                     "declarations list: not checked, NOT passing")
@@ -93,7 +107,12 @@ class DeclaredSupersetsInvariant:
             return di.Result(self, di.FAIL, observed=len(bad),
                              detail="; ".join(f"member {b['member_id']}: {b['why']}" for b in bad[:6])
                                     + (" ..." if len(bad) > 6 else ""))
-        jobs = sum(int(d.get("member_job_count") or 0) for d in decls)
+        # Check counts only after reporting any known membership failure.
+        counts = [d.get("member_job_count") for d in decls]
+        if any(type(count) is not int or count < 0 for count in counts):
+            return di.Result(self, di.UNKNOWN,
+                             detail="missing or invalid member job count: total not checked")
+        jobs = sum(counts)
         return di.Result(self, di.PASS, observed=0,
                          detail=f"{len(decls)} declared member(s) carrying {jobs:,} jobs are all "
                                 f"marked on the live rows")
