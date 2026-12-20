@@ -90,11 +90,25 @@ class ScrapeAndLoad(unittest.TestCase):
 class ImportUsesTheRelay(unittest.TestCase):
     """warn_import.main() with a relay must not call a single US scraper."""
 
+    def test_ms_announced_outage_is_distinct_from_a_missing_listing(self):
+        from sources import warn_new_states as wn
+        with mock.patch.object(wn.blog_reads, "get") as get:
+            get.return_value.text = "<font>MDES Services are Offline</font>"
+            with self.assertRaisesRegex(RuntimeError, "MDES Services are Offline"):
+                wn.fetch_ms()
+            get.return_value.text = "<title>Important Update</title>"
+            self.assertEqual(wn.fetch_ms(), [])
+            get.return_value.text = 'MDES Services are Offline <a href="/media/1/warn.pdf">WARN</a>'
+            get.return_value.status_code = 404
+            wn.fetch_ms()
+            self.assertTrue(get.call_args.args[0].endswith("warn.pdf"))
+
     def test_relay_replaces_the_scrape_and_reaches_bulk(self):
         import warn_import as wi
         import sources.warn_custom as wc
         import sources.warn_new_states as wn
         doc = ScrapeAndLoad()._doc()
+        doc["new"]["MS"] = {"entries": [], "error": "MDES Services are Offline"}
         posted = []
 
         def never(*a, **k):
@@ -112,7 +126,7 @@ class ImportUsesTheRelay(unittest.TestCase):
              mock.patch.object(wi.warn_relay, "load", return_value=doc), \
              mock.patch.object(wi, "pull_warn", side_effect=never), \
              mock.patch.object(wi, "pull_warn_custom", side_effect=never), \
-             mock.patch.object(wn, "NEW_CUSTOM_STATES", {"NM": never, "KS": never}), \
+             mock.patch.object(wn, "NEW_CUSTOM_STATES", {"NM": never, "KS": never, "MS": never}), \
              mock.patch.object(wi, "report_source_health",
                                side_effect=lambda *a, **k: notes.append(a) or True), \
              mock.patch.object(wi, "post_bulk", side_effect=fake_bulk), \
@@ -135,6 +149,11 @@ class ImportUsesTheRelay(unittest.TestCase):
         # KS raised in the relay: it must still read as an ERRORED new-state.
         joined = " ".join(str(n) for n in notes)
         self.assertIn("KS", joined)
+        health = next(n for n in notes if n[0] == "warn_custom_states")
+        self.assertEqual(health[1], "degraded")
+        self.assertIn("MS=0", health[3])
+        self.assertIn("MDES Services are Offline", health[3])
+        self.assertIn("likely site drift: KS", health[3])
 
 
 if __name__ == "__main__":

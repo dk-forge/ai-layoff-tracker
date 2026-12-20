@@ -99,6 +99,7 @@ def _kind_norm(value):
 # --------------------------------------------------------------------------- MS
 _MS_LANDING = "https://mdes.ms.gov/information-center/warn-information/"
 _MS_ORIGIN = "https://www.mdes.ms.gov"
+MS_OFFLINE = "MDES Services are Offline"
 # MDES logical columns, left to right (verified across every quarterly PDF,
 # 2026-07-20). Most quarters render as a clean 9-column grid; one older quarter
 # renders each logical column as three physical columns (value in the first).
@@ -153,6 +154,10 @@ def fetch_ms():
     except Exception as exc:
         print(f"    MS: landing page failed ({exc})")
         return []
+    # MDES can serve its service outage page with HTTP 200. The relay
+    # carries exception text to the importer, so keep this marker stable.
+    if not pdf_urls and MS_OFFLINE in " ".join(page.text.split()):
+        raise RuntimeError(MS_OFFLINE)
     out = []
     for url in pdf_urls:
         try:
