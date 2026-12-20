@@ -73,7 +73,7 @@ def _gh(*args: str) -> str:
 def main() -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     sha = json.loads(_gh(f"repos/{repo}/commits/main"))["sha"]
-    php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref=main")
+    php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref={sha}")
     req = urllib.request.Request(f"{LIVE_URL}?cb={os.getpid()}", headers={"User-Agent": UA})
     try:
         html = _open(req, timeout=60).read().decode("utf-8", "replace")
@@ -101,6 +101,10 @@ def main() -> int:
     action, reason = decide(main_version(php), live_versions(html), tests_ok, deploys, running, reader)
     print(f"deploy-reconcile: {action}: {reason}")
     if action == "deploy":
+        # Dispatch needs a branch ref. Never use an earlier tip's green checks.
+        if json.loads(_gh(f"repos/{repo}/commits/main"))["sha"] != sha:
+            print("deploy-reconcile: wait: main moved; recheck the next commit on the next run")
+            return 0
         _gh("-X", "POST", f"repos/{repo}/actions/workflows/deploy-plugin.yml/dispatches",
             "-f", "ref=main")
         print("dispatched deploy-plugin.yml")

@@ -46,3 +46,34 @@ class ReconcileTests(unittest.TestCase):
     def test_a_stale_reader_cache_waits_instead_of_converging(self):
         assert pr.decide("1.2.4", {"1.2.4"}, True, 0, False, {"1.2.3"})[0] == "wait"
         assert pr.decide("1.2.4", {"1.2.4"}, True, 0, False, {"1.2.4"})[0] == "ok"
+
+    def test_reconcile_only_dispatches_for_the_tested_tip(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        import json
+
+        checked = "a" * 40
+        for latest in ("b" * 40, checked):
+            with self.subTest(latest=latest):
+                calls = []
+                tips = iter((checked, latest))
+
+                def api(*args):
+                    calls.append(args)
+                    if args[-1].endswith("/commits/main"):
+                        return json.dumps({"sha": next(tips)})
+                    if "/contents/" in args[-1]:
+                        return "define('ALT_VERSION', '1.2.4');"
+                    if "tests.yml" in args[-1]:
+                        return '{"workflow_runs":[{"status":"completed","conclusion":"success"}]}'
+                    return '{"workflow_runs":[]}'
+
+                def page(*args, **kwargs):
+                    return BytesIO(b'/plugins/ai-layoff-tracker/a.css?ver=1.2.3')
+
+                with patch.dict(pr.os.environ, GITHUB_REPOSITORY="test/alt"), \
+                        patch.object(pr, "_open", page), patch.object(pr, "_gh", api):
+                    self.assertEqual(pr.main(), 0)
+                self.assertEqual(sum("POST" in call for call in calls), int(latest == checked))
+                self.assertIn(f"?ref={checked}", calls[1][-1])
+                self.assertEqual(sum(call[-1].endswith("/commits/main") for call in calls), 2)
