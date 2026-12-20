@@ -64,6 +64,8 @@ class AttributionSpeakerTests(unittest.TestCase):
             (claim + ", according to Professionals Australia, which represents tech workers.",
              claim + ", according to Professionals Australia"),
             (claim + ", according to the union.", claim),
+            (f"{claim}. The union said: ‘{claim}’.", claim),
+            (f"{claim}. In its statement, “{claim},” said Professionals Australia.", claim),
             ("The union said " + claim + ".", claim),
             ('The union said, "' + claim + '."', claim),
             ("According to the union, " + claim + ".", claim),

@@ -975,13 +975,13 @@ def _union_attribution(quote, raw_text):
     if _UNION_CREDIT.search(phrase):
         return True
     source = " ".join(raw_text.lower().split())
-    start = source.find(phrase)
-    if start < 0:
-        return False
-    before = source[:start].rstrip(" ,:‘“'\"")
-    after = source[start + len(phrase):].lstrip(" ,’”'\"")
-    return (any(m.end() == len(before) for m in _UNION_CREDIT.finditer(before))
-            or bool(_UNION_CREDIT.match(after)))
+    # A headline can repeat the words without the speaker credited in the body.
+    for credit in _UNION_CREDIT.finditer(source):
+        if source[credit.end():].lstrip(" ,:‘“'\"").startswith(phrase):
+            return True
+        if source[:credit.start()].rstrip(" ,’”'\"").endswith(phrase):
+            return True
+    return False
 
 
 # The AI-causation ask and the guard that admits its answer, lifted out of
