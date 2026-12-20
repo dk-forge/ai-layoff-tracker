@@ -17,6 +17,7 @@ $GLOBALS['reg'] = array(); $GLOBALS['hooks'] = array(); $GLOBALS['can'] = array(
 function add_action($t, $f, $p = 10, $a = 1) { $GLOBALS['hooks'][$t][] = $f; }
 function add_filter($t, $f, $p = 10, $a = 1) { $GLOBALS['hooks'][$t][] = $f; }
 function register_post_meta($type, $key, $args) { $GLOBALS['reg'][$key] = array($type, $args); return true; }
+function sanitize_text_field($v) { return trim(strip_tags((string) $v)); }
 function current_user_can($cap, $id = null) { return !empty($GLOBALS['can'][$cap]); }
 require $argv[1];
 $out = array();
@@ -26,6 +27,7 @@ foreach ($GLOBALS['reg'] as $k => $v) {
     $allowed = call_user_func($v[1]['auth_callback']);
     $GLOBALS['can'] = array();
     $denied = call_user_func($v[1]['auth_callback']);
+    $out['san'][$k] = call_user_func($v[1]['sanitize_callback'], '<script>x</script> 87a');
     $out['reg'][$k] = array('type' => $v[0], 'single' => $v[1]['single'], 'rest' => $v[1]['show_in_rest'], 'allowed' => $allowed, 'denied' => $denied);
 }
 $meta = array('rank_math_focus_keyword' => 'k', 'rank_math_title' => 't', 'rank_math_description' => 'd', 'rank_math_seo_score' => '', 'footnotes' => '');
@@ -56,8 +58,13 @@ class RankMathMeta(unittest.TestCase):
         for key, spec in out["reg"].items():
             with self.subTest(key=key):
                 self.assertTrue(spec["single"] and spec["rest"])
-                self.assertTrue(spec["allowed"])
                 self.assertFalse(spec["denied"])
+                self.assertEqual(spec["allowed"], key != "rank_math_seo_score")
+
+    def test_text_is_stripped_and_the_score_is_digits_only_and_not_writable(self):
+        out = self.run_harness()
+        self.assertEqual(out["san"]["rank_math_title"], "x 87a")
+        self.assertEqual(out["san"]["rank_math_seo_score"], "87")
 
     def test_a_reader_never_sees_the_fields_but_an_editor_does(self):
         out = self.run_harness()

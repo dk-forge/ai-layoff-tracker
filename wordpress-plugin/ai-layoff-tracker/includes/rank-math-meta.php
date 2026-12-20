@@ -7,8 +7,11 @@
  * stripped from every response unless the caller can edit that post, so a
  * reader of a published post never sees the focus keyword or the score.
  *
- * Nothing here writes or computes a value. `rank_math_seo_score` holds whatever
- * Rank Math itself saved, and stays empty when it saved nothing.
+ * Nothing in this file writes or computes a value. REST writes of the three text
+ * fields stay open to users who can edit posts, sanitized as plain text so no
+ * markup reaches the head. `rank_math_seo_score` is read-only over REST (nobody can
+ * forge the score the publisher gate reads) and holds whatever Rank Math itself
+ * saved through its own code, empty when it saved nothing.
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -18,14 +21,20 @@ function alt_rank_math_meta_keys() {
     return array('rank_math_focus_keyword', 'rank_math_title', 'rank_math_description', 'rank_math_seo_score');
 }
 
+function alt_sanitize_rank_math_score($value) {
+    return preg_replace('/[^0-9]/', '', (string) $value);
+}
+
 function alt_register_rank_math_meta() {
     foreach (alt_rank_math_meta_keys() as $key) {
+        $is_score = ($key === 'rank_math_seo_score');
         register_post_meta('post', $key, array(
-            'type'          => 'string',
-            'single'        => true,
-            'show_in_rest'  => true,
-            'auth_callback' => function () {
-                return current_user_can('edit_posts');
+            'type'              => 'string',
+            'single'            => true,
+            'show_in_rest'      => true,
+            'sanitize_callback' => $is_score ? 'alt_sanitize_rank_math_score' : 'sanitize_text_field',
+            'auth_callback'     => function () use ($is_score) {
+                return $is_score ? false : current_user_can('edit_posts');
             },
         ));
     }
