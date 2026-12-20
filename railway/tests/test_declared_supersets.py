@@ -421,6 +421,40 @@ class Invariant(unittest.TestCase):
                   _decl(member_exists=False, member_superset_of=None)):
             self.assertEqual(self.inv.run(_ctx({"count": 1, "declarations": [d]})).state, di.FAIL)
 
+    def test_a_missing_or_impossible_identity_cannot_pass(self):
+        missing = _decl()
+        del missing["member_id"]
+        for row in (missing, _decl(primary=None), _decl(member=0), _decl(member=True),
+                    _decl(member=176911), _decl(member_exists="false"),
+                    _decl(primary_superset_of=None), _decl(primary=1, member_superset_of=True)):
+            with self.subTest(row=row):
+                result = self.inv.run(_ctx({"count": 1, "declarations": [row]}))
+                self.assertEqual(result.state, di.FAIL)
+
+    def test_one_member_cannot_contribute_its_jobs_twice(self):
+        for second in (_decl(), _decl(primary=42)):
+            with self.subTest(second=second):
+                result = self.inv.run(_ctx({"count": 2, "declarations": [_decl(), second]}))
+                self.assertEqual(result.state, di.FAIL)
+                self.assertIn("178740", result.detail)
+
+    def test_shared_primary_is_valid_and_counts_each_member_once(self):
+        rows = [_decl(), _decl(member=178882, member_job_count=1800)]
+        result = self.inv.run(_ctx({"count": 2, "declarations": rows}))
+        self.assertEqual(result.state, di.PASS)
+        self.assertIn("7,600", result.detail)
+
+    def test_invalid_job_count_cannot_crash_or_mask_a_missing_member(self):
+        for count in (None, "unknown", -1, True):
+            with self.subTest(count=count):
+                row = _decl(member_job_count=count)
+                result = self.inv.run(_ctx({"count": 1, "declarations": [row]}))
+                self.assertEqual(result.state, di.UNKNOWN)
+                missing = _decl(member=188754, member_exists=False, member_job_count=None)
+                result = self.inv.run(_ctx({"count": 2, "declarations": [row, missing]}))
+                self.assertEqual(result.state, di.FAIL)
+                self.assertIn("188754", result.detail)
+
     def test_empty_store_passes_in_words(self):
         r = self.inv.run(_ctx({"count": 0, "declarations": []}))
         self.assertEqual(r.state, di.PASS)
@@ -428,6 +462,7 @@ class Invariant(unittest.TestCase):
 
     def test_no_read_is_unknown_never_a_pass(self):
         for ctx in (_ctx(exc=OSError("down")), _ctx({"nope": 1}), _ctx([]),
+                    _ctx({"count": False, "declarations": []}),
                     _ctx({"count": 2, "declarations": [_decl()]})):
             self.assertEqual(self.inv.run(ctx).state, di.UNKNOWN)
         err = urllib.error.HTTPError("u", 404, "nf", {}, None)
