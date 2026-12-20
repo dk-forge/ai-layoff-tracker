@@ -88,6 +88,36 @@ class ScrapeAndLoad(unittest.TestCase):
 
 
 class MississippiDates(unittest.TestCase):
+    def test_legacy_pdf_padding_does_not_remove_a_blank_logical_cell(self):
+        from sources import warn_new_states as wn
+        fields = ["", "Example Co\nJackson (Hinds)", "Central", "123", "456",
+                  "Layoff", "75", "12/20/2026", "Restructuring"]
+        padded = [cell for value in fields for cell in (value, None, " ")]
+        self.assertEqual(wn._ms_columns(padded), fields)
+
+    def test_blank_cells_do_not_shift_employer_or_count(self):
+        from sources import warn_new_states as wn
+        landing = mock.Mock(text='<a href="/media/1/warn.pdf">Notices</a>')
+        pdf = mock.Mock(status_code=200, content=b"%PDF")
+        for employer in (["Example Co\nJackson (Hinds)"], ["Example Co", "Jackson", "Hinds"]):
+            for blank in (0, 1, -3):
+                row = ["11/18/2026", *employer, "Central", "123", "456", "Layoff",
+                       "75", "12/20/2026", "Restructuring"]
+                row[blank] = None
+                with self.subTest(employer=employer, blank=blank), \
+                     mock.patch.object(wn.blog_reads, "get", side_effect=[landing, pdf]), \
+                     mock.patch.object(wn, "_pdf_tables", return_value=[[row]]), \
+                     mock.patch.object(wn, "llm_count_from_text", return_value=99) as fallback:
+                    events = wn.fetch_ms()
+                    fallback.assert_not_called()
+                    if blank == 0:
+                        event, = events
+                        self.assertEqual(event["company_name"], "Example Co")
+                        self.assertIsNone(event.get("announcement_date"))
+                        self.assertEqual(event["layoff_date"], "2026-12-20")
+                    else:
+                        self.assertEqual(events, [])
+
     def test_notice_and_action_dates_stay_separate_in_both_grids(self):
         from sources import warn_new_states as wn
         landing = mock.Mock(text='<a href="/media/1/warn.pdf">Notices</a>')
