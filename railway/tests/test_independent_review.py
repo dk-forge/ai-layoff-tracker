@@ -2,8 +2,13 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import independent_review as ir
+import importlib.util
+
+# Load by path: putting railway/ on sys.path would shadow the installed `warn` package for other tests.
+_spec = importlib.util.spec_from_file_location("independent_review", Path(__file__).resolve().parents[1] / "independent_review.py")
+ir = importlib.util.module_from_spec(_spec)
+sys.modules["independent_review"] = ir
+_spec.loader.exec_module(ir)
 
 H = "a" * 40
 OTHER = "b" * 40
@@ -63,6 +68,21 @@ class IndependentReview(unittest.TestCase):
         self.assertEqual(ir.evaluate(pr("feature/x", "<!-- author-agent: codex -->"), [stamp()])[0], "success")
         self.assertEqual(ir.evaluate(pr("feature/x"), [stamp(author="codex")])[0], "success")
         self.assertEqual(ir.evaluate(pr("feature/x"), [stamp(reviewer="codex", author="codex")])[0], "failure")
+
+    def test_a_marker_quoted_in_prose_is_inert(self):
+        quoted = {"author_association": "OWNER",
+                  "body": "Review notes.\n\nTo approve write <!-- independent-review:v1 sha=" + H +
+                          " verdict=approved reviewer=claude:s9 -->"}
+        self.assertEqual(ir.evaluate(pr(), [quoted])[0], "pending")
+        fenced = {"author_association": "OWNER",
+                  "body": "```\n<!-- independent-review:v1 sha=" + H + " verdict=approved reviewer=claude:s9 -->\n```"}
+        self.assertEqual(ir.evaluate(pr(), [fenced])[0], "pending")
+
+    def test_two_leading_markers_both_count(self):
+        both = {"author_association": "OWNER",
+                "body": f"<!-- independent-review:v1 sha={H} verdict=approved reviewer=claude:s9 -->\n"
+                        f"<!-- claude-review:v1 sha={H} verdict=approved -->\nbody"}
+        self.assertEqual(ir.evaluate(pr("codex/x"), [both])[0], "success")
 
     def test_no_stamp_is_pending(self):
         self.assertEqual(ir.evaluate(pr(), [])[0], "pending")
