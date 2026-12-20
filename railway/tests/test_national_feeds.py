@@ -490,6 +490,38 @@ class CostBoundTests(unittest.TestCase):
 class BelgiumDenmarkRelevanceTests(unittest.TestCase):
     """Dutch and Danish vocabularies (2026-12-09): collective phrases pass,
     individual-dismissal wording does not."""
+    def test_vrt_atom_uses_article_and_publication_date(self):
+        body = """<feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><title>Bedrijf schrapt 300 banen in Gent</title>
+            <published>2026-12-19T23:30:00.000-05:00</published>
+            <updated>2026-12-20T06:00:00Z</updated>
+            <summary>Het bedrijf sluit de fabriek.</summary>
+            <link rel="self" href="https://example.org/news.xml"/>
+            <link rel="alternate" type="text/html" href="https://example.org/story"/>
+            <link rel="enclosure" href="https://example.org/photo.jpg"/>
+          </entry>
+          <entry><title>Bedrijf schrapt 400 banen</title>
+            <link rel="self" href="https://example.org/feed.xml"/></entry>
+        </feed>"""
+        rows, stats = nf.pull_national_feeds(
+            feeds=[nf.by_key("vrt_nws_be")], fetch=lambda *_: (200, body))
+        self.assertEqual(stats["vrt_nws_be"]["errors"], 0)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["source_url"], "https://example.org/story")
+        self.assertEqual(rows[0]["filing_date"], "2026-12-19")
+        self.assertIn("sluit de fabriek", rows[0]["raw_text"])
+
+    def test_atom_implicit_alternate_and_no_invented_publication_date(self):
+        items, shape, _ = nf.parse_feed("""
+            <feed xmlns="http://www.w3.org/2005/Atom"><entry>
+              <link href="https://example.org/story"/>
+              <updated>2026-12-20T06:00:00Z</updated>
+            </entry></feed>""")
+        self.assertEqual(shape, "ok")
+        self.assertEqual(items[0]["link"], "https://example.org/story")
+        self.assertFalse(items[0]["published"])
+        self.assertEqual(nf.parse_feed("<feed><entry/></feed>")[1], "not_feed")
+
 
     def test_dutch_collective_passes_and_individual_does_not(self):
         self.assertTrue(nf.relevance("nl", "Bedrijf schrapt 300 banen in Gent", "")[0])

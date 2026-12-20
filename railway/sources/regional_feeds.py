@@ -81,7 +81,8 @@ import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from email.utils import parsedate_to_datetime
+from datetime import datetime
+from email.utils import format_datetime, parsedate_to_datetime
 
 # The aggregator rule is ONE definition, shared with local_news: a layoff
 # tally, a compiled exit list or a roundup republished onto an article path is
@@ -366,6 +367,34 @@ def escape_bare_ampersands(xml_text):
 FEED_SHAPES = ("ok", "repaired", "malformed", "not_feed")
 
 
+_ATOM = "{http://www.w3.org/2005/Atom}"
+
+
+def _atom_item(entry):
+    # VRT lists its XML self link first and image enclosures after the story.
+    # Atom defaults a missing rel to alternate. Never use the entry id as a URL.
+    article = next((link.get("href").strip() for link in entry.findall(_ATOM + "link")
+                    if link.get("rel", "alternate") == "alternate"
+                    and link.get("type", "text/html").split(";")[0].strip().lower()
+                    in ("text/html", "application/xhtml+xml")
+                    and (link.get("href") or "").strip().startswith(("https://", "http://"))), "")
+    # Both collectors expect RFC 2822 dates. Preserve the publisher's offset
+    # and leave missing dates unknown, even when the entry has an update time.
+    published = entry.findtext(_ATOM + "published", "").strip()
+    try:
+        stamp = datetime.fromisoformat(published)
+        published = format_datetime(stamp) if stamp.tzinfo else ""
+    except ValueError:
+        published = ""
+    return {
+        "title": entry.findtext(_ATOM + "title", ""),
+        "link": article,
+        "description": entry.findtext(_ATOM + "summary", ""),
+        "published": published,
+        "content": entry.findtext(_ATOM + "content", ""),
+    }
+
+
 def parse_feed(xml_text):
     """Returns (items, shape, detail). ONE definition, shared by both feed
     collectors, so "is this a feed?" cannot be answered two ways.
@@ -387,6 +416,8 @@ def parse_feed(xml_text):
             return ([], "malformed" if looks_like_a_feed else "not_feed",
                     str(first))
         shape, detail = "repaired", "bare ampersand(s) escaped before parsing"
+    if root.tag == _ATOM + "feed":
+        return [_atom_item(entry) for entry in root.findall(_ATOM + "entry")], shape, detail
     if root.tag.split("}")[-1] != "rss" or root.find("channel") is None:
         return [], "not_feed", f"root <{root.tag.split('}')[-1]}>"
     out = []
