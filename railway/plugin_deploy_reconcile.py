@@ -61,6 +61,11 @@ def decide(main_ver, live: set[str], tests_ok: bool | None, deploys_for_sha: int
     return "deploy", f"main is {main_ver}, live serves {sorted(live)}"
 
 
+# The hourly blog read budget would answer a 30-minute freshness probe from its own cache, which
+# defeats the check; reader_freshness.py takes the same uncached path on purpose.
+_open = urllib.request.urlopen
+
+
 def _gh(*args: str) -> str:
     return subprocess.run(["gh", "api", *args], capture_output=True, text=True, check=True).stdout
 
@@ -71,13 +76,13 @@ def main() -> int:
     php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref=main")
     req = urllib.request.Request(f"{LIVE_URL}?cb={os.getpid()}", headers={"User-Agent": UA})
     try:
-        html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        html = _open(req, timeout=60).read().decode("utf-8", "replace")
     except Exception as exc:  # noqa: BLE001 - an unreadable page is a wait, never a deploy
         print(f"live page unreadable: {type(exc).__name__}")
         html = ""
     # Readers request the bare URL, which a shared cache can hold after the origin moved on.
     try:
-        bare = urllib.request.urlopen(urllib.request.Request(LIVE_URL, headers={"User-Agent": UA}), timeout=60)
+        bare = _open(urllib.request.Request(LIVE_URL, headers={"User-Agent": UA}), timeout=60)
         reader = live_versions(bare.read().decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001 - unreadable reader view is a wait
         reader = set()
