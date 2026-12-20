@@ -40,13 +40,16 @@ def live_versions(html: str) -> set[str]:
 
 
 def decide(main_ver, live: set[str], tests_ok: bool | None, deploys_for_sha: int,
-           deploy_running: bool) -> tuple[str, str]:
+           deploy_running: bool, reader: set[str] | None = None) -> tuple[str, str]:
     """-> (action, reason); action is one of ok / deploy / wait / alert."""
     if not main_ver:
         return "alert", "could not read ALT_VERSION from main"
     if not live:
         return "wait", "the live page showed no plugin version (host or cache unreadable); not deploying blind"
     if live == {main_ver}:
+        if reader is not None and reader != {main_ver}:
+            return "wait", (f"origin serves {main_ver} but the bare reader URL serves {sorted(reader)}; "
+                            "shared-cache TTL, not a failed deploy")
         return "ok", f"live serves {main_ver}, same as main"
     if deploy_running:
         return "wait", "a deploy is already running"
@@ -72,6 +75,12 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - an unreadable page is a wait, never a deploy
         print(f"live page unreadable: {type(exc).__name__}")
         html = ""
+    # Readers request the bare URL, which a shared cache can hold after the origin moved on.
+    try:
+        bare = urllib.request.urlopen(urllib.request.Request(LIVE_URL, headers={"User-Agent": UA}), timeout=60)
+        reader = live_versions(bare.read().decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001 - unreadable reader view is a wait
+        reader = set()
     runs = json.loads(_gh(f"repos/{repo}/actions/workflows/deploy-plugin.yml/runs?per_page=30"))["workflow_runs"]
     running = any(r["status"] != "completed" for r in runs)
     # Every finished attempt on this commit counts, failures included: a down FTP
@@ -84,7 +93,7 @@ def main() -> int:
         if r["status"] == "completed":
             tests_ok = r["conclusion"] == "success"
             break
-    action, reason = decide(main_version(php), live_versions(html), tests_ok, deploys, running)
+    action, reason = decide(main_version(php), live_versions(html), tests_ok, deploys, running, reader)
     print(f"deploy-reconcile: {action}: {reason}")
     if action == "deploy":
         _gh("-X", "POST", f"repos/{repo}/actions/workflows/deploy-plugin.yml/dispatches",
