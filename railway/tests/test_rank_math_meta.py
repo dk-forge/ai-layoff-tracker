@@ -28,6 +28,7 @@ foreach ($GLOBALS['reg'] as $k => $v) {
     $GLOBALS['can'] = array();
     $denied = call_user_func($v[1]['auth_callback']);
     $out['san'][$k] = call_user_func($v[1]['sanitize_callback'], '<script>x</script> 87a');
+    if ($k === 'rank_math_seo_score') { foreach (array('79','80','100','0','101','-90','8.5','087','87a','','x',' 87') as $c) { $out['score'][$c] = call_user_func($v[1]['sanitize_callback'], $c); } }
     $out['reg'][$k] = array('type' => $v[0], 'single' => $v[1]['single'], 'rest' => $v[1]['show_in_rest'], 'allowed' => $allowed, 'denied' => $denied);
 }
 $meta = array('rank_math_focus_keyword' => 'k', 'rank_math_title' => 't', 'rank_math_description' => 'd', 'rank_math_seo_score' => '', 'footnotes' => '');
@@ -64,7 +65,12 @@ class RankMathMeta(unittest.TestCase):
     def test_text_is_stripped_and_the_score_is_digits_only_and_not_writable(self):
         out = self.run_harness()
         self.assertEqual(out["san"]["rank_math_title"], "x 87a")
-        self.assertEqual(out["san"]["rank_math_seo_score"], "87")
+        self.assertEqual(out["san"]["rank_math_seo_score"], "")
+        for ok in ("79", "80", "100", "0"):
+            self.assertEqual(out["score"][ok], ok)
+        for bad in ("101", "-90", "8.5", "087", "87a", "", "x", " 87"):
+            with self.subTest(bad=bad):
+                self.assertEqual(out["score"][bad], "")
 
     def test_a_reader_never_sees_the_fields_but_an_editor_does(self):
         out = self.run_harness()

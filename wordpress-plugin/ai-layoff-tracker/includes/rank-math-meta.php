@@ -10,7 +10,7 @@
  * Nothing in this file writes or computes a value. REST writes of the three text
  * fields stay open to users who can edit posts, sanitized as plain text so no
  * markup reaches the head. `rank_math_seo_score` is read-only over REST (nobody can
- * forge the score the publisher gate reads) and holds whatever Rank Math itself
+ * forge the score the publisher gate reads; a stored value is a canonical integer 0 to 100 or empty) and holds whatever Rank Math itself
  * saved through its own code, empty when it saved nothing.
  */
 if (!defined('ABSPATH')) {
@@ -22,7 +22,9 @@ function alt_rank_math_meta_keys() {
 }
 
 function alt_sanitize_rank_math_score($value) {
-    return preg_replace('/[^0-9]/', '', (string) $value);
+    // Only a canonical integer 0 to 100 survives; anything else becomes empty, never a repaired number.
+    $value = is_string($value) || is_int($value) ? (string) $value : '';
+    return preg_match('/^(100|[1-9]?[0-9])$/', $value) ? $value : '';
 }
 
 function alt_register_rank_math_meta() {
