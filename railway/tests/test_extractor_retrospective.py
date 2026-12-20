@@ -58,6 +58,17 @@ def _parsed(count, date="2026-09-10", company="Amazon", quote=None, **extra):
 
 
 class AttributionSpeakerTests(unittest.TestCase):
+    def test_unsupported_quote_cannot_leave_an_ai_reason_tag(self):
+        source = PLAIN + " The company cited restructuring."
+        for quote in (None, "AI tools made these positions redundant"):
+            with self.subTest(quote=quote):
+                row = finalize_extraction(
+                    _parsed(500, company="Widget Inc", quote=quote,
+                            reason_tags=["ai_automation", "restructuring"]), _entry(source))
+                self.assertFalse(row["ai_explicit"])
+                self.assertIsNone(row["ai_language"])
+                self.assertEqual(row["reason_tags"], ["restructuring"])
+
     def test_union_assessment_is_not_employer_evidence(self):
         claim = "the cuts can be attributed to AI"
         for text, quote in [

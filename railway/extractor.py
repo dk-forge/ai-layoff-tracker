@@ -1936,9 +1936,8 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
     # A model-provided classification is only admissible if its claimed quote
     # actually appears in the supplied source passage.  This stops context-only
     # mentions (and fabricated quotes) inflating the AI headline metric.
-    quote_supported = _quote_is_supported(quote, raw_text)
-    if quote_supported and _union_attribution(quote, raw_text):
-        quote_supported = False
+    quote_supported = _quote_is_supported(quote, raw_text) and not _union_attribution(quote, raw_text)
+    if not quote_supported:
         extracted["reason_tags"] = [tag for tag in extracted["reason_tags"] if tag != "ai_automation"]
     if causation in {"primary_cause", "contributing_cause"} and not quote_supported:
         causation = "unknown"
