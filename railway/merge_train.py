@@ -840,10 +840,13 @@ class GitHubClient:
             raise MergeTrainError(f"{workflow_file} runs response had no total_count (NOREAD)")
         return int(data["total_count"]) > 0
 
-    def dispatch(self, workflow_file: str, ref: str) -> None:
+    def dispatch(self, workflow_file: str, ref: str, *, expected_sha: str = "") -> None:
         # workflow_dispatch is the ONE event the default Actions token may
         # raise. A push made with it starts nothing, by GitHub's design.
-        _run(["gh", "workflow", "run", workflow_file, "-R", self.repo, "--ref", ref])
+        cmd = ["gh", "workflow", "run", workflow_file, "-R", self.repo, "--ref", ref]
+        if expected_sha:
+            cmd.extend(["-f", f"expected_sha={expected_sha}"])
+        _run(cmd)
 
     def rerun_failed(self, run_id: int) -> None:
         _run(["gh", "run", "rerun", str(run_id), "-R", self.repo, "--failed"])
@@ -1093,7 +1096,7 @@ def _sync_deploy(client: GitHubClient, cfg: Config, rep: Report, head: str,
         rep.say(f"  sync main: WOULD DISPATCH {cfg.deploy_workflow} "
                 f"(live is {shipped[:8]}, main is {head[:8]})")
         return
-    client.dispatch(cfg.deploy_workflow, cfg.main_branch)
+    client.dispatch(cfg.deploy_workflow, cfg.main_branch, expected_sha=head)
     rep.dispatched.append(cfg.deploy_workflow)
     rep.say(f"  sync main: dispatched {cfg.deploy_workflow} "
             f"(live was {shipped[:8]}, main is {head[:8]})")

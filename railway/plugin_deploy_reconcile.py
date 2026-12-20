@@ -73,7 +73,7 @@ def _gh(*args: str) -> str:
 def main() -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     sha = json.loads(_gh(f"repos/{repo}/commits/main"))["sha"]
-    php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref=main")
+    php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref={sha}")
     req = urllib.request.Request(f"{LIVE_URL}?cb={os.getpid()}", headers={"User-Agent": UA})
     try:
         html = _open(req, timeout=60).read().decode("utf-8", "replace")
@@ -93,16 +93,18 @@ def main() -> int:
     deploys = sum(1 for r in runs if r["head_sha"] == sha and r["status"] == "completed"
                   and r["conclusion"] in ("success", "failure", "timed_out"))
     suites = json.loads(_gh(f"repos/{repo}/actions/workflows/tests.yml/runs?branch=main&head_sha={sha}&per_page=5"))
-    tests_ok = None
-    for r in suites["workflow_runs"]:
-        if r["status"] == "completed":
-            tests_ok = r["conclusion"] == "success"
-            break
+    # Never fall back to an older success while the latest rerun is pending.
+    latest = next(iter(suites["workflow_runs"]), {})
+    tests_ok = latest.get("status") == "completed" and latest.get("conclusion") == "success"
     action, reason = decide(main_version(php), live_versions(html), tests_ok, deploys, running, reader)
     print(f"deploy-reconcile: {action}: {reason}")
     if action == "deploy":
+        # Dispatch needs a branch ref. Never use an earlier tip's green checks.
+        if json.loads(_gh(f"repos/{repo}/commits/main"))["sha"] != sha:
+            print("deploy-reconcile: wait: main moved; recheck the next commit on the next run")
+            return 0
         _gh("-X", "POST", f"repos/{repo}/actions/workflows/deploy-plugin.yml/dispatches",
-            "-f", "ref=main")
+            "-f", "ref=main", "-f", f"inputs[expected_sha]={sha}")
         print("dispatched deploy-plugin.yml")
     elif action == "alert":
         title = "Plugin deploy did not reach the live page"

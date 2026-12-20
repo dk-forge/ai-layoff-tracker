@@ -46,3 +46,129 @@ class ReconcileTests(unittest.TestCase):
     def test_a_stale_reader_cache_waits_instead_of_converging(self):
         assert pr.decide("1.2.4", {"1.2.4"}, True, 0, False, {"1.2.3"})[0] == "wait"
         assert pr.decide("1.2.4", {"1.2.4"}, True, 0, False, {"1.2.4"})[0] == "ok"
+
+    def test_reconcile_only_dispatches_for_the_tested_tip(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        import json
+
+        checked = "a" * 40
+        for latest in ("b" * 40, checked):
+            with self.subTest(latest=latest):
+                calls = []
+                tips = iter((checked, latest))
+
+                def api(*args):
+                    calls.append(args)
+                    if args[-1].endswith("/commits/main"):
+                        return json.dumps({"sha": next(tips)})
+                    if "/contents/" in args[-1]:
+                        return "define('ALT_VERSION', '1.2.4');"
+                    if "tests.yml" in args[-1]:
+                        return '{"workflow_runs":[{"status":"completed","conclusion":"success"}]}'
+                    return '{"workflow_runs":[]}'
+
+                def page(*args, **kwargs):
+                    return BytesIO(b'/plugins/ai-layoff-tracker/a.css?ver=1.2.3')
+
+                with patch.dict(pr.os.environ, GITHUB_REPOSITORY="test/alt"), \
+                        patch.object(pr, "_open", page), patch.object(pr, "_gh", api):
+                    self.assertEqual(pr.main(), 0)
+                if latest == checked:
+                    self.assertIn(f"inputs[expected_sha]={checked}", calls[-1])
+                self.assertEqual(sum("POST" in call for call in calls), int(latest == checked))
+                self.assertIn(f"?ref={checked}", calls[1][-1])
+                self.assertEqual(sum(call[-1].endswith("/commits/main") for call in calls), 2)
+
+
+class DeployReceiverTests(unittest.TestCase):
+    """Run the actual Python workflow step offline, never an upload."""
+    SHA = "a" * 40
+
+    def setUp(self):
+        import yaml
+        wf = Path(pr.__file__).resolve().parents[1] / ".github/workflows/deploy-plugin.yml"
+        workflow = yaml.safe_load(wf.read_text())
+        jobs = workflow["jobs"]
+        self.assertEqual(jobs["deploy"]["needs"], "verify-revision")
+        self.assertIn("expected_sha", workflow[True]["workflow_dispatch"]["inputs"])
+        step = jobs["verify-revision"]["steps"][0]
+        self.assertEqual(step["shell"], "python")
+        self.assertIn("inputs.expected_sha", step["env"]["EXPECTED_SHA"])
+        self.code = compile(step["run"], str(wf), "exec")
+
+    def check_receiver(self, runs, *, sha=SHA, expected=SHA, actor="github-actions[bot]",
+                       event="workflow_dispatch", current=SHA):
+        import json
+        from io import BytesIO
+        from unittest.mock import patch
+
+        env = dict(GITHUB_REPOSITORY="org/repo", GITHUB_SHA=sha, EXPECTED_SHA=expected,
+                   GITHUB_EVENT_NAME=event, GITHUB_ACTOR=actor, GITHUB_REF="refs/heads/main")
+        with patch.dict(pr.os.environ, env), patch("urllib.request.urlopen") as fetch, patch("time.sleep"):
+            polls = 25 if not runs or runs[0]["status"] != "completed" else 1
+            page = json.dumps({"workflow_runs": runs}).encode()
+            fetch.side_effect = [
+                *(BytesIO(page) for _ in range(polls)),
+                BytesIO(json.dumps({"object": {"sha": current}}).encode()),
+            ]
+            exec(self.code, {})
+            if fetch.call_count > 1:
+                self.assertEqual(fetch.call_args.args[0].full_url,
+                                 "https://api.github.com/repos/org/repo/git/ref/heads/main")
+            return fetch.call_count
+
+    def test_delayed_green_deploy_cannot_replace_newer_main(self):
+        green = dict(head_sha=self.SHA, head_branch="main", status="completed", conclusion="success")
+        for tip in ("b" * 40, None):
+            with self.subTest(tip=tip), self.assertRaisesRegex(SystemExit, "current main"):
+                self.check_receiver([green], current=tip)
+        self.assertEqual(self.check_receiver([], actor="maintainer", expected="", current="b" * 40), 0)
+
+
+    def test_tip_moves_after_final_read(self):
+        with self.assertRaisesRegex(SystemExit, "differs"):
+            self.check_receiver([], sha="b" * 40)
+
+    def test_no_automatic_fallback_to_manual(self):
+        with self.assertRaises(SystemExit):
+            self.check_receiver([], expected="")
+        self.assertEqual(self.check_receiver([], expected="", actor="maintainer"), 0)
+
+    def test_only_latest_success_on_exact_sha_can_deploy(self):
+        ok = dict(head_sha=self.SHA, head_branch="main", status="completed", conclusion="success")
+        self.assertEqual(self.check_receiver([ok]), 2)
+        for bad in ([], [dict(ok, head_sha="b"*40)], [dict(ok, head_branch="other")],
+                    [dict(ok, status="in_progress", conclusion=None), ok],
+                    [dict(ok, conclusion="failure"), ok], [dict(ok, conclusion="cancelled")]):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                self.check_receiver(bad)
+
+    def test_train_dispatch_before_tests_waits_for_exact_green_then_checks_tip(self):
+        from unittest.mock import patch
+        import json
+        from io import BytesIO
+        env = dict(GITHUB_REPOSITORY="org/repo", GITHUB_SHA=self.SHA, EXPECTED_SHA=self.SHA,
+                   GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_ACTOR="github-actions[bot]",
+                   GITHUB_REF="refs/heads/main")
+        run = dict(head_sha=self.SHA, head_branch="main", status="completed", conclusion="success")
+        pages = [{"workflow_runs": []}, {"workflow_runs": [run]}, {"object": {"sha": self.SHA}}]
+        with patch.dict(pr.os.environ, env), patch("time.sleep") as sleep, patch(
+            "urllib.request.urlopen", side_effect=[BytesIO(json.dumps(page).encode()) for page in pages]
+        ) as fetch:
+            exec(self.code, {})
+        sleep.assert_called_once_with(30)
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_push_waits_for_its_own_tests_and_refuses_a_failed_run(self):
+        from unittest.mock import patch
+        import json
+        from io import BytesIO
+        run = dict(head_sha=self.SHA, head_branch="main", status="completed", conclusion="failure")
+        env = dict(GITHUB_REPOSITORY="org/repo", GITHUB_SHA=self.SHA, EXPECTED_SHA=self.SHA,
+                   GITHUB_EVENT_NAME="push", GITHUB_ACTOR="maintainer", GITHUB_REF="refs/heads/main")
+        pages = [BytesIO(b'{"workflow_runs":[]}'), BytesIO(json.dumps({"workflow_runs": [run]}).encode())]
+        with patch.dict(pr.os.environ, env), patch("urllib.request.urlopen", side_effect=pages), \
+                patch("time.sleep") as sleep, self.assertRaisesRegex(SystemExit, "not conclusively green"):
+            exec(self.code, {})
+        sleep.assert_called_once_with(30)
