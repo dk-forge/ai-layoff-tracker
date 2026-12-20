@@ -7,6 +7,7 @@ holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-verified-report`.** Verified report rankings only, todo#3476, plugin 2.20.451.
+- **RELEASED - Codex, 2026-12-20, branch `codex/3476-union-evidence`.** Source speaker guard only, todo#3476. No stored row changes.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-warn-calendar`.** Generic WARN calendar validation only, todo#3476. No data writes or release.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-vrt-atom`.** VRT Atom parser and regression tests only, todo#3476. Independent review and post-merge source health verification pending.
 - **RELEASED - Codex, 2026-12-16, branch `codex/3606`.** Scoped unsubscribe failure fix, plugin 2.20.447. Handler regression passes; full-suite inherited main/browser-fixture blockers documented in docs/evidence/3606/verification.md. No deploy or sends; Claude owns independent review and verification.
