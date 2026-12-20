@@ -147,6 +147,11 @@
       "last": 1797409939,
       "subject": "CI RED: Live surface check \u2014 no error line could be extracted from the log"
     },
+    "mailbox-janitor:main:819dd5ba32cdd289": {
+      "first": 1797756816,
+      "last": 1797756816,
+      "subject": "CI RED: Mailbox janitor \u2014 The mailbox could not be read. UNKNOWN, not a pass."
+    },
     "new-error-watch:fix-sentry-watch-query:228fa1d96faf886a": {
       "first": 1789615249,
       "last": 1789615249,
@@ -213,6 +218,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-20T08:29:17+00:00",
+  "updated_at": "2026-12-20T08:53:37+00:00",
   "version": 1
 }
