@@ -57,6 +57,46 @@ def _parsed(count, date="2026-09-10", company="Amazon", quote=None, **extra):
     return row
 
 
+class AttributionSpeakerTests(unittest.TestCase):
+    def test_union_assessment_is_not_employer_evidence(self):
+        claim = "the cuts can be attributed to AI"
+        for text, quote in [
+            (claim + ", according to Professionals Australia, which represents tech workers.",
+             claim + ", according to Professionals Australia"),
+            (claim + ", according to the union.", claim),
+            ("The union said " + claim + ".", claim),
+            ('The union said, "' + claim + '."', claim),
+            ("According to the union, " + claim + ".", claim),
+        ]:
+            with self.subTest(text=text):
+                source = "Widget Inc announced 500 layoffs. " + text
+                row = finalize_extraction(_parsed(500, company="Widget Inc", quote=quote),
+                                          _entry(source))
+                self.assertEqual(row["job_count"], 500)
+                self.assertFalse(row["ai_explicit"])
+                self.assertNotIn("ai_automation", row["reason_tags"])
+                verdict = extractor.finalize_ai_causation(
+                    {"ai_language": quote, "ai_causation": "contributing_cause"}, source)
+                self.assertEqual(verdict["ai_causation"], "unknown")
+                tags = extractor._validate_reason_result(
+                    {"ai_evidence": quote, "reason_tags": ["ai_automation"]}, source)
+                self.assertEqual(tags["reason_tags"], [])
+
+    def test_employer_name_ending_in_union_is_not_a_worker_representative(self):
+        text = "Western Union said automation eliminated the need for these jobs."
+        verdict = extractor.finalize_ai_causation(
+            {"ai_language": text, "ai_causation": "primary_cause"}, text)
+        self.assertEqual(verdict["ai_causation"], "primary_cause")
+
+    def test_separate_company_evidence_survives_union_coverage(self):
+        quote = "AI tools made these positions redundant"
+        source = ("The union said the cuts were excessive. Widget Inc announced 500 layoffs. "
+                  "The company said " + quote + ".")
+        row = finalize_extraction(_parsed(500, company="Widget Inc", quote=quote), _entry(source))
+        self.assertTrue(row["ai_explicit"])
+        self.assertIn("ai_automation", row["reason_tags"])
+
+
 class RetrospectiveCountIsNotAnEvent(unittest.TestCase):
     def test_amazon_explainer_is_not_stored_as_a_dated_30000_row(self):
         self.assertEqual(retrospective_verdict(30000, AMAZON), ("retrospective", None))

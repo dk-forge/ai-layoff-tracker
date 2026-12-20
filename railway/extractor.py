@@ -959,6 +959,30 @@ def _quote_is_supported(quote, raw_text):
     return len(q) >= 12 and q in source
 
 
+# A verbatim quote can still be a worker representative's assessment.
+# Match explicit attribution next to the evidence, never a union mentioned
+# elsewhere in the article. Professionals Australia represents tech workers.
+_UNION_SPEAKER = r"(?:professionals australia|(?:the |a )(?:(?:trade|labor|labour) )?union)"
+_UNION_CREDIT = re.compile(
+    rf"\b(?:according to {_UNION_SPEAKER}|{_UNION_SPEAKER} (?:said|says|argued|believes)(?: that)?)\b"
+)
+
+
+def _union_attribution(quote, raw_text):
+    """Also check for a credit just outside a verbatim evidence span."""
+    phrase = " ".join(quote.lower().split())
+    if _UNION_CREDIT.search(phrase):
+        return True
+    source = " ".join(raw_text.lower().split())
+    start = source.find(phrase)
+    if start < 0:
+        return False
+    before = source[:start].rstrip(' ,:“"')
+    after = source[start + len(phrase):].lstrip(' ,”"')
+    return (any(m.end() == len(before) for m in _UNION_CREDIT.finditer(before))
+            or bool(_UNION_CREDIT.match(after)))
+
+
 # The AI-causation ask and the guard that admits its answer, lifted out of
 # classify_ai_evidence() so a HARNESS can score the production decision rule
 # instead of a copy of it (railway/ab_ai_causation.py, 2026-08-18). Two
@@ -997,7 +1021,8 @@ def finalize_ai_causation(result, raw_text):
     cause = result.get("ai_causation")
     cause = cause if cause in AI_CAUSATION else "unknown"
     quote = result.get("ai_language")
-    if cause in {"primary_cause", "contributing_cause"} and not _quote_is_supported(quote, raw_text):
+    if cause in {"primary_cause", "contributing_cause"} and (
+            not _quote_is_supported(quote, raw_text) or _union_attribution(quote, raw_text)):
         cause, quote = "unknown", None
     try:
         confidence = max(0, min(100, int(result.get("confidence") or 0)))
@@ -1380,7 +1405,9 @@ def _validate_reason_result(result, raw_text):
     # The strict tag needs the employer's own words in the supplied evidence;
     # an unsupported claim is dropped rather than downgraded — possible_ai is
     # the model's call to make, not a consolation default.
-    if "ai_automation" in tags and not _quote_is_supported(result.get("ai_evidence"), raw_text):
+    evidence = result.get("ai_evidence")
+    if "ai_automation" in tags and (
+            not _quote_is_supported(evidence, raw_text) or _union_attribution(evidence, raw_text)):
         tags.remove("ai_automation")
     return {"reason_tags": tags}
 
@@ -1909,6 +1936,9 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
     # actually appears in the supplied source passage.  This stops context-only
     # mentions (and fabricated quotes) inflating the AI headline metric.
     quote_supported = _quote_is_supported(quote, raw_text)
+    if quote_supported and _union_attribution(quote, raw_text):
+        quote_supported = False
+        extracted["reason_tags"] = [tag for tag in extracted["reason_tags"] if tag != "ai_automation"]
     if causation in {"primary_cause", "contributing_cause"} and not quote_supported:
         causation = "unknown"
     extracted["ai_causation"] = causation
