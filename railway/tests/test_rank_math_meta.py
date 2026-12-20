@@ -28,7 +28,7 @@ foreach ($GLOBALS['reg'] as $k => $v) {
     $GLOBALS['can'] = array();
     $denied = call_user_func($v[1]['auth_callback']);
     $out['san'][$k] = call_user_func($v[1]['sanitize_callback'], '<script>x</script> 87a');
-    if ($k === 'rank_math_seo_score') { foreach (array('79','80','100','0','101','-90','8.5','087','87a','','x',' 87') as $c) { $out['score'][$c] = call_user_func($v[1]['sanitize_callback'], $c); } }
+    if ($k === 'rank_math_seo_score') { foreach (array('79','80','100','0','101','-90','8.5','087','87a','','x',' 87',"87\n") as $c) { $out['score'][$c] = call_user_func($v[1]['sanitize_callback'], $c); } }
     $out['reg'][$k] = array('type' => $v[0], 'single' => $v[1]['single'], 'rest' => $v[1]['show_in_rest'], 'allowed' => $allowed, 'denied' => $denied);
 }
 $meta = array('rank_math_focus_keyword' => 'k', 'rank_math_title' => 't', 'rank_math_description' => 'd', 'rank_math_seo_score' => '', 'footnotes' => '');
@@ -68,7 +68,7 @@ class RankMathMeta(unittest.TestCase):
         self.assertEqual(out["san"]["rank_math_seo_score"], "")
         for ok in ("79", "80", "100", "0"):
             self.assertEqual(out["score"][ok], ok)
-        for bad in ("101", "-90", "8.5", "087", "87a", "", "x", " 87"):
+        for bad in ("101", "-90", "8.5", "087", "87a", "", "x", " 87", "87\n"):
             with self.subTest(bad=bad):
                 self.assertEqual(out["score"][bad], "")
 

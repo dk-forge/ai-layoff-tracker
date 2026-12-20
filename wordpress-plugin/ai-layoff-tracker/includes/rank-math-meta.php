@@ -24,7 +24,7 @@ function alt_rank_math_meta_keys() {
 function alt_sanitize_rank_math_score($value) {
     // Only a canonical integer 0 to 100 survives; anything else becomes empty, never a repaired number.
     $value = is_string($value) || is_int($value) ? (string) $value : '';
-    return preg_match('/^(100|[1-9]?[0-9])$/', $value) ? $value : '';
+    return preg_match('/^(100|[1-9]?[0-9])$/D', $value) ? $value : '';
 }
 
 function alt_register_rank_math_meta() {
