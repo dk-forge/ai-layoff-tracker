@@ -189,15 +189,15 @@ $alt_pv = (int) ($alt_prev['verified_jobs'] ?? 0);
 $alt_ai = (int) ($alt_cur['ai_jobs'] ?? 0);
 $alt_ai_v = (int) ($alt_cur['ai_verified_jobs'] ?? 0);   // AI ∩ verified (clean subset)
 $alt_delta = $alt_pv > 0 ? round(100 * ($alt_v - $alt_pv) / $alt_pv) : null;
-// % of the headline (verified) number that the employer blamed on AI.
+// % of the headline (verified) number that the tracker attributes to AI.
 $alt_ai_pct = $alt_v > 0 ? round(100 * $alt_ai_v / max(1, $alt_v)) : 0;
 
 $alt_largest = $wpdb->get_results($wpdb->prepare(
     "SELECT company, job_count, layoff_date, country, state, ai_explicit
      FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
      ORDER BY job_count DESC, id DESC LIMIT 5", $alt_from, $alt_to), ARRAY_A) ?: array();
-// AI attributions for this period, WITH the employer's exact words. This is the
-// receipt behind the "blamed on AI" number: a reader sees the actual sentence,
+// AI attributions for this period with source excerpts. This is the
+// receipt behind the AI-attributed number: a reader sees the actual sentence,
 // the tier, and a link to the source. Verified tier, quote present, biggest first.
 $alt_ai_quotes = $wpdb->get_results($wpdb->prepare(
     "SELECT company, job_count, layoff_date, country, state, ai_language, ai_causation, source_url
@@ -327,10 +327,10 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         </div>
         <div class="alt-op-box alt-op-box-ai">
           <a class="alt-op-figlink" href="<?php echo $alt_rlink(array('ai' => '1')); ?>" target="_blank" rel="noopener" title="See every AI-attributed cut this period"><div class="alt-op-big alt-op-big-ai"><?php echo number_format($alt_ai_v); ?></div></a>
-          <div class="alt-op-boxlabel">🤖 blamed on AI by the employer
+          <div class="alt-op-boxlabel">🤖 AI-attributed cuts
             <span class="alt-op-aipct"><?php echo $alt_ai_pct; ?>% of the total</span>
           </div>
-          <div class="alt-op-boxnote">AI or automation named as a cause, in the company's own words.</div>
+          <div class="alt-op-boxnote">Sources cited AI as the cause or a contributing factor. This count includes automation.</div>
         </div>
       </div>
       <p class="alt-op-figs-note">Every figure below is a live link: click any number, company or industry to open the exact rows and sources behind it, filtered to this period.</p>
@@ -339,8 +339,8 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
 
     <?php if ($alt_ai_quotes) : ?>
     <section class="alt-op-block alt-op-aiwords">
-      <h3>AI, in the employer's own words <span class="alt-op-aiwords-sub"><?php echo count($alt_ai_quotes); ?> attribution<?php echo count($alt_ai_quotes) === 1 ? '' : 's'; ?> this period, each with its source</span></h3>
-      <p class="alt-op-aiwords-intro">This is the receipt behind the number above. Every cut we count as AI carries the company's own statement, quoted verbatim, and a link to where they said it. Nothing here is inferred.</p>
+      <h3>AI attribution in the sources <span class="alt-op-aiwords-sub"><?php echo count($alt_ai_quotes); ?> attribution<?php echo count($alt_ai_quotes) === 1 ? '' : 's'; ?> this period, each with its source</span></h3>
+      <p class="alt-op-aiwords-intro">These excerpts show how the sources describe the role of AI. Follow each link to check who made the statement.</p>
       <ul class="alt-op-quotes">
         <?php foreach ($alt_ai_quotes as $qq) :
             $tier = ($qq['ai_causation'] === 'primary_cause') ? 'AI named as the cause' : 'AI named among the causes';
@@ -359,7 +359,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         </li>
         <?php endforeach; ?>
       </ul>
-      <p class="alt-op-aiwords-foot"><a href="<?php echo esc_url(add_query_arg(array('years' => substr($alt_from,0,4), 'ai' => '1', 'date_basis' => 'effective'), home_url('/ai-layoff-tracker/'))); ?>" target="_blank" rel="noopener">Open every AI-attributed cut in the tracker, filtered &rarr;</a></p>
+      <p class="alt-op-aiwords-foot"><a href="<?php echo $alt_rlink(array('ai' => '1')); ?>" target="_blank" rel="noopener">Open every AI-attributed cut in the tracker, filtered &rarr;</a></p>
     </section>
     <?php endif; ?>
 
@@ -468,7 +468,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     <?php endif; ?>
 
     <footer class="alt-op-footer">
-      <p><b>Methodology:</b> Verified cuts have a document or report behind each figure: an SEC filing, a state WARN notice, or a named news report with a quote. AI attribution requires the employer's own words. Machine-extracted numbers are double-checked and every correction is <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>#alt-corrections">disclosed openly</a>.</p>
+      <p><b>Methodology:</b> Verified cuts have a document or report behind each figure: an SEC filing, a state WARN notice, or a named news report with a quote. AI attribution records the reason given in the source. Check the linked evidence for the speaker. Machine-extracted numbers are double-checked and every correction is <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>#alt-corrections">disclosed openly</a>.</p>
       <p><b>Cite as:</b> "AskTheRecruiter.com <?php echo esc_html($alt_kind); ?> Job Cuts Report, <?php echo esc_html($alt_label); ?> (accessed <?php echo esc_html($alt_stamp); ?>)." · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">Live tracker</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data sources</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/press/')); ?>">Press kit and soundbites</a></p>
       <p><?php if (function_exists('alt_mr_csv_url')) : ?><b>Data:</b> <a href="<?php echo esc_url(alt_mr_csv_url($alt_from, $alt_to, $alt_us)); ?>">Download this period as CSV</a> (CC BY 4.0) · <?php endif; ?><b>Press contact:</b> <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>, reporter requests answered first.</p>
     </footer>
