@@ -99,15 +99,24 @@ def _kind_norm(value):
 # --------------------------------------------------------------------------- MS
 _MS_LANDING = "https://mdes.ms.gov/information-center/warn-information/"
 _MS_ORIGIN = "https://www.mdes.ms.gov"
+MS_OFFLINE = "MDES Services are Offline"
+
+
 # MDES logical columns, left to right (verified across every quarterly PDF,
 # 2026-07-20). Most quarters render as a clean 9-column grid; one older quarter
 # renders each logical column as three physical columns (value in the first).
-# BOTH collapse to this same 9-field order once empty/None cells are dropped, so
-# we parse by compressed position rather than fragile physical indices.
+# Remove only the structural padding. Empty logical cells carry position.
 #   0 Date of Notice | 1 Company Name (City)(County) | 2 Workforce Area |
 #   3 Event Number | 4 NAICS | 5 Type of Action | 6 Number Affected |
 #   7 Date of Action (effective) | 8 Reason
-_MS_POS = {"notice": 0, "company": 1, "kind": 5, "jobs": 6, "eff": 7}
+def _ms_columns(row):
+    cells = [str(v).strip() if v is not None else "" for v in row]
+    if len(cells) == 27 and not any(cells[1::3] + cells[2::3]):
+        return cells[::3]
+    if len(cells) in (9, 11):
+        return cells
+    # Other PDF grids have irregular spacer columns.
+    return [cell for cell in cells if cell]
 
 
 def _ms_company_city(block):
@@ -153,6 +162,10 @@ def fetch_ms():
     except Exception as exc:
         print(f"    MS: landing page failed ({exc})")
         return []
+    # MDES can serve its service outage page with HTTP 200. The relay
+    # carries exception text to the importer, so keep this marker stable.
+    if not pdf_urls and MS_OFFLINE in " ".join(page.text.split()):
+        raise RuntimeError(MS_OFFLINE)
     out = []
     for url in pdf_urls:
         try:
@@ -165,12 +178,8 @@ def fetch_ms():
             continue
         for table in tables:
             for row in table:
-                # Collapse away empty/None cells; survivors keep left-to-right
-                # order in BOTH the old combined-locator layout AND the 2026+
-                # layout that split "Company (City)(County)" into three columns.
-                comp = [c.strip() for c in (("" if v is None else str(v)) for v in row)
-                        if c and c.strip()]
-                if len(comp) < 8:
+                comp = _ms_columns(row)
+                if len(comp) < 8 or not comp[1]:
                     continue
                 # Anchor on the 'Type of Action' cell by its Layoff/Closure token
                 # instead of a fixed index: MS shifted the grid right in 2026 by
@@ -184,8 +193,11 @@ def fetch_ms():
                 if kind_idx is None or kind_idx < 2 or kind_idx + 2 >= len(comp):
                     continue
                 kind_raw = comp[kind_idx]
+                if not comp[kind_idx + 1]:
+                    continue
                 jobs = _count(comp[kind_idx + 1])
-                date = _iso(comp[kind_idx + 2]) or _iso(comp[0])
+                notice = _iso(comp[0])
+                date = _iso(comp[kind_idx + 2]) or notice
                 company, city = _ms_company_city(comp[1])
                 # 2026+ split layout carries City as its own cell (comp[2]); the
                 # old combined layout keeps it inside the company cell (already
@@ -198,6 +210,10 @@ def fetch_ms():
                 e = _entry("MS", company, jobs, date, city,
                            kind=_kind_norm(kind_raw), detail_url=url)
                 if e:
+                    # Match generic WARN filing rules without changing the
+                    # effective date used for the event and its dedup key.
+                    if notice and notice <= date:
+                        e["announcement_date"] = notice
                     out.append(e)
     return out
 

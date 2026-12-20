@@ -7,6 +7,8 @@ holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-verified-report`.** Verified report rankings only, todo#3476, plugin 2.20.451.
+- **RELEASED - Codex, 2026-12-20, branch `codex/3476-ms-outage`.** Mississippi WARN outage reporting only, todo#3476.
+- **RELEASED - Codex, 2026-12-20, branch `codex/3476-board-width`.** Rendered board missing tiles at one width only, todo#3476.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-union-evidence`.** Source speaker guard only, todo#3476. No stored row changes.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-warn-calendar`.** Generic WARN calendar validation only, todo#3476. No data writes or release.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-vrt-atom`.** VRT Atom parser and regression tests only, todo#3476. Independent review and post-merge source health verification pending.
