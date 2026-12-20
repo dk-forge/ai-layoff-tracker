@@ -978,8 +978,8 @@ def _union_attribution(quote, raw_text):
     start = source.find(phrase)
     if start < 0:
         return False
-    before = source[:start].rstrip(' ,:“"')
-    after = source[start + len(phrase):].lstrip(' ,”"')
+    before = source[:start].rstrip(" ,:‘“'\"")
+    after = source[start + len(phrase):].lstrip(" ,’”'\"")
     return (any(m.end() == len(before) for m in _UNION_CREDIT.finditer(before))
             or bool(_UNION_CREDIT.match(after)))
 

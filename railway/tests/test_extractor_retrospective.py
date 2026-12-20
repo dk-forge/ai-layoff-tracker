@@ -68,6 +68,10 @@ class AttributionSpeakerTests(unittest.TestCase):
             ('The union said, "' + claim + '."', claim),
             ("According to the union, " + claim + ".", claim),
             ("“" + claim + ",” said the union.", claim),
+            (f"‘{claim},’ said the union.", claim),
+            (f"The union said: ‘{claim}’.", claim),
+            (f"'{claim},' said Professionals Australia.", claim),
+            (f"The union said: '{claim}'.", claim),
             ('"' + claim + '," said Professionals Australia.', claim),
             ("“" + claim + ",” says the trade union.", claim + ",” says the trade union"),
         ]:
@@ -96,6 +100,15 @@ class AttributionSpeakerTests(unittest.TestCase):
         for credit in ("said Western Union", "said the company. The union disagreed"):
             with self.subTest(credit=credit):
                 text = f"“{quote},” {credit}."
+                verdict = extractor.finalize_ai_causation(
+                    {"ai_language": quote, "ai_causation": "primary_cause"}, text)
+                self.assertEqual(verdict["ai_causation"], "primary_cause")
+
+    def test_single_quotes_do_not_cross_a_sentence_to_find_a_union(self):
+        quote = "AI tools made these positions redundant"
+        for text in (f"‘{quote},’ said Western Union.",
+                     f"The company said: ‘{quote}’. The union said it disagreed."):
+            with self.subTest(text=text):
                 verdict = extractor.finalize_ai_causation(
                     {"ai_language": quote, "ai_causation": "primary_cause"}, text)
                 self.assertEqual(verdict["ai_causation"], "primary_cause")
