@@ -348,11 +348,12 @@ class BoardTilesRender:
             except Exception as exc:                       # noqa: BLE001
                 return di.Result(self, di.UNKNOWN, error=exc,
                                  detail=f"the {w}px render failed ({exc}): NOT passing")
-        windows = sorted({(f, t) for s in shots.values() for f, t, _ in s["tiles"]})
-        if not windows:
-            return di.Result(self, di.FAIL, observed=1,
+        missing = [w for w, shot in shots.items() if not shot["tiles"]]
+        if missing:
+            return di.Result(self, di.FAIL, observed=len(missing),
                              detail="the rendered page painted no at-a-glance tiles at "
-                                    + " or ".join(f"{w}px" for w in RENDER_WIDTHS))
+                                    + " or ".join(f"{w}px" for w in missing))
+        windows = sorted({(f, t) for s in shots.values() for f, t, _ in s["tiles"]})
         try:
             live = {win: live_window(ctx, *win) for win in windows}
         except Exception as exc:                           # noqa: BLE001
