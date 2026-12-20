@@ -162,7 +162,7 @@ function alt_report_period_stats($from, $to, $us_only = false) {
                 COALESCE(SUM(CASE WHEN ai_explicit=1 THEN job_count END),0) ai_jobs,
                 COALESCE(SUM(CASE WHEN ai_explicit=1 AND announced=0 THEN job_count END),0) ai_verified_jobs,
                 COALESCE(SUM(job_count),0) all_jobs,
-                COUNT(DISTINCT NULLIF(country,'')) countries
+                COUNT(DISTINCT CASE WHEN announced=0 THEN NULLIF(country,'') END) countries
          FROM $t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s$geo", $from, $to), ARRAY_A);
 }
 } // end function_exists guard
@@ -178,7 +178,7 @@ $alt_geo = $alt_us ? " AND country = 'United States'" : '';
 // a different way and showing a different number than the one just clicked.
 // Naming the basis explicitly is what makes the link a receipt again.
 $alt_rlink = function ($extra = array()) use ($alt_from, $alt_to, $alt_us) {
-    $args = array('from' => $alt_from, 'to' => $alt_to, 'date_basis' => 'effective');
+    $args = array('from' => $alt_from, 'to' => $alt_to, 'date_basis' => 'effective', 'stage' => 'verified');
     if ($alt_us) { $args['country'] = 'United States'; }
     return esc_url(add_query_arg(array_merge($args, $extra), home_url('/ai-layoff-tracker/')));
 };
@@ -194,7 +194,7 @@ $alt_ai_pct = $alt_v > 0 ? round(100 * $alt_ai_v / max(1, $alt_v)) : 0;
 
 $alt_largest = $wpdb->get_results($wpdb->prepare(
     "SELECT company, job_count, layoff_date, country, state, ai_explicit
-     FROM $alt_t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
+     FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
      ORDER BY job_count DESC, id DESC LIMIT 5", $alt_from, $alt_to), ARRAY_A) ?: array();
 // AI attributions for this period, WITH the employer's exact words. This is the
 // receipt behind the "blamed on AI" number: a reader sees the actual sentence,
@@ -206,7 +206,7 @@ $alt_ai_quotes = $wpdb->get_results($wpdb->prepare(
      ORDER BY job_count DESC, id DESC LIMIT 40", $alt_from, $alt_to), ARRAY_A) ?: array();
 $alt_inds = $wpdb->get_results($wpdb->prepare(
     "SELECT industry, COALESCE(SUM(job_count),0) j FROM $alt_t
-     WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s AND industry <> ''$alt_geo
+     WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND industry <> ''$alt_geo
      GROUP BY industry ORDER BY j DESC LIMIT 5", $alt_from, $alt_to), ARRAY_A) ?: array();
 $alt_ind_max = 0; foreach ($alt_inds as $i) { $alt_ind_max = max($alt_ind_max, (int) $i['j']); }
 
@@ -216,13 +216,13 @@ if ($alt_is_year) {
     $alt_top_co = $wpdb->get_results($wpdb->prepare(
         "SELECT company, COALESCE(SUM(job_count),0) j, COUNT(*) n,
                 MAX(ai_explicit) any_ai
-         FROM $alt_t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s AND company <> ''$alt_geo
+         FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND company <> ''$alt_geo
          GROUP BY company ORDER BY j DESC LIMIT 8", $alt_from, $alt_to), ARRAY_A) ?: array();
     $alt_top_co_max = 0; foreach ($alt_top_co as $c) { $alt_top_co_max = max($alt_top_co_max, (int) $c['j']); }
     $rows = $wpdb->get_results($wpdb->prepare(
         "SELECT MONTH(layoff_date) m,
                 COALESCE(SUM(CASE WHEN announced=0 THEN job_count END),0) v,
-                COALESCE(SUM(CASE WHEN ai_explicit=1 THEN job_count END),0) ai
+                COALESCE(SUM(CASE WHEN ai_explicit=1 AND announced=0 THEN job_count END),0) ai
          FROM $alt_t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s$alt_geo
          GROUP BY MONTH(layoff_date)", $alt_from, $alt_to), ARRAY_A) ?: array();
     $by_m = array(); foreach ($rows as $r) { $by_m[(int) $r['m']] = $r; }
@@ -395,7 +395,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
           <tr><td class="alt-op-co"><a href="<?php echo $alt_rlink(array('company' => $r['company'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($r['company']); ?></a><?php echo $loc ? ' <span class="alt-muted">· ' . esc_html($loc) . '</span>' : ''; ?><?php echo !empty($r['ai_explicit']) ? ' 🤖' : ''; ?></td>
               <td class="alt-op-num"><?php echo number_format((int) $r['job_count']); ?></td></tr>
         <?php endforeach; ?>
-        <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No cuts recorded for this period.</td></tr><?php endif; ?>
+        <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No verified cuts recorded for this period.</td></tr><?php endif; ?>
         </tbody></table>
         <?php endif; ?>
       </section>
@@ -408,7 +408,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
             <span class="alt-op-bartrack"><span class="alt-op-barfill" style="width:<?php echo $w; ?>%"></span></span>
             <span class="alt-op-barval"><?php echo number_format((int) $i['j']); ?></span></a>
         <?php endforeach; ?>
-        <?php if (!$alt_inds) : ?><p class="alt-muted">No industry-tagged cuts for this period.</p><?php endif; ?>
+        <?php if (!$alt_inds) : ?><p class="alt-muted">No verified cuts with an industry for this period.</p><?php endif; ?>
         </div>
       </section>
     </div>
@@ -475,7 +475,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
   </article>
   <?php // Key points + FAQ AFTER the card (the PNG/PDF export captures only #alt-report-card).
   // The lead says "verified", so the largest cut and the top industry are taken from
-  // verified rows only (announced=0), not from the card's all-rows lists.
+  // verified rows only (announced=0), matching the rankings above.
   if (function_exists('alt_report_key_points')) {
       $alt_kp_co = $wpdb->get_row($wpdb->prepare(
           "SELECT company, job_count FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo

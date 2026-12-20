@@ -74,5 +74,47 @@ class KeyPoints(unittest.TestCase):
         self.assertEqual(block.count("announced=0"), 2, block)
 
 
+class VerifiedRankings(unittest.TestCase):
+    def test_rankings_match_effective_verified_headline(self):
+        import sqlite3
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE cuts(id, company, job_count, layoff_date, country, state,
+                              ai_explicit, industry, announced, superset_of);
+            INSERT INTO cuts VALUES
+              (1,'Filed',100,'2026-12-01','US','CA',0,'Tech',0,0),
+              (2,'Plan',300,'2026-12-02','FR','',0,'Building',1,0),
+              (3,'Filed',500,'2026-12-03','US','CA',1,'Tech',1,0),
+              (4,'Member',200,'2026-12-04','US','CA',0,'Tech',0,1),
+              (5,'Prior',600,'2026-11-30','US','CA',0,'Tech',0,0);
+        """)
+
+        def query(marker):
+            sql = TEMPLATE.split(marker, 1)[1].split('"SELECT', 1)[1].split('"', 1)[0]
+            sql = "SELECT" + sql
+            sql = sql.replace('$t ', 'cuts ').replace('$geo', '')
+            sql = sql.replace('$alt_t', 'cuts').replace('$alt_geo', '').replace('%s', '?')
+            return db.execute(sql, ('2026-12-01', '2026-12-31')).fetchall()
+
+        db.create_function("MONTH", 1, lambda value: int(value[5:7]))
+        with self.subTest(scope="headline"):
+            stats = query('function alt_report_period_stats(')[0]
+            self.assertEqual((stats[1], stats[-2], stats[-1]), (100, 900, 1))
+        with self.subTest(scope="verified monthly AI share"):
+            self.assertEqual(query('$rows = $wpdb->get_results($wpdb->prepare('),
+                             [(12, 100, 0)])
+
+        for name, expected in [('largest', 'Filed'), ('inds', 'Tech'), ('top_co', 'Filed')]:
+            with self.subTest(ranking=name):
+                rows = query('$alt_' + name + ' = $wpdb->get_results')
+                self.assertEqual([r[:2] for r in rows], [(expected, 100)])
+
+    def test_report_receipts_keep_the_verified_filter(self):
+        link = TEMPLATE.split('$alt_rlink = function', 1)[1].split('};', 1)[0]
+        self.assertIn("'stage' => 'verified'", link)
+
+
 if __name__ == "__main__":
     unittest.main()
