@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-20, branch `codex/3476-vrt-atom`.** VRT Atom parser and regression tests only, todo#3476. Independent review and post-merge source health verification pending.
 - **RELEASED - Codex, 2026-12-16, branch `codex/3606`.** Scoped unsubscribe failure fix, plugin 2.20.447. Handler regression passes; full-suite inherited main/browser-fixture blockers documented in docs/evidence/3606/verification.md. No deploy or sends; Claude owns independent review and verification.
 - **RELEASED - Codex, 2026-12-07, branch `codex/issue-3904-20261207-1318`.** Local signup picker changes and fixture screenshots for dk-forge/todo#3904. ALT version 2.20.387. No deployment.
 - **RESERVED - Claude (agent), 2026-11-29, branch `claude/talent-digest-3364` (PR). Ships as plugin version 2.20.369.** Talent daily layout (bullets, open roles after glance, geography headings, notes last) and late-arriving hiring signals; see docs/changelog.d/talent-digest-layout-3364.md and TECHLOG 2026-11-29.
