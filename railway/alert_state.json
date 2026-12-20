@@ -172,6 +172,11 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
+    "sandbox-main-green-check:main:848b64e654796072": {
+      "first": 1797761766,
+      "last": 1797761766,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on f2dedc47)"
+    },
     "self-heal:main:546478a37ca6511e": {
       "first": 1797756879,
       "last": 1797756879,
@@ -223,6 +228,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-20T08:54:39+00:00",
+  "updated_at": "2026-12-20T10:16:07+00:00",
   "version": 1
 }
