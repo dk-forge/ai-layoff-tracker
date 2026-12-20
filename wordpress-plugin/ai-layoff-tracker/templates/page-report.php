@@ -162,7 +162,7 @@ function alt_report_period_stats($from, $to, $us_only = false) {
                 COALESCE(SUM(CASE WHEN ai_explicit=1 THEN job_count END),0) ai_jobs,
                 COALESCE(SUM(CASE WHEN ai_explicit=1 AND announced=0 THEN job_count END),0) ai_verified_jobs,
                 COALESCE(SUM(job_count),0) all_jobs,
-                COUNT(DISTINCT NULLIF(country,'')) countries
+                COUNT(DISTINCT CASE WHEN announced=0 THEN NULLIF(country,'') END) countries
          FROM $t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s$geo", $from, $to), ARRAY_A);
 }
 } // end function_exists guard
@@ -178,7 +178,7 @@ $alt_geo = $alt_us ? " AND country = 'United States'" : '';
 // a different way and showing a different number than the one just clicked.
 // Naming the basis explicitly is what makes the link a receipt again.
 $alt_rlink = function ($extra = array()) use ($alt_from, $alt_to, $alt_us) {
-    $args = array('from' => $alt_from, 'to' => $alt_to, 'date_basis' => 'effective');
+    $args = array('from' => $alt_from, 'to' => $alt_to, 'date_basis' => 'effective', 'stage' => 'verified');
     if ($alt_us) { $args['country'] = 'United States'; }
     return esc_url(add_query_arg(array_merge($args, $extra), home_url('/ai-layoff-tracker/')));
 };
@@ -189,15 +189,15 @@ $alt_pv = (int) ($alt_prev['verified_jobs'] ?? 0);
 $alt_ai = (int) ($alt_cur['ai_jobs'] ?? 0);
 $alt_ai_v = (int) ($alt_cur['ai_verified_jobs'] ?? 0);   // AI ∩ verified (clean subset)
 $alt_delta = $alt_pv > 0 ? round(100 * ($alt_v - $alt_pv) / $alt_pv) : null;
-// % of the headline (verified) number that the employer blamed on AI.
+// % of the headline (verified) number that the tracker attributes to AI.
 $alt_ai_pct = $alt_v > 0 ? round(100 * $alt_ai_v / max(1, $alt_v)) : 0;
 
 $alt_largest = $wpdb->get_results($wpdb->prepare(
     "SELECT company, job_count, layoff_date, country, state, ai_explicit
-     FROM $alt_t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
+     FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
      ORDER BY job_count DESC, id DESC LIMIT 5", $alt_from, $alt_to), ARRAY_A) ?: array();
-// AI attributions for this period, WITH the employer's exact words. This is the
-// receipt behind the "blamed on AI" number: a reader sees the actual sentence,
+// AI attributions for this period with source excerpts. This is the
+// receipt behind the AI-attributed number: a reader sees the actual sentence,
 // the tier, and a link to the source. Verified tier, quote present, biggest first.
 $alt_ai_quotes = $wpdb->get_results($wpdb->prepare(
     "SELECT company, job_count, layoff_date, country, state, ai_language, ai_causation, source_url
@@ -206,7 +206,7 @@ $alt_ai_quotes = $wpdb->get_results($wpdb->prepare(
      ORDER BY job_count DESC, id DESC LIMIT 40", $alt_from, $alt_to), ARRAY_A) ?: array();
 $alt_inds = $wpdb->get_results($wpdb->prepare(
     "SELECT industry, COALESCE(SUM(job_count),0) j FROM $alt_t
-     WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s AND industry <> ''$alt_geo
+     WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND industry <> ''$alt_geo
      GROUP BY industry ORDER BY j DESC LIMIT 5", $alt_from, $alt_to), ARRAY_A) ?: array();
 $alt_ind_max = 0; foreach ($alt_inds as $i) { $alt_ind_max = max($alt_ind_max, (int) $i['j']); }
 
@@ -216,13 +216,13 @@ if ($alt_is_year) {
     $alt_top_co = $wpdb->get_results($wpdb->prepare(
         "SELECT company, COALESCE(SUM(job_count),0) j, COUNT(*) n,
                 MAX(ai_explicit) any_ai
-         FROM $alt_t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s AND company <> ''$alt_geo
+         FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND company <> ''$alt_geo
          GROUP BY company ORDER BY j DESC LIMIT 8", $alt_from, $alt_to), ARRAY_A) ?: array();
     $alt_top_co_max = 0; foreach ($alt_top_co as $c) { $alt_top_co_max = max($alt_top_co_max, (int) $c['j']); }
     $rows = $wpdb->get_results($wpdb->prepare(
         "SELECT MONTH(layoff_date) m,
                 COALESCE(SUM(CASE WHEN announced=0 THEN job_count END),0) v,
-                COALESCE(SUM(CASE WHEN ai_explicit=1 THEN job_count END),0) ai
+                COALESCE(SUM(CASE WHEN ai_explicit=1 AND announced=0 THEN job_count END),0) ai
          FROM $alt_t WHERE superset_of=0 AND layoff_date BETWEEN %s AND %s$alt_geo
          GROUP BY MONTH(layoff_date)", $alt_from, $alt_to), ARRAY_A) ?: array();
     $by_m = array(); foreach ($rows as $r) { $by_m[(int) $r['m']] = $r; }
@@ -327,10 +327,10 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         </div>
         <div class="alt-op-box alt-op-box-ai">
           <a class="alt-op-figlink" href="<?php echo $alt_rlink(array('ai' => '1')); ?>" target="_blank" rel="noopener" title="See every AI-attributed cut this period"><div class="alt-op-big alt-op-big-ai"><?php echo number_format($alt_ai_v); ?></div></a>
-          <div class="alt-op-boxlabel">🤖 blamed on AI by the employer
+          <div class="alt-op-boxlabel">🤖 AI-attributed cuts
             <span class="alt-op-aipct"><?php echo $alt_ai_pct; ?>% of the total</span>
           </div>
-          <div class="alt-op-boxnote">AI or automation named as a cause, in the company's own words.</div>
+          <div class="alt-op-boxnote">Sources cited AI as the cause or a contributing factor. This count includes automation.</div>
         </div>
       </div>
       <p class="alt-op-figs-note">Every figure below is a live link: click any number, company or industry to open the exact rows and sources behind it, filtered to this period.</p>
@@ -339,8 +339,8 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
 
     <?php if ($alt_ai_quotes) : ?>
     <section class="alt-op-block alt-op-aiwords">
-      <h3>AI, in the employer's own words <span class="alt-op-aiwords-sub"><?php echo count($alt_ai_quotes); ?> attribution<?php echo count($alt_ai_quotes) === 1 ? '' : 's'; ?> this period, each with its source</span></h3>
-      <p class="alt-op-aiwords-intro">This is the receipt behind the number above. Every cut we count as AI carries the company's own statement, quoted verbatim, and a link to where they said it. Nothing here is inferred.</p>
+      <h3>AI attribution in the sources <span class="alt-op-aiwords-sub"><?php echo count($alt_ai_quotes); ?> attribution<?php echo count($alt_ai_quotes) === 1 ? '' : 's'; ?> this period, each with its source</span></h3>
+      <p class="alt-op-aiwords-intro">These excerpts show how the sources describe the role of AI. Follow each link to check who made the statement.</p>
       <ul class="alt-op-quotes">
         <?php foreach ($alt_ai_quotes as $qq) :
             $tier = ($qq['ai_causation'] === 'primary_cause') ? 'AI named as the cause' : 'AI named among the causes';
@@ -359,7 +359,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         </li>
         <?php endforeach; ?>
       </ul>
-      <p class="alt-op-aiwords-foot"><a href="<?php echo esc_url(add_query_arg(array('years' => substr($alt_from,0,4), 'ai' => '1', 'date_basis' => 'effective'), home_url('/ai-layoff-tracker/'))); ?>" target="_blank" rel="noopener">Open every AI-attributed cut in the tracker, filtered &rarr;</a></p>
+      <p class="alt-op-aiwords-foot"><a href="<?php echo $alt_rlink(array('ai' => '1')); ?>" target="_blank" rel="noopener">Open every AI-attributed cut in the tracker, filtered &rarr;</a></p>
     </section>
     <?php endif; ?>
 
@@ -395,7 +395,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
           <tr><td class="alt-op-co"><a href="<?php echo $alt_rlink(array('company' => $r['company'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($r['company']); ?></a><?php echo $loc ? ' <span class="alt-muted">· ' . esc_html($loc) . '</span>' : ''; ?><?php echo !empty($r['ai_explicit']) ? ' 🤖' : ''; ?></td>
               <td class="alt-op-num"><?php echo number_format((int) $r['job_count']); ?></td></tr>
         <?php endforeach; ?>
-        <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No cuts recorded for this period.</td></tr><?php endif; ?>
+        <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No verified cuts recorded for this period.</td></tr><?php endif; ?>
         </tbody></table>
         <?php endif; ?>
       </section>
@@ -408,7 +408,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
             <span class="alt-op-bartrack"><span class="alt-op-barfill" style="width:<?php echo $w; ?>%"></span></span>
             <span class="alt-op-barval"><?php echo number_format((int) $i['j']); ?></span></a>
         <?php endforeach; ?>
-        <?php if (!$alt_inds) : ?><p class="alt-muted">No industry-tagged cuts for this period.</p><?php endif; ?>
+        <?php if (!$alt_inds) : ?><p class="alt-muted">No verified cuts with an industry for this period.</p><?php endif; ?>
         </div>
       </section>
     </div>
@@ -468,14 +468,14 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     <?php endif; ?>
 
     <footer class="alt-op-footer">
-      <p><b>Methodology:</b> Verified cuts have a document or report behind each figure: an SEC filing, a state WARN notice, or a named news report with a quote. AI attribution requires the employer's own words. Machine-extracted numbers are double-checked and every correction is <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>#alt-corrections">disclosed openly</a>.</p>
+      <p><b>Methodology:</b> Verified cuts have a document or report behind each figure: an SEC filing, a state WARN notice, or a named news report with a quote. AI attribution records the reason given in the source. Check the linked evidence for the speaker. Machine-extracted numbers are double-checked and every correction is <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>#alt-corrections">disclosed openly</a>.</p>
       <p><b>Cite as:</b> "AskTheRecruiter.com <?php echo esc_html($alt_kind); ?> Job Cuts Report, <?php echo esc_html($alt_label); ?> (accessed <?php echo esc_html($alt_stamp); ?>)." · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">Live tracker</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data sources</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/press/')); ?>">Press kit and soundbites</a></p>
       <p><?php if (function_exists('alt_mr_csv_url')) : ?><b>Data:</b> <a href="<?php echo esc_url(alt_mr_csv_url($alt_from, $alt_to, $alt_us)); ?>">Download this period as CSV</a> (CC BY 4.0) · <?php endif; ?><b>Press contact:</b> <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>, reporter requests answered first.</p>
     </footer>
   </article>
   <?php // Key points + FAQ AFTER the card (the PNG/PDF export captures only #alt-report-card).
   // The lead says "verified", so the largest cut and the top industry are taken from
-  // verified rows only (announced=0), not from the card's all-rows lists.
+  // verified rows only (announced=0), matching the rankings above.
   if (function_exists('alt_report_key_points')) {
       $alt_kp_co = $wpdb->get_row($wpdb->prepare(
           "SELECT company, job_count FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo

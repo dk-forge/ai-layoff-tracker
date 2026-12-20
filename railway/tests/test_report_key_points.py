@@ -1,5 +1,7 @@
 """Key points and FAQ on report pages: pure PHP run under the php CLI."""
+from html import unescape
 import json
+from urllib.parse import parse_qsl, urlsplit
 import re
 import unittest
 from pathlib import Path
@@ -72,6 +74,73 @@ class KeyPoints(unittest.TestCase):
         start = TEMPLATE.index("alt_kp_co =")
         block = TEMPLATE[start:TEMPLATE.index("alt_report_key_points_html", start)]
         self.assertEqual(block.count("announced=0"), 2, block)
+
+
+class VerifiedRankings(unittest.TestCase):
+    def test_rankings_match_effective_verified_headline(self):
+        import sqlite3
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE cuts(id, company, job_count, layoff_date, country, state,
+                              ai_explicit, industry, announced, superset_of);
+            INSERT INTO cuts VALUES
+              (1,'Filed',100,'2026-12-01','US','CA',0,'Tech',0,0),
+              (2,'Plan',300,'2026-12-02','FR','',0,'Building',1,0),
+              (3,'Filed',500,'2026-12-03','US','CA',1,'Tech',1,0),
+              (4,'Member',200,'2026-12-04','US','CA',0,'Tech',0,1),
+              (5,'Prior',600,'2026-11-30','US','CA',0,'Tech',0,0);
+        """)
+
+        def query(marker):
+            sql = TEMPLATE.split(marker, 1)[1].split('"SELECT', 1)[1].split('"', 1)[0]
+            sql = "SELECT" + sql
+            sql = sql.replace('$t ', 'cuts ').replace('$geo', '')
+            sql = sql.replace('$alt_t', 'cuts').replace('$alt_geo', '').replace('%s', '?')
+            return db.execute(sql, ('2026-12-01', '2026-12-31')).fetchall()
+
+        db.create_function("MONTH", 1, lambda value: int(value[5:7]))
+        with self.subTest(scope="headline"):
+            stats = query('function alt_report_period_stats(')[0]
+            self.assertEqual((stats[1], stats[-2], stats[-1]), (100, 900, 1))
+        with self.subTest(scope="verified monthly AI share"):
+            self.assertEqual(query('$rows = $wpdb->get_results($wpdb->prepare('),
+                             [(12, 100, 0)])
+
+        for name, expected in [('largest', 'Filed'), ('inds', 'Tech'), ('top_co', 'Filed')]:
+            with self.subTest(ranking=name):
+                rows = query('$alt_' + name + ' = $wpdb->get_results')
+                self.assertEqual([r[:2] for r in rows], [(expected, 100)])
+
+    def test_report_receipts_keep_the_verified_filter(self):
+        link = TEMPLATE.split('$alt_rlink = function', 1)[1].split('};', 1)[0]
+        self.assertIn("'stage' => 'verified'", link)
+
+    def test_ai_footer_opens_the_same_verified_period_and_country(self):
+        helper = TEMPLATE[TEMPLATE.index("$alt_rlink = function"):TEMPLATE.index("$alt_cur = alt_report_period_stats")]
+        footer = re.search(r'<p class="alt-op-aiwords-foot">.*?</p>', TEMPLATE, re.S).group()
+        stubs = ("function home_url($path){return $path;}"
+                 "function add_query_arg($args,$path){return $path.'?'.http_build_query($args);}"
+                 "function esc_url($url){return htmlspecialchars($url);}")
+        for us in (True, False):
+            setup = "$alt_from='2026-12-28'; $alt_to='2027-01-03'; $alt_us=" + json.dumps(us) + ";"
+            href = _php(stubs + setup + helper + "ob_start(); ?>" + footer +
+                        "<?php echo json_encode(ob_get_clean());")
+            url = urlsplit(unescape(re.search(r'href="([^"]+)"', href).group(1)))
+            expected = {"ai": "1", "stage": "verified", "date_basis": "effective",
+                        "from": "2026-12-28", "to": "2027-01-03"}
+            if us:
+                expected["country"] = "United States"
+            self.assertEqual(url.path, "/ai-layoff-tracker/")
+            self.assertEqual(dict(parse_qsl(url.query)), expected)
+
+    def test_report_explains_ai_attribution_without_blame(self):
+        self.assertNotIn("blamed on AI", TEMPLATE)
+        self.assertNotIn("in the employer's own words", TEMPLATE)
+        self.assertNotIn("by the employer", _fn("alt_report_key_points"))
+        self.assertNotIn("blamed on AI", _fn("alt_report_key_points"))
+        self.assertIn("cited AI as the cause", TEMPLATE)
 
 
 if __name__ == "__main__":

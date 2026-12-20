@@ -464,8 +464,8 @@ function alt_report_key_points($d) {
     $points = array();
     $points[] = $nf($jobs) . ' verified job cuts across ' . $nf($entries) . ' layoff entries, ' . $scope . ', in ' . $label . ', counted by effective date.';
     if (!empty($d['countries']) && empty($d['us'])) $points[] = 'Entries come from ' . $nf($d['countries']) . ' countries.';
-    if ($ai > 0) $points[] = $nf($ai) . ' of those job cuts (' . (int) ($d['ai_pct'] ?? 0) . '%) were attributed to AI or automation by the employer, in its own words.';
-    else $points[] = 'No verified cut in this period had an employer attribute it to AI.';
+    if ($ai > 0) $points[] = $nf($ai) . ' of those job cuts (' . (int) ($d['ai_pct'] ?? 0) . '%) were attributed to AI or automation in the cited sources.';
+    else $points[] = 'No verified cut in this period was attributed to AI or automation.';
     if (($d['delta'] ?? null) !== null && !empty($d['prev_label'])) {
         $dl = (int) $d['delta'];
         $points[] = ($dl === 0 ? 'Level with ' : abs($dl) . '% ' . ($dl > 0 ? 'above ' : 'below ')) . $d['prev_label'] . '.';
@@ -477,10 +477,10 @@ function alt_report_key_points($d) {
     $faq = array(
         array('How many layoffs were there in ' . $label . '?',
             'The tracker records ' . $nf($jobs) . ' verified job cuts across ' . $nf($entries) . ' entries ' . ($scope === 'US' ? 'in the United States' : 'worldwide') . ' for ' . $label . ', counted by effective date. Each entry links to the filing, WARN notice or report behind it.'),
-        array('How many ' . $label . ' layoffs were blamed on AI?',
+        array('How many job cuts in ' . $label . ' did the tracker attribute to AI?',
             ($ai > 0
-                ? $nf($ai) . ' job cuts in ' . $label . ' were attributed to AI or automation by the employer. '
-                : 'No verified cut in ' . $label . ' had an employer attribute it to AI. ')
+                ? $nf($ai) . ' job cuts in ' . $label . ' were attributed to AI or automation in the cited sources. '
+                : 'No verified cut in ' . $label . ' was attributed to AI or automation. ')
             . 'We count a cut as AI-attributed only when the company, its filing or a named report gives AI or automation as a reason. That records what the source said, not that AI caused the cut.'),
         array('Where does this data come from?',
             'SEC 8-K filings, US state WARN notices, the European Restructuring Monitor and named news reports. The methodology page explains how each entry is checked and counted.'),
