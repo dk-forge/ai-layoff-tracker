@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 GUARDED_STATES = frozenset({"GA", "AZ"})
@@ -163,27 +164,35 @@ _MON3 = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 
 
+def _calendar_date(year, month, day):
+    # Invalid columns must fall through to the next date in _date_from.
+    try:
+        return date(int(year), int(month), int(day)).isoformat()
+    except ValueError:
+        return ""
+
+
 def _to_iso_date(s):
     s = (s or "").strip()
     if not s:
         return ""
-    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", s)               # 2026-09-04 [00:00:00]
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)", s)  # 2026-09-04 [00:00:00]
     if m:
-        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
-    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{2,4})", s)             # 8/7/2026 (US M/D/Y)
+        return _calendar_date(*m.groups())
+    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?!\d)", s)  # 8/7/2026 (US M/D/Y)
     if m:
         y = m.group(3)
         if len(y) == 2:
             y = "20" + y
-        return f"{y}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+        return _calendar_date(y, m.group(1), m.group(2))
     # "Jan 22, 2026" — searched anywhere, not anchored, because states embed
     # dates in prose ("Beginning: January 23, 2023; Ending: March 24, 2023" —
     # the first date is the start, which matches our lower-bound convention).
-    m = re.search(r"([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})", s)
+    m = re.search(r"([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?!\d)", s)
     if m:
         mon = _MON3.get(m.group(1)[:3].lower())
         if mon:
-            return f"{m.group(3)}-{mon:02d}-{int(m.group(2)):02d}"
+            return _calendar_date(m.group(3), mon, m.group(2))
     return ""
 
 
