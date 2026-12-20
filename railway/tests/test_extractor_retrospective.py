@@ -67,6 +67,9 @@ class AttributionSpeakerTests(unittest.TestCase):
             ("The union said " + claim + ".", claim),
             ('The union said, "' + claim + '."', claim),
             ("According to the union, " + claim + ".", claim),
+            ("“" + claim + ",” said the union.", claim),
+            ('"' + claim + '," said Professionals Australia.', claim),
+            ("“" + claim + ",” says the trade union.", claim + ",” says the trade union"),
         ]:
             with self.subTest(text=text):
                 source = "Widget Inc announced 500 layoffs. " + text
@@ -87,6 +90,15 @@ class AttributionSpeakerTests(unittest.TestCase):
         verdict = extractor.finalize_ai_causation(
             {"ai_language": text, "ai_causation": "primary_cause"}, text)
         self.assertEqual(verdict["ai_causation"], "primary_cause")
+
+    def test_inverted_company_credit_does_not_turn_into_a_union_credit(self):
+        quote = "AI tools made these positions redundant"
+        for credit in ("said Western Union", "said the company. The union disagreed"):
+            with self.subTest(credit=credit):
+                text = f"“{quote},” {credit}."
+                verdict = extractor.finalize_ai_causation(
+                    {"ai_language": quote, "ai_causation": "primary_cause"}, text)
+                self.assertEqual(verdict["ai_causation"], "primary_cause")
 
     def test_separate_company_evidence_survives_union_coverage(self):
         quote = "AI tools made these positions redundant"

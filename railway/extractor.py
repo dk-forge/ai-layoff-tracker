@@ -964,7 +964,8 @@ def _quote_is_supported(quote, raw_text):
 # elsewhere in the article. Professionals Australia represents tech workers.
 _UNION_SPEAKER = r"(?:professionals australia|(?:the |a )(?:(?:trade|labor|labour) )?union)"
 _UNION_CREDIT = re.compile(
-    rf"\b(?:according to {_UNION_SPEAKER}|{_UNION_SPEAKER} (?:said|says|argued|believes)(?: that)?)\b"
+    rf"\b(?:(?:according to|said|says) {_UNION_SPEAKER}|"
+    rf"{_UNION_SPEAKER} (?:said|says|argued|believes)(?: that)?)\b"
 )
 
 
