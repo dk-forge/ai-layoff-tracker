@@ -93,11 +93,9 @@ def main() -> int:
     deploys = sum(1 for r in runs if r["head_sha"] == sha and r["status"] == "completed"
                   and r["conclusion"] in ("success", "failure", "timed_out"))
     suites = json.loads(_gh(f"repos/{repo}/actions/workflows/tests.yml/runs?branch=main&head_sha={sha}&per_page=5"))
-    tests_ok = None
-    for r in suites["workflow_runs"]:
-        if r["status"] == "completed":
-            tests_ok = r["conclusion"] == "success"
-            break
+    # Never fall back to an older success while the latest rerun is pending.
+    latest = next(iter(suites["workflow_runs"]), {})
+    tests_ok = latest.get("status") == "completed" and latest.get("conclusion") == "success"
     action, reason = decide(main_version(php), live_versions(html), tests_ok, deploys, running, reader)
     print(f"deploy-reconcile: {action}: {reason}")
     if action == "deploy":
@@ -106,7 +104,7 @@ def main() -> int:
             print("deploy-reconcile: wait: main moved; recheck the next commit on the next run")
             return 0
         _gh("-X", "POST", f"repos/{repo}/actions/workflows/deploy-plugin.yml/dispatches",
-            "-f", "ref=main")
+            "-f", "ref=main", "-f", f"inputs[expected_sha]={sha}")
         print("dispatched deploy-plugin.yml")
     elif action == "alert":
         title = "Plugin deploy did not reach the live page"
