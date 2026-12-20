@@ -752,8 +752,8 @@ jobs:
               repo = os.environ["GITHUB_REPOSITORY"]
               url = (f"https://api.github.com/repos/{repo}/actions/workflows/tests.yml/runs"
                      f"?branch=main&head_sha={sha}&per_page=1")
-              # A plugin push starts tests and deploy together. Allow tests time to finish.
-              attempts = 25 if os.environ["GITHUB_EVENT_NAME"] == "push" else 1
+              # Push and train deployments may start before their tests appear.
+              attempts = 25
               for attempt in range(attempts):
                   with urllib.request.urlopen(url, timeout=30) as response:
                       runs = json.load(response)["workflow_runs"]

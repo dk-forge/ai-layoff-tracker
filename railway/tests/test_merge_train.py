@@ -769,7 +769,7 @@ class MainClient:
     def workflow_has_run_for(self, wf, sha):
         return self.has_run
 
-    def dispatch(self, wf, ref):
+    def dispatch(self, wf, ref, *, expected_sha=""):
         if wf in self.fail_dispatch:
             raise mt.MergeTrainError(f"HTTP 403 dispatching {wf}")
         self.dispatched.append((wf, ref))
@@ -793,6 +793,19 @@ class TheTokenMergeStartsNothing(_Quiet):
         rep.merged.extend(merged)
         problems = mt.sync_main(client, sync_cfg(**over), rep, dry_run=dry_run, now=NOW)
         return rep, problems
+
+    def test_only_plugin_dispatch_carries_the_compared_main_sha(self):
+        from unittest.mock import patch
+        c = MainClient()
+        c.dispatch = mt.GitHubClient("dk-forge/test", Path(".")).dispatch
+        with patch.object(mt, "_run") as run:
+            _, problems = self.sync(c, merged=[393])
+        self.assertEqual(problems, [])
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            ["gh", "workflow", "run", "deploy-plugin.yml", "-R", "dk-forge/test",
+             "--ref", "main", "-f", f"expected_sha={c.head}"],
+            ["gh", "workflow", "run", "tests.yml", "-R", "dk-forge/test", "--ref", "main"],
+        ])
 
     def test_a_plugin_change_on_main_is_deployed_and_tested(self):
         c = MainClient()

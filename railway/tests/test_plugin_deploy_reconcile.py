@@ -105,9 +105,11 @@ class DeployReceiverTests(unittest.TestCase):
 
         env = dict(GITHUB_REPOSITORY="org/repo", GITHUB_SHA=sha, EXPECTED_SHA=expected,
                    GITHUB_EVENT_NAME=event, GITHUB_ACTOR=actor, GITHUB_REF="refs/heads/main")
-        with patch.dict(pr.os.environ, env), patch("urllib.request.urlopen") as fetch:
+        with patch.dict(pr.os.environ, env), patch("urllib.request.urlopen") as fetch, patch("time.sleep"):
+            polls = 25 if not runs or runs[0]["status"] != "completed" else 1
+            page = json.dumps({"workflow_runs": runs}).encode()
             fetch.side_effect = [
-                BytesIO(json.dumps({"workflow_runs": runs}).encode()),
+                *(BytesIO(page) for _ in range(polls)),
                 BytesIO(json.dumps({"object": {"sha": current}}).encode()),
             ]
             exec(self.code, {})
@@ -141,6 +143,22 @@ class DeployReceiverTests(unittest.TestCase):
                     [dict(ok, conclusion="failure"), ok], [dict(ok, conclusion="cancelled")]):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 self.check_receiver(bad)
+
+    def test_train_dispatch_before_tests_waits_for_exact_green_then_checks_tip(self):
+        from unittest.mock import patch
+        import json
+        from io import BytesIO
+        env = dict(GITHUB_REPOSITORY="org/repo", GITHUB_SHA=self.SHA, EXPECTED_SHA=self.SHA,
+                   GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_ACTOR="github-actions[bot]",
+                   GITHUB_REF="refs/heads/main")
+        run = dict(head_sha=self.SHA, head_branch="main", status="completed", conclusion="success")
+        pages = [{"workflow_runs": []}, {"workflow_runs": [run]}, {"object": {"sha": self.SHA}}]
+        with patch.dict(pr.os.environ, env), patch("time.sleep") as sleep, patch(
+            "urllib.request.urlopen", side_effect=[BytesIO(json.dumps(page).encode()) for page in pages]
+        ) as fetch:
+            exec(self.code, {})
+        sleep.assert_called_once_with(30)
+        self.assertEqual(fetch.call_count, 3)
 
     def test_push_waits_for_its_own_tests_and_refuses_a_failed_run(self):
         from unittest.mock import patch
