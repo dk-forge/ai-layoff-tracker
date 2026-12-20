@@ -87,6 +87,24 @@ class ScrapeAndLoad(unittest.TestCase):
         self.assertIsNone(warn_relay.load(bad, ["all"], now=now))
 
 
+class MississippiDates(unittest.TestCase):
+    def test_notice_and_action_dates_stay_separate_in_both_grids(self):
+        from sources import warn_new_states as wn
+        landing = mock.Mock(text='<a href="/media/1/warn.pdf">Notices</a>')
+        pdf = mock.Mock(status_code=200, content=b"%PDF")
+        for employer in (["Example Co\nJackson (Hinds)"], ["Example Co", "Jackson", "Hinds"]):
+            for notice, expected in (("11/18/2026", "2026-11-18"),
+                                     ("02/30/2026", None), ("01/04/2027", None)):
+                row = [notice, *employer, "Central", "123", "456", "Layoff",
+                       "75", "12/20/2026", "Restructuring"]
+                with self.subTest(employer=employer, notice=notice), \
+                     mock.patch.object(wn.blog_reads, "get", side_effect=[landing, pdf]), \
+                     mock.patch.object(wn, "_pdf_tables", return_value=[[row]]):
+                    event, = wn.fetch_ms()
+                    self.assertEqual(event["layoff_date"], "2026-12-20")
+                    self.assertEqual(event.get("announcement_date"), expected)
+
+
 class ImportUsesTheRelay(unittest.TestCase):
     """warn_import.main() with a relay must not call a single US scraper."""
 

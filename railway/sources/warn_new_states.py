@@ -190,7 +190,8 @@ def fetch_ms():
                     continue
                 kind_raw = comp[kind_idx]
                 jobs = _count(comp[kind_idx + 1])
-                date = _iso(comp[kind_idx + 2]) or _iso(comp[0])
+                notice = _iso(comp[0])
+                date = _iso(comp[kind_idx + 2]) or notice
                 company, city = _ms_company_city(comp[1])
                 # 2026+ split layout carries City as its own cell (comp[2]); the
                 # old combined layout keeps it inside the company cell (already
@@ -203,6 +204,10 @@ def fetch_ms():
                 e = _entry("MS", company, jobs, date, city,
                            kind=_kind_norm(kind_raw), detail_url=url)
                 if e:
+                    # Match generic WARN filing rules without changing the
+                    # effective date used for the event and its dedup key.
+                    if notice and notice <= date:
+                        e["announcement_date"] = notice
                     out.append(e)
     return out
 
