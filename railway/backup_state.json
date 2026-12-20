@@ -1,52 +1,52 @@
 {
-  "plugin_version": "2.20.442",
-  "recorded_at": "2026-12-13T06:51:41Z",
+  "plugin_version": "2.20.449",
+  "recorded_at": "2026-12-20T06:43:26Z",
   "schema_version": 1,
   "tables": {
     "archive": {
-      "bytes": 1421828,
+      "bytes": 1447518,
       "date_range": null,
-      "rows": 27515,
-      "sha256": "4b5eb30862e0134e246eaaa1f14735967c51a8d26d8b901fd9260d059d06bf20"
+      "rows": 27689,
+      "sha256": "3963ceb7ac51f345dee5a8d827a39b12701c0ea8ad908d42eb057029621c2a28"
     },
     "company_directory": {
-      "bytes": 1356116,
+      "bytes": 1360661,
       "date_range": null,
-      "rows": 45262,
-      "sha256": "c46141fb89ea90dcf22df2864f913b8f3faa2dda994d5ed6422a7b462a3a0ac5"
+      "rows": 45371,
+      "sha256": "6a2bb03aef0bb1ec941c36e16c5357a57663b616b02e08ecdaaaf332c742c94e"
     },
     "digest_editions": {
-      "bytes": 166633,
+      "bytes": 167639,
       "date_range": null,
-      "rows": 97,
-      "sha256": "38755e3ef80c7abb7d638bb81479f8b8564f998a6e4c9881155f0e52d56fbd72"
+      "rows": 101,
+      "sha256": "f7d0c5d761411cb468bced9d3c3bb315819c2d0d28351dd362ce107490b40e33"
     },
     "digest_links": {
-      "bytes": 96303,
+      "bytes": 102268,
       "date_range": null,
-      "rows": 3117,
-      "sha256": "5904d644c449706dff5e0790fb060be0c14b3ce736b1f689669d0c274537f650"
+      "rows": 3411,
+      "sha256": "9ba6bf3416d95abe21e374fe5ff27d834760ff48e6ecc24339078f704d752d85"
     },
     "digest_sends": {
-      "bytes": 1408,
+      "bytes": 1496,
       "date_range": null,
-      "rows": 140,
-      "sha256": "69c528e823f615f26d7d0b7ea29acf0e6c5889bfc7172c213b0b9f16e871428f"
+      "rows": 149,
+      "sha256": "977174eaee0a977c0a1bb6dac2449866c49097b5ae6362d3cbc5803ce54870e2"
     },
     "events": {
-      "bytes": 3192247,
+      "bytes": 3198603,
       "date_range": null,
-      "rows": 115150,
-      "sha256": "be8bb8419f4fd953c11d0fc3b234d5b1a596a7663e00d79a6608b38f824441a3"
+      "rows": 115354,
+      "sha256": "9b8e59ca1fdd99be790a2ce6ed9d616a4ce20e85e709d97c0930095fc66d417d"
     },
     "layoffs": {
-      "bytes": 7064033,
+      "bytes": 7116289,
       "date_range": [
         "2002-01-01",
         "2028-08-25"
       ],
-      "rows": 75348,
-      "sha256": "59e94e36410aa2f0a19f8990e054cb609052426ac55fb75662ac92e15be51050"
+      "rows": 75549,
+      "sha256": "05ea9b728d3b5134303bd11788ac521978e850cfe009d42de2fac026f14177b3"
     },
     "post_claps": {
       "bytes": 89,
@@ -55,16 +55,16 @@
       "sha256": "c5abfec4bbcb52732a31563637c6e3e0a4d7a3ce4862ec3a567b39bf25e0d31c"
     },
     "source_reports": {
-      "bytes": 15199313,
+      "bytes": 15297126,
       "date_range": null,
-      "rows": 146795,
-      "sha256": "e7200ebb107017baeaffe11fd9fe0f9d8765973bf8c480951c5b5ff64bc48e4a"
+      "rows": 147168,
+      "sha256": "553df5ace999b447d3f0212d068d5a8c55b7cc7ac2924bcf0cbcce91940e17d1"
     },
     "source_runs": {
-      "bytes": 171358,
+      "bytes": 179757,
       "date_range": null,
-      "rows": 9745,
-      "sha256": "cad0f136c7184e73c63ed103734f86fde77cd85795f90a9abee93931cef2b6bb"
+      "rows": 10204,
+      "sha256": "5e06e3a30b72870e593116bda71f9be1c80629b660e23931388925d82dc99cc4"
     },
     "warn_transparency": {
       "bytes": 20,
@@ -73,7 +73,7 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
-  "took_seconds": 65,
-  "total_bytes": 28669348,
-  "total_rows": 423176
+  "took_seconds": 81,
+  "total_bytes": 28871466,
+  "total_rows": 425003
 }
