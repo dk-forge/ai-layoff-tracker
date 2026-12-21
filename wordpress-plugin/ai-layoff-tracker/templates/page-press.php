@@ -962,21 +962,20 @@ if (!is_array($alt_ps)) {
   <p><b>Boilerplate:</b> AskTheRecruiter is the open, evidence-based intelligence platform helping workers understand the changing job market and improve their chances of getting hired. Its <b>AI Layoff Tracker</b> is a continuously updated, source-linked database of verified job cuts worldwide, purpose-built to flag which layoffs companies themselves attribute to AI or automation. Sources include official filings, employer statements and news reports.</p>
   <p>Live editorial tracking began in January 2026. The database also carries historical records back to 2002 in Europe and 2015 in the US. Those older rows come from official WARN filings, SEC disclosures and the EU's restructuring monitor, so year-over-year comparisons are possible.</p>
 
-  <h3 id="alt-why-cite">Why it's worth citing</h3>
+  <h3 id="alt-why-cite">How to cite a layoff count</h3>
   <div class="alt-health-table-wrap"><table class="alt-sources-table alt-angles-table">
-    <thead><tr><th>The angle</th><th>Why it's a story</th></tr></thead>
+    <thead><tr><th>What to check</th><th>What to report</th></tr></thead>
     <tbody>
-      <tr><td><b>We break out the AI cuts</b></td><td>Most layoff trackers give you one lump-sum number and stop. We flag the cuts a company itself pinned on AI or automation, each with the employer's own quote on file. That turns "AI-attributed" into a figure a reporter can source instead of guess at.</td></tr>
-      <tr><td><b>Every number is a receipt</b></td><td>Estimate-based trackers hand you a figure. We hand you the document behind it: an SEC filing, a WARN notice, or a named report. It's a floor you can prove, not a projection.</td></tr>
-      <tr><td><b>We count each cut once, on the day it happens</b></td><td>Every layoff is dated by when it takes effect, not when its notice was filed, and de-duplicated so one layoff is never summed twice. That is why we land within about 10 percent of independent WARN trackers. A tracker reporting several times higher is usually adding a company-wide headcount onto every state filing, which counts the same people over and over.</td></tr>
-      <tr><td><b>We show where AI is cutting</b></td><td>A live world map, the teams hit hardest, and AI's rising share month over month: the geographic and functional detail a press release can't give a reporter.</td></tr>
-      <tr><td><b>We audit our own completeness</b></td><td>We keep a standing checklist of 51 of the most significant layoffs major outlets have covered and re-check our database against it every week. We currently carry every one of them. Any gap is a finding we chase and backfill, not a number we quietly round up to.</td></tr>
-      <tr><td><b>Nothing is hidden</b></td><td>A public corrections log, open methodology, the full source list, and an API anyone can reproduce. When we catch an error, we publish it.</td></tr>
+      <tr><td><b>Source</b></td><td>Open the linked filing, employer statement or news report. If a link leads to a news index, check the original report before quoting a figure.</td></tr>
+      <tr><td><b>Date</b></td><td>State the period and date basis. A notice filed in December for cuts in January falls in different years by filing date and effective date.</td></tr>
+      <tr><td><b>Status</b></td><td>Say whether the total includes announced plans alongside verified cuts. Check for overlapping company announcements and local notices before adding figures.</td></tr>
+      <tr><td><b>AI attribution</b></td><td>Use the specific measure when reporting cuts the employer attributed to AI or automation. The broader AI-linked measure can also include a connection reported by the press.</td></tr>
+      <tr><td><b>Coverage</b></td><td>Coverage varies by country and year. Check the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">source list</a> before comparing regions. A missing record does not establish that no layoffs occurred.</td></tr>
     </tbody>
   </table></div>
 
   <h3>Editorial independence</h3>
-  <p>The tracker is a data product of AskTheRecruiter.com. Fixed, published rules produce its numbers. Counts come only from linked primary documents, AI labels require the employer's own words, and we adjust no figure for any commercial purpose. The full methodology, the per-country source list, the public corrections log and the collection code are open for inspection. Anyone can reproduce the dataset from the public API.</p>
+  <p>AskTheRecruiter.com publishes the tracker. We apply published counting rules and adjust no figure for commercial purposes. Counts draw on official filings, employer statements and news reports. Include the date you accessed the tracker so readers can account for later corrections.</p>
 
   <h3 id="alt-brand">Brand assets</h3>
   <div class="alt-brand-kit">
