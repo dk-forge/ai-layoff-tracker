@@ -42,6 +42,7 @@ class TrackerLlms(unittest.TestCase):
 
     def test_quotable_figures_have_date_number_and_source(self):
         out = self._txt(PS)
+        self.assertEqual(out.count("https://example.org/blog/contact/"), 1)
         self.assertIn("## Quotable figures (as of Nov 18, 2026)", out)
         self.assertIn("documents 77,526 verified job cuts that took effect in 2026 so far, "
                       "counted by the date each cut takes effect", out)
@@ -60,6 +61,7 @@ class TrackerLlms(unittest.TestCase):
                    {"split": {"as_of": "Nov 18, 2026", "to_date": 5}}):  # no year: never "in 0"
             out = self._txt(ps)
             self.assertNotIn("Quotable figures", out)
+            self.assertEqual(out.count("https://example.org/blog/contact/"), 1)
             self.assertIn("# AI Layoff Tracker", out)
 
     def test_cold_cache_falls_back_to_the_last_good_dated_split(self):
@@ -151,5 +153,6 @@ class FullMap(unittest.TestCase):
                 self.assertIn("As of Nov 18, 2026", out)
                 self.assertIn("77,526", out)
                 self.assertIn("https://example.org/blog/ai-layoff-tracker/corrections/", out)
+                self.assertEqual(out.count("https://example.org/blog/contact/"), 1)
             else:
                 self.assertEqual(out, "")

@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "correction-contact",
+   "date": "2026-12-21",
+   "version": "2.20.462",
+   "type": "Fix",
+   "area": "seo",
+   "text": "Both tracker text files now link directly to the form for reporting data issues."
+  },
+  {
    "slug": "spatial-coverage",
    "date": "2026-12-21",
    "version": "2.20.461",
