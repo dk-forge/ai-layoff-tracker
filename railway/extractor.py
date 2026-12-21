@@ -817,6 +817,25 @@ def _number_pattern(n):
     return rf"(?<![\d.,])(?:{alt})(?![\d])(?![.,    ]\d{{3}})"
 
 
+def _count_describes_union_ballot(job_count, raw_text):
+    """Flag a voter headcount for review, never infer a dismissal from a vote.
+
+    In row 188344 the Spanish article mentions feared cuts after describing
+    1.600 workers voting to form a union. Bind the vote to the selected count
+    and its subject, not merely to a union mentioned elsewhere in the story.
+    """
+    voters = (
+        r"(?:workers|employees)\s+(?:voted|vote|voting)\s+"
+        r"(?:on union recognition|to (?:unionize|unionise|form a union))\b"
+        r"|(?:trabajadores|empleados)\s+"
+        r"(?:(?:en|de)\s+(?:\w+\s+){1,5})?"
+        r"(?:concretaban la votación|participan en una votación|votan|votaron)\s+"
+        r"para (?:conformar|formar) un sindicato\b"
+    )
+    return bool(re.search(_number_pattern(job_count) + r"\s+(?:" + voters + ")",
+                          " ".join(raw_text.split()), re.I))
+
+
 def _sentences_with(job_count, raw_text):
     text = re.sub(r"\s+", " ", str(raw_text or ""))
     pattern = _number_pattern(job_count)
@@ -1760,6 +1779,8 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
         held_reason = "negation: the count shares a sentence with a denial or negation"
         print(f"Extraction HELD for review: job_count {job_count} shares a sentence "
               f"with a denial or negation - source: {raw_entry.get('source_url')}")
+    elif estimate is None and _count_describes_union_ballot(job_count, raw_text):
+        held_reason = "union ballot: the selected number describes workers voting on union representation"
     # A disciplinary dismissal is not a layoff: row 183367 led a daily
     # edition with 1,562 police officers dismissed in an internal cleansing
     # drive (railway/disciplinary_guard.py).

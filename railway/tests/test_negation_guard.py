@@ -91,5 +91,31 @@ class RefereeIsToldTheRule(unittest.TestCase):
             self.assertIn(phrase, rules)
 
 
+class UnionBallotCounts(unittest.TestCase):
+    def test_voter_count_goes_to_review(self):
+        for text in (
+            "1.600 trabajadores en el Reino Unido concretaban la votación para "
+            "conformar un sindicato frente al temor de despidos masivos.",
+            "1,600 employees voted on union recognition amid fears of layoffs.",
+            "1600 empleados de la empresa votan para formar un sindicato.",
+        ):
+            with self.subTest(text=text):
+                out = finalize_extraction(_parsed(1600, "Acme"), _entry(text))
+                self.assertIsNotNone(out)
+                self.assertTrue(out.get("held_reason", "").startswith("union ballot"))
+
+    def test_separate_cut_or_different_headcount_passes(self):
+        for text in (
+            "1,600 employees voted on union recognition. Acme laid off 31 workers.",
+            "Acme laid off 31 workers while 1,600 employees voted to unionize.",
+            "Acme laid off 31 workers after the union vote.",
+            "Acme despidió a 31 trabajadores después de la votación sindical.",
+        ):
+            with self.subTest(text=text):
+                out = finalize_extraction(_parsed(31, "Acme"), _entry(text))
+                self.assertIsNotNone(out)
+                self.assertNotIn("held_reason", out)
+
+
 if __name__ == "__main__":
     unittest.main()
