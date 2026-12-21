@@ -231,6 +231,7 @@ class PageSeo(unittest.TestCase):
         )
         dataset, faq = map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', html))
         self.assertEqual(dataset["url"], "https://example.test/blog/ai-layoff-tracker/")
+        self.assertEqual(dataset["spatialCoverage"], {"@type": "Place", "name": "Worldwide"})
         self.assertEqual(dataset["includedInDataCatalog"], {
             "@type": "DataCatalog", "@id": "https://example.test/blog/#tracker-catalog",
             "name": "Ask The Recruiter trackers",
