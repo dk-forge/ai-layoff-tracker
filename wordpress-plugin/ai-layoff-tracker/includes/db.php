@@ -5219,6 +5219,17 @@ function alt_api_merge_events(WP_REST_Request $r) {
     $reason = trim((string) $r->get_param('reason'));
     $out = array('merged_rows' => array(), 'merged_records' => array(),
         'net_jobs_removed' => 0, 'not_found' => array(), 'rejected' => array());
+    // A merge deletes the duplicate. Neither endpoint of a reviewed grouping
+    // can disappear until the reviewer withdraws that declaration (todo#3476).
+    $declared = get_option('alt_declared_supersets', array());
+    if (!is_array($declared)) {
+        return new WP_Error('invalid_declarations', 'Cannot verify declared rows.', array('status' => 503));
+    }
+    $protected = array();
+    foreach ($declared as $member_id => $declaration) {
+        $protected[(int) $member_id] = true;
+        $protected[(int) ($declaration['primary_id'] ?? 0)] = true;
+    }
     $us_merged = 0;
     foreach ((array) $r->get_param('merges') as $merge) {
         $keeper_id = (int) ($merge['keeper_id'] ?? 0);
@@ -5228,6 +5239,10 @@ function alt_api_merge_events(WP_REST_Request $r) {
         if (!$keeper_event) { $out['rejected'][] = $keeper_id; continue; }
         foreach (array_unique(array_map('intval', (array) ($merge['duplicate_ids'] ?? array()))) as $duplicate_id) {
             if (!$duplicate_id || $duplicate_id === $keeper_id) continue;
+            if (isset($protected[$duplicate_id])) {
+                $out['rejected'][] = $duplicate_id;
+                continue;
+            }
             $duplicate = $wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE id = %d", $duplicate_id), ARRAY_A);
             if (!$duplicate) { $out['not_found'][] = $duplicate_id; continue; }
             $duplicate_event = alt_event_for_layoff($duplicate_id);
