@@ -260,5 +260,34 @@ class NetHeadcountDeclineIsNotAnEvent(unittest.TestCase):
 
 
 
+class AnnualRegionalTotalTests(unittest.TestCase):
+    headline = ("Más de 7.500 trabajadores del sur de Florida perdieron su empleo "
+                "en despidos masivos en 2026: el cierre de Spirit Airlines "
+                "concentró más de la mitad.")
+
+    def test_regional_total_is_not_one_employer_event(self):
+        self.assertIsNone(finalize_extraction(
+            _parsed(7500, company="Spirit Airlines", date="2026-12-31"),
+            _entry(self.headline, filing_date="2026-12-20")))
+
+    def test_only_the_annual_total_is_held(self):
+        text = self.headline + " El cierre de Spirit Airlines afectó a 4.057 empleados."
+        self.assertEqual(retrospective_verdict(7500, text), ("retrospective", None))
+        self.assertEqual(retrospective_verdict(4057, text), ("event", None))
+
+    def test_same_year_and_location_do_not_disqualify_an_employer_count(self):
+        text = "7.500 trabajadores de Acme perdieron su empleo en despidos masivos en 2026."
+        self.assertEqual(retrospective_verdict(7500, text), ("event", None))
+
+    def test_independent_count_with_same_digits_remains_eligible(self):
+        text = self.headline + " Acme anunció 7.500 despidos el lunes."
+        self.assertEqual(retrospective_verdict(7500, text), ("event", None))
+
+    def test_different_count_and_region(self):
+        text = ("2,350 personas en Madrid perdieron sus empleos en despidos masivos "
+                "en 2025: el cierre de Acme representó la mitad.")
+        self.assertEqual(retrospective_verdict(2350, text), ("retrospective", None))
+
+
 if __name__ == "__main__":
     unittest.main()
