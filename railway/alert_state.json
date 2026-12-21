@@ -152,6 +152,11 @@
       "last": 1797409939,
       "subject": "CI RED: Live surface check \u2014 no error line could be extracted from the log"
     },
+    "mailbox-janitor:main:09cd0cb19bd940f2": {
+      "first": 1797843175,
+      "last": 1797843175,
+      "subject": "CI RED: Mailbox janitor \u2014 The sandbox mailbox holds NEW mail a human should read. The janitor worked and the credential is fine. See the job summary."
+    },
     "mailbox-janitor:main:819dd5ba32cdd289": {
       "first": 1797756816,
       "last": 1797756816,
@@ -228,6 +233,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-21T06:52:12+00:00",
+  "updated_at": "2026-12-21T08:52:56+00:00",
   "version": 1
 }
