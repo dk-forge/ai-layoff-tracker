@@ -888,6 +888,17 @@ def _incremental_figure(sentence, cumulative):
     return None
 
 
+# A regional annual tally followed by a closure's fractional share cannot
+# establish that employer's count. Bind the wording to this number only.
+_ANNUAL_SHARED_TOTAL = re.compile(
+    r"\s+(?:trabajadores|personas)\s+(?:de|del|en)\s+[^.;:!?]{1,80}?"
+    r"\s+perdieron\s+(?:su|sus)\s+empleos?\s+en\s+despidos\s+masivos\s+en\s+20\d{2}"
+    r"\s*[:,]\s*el\s+cierre\s+de\s+[^.;:!?]{1,100}?\s+"
+    r"(?:concentr[oó]|represent[oó])\s+(?:(?:m[aá]s|menos)\s+de\s+)?la\s+mitad\b",
+    re.I,
+)
+
+
 def retrospective_verdict(job_count, raw_text):
     """Deterministic read of whether `job_count` describes ONE new event.
 
@@ -906,16 +917,20 @@ def retrospective_verdict(job_count, raw_text):
         return ("event", None)
     pattern = _number_pattern(job_count)
     cumulative, fresh = [], False
+    shared_total = False
     for sentence in _sentences_with(job_count, raw_text):
         span_hit = _span_hit(sentence)
         for m in re.finditer(pattern, sentence):
+            if _ANNUAL_SHARED_TOTAL.match(sentence, m.end()):
+                shared_total = True
+                continue
             anchored = _anchored(sentence, m.start())
             incremental = _marked_incremental(sentence, m.start(), m.end())
             if anchored or (span_hit and not incremental):
                 cumulative.append((sentence, anchored))
             else:
                 fresh = True
-    if fresh or not cumulative:
+    if fresh or not (cumulative or shared_total):
         return ("event", None)
     for sentence, anchored in cumulative:
         figure = _incremental_figure(sentence, int(job_count))

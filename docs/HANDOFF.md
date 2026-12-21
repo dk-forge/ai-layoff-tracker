@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-21, branch `codex/4287-regional-totals`.** Annual regional layoff aggregates and Spirit diagnostic only.
 - **RELEASED - Codex, 2026-12-20, branch `codex/4288-editorial-credit`.** Dashboard attribution only, todo#4288.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-reconcile-guard`.** Release SHA guard only, todo#3476.
 - **RELEASED - Codex, 2026-12-20, branch `codex/3476-verified-report`.** Verified report rankings only, todo#3476, plugin 2.20.451.

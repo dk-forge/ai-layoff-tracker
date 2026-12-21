@@ -2975,8 +2975,8 @@ INVARIANTS = (
         params={"q": "Spirit Airlines", "country": "United States",
                 "country_basis": "any", "years": "2026"},
         max_jobs=11000,
-        regression="the May-5 news 4,000 is stacking on top of the ~6-7k May-2 WARN "
-                   "sites — news-vs-WARN superset dedup regressed",
+        regression="check the largest counted row for regional totals and verify "
+                   "news/WARN overlap before attributing the excess",
     ),
     Invariant(
         key="tyson_warn_revision",
