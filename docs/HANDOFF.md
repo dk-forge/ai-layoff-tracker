@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-21, branch `codex/3882-source-attribution`.** Monthly report attribution only, todo#4280.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3882-correction-contact`.** Correction contact only, todo#3882.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3882-spatial-coverage`.** Hub spatial coverage only, todo#3882.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3476-press-sources`.** Press attribution follow-up, todo#3476.

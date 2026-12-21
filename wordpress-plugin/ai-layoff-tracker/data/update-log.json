@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "monthly-attribution",
+   "date": "2026-12-21",
+   "version": "2.20.463",
+   "type": "Fix",
+   "area": "seo",
+   "text": "Monthly reports distinguish the tracker’s AI classification from the words of a quoted source."
+  },
+  {
    "slug": "correction-contact",
    "date": "2026-12-21",
    "version": "2.20.462",

@@ -70,14 +70,14 @@ function alt_mr_pitch(array $f) {
     }
     $ai = (int) ($f['ai_verified_jobs'] ?? 0);
     if ($ai > 0 && $v > 0) {
-        $out[] = 'Employers attributed ' . $nf($ai) . ' of those cuts ('
-            . (int) round(100 * $ai / $v) . '%) to AI or automation in their own words.';
+        $out[] = 'The tracker counts ' . $nf($ai) . ' of those cuts ('
+            . (int) round(100 * $ai / $v) . '%) as AI-attributed. Check the linked sources to see who cited AI or automation.';
     }
     $named = (array) (($f['ai_rank'] ?? array())['named'] ?? array());
     if ($named) {
         $who = array();
         foreach (array_slice($named, 0, 3) as $e) $who[] = $e['company'] . ' (' . $nf($e['jobs']) . ')';
-        $out[] = 'Employers that named AI as a reason: ' . implode(', ', $who)
+        $out[] = 'Employers with cuts counted in the AI total: ' . implode(', ', $who)
             . (count($named) > 3 ? ', and ' . (count($named) - 3) . ' more in the full report' : '') . '.';
     }
     $list = function ($rows) use ($nf) {

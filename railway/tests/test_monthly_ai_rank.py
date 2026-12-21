@@ -93,12 +93,28 @@ class PitchNamesAiEmployers(unittest.TestCase):
         named = [{"company": c, "jobs": j} for c, j in (("A", 900), ("B", 500), ("C", 300), ("D", 100))]
         out = self.pitch({"label": "September 2026", "verified_jobs": 5000,
                           "ai_rank": {"named": named, "mentioned": []}})
-        self.assertIn("Employers that named AI as a reason: A (900), B (500), C (300), and 1 more in the full report.", out)
+        self.assertIn("Employers with cuts counted in the AI total: A (900), B (500), C (300), and 1 more in the full report.", out)
 
     def test_no_named_no_sentence(self):
         out = self.pitch({"label": "September 2026", "verified_jobs": 5000,
                           "ai_rank": {"named": [], "mentioned": [{"company": "X", "jobs": 5}]}})
+        self.assertNotIn("Employers with cuts counted in the AI total", out)
         self.assertNotIn("named AI as a reason", out)
+
+    def test_attribution_does_not_assume_the_employer_spoke(self):
+        named = [{"company": "Example", "jobs": 500, "quote": "According to the union, AI was a factor."}]
+        out = self.pitch({"verified_jobs": 2000, "ai_verified_jobs": 500, "ai_rank": {"named": named}})
+        self.assertIn("The tracker counts 500 of those cuts (25%)", out)
+        self.assertIn("Example (500)", out)
+        self.assertNotIn("in their own words", out)
+        self.assertNotIn("Employers that named AI", out)
+
+    def test_report_labels_the_excerpt_as_source_evidence(self):
+        template = (MOD.parents[1] / "templates/page-report.php").read_text()
+        self.assertIn("<th>Source excerpt</th>", template)
+        self.assertIn("Employers with cuts counted in the AI total", template)
+        self.assertNotIn("What they said", template)
+        self.assertNotIn("Employers that named AI", template)
 
 
 if __name__ == "__main__":

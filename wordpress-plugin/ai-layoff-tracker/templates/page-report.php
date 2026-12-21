@@ -446,14 +446,14 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     // by the press, shown apart and never counted. Quote + source on every row.
     $alt_air = $alt_mr['ai_rank'] ?? array();
     $alt_air_blocks = array(
-        'Employers that named AI as a reason' => (array) ($alt_air['named'] ?? array()),
+        'Employers with cuts counted in the AI total' => (array) ($alt_air['named'] ?? array()),
         'AI mentioned alongside other reasons (not counted as AI cuts)' => (array) ($alt_air['mentioned'] ?? array()),
     );
     if ($alt_mr && array_filter($alt_air_blocks)) : ?>
     <section class="alt-op-block alt-mr-ai-rank" id="who-said-ai">
       <?php foreach ($alt_air_blocks as $alt_air_h => $alt_air_list) : if (!$alt_air_list) continue; ?>
       <h3><?php echo esc_html($alt_air_h); ?></h3>
-      <table class="alt-op-table"><thead><tr><th>Employer</th><th>What they said</th><th class="alt-op-num">Jobs</th></tr></thead><tbody>
+      <table class="alt-op-table"><thead><tr><th>Employer</th><th>Source excerpt</th><th class="alt-op-num">Jobs</th></tr></thead><tbody>
       <?php foreach ($alt_air_list as $alt_air_e) : ?>
         <tr><td class="alt-op-co"><a href="<?php echo $alt_rlink(array('company' => $alt_air_e['company'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($alt_air_e['company']); ?></a><?php
           $alt_air_meta = trim(implode(' · ', array_filter(array($alt_air_e['country'], $alt_air_e['industry']))));
