@@ -43,7 +43,9 @@ class Behaviour(unittest.TestCase):
     def test_title_and_description_carry_no_digits_but_the_year(self):
         t = run("echo alt_ai_year_title(2026);")
         d = run("echo alt_ai_year_description(2026);")
-        self.assertEqual(t, "AI Layoffs 2026: Cuts Employers Blamed on AI")
+        self.assertEqual(t, "AI Layoffs 2026: Job Cuts by Company and Industry")
+        self.assertIn("the tracker classifies", d)
+        self.assertNotIn("employers attributed", d)
         self.assertLess(len(t), 60)
         self.assertEqual("".join(c for c in d if c.isdigit()), "2026")
 
@@ -53,6 +55,19 @@ class Behaviour(unittest.TestCase):
         self.assertIn("69,031 jobs", s)
         self.assertIn("7%", s)
         self.assertIn("effective date", s)
+
+    def test_annual_copy_distinguishes_classification_from_speaker(self):
+        s = run("echo alt_ai_year_intro(['year'=>2026,'entries'=>1,'jobs'=>500,'verified_jobs'=>2000]);")
+        self.assertIn("The tracker classifies", s)
+        self.assertIn("who cited AI", s)
+        self.assertNotIn("employer itself said", s)
+        template = (PLUGIN / "templates/page-ai-year.php").read_text()
+        self.assertNotIn("Employer-attributed", template)
+        self.assertNotIn("the employer attributed", template)
+
+    def test_small_share_is_not_inflated_to_one_percent(self):
+        s = run("echo alt_ai_year_intro(['year'=>2026,'entries'=>1,'jobs'=>1,'verified_jobs'=>10000]);")
+        self.assertIn("less than 1% of the 10,000", s)
 
     def test_intro_drops_a_zero_instead_of_printing_it(self):
         s = run("echo alt_ai_year_intro(['year'=>2026,'entries'=>0,'jobs'=>0,'verified_jobs'=>0]);")

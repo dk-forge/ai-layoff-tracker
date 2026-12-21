@@ -19,12 +19,12 @@ if (!defined('ABSPATH')) exit;
 function alt_ai_year_value($now = null) { return (int) gmdate('Y', $now === null ? time() : $now); }
 
 /** PURE. Query-led title, no totals. */
-function alt_ai_year_title($year) { return 'AI Layoffs ' . (int) $year . ': Cuts Employers Blamed on AI'; }
+function alt_ai_year_title($year) { return 'AI Layoffs ' . (int) $year . ': Job Cuts by Company and Industry'; }
 
 /** PURE. Meta description, no totals. */
 function alt_ai_year_description($year) {
-    return 'Layoffs in ' . (int) $year . ' that employers attributed to AI, by company, industry and country. '
-         . 'Every entry links to the filing, notice or report behind it.';
+    return 'Layoffs in ' . (int) $year . ' that the tracker classifies as AI-related, by company and industry. '
+         . 'Check the linked filings, notices and reports.';
 }
 
 /** PURE. Canonical path piece. */
@@ -44,14 +44,15 @@ function alt_ai_year_intro(array $d) {
     $verified = (int) ($d['verified_jobs'] ?? 0);
     $out = array();
     if ($entries > 0 && $jobs > 0) {
-        $out[] = 'In ' . $y . ' so far, ' . number_format($entries) . ($entries === 1 ? ' verified layoff entry' : ' verified layoff entries')
-            . ' record an employer attributing the cuts to AI, covering ' . number_format($jobs) . ' jobs.';
+        $out[] = 'The tracker classifies ' . number_format($entries) . ($entries === 1 ? ' verified layoff entry' : ' verified layoff entries')
+            . ' as AI-attributed so far in ' . $y . ', covering ' . number_format($jobs) . ' jobs.';
     }
     if ($jobs > 0 && $verified > 0) {
-        $out[] = 'That is ' . max(1, (int) round(100 * $jobs / $verified)) . '% of the ' . number_format($verified)
+        $share = 100 * $jobs / $verified;
+        $out[] = 'That is ' . ($share < 1 ? 'less than 1' : round($share)) . '% of the ' . number_format($verified)
             . ' jobs in all verified ' . $y . ' entries.';
     }
-    $out[] = 'Counted by effective date. "AI" here means the employer itself said AI was a reason; we do not infer it.';
+    $out[] = 'Counts use effective dates and the tracker’s strict AI category. Check each linked source to see who cited AI or automation.';
     return implode(' ', $out);
 }
 
