@@ -131,3 +131,23 @@ class HubKeyNumbers(TrackerLlms):
         tpl = (Path(__file__).resolve().parents[2] / "wordpress-plugin" / "ai-layoff-tracker"
                / "templates" / "page-tracker.php").read_text()
         self.assertIn("echo alt_key_numbers_html(alt_key_numbers_bundle());", tpl)
+
+
+@unittest.skipUnless(shutil.which("php"), "PHP required")
+class FullMap(unittest.TestCase):
+    def test_full_handler_is_scoped_and_reuses_press_bundle(self):
+        src = STUBS + "".join(_fn(n) for n in (
+            "alt_serve_llms_txt", "alt_llms_is_tracker_request", "alt_llms_txt_content",
+            "alt_tracker_llms_txt_content", "alt_key_number_lines"))
+        src += "function alt_figure_cache_key($k){return $k;} function get_transient($k){return false;}"
+        src += "function get_option($k){return json_decode(%s,true);}" % json.dumps(json.dumps(PS))
+        for uri in ("/blog/ai-layoff-tracker/llms-full.txt?x=1", "/blog/llms-full.txt",
+                    "/blog/talent-intelligence-tracker/llms-full.txt", "/blog/foo?x=/llms-full.txt"):
+            out = subprocess.check_output(["php", "-r", src + "$_SERVER['REQUEST_URI']=" +
+                                           json.dumps(uri) + ";alt_serve_llms_txt();"], text=True)
+            if uri.startswith("/blog/ai-layoff-tracker/"):
+                self.assertIn("As of Nov 18, 2026", out)
+                self.assertIn("77,526", out)
+                self.assertIn("https://example.org/blog/ai-layoff-tracker/corrections/", out)
+            else:
+                self.assertEqual(out, "")

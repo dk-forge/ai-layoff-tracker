@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.455
+ * Version:           2.20.456
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.455');
+define('ALT_VERSION', '2.20.456');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -837,13 +837,24 @@ add_action('init', 'alt_llms_schedule', 20);
  */
 function alt_serve_llms_txt() {
     $uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
-    if (!preg_match('#/llms\.txt/?($|\?)#', $uri)) return;
+    $path = rtrim((string) parse_url($uri, PHP_URL_PATH), '/');
+    $file = basename($path);
+    $full = $file === 'llms-full.txt';
+    if (!$full && $file !== 'llms.txt') return;
+    // Only the short map has a site-wide fallback.
+    if ($full && !alt_llms_is_tracker_request($uri)) return;
     header('Content-Type: text/plain; charset=utf-8');
     header('X-Robots-Tag: noindex');
     if (alt_llms_is_tracker_request($uri)) {
         $ps = get_transient(alt_figure_cache_key('press_statements'));
         if (!is_array($ps)) $ps = get_option('alt_llms_press_figures');  // last good, still dated
         echo alt_tracker_llms_txt_content($ps);
+        if ($full) {
+            echo "\n## Checking a figure\n";
+            echo "Cite the reporting period and whether the count uses filing or effective dates. "
+               . "Keep announced plans separate from verified job cuts.\n";
+            echo "Corrections: " . home_url('/ai-layoff-tracker/corrections/') . "\n";
+        }
         exit;
     }
     echo alt_llms_txt_published();
@@ -853,7 +864,8 @@ function alt_serve_llms_txt() {
 /** PURE. Is this request the tracker's own llms.txt (not the site-wide one)? */
 function alt_llms_is_tracker_request($uri) {
     $path = rtrim((string) parse_url((string) $uri, PHP_URL_PATH), '/');
-    return $path !== '' && $path === (string) parse_url(home_url('/ai-layoff-tracker/llms.txt'), PHP_URL_PATH);
+    $base = (string) parse_url(home_url('/ai-layoff-tracker/'), PHP_URL_PATH);
+    return $path === $base . 'llms.txt' || $path === $base . 'llms-full.txt';
 }
 
 /**
