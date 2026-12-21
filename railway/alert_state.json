@@ -77,6 +77,11 @@
       "last": 1790014405,
       "subject": "CI noise, week 2026-w39: 3 noisy run(s) in ai-layoff-tracker"
     },
+    "ci-noise:2026-w52": {
+      "first": 1797856085,
+      "last": 1797856085,
+      "subject": "CI noise, week 2026-w52: 1 noisy run(s) in ai-layoff-tracker"
+    },
     "collector-dry-run-read-only-one-custom-warn-stat:codex-task-20261214-1850:06e095376a784e19": {
       "first": 1797643843,
       "last": 1797643843,
@@ -238,6 +243,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-21T10:16:41+00:00",
+  "updated_at": "2026-12-21T12:28:05+00:00",
   "version": 1
 }
