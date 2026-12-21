@@ -114,6 +114,8 @@ class HubKeyNumbers(TrackerLlms):
         txt = self._txt(ps)
         self.assertIn('Key numbers (updated <time datetime="2026-11-18">November 18, 2026</time>)', html)
         self.assertIn("812,345 verified job cuts that took effect in 2026 so far", html)
+        self.assertEqual(html.count('id="alt-figure-effective-cuts"'), 1)
+        self.assertEqual(html.count('href="https://example.org/blog/ai-layoff-tracker/#alt-figure-effective-cuts"'), 1)
         self.assertIn("812,345 verified job cuts that took effect in 2026 so far", txt)
 
     def test_human_as_of_gets_an_iso_datetime(self):
