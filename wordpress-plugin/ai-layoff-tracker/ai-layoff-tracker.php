@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.465
+ * Version:           2.20.466
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.465');
+define('ALT_VERSION', '2.20.466');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -413,7 +413,7 @@ function alt_dataset_jsonld() {
         'dateModified' => alt_data_date_modified(),
         '@context' => 'https://schema.org', '@type' => 'Dataset',
         'name' => 'AI Layoff Tracker', 'alternateName' => 'AskTheRecruiter AI Layoff Tracker',
-        'description' => 'A continuously updated, source-linked database of verified job cuts worldwide, flagging the layoffs companies attribute to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records.',
+        'description' => 'A continuously updated, source-linked database of verified job cuts worldwide, flagging cuts the tracker links to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records.',
         'url' => home_url('/ai-layoff-tracker/'),
         'keywords' => array('layoffs', 'AI layoffs', 'job cuts', 'tech layoffs', 'WARN notices', 'workforce reduction', 'AI job losses', 'layoff tracker', '2026 layoffs'),
         'license' => 'https://creativecommons.org/licenses/by/4.0/', 'isAccessibleForFree' => true,
@@ -424,7 +424,7 @@ function alt_dataset_jsonld() {
         'measurementTechnique' => 'Primary-source verification: SEC EDGAR filings, official state WARN notices, EU restructuring records, and named news reports from an allowlist of reviewed outlets.',
         'variableMeasured' => array(
             array('@type' => 'PropertyValue', 'name' => 'Verified job cuts', 'description' => 'Layoffs with a filing, an employer statement, or a named source report behind each figure.'),
-            array('@type' => 'PropertyValue', 'name' => 'AI-attributed job cuts', 'description' => 'Layoffs the employer named AI or automation as a cause, with a supporting quote on file.'),
+            array('@type' => 'PropertyValue', 'name' => 'AI-attributed job cuts', 'description' => 'The tracker classifies these cuts as AI-related when source material identifies AI or automation as a cause. Check the source for the speaker.'),
             array('@type' => 'PropertyValue', 'name' => 'Announced job cuts', 'description' => 'Company plans at announcement stage, in a separate labeled tier.'),
         ),
         'distribution' => array(
@@ -765,7 +765,7 @@ function alt_llms_txt_content() {
     $tk = home_url('/ai-layoff-tracker/');
     $out = '';
     $out .= "# AI Layoff Tracker (AskTheRecruiter.com)\n\n";
-    $out .= "> A continuously updated, source-linked database of verified job cuts worldwide, flagging the layoffs companies attribute to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records. License: CC BY 4.0. Attribute to \"the AI Layoff Tracker by AskTheRecruiter.com\".\n\n";
+    $out .= "> A continuously updated, source-linked database of verified job cuts worldwide, flagging cuts the tracker links to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records. License: CC BY 4.0. Attribute to \"the AI Layoff Tracker by AskTheRecruiter.com\".\n\n";
     $out .= "## Key pages\n";
     $out .= "- Live tracker: $tk\n";
     $out .= "- Monthly / quarterly / yearly reports: {$tk}report/\n";
@@ -776,7 +776,7 @@ function alt_llms_txt_content() {
     $out .= "- Aggregates & totals: " . rest_url('layoffs/v1/aggregate') . "\n\n";
     $out .= "## Metric definitions\n";
     $out .= "- Verified: a filing or named report is behind each figure (the headline number).\n";
-    $out .= "- AI-attributed (strict): the employer named AI or automation as a cause, quote on file.\n";
+    $out .= "- AI-attributed (strict): The tracker classifies cuts using source language identifying AI or automation as a cause. The wording may come from news reports and is not necessarily a direct employer quote.\n";
     $out .= "- AI-linked (broad): a wider lens that also counts press AI-framing; intentionally larger.\n";
     $out .= "- Announced: company plans at announcement stage, in a separate labeled tier, never mixed into verified.\n\n";
     $out .= "## How to cite\n";
