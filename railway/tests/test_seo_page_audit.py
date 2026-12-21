@@ -213,6 +213,7 @@ class PageSeo(unittest.TestCase):
             function is_page($slug = '') { return true; }
             function home_url($path) { return 'https://example.test/blog'.$path; }
             function admin_url($path) { return home_url('/wp-admin/'.$path); }
+            function rest_url($path) { return home_url("/wp-json/".$path); }
             function get_queried_object_id() { return 7; }
             function get_permalink($id) { return home_url('/ai-layoff-tracker/'); }
             function trailingslashit($url) { return rtrim($url,'/').'/'; }
@@ -230,6 +231,12 @@ class PageSeo(unittest.TestCase):
         )
         dataset, faq = map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', html))
         self.assertEqual(dataset["url"], "https://example.test/blog/ai-layoff-tracker/")
+        self.assertEqual(dataset["includedInDataCatalog"], {
+            "@type": "DataCatalog", "@id": "https://example.test/blog/#tracker-catalog",
+            "name": "Ask The Recruiter trackers",
+        })
+        self.assertIn({"@type": "DataDownload", "encodingFormat": "application/json",
+                       "contentUrl": "https://example.test/blog/wp-json/layoffs/v1/query"}, dataset["distribution"])
         self.assertNotIn("the exact quote and a link to the source behind every entry", dataset["description"])
         self.assertIn("source links", dataset["description"])
         self.assertEqual(faq["mainEntity"][0]["acceptedAnswer"]["text"], "Test answer")

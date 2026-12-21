@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.456
+ * Version:           2.20.457
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.456');
+define('ALT_VERSION', '2.20.457');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2132,7 +2132,13 @@ function alt_seo_head() {
         ),
         'isBasedOn'           => array('@type' => 'WebPage', 'name' => 'AI Layoff Tracker sources',
                                       'url' => home_url('/ai-layoff-tracker/sources/')),
+        'includedInDataCatalog' => array(
+            '@type' => 'DataCatalog',
+            '@id'   => home_url('/') . '#tracker-catalog',
+            'name'  => 'Ask The Recruiter trackers',
+        ),
         'distribution'        => array(
+            array('@type' => 'DataDownload', 'encodingFormat' => 'application/json', 'contentUrl' => rest_url('layoffs/v1/query')),
             array('@type' => 'DataDownload', 'encodingFormat' => 'text/csv',         'contentUrl' => admin_url('admin-post.php?action=alt_export_csv')),
             array('@type' => 'DataDownload', 'encodingFormat' => 'application/json', 'contentUrl' => admin_url('admin-post.php?action=alt_export_json')),
         ),
