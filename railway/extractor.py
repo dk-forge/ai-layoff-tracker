@@ -825,8 +825,10 @@ def _count_describes_union_ballot(job_count, raw_text):
     and its subject, not merely to a union mentioned elsewhere in the story.
     """
     voters = (
-        r"(?:workers|employees)\s+(?:voted|vote|voting)\s+"
-        r"(?:on union recognition|to (?:unionize|unionise|form a union))\b"
+        r"(?:workers|employees)\s+"
+        r"(?:(?:(?:were|are)\s+)?entitled to vote|voted|vote|voting)\s+"
+        r"(?:(?:on|for|against) union recognition|in (?:a |the )?union recognition ballot"
+        r"|to (?:unionize|unionise|form a union))\b"
         r"|(?:trabajadores|empleados)\s+"
         r"(?:(?:en|de)\s+(?:\w+\s+){1,5})?"
         r"(?:concretaban la votación|participan en una votación|votan|votaron)\s+"

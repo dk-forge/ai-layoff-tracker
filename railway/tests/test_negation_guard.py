@@ -97,6 +97,9 @@ class UnionBallotCounts(unittest.TestCase):
             "1.600 trabajadores en el Reino Unido concretaban la votación para "
             "conformar un sindicato frente al temor de despidos masivos.",
             "1,600 employees voted on union recognition amid fears of layoffs.",
+            "1,600 workers were entitled to vote in a union recognition ballot amid job cuts.",
+            "1,600 employees entitled to vote on union recognition feared layoffs.",
+            "1,600 employees voted against union recognition after dismissals.",
             "1600 empleados de la empresa votan para formar un sindicato.",
         ):
             with self.subTest(text=text):
@@ -109,6 +112,8 @@ class UnionBallotCounts(unittest.TestCase):
             "1,600 employees voted on union recognition. Acme laid off 31 workers.",
             "Acme laid off 31 workers while 1,600 employees voted to unionize.",
             "Acme laid off 31 workers after the union vote.",
+            "Acme laid off 31 workers who were eligible to vote in a local election.",
+            "1,600 workers were entitled to vote on union recognition. Acme laid off 31 workers.",
             "Acme despidió a 31 trabajadores después de la votación sindical.",
         ):
             with self.subTest(text=text):
