@@ -8,157 +8,6 @@
    "complete": false,
    "completion_tokens": 0,
    "cost_usd": 0.0,
-   "date": "2026-10-21",
-   "items": 277,
-   "job": "edgar-history-sweep",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "39549928434",
-   "stored": 0,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.01,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-21",
-   "items": 0,
-   "job": "enrich-roles",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "39544987485",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.025,
-   "changed": 1,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-21",
-   "items": 0,
-   "job": "industry-backfill",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "39546838024",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "calls": 0,
-   "ceiling_usd": 0.2,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0,
-   "date": "2026-10-21",
-   "gate_mode": "live",
-   "items": 1341,
-   "job": "railway-cron",
-   "max_call_usd": 0,
-   "prompt_tokens": 0,
-   "run_id": "railway-20261021T2211",
-   "sources": {
-    "edgar": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 27,
-     "kept": 0,
-     "stored": 0
-    },
-    "gdelt": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 918,
-     "kept": 0,
-     "stored": 0
-    },
-    "google_news": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 143,
-     "kept": 0,
-     "stored": 0
-    },
-    "local_news": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 251,
-     "kept": 0,
-     "stored": 0
-    },
-    "national_feeds": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 1,
-     "kept": 0,
-     "stored": 0
-    },
-    "warn_mn_letters": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 1,
-     "kept": 0,
-     "stored": 0
-    }
-   },
-   "stored": 0,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.005,
-   "changed": 2,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-21",
-   "items": 0,
-   "job": "reason-backfill",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "39546175030",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.005,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-21",
-   "items": 0,
-   "job": "reclassify-legacy-ai",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "39539609323",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.15,
-   "changed": null,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
    "date": "2026-10-22",
    "items": 180,
    "job": "edgar-history-sweep",
@@ -8189,6 +8038,130 @@
     }
    },
    "stored": 4
+  },
+  {
+   "cached_prompt_tokens": 325493,
+   "calls": 1194,
+   "ceiling_usd": 0.2,
+   "complete": true,
+   "completion_tokens": 77543,
+   "cost_usd": 0.092051,
+   "date": "2026-12-21",
+   "gate_mode": "live",
+   "items": 859,
+   "job": "railway-cron",
+   "max_call_usd": 0.000429,
+   "prompt_tokens": 903280,
+   "run_id": "railway-20261221T0025",
+   "sources": {
+    "gdelt": {
+     "calls": 527,
+     "cost_usd": 0.028511,
+     "dropped": 455,
+     "items": 491,
+     "kept": 36,
+     "stored": 0
+    },
+    "google_news": {
+     "calls": 239,
+     "cost_usd": 0.023873,
+     "dropped": 15,
+     "items": 127,
+     "kept": 112,
+     "stored": 0
+    },
+    "local_news": {
+     "calls": 423,
+     "cost_usd": 0.039037,
+     "dropped": 53,
+     "items": 238,
+     "kept": 185,
+     "stored": 0
+    },
+    "national_feeds": {
+     "calls": 3,
+     "cost_usd": 0.000269,
+     "dropped": 1,
+     "items": 2,
+     "kept": 1,
+     "stored": 0
+    },
+    "warn_mn_letters": {
+     "calls": 2,
+     "cost_usd": 0.000361,
+     "dropped": 0,
+     "items": 1,
+     "kept": 1,
+     "stored": 0
+    }
+   },
+   "stored": 0
+  },
+  {
+   "cached_prompt_tokens": 321433,
+   "calls": 1177,
+   "ceiling_usd": 0.2,
+   "complete": true,
+   "completion_tokens": 77270,
+   "cost_usd": 0.09329,
+   "date": "2026-12-21",
+   "gate_mode": "live",
+   "items": 843,
+   "job": "railway-cron",
+   "max_call_usd": 0.000443,
+   "prompt_tokens": 913107,
+   "run_id": "railway-20261221T1225",
+   "sources": {
+    "edgar": {
+     "calls": 6,
+     "cost_usd": 0.001022,
+     "dropped": 0,
+     "items": 3,
+     "kept": 3,
+     "stored": 0
+    },
+    "gdelt": {
+     "calls": 521,
+     "cost_usd": 0.030727,
+     "dropped": 439,
+     "items": 480,
+     "kept": 41,
+     "stored": 0
+    },
+    "google_news": {
+     "calls": 232,
+     "cost_usd": 0.022655,
+     "dropped": 18,
+     "items": 125,
+     "kept": 107,
+     "stored": 0
+    },
+    "local_news": {
+     "calls": 413,
+     "cost_usd": 0.038291,
+     "dropped": 51,
+     "items": 232,
+     "kept": 181,
+     "stored": 0
+    },
+    "national_feeds": {
+     "calls": 3,
+     "cost_usd": 0.000268,
+     "dropped": 1,
+     "items": 2,
+     "kept": 1,
+     "stored": 0
+    },
+    "warn_mn_letters": {
+     "calls": 2,
+     "cost_usd": 0.000326,
+     "dropped": 0,
+     "items": 1,
+     "kept": 1,
+     "stored": 0
+    }
+   },
+   "stored": 0
   }
  ],
  "v": 1
