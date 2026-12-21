@@ -141,6 +141,16 @@ class HostedReview(unittest.TestCase):
             with self.subTest(permission=permission):
                 self.assertEqual(self.evaluate([review], permission), "pending")
 
+    def test_failure_to_list_comments_is_pending_not_a_crash(self):
+        def api(*args):
+            if "--paginate" in args:
+                raise ir.subprocess.CalledProcessError(1, "gh")
+            raise AssertionError("should not reach permission lookup")
+
+        from unittest.mock import patch
+        with patch.object(ir, "_api", side_effect=api):
+            self.assertEqual(ir.hosted_verdict("org/project", "42", pr())[0], "pending")
+
     def test_unknown_permission_cannot_resurrect_an_earlier_approval(self):
         unknown = dict(stamp("changes-requested", assoc="NONE"), user=self.user)
         self.assertEqual(self.evaluate([stamp(), unknown], ir.subprocess.CalledProcessError(1, "gh")), "pending")
