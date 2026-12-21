@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.454
+ * Version:           2.20.455
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.454');
+define('ALT_VERSION', '2.20.455');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -2330,7 +2330,7 @@ function alt_json_ld_freshness($data, $jsonld = null) {
 add_filter('rank_math/json_ld', 'alt_json_ld_freshness', 20, 2);
 
 /** The dashboard's editorial byline is independent of the WP account and publisher.
- * Run after freshness filters. Leave linked articles and other schema intact.
+ * Rank Math adds mainEntityOfPage at priority 99. Leave linked articles and other schema intact.
  */
 function alt_dashboard_author($data) {
     if (!is_array($data) || !is_page('ai-layoff-tracker')) return $data;
@@ -2342,7 +2342,7 @@ function alt_dashboard_author($data) {
     }
     return $data;
 }
-add_filter('rank_math/json_ld', 'alt_dashboard_author', 30);
+add_filter('rank_math/json_ld', 'alt_dashboard_author', 100);
 
 
 // og:updated_time is emitted from the post's modified date and was showing the
