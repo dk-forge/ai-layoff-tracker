@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "annual-ai-basis",
+   "date": "2026-12-21",
+   "version": "2.20.464",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The annual AI layoffs page explains who classifies the cuts and reports shares below one percent without rounding them up."
+  },
+  {
    "slug": "monthly-attribution",
    "date": "2026-12-21",
    "version": "2.20.463",
