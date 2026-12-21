@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "press-sources",
+   "date": "2026-12-21",
+   "version": "2.20.460",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The press guide explains how to check sources, date basis, coverage and AI attribution before quoting a count."
+  },
+  {
    "slug": "source-wording",
    "date": "2026-12-21",
    "version": "2.20.459",

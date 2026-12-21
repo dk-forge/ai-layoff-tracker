@@ -46,7 +46,7 @@ SURFACES = sorted(
 
 # "every|each|all ... primary source" within one clause, in either order.
 BLANKET = re.compile(
-    r"(?:\bevery\b|\beach\b|\ball\b)[^.<>]{0,80}?primary[\s-]+(?:source|document)"
+    r"(?:\bevery\b|\beach\b|\ball\b|\bcounts come only from\b)[^.<>]{0,80}?primary[\s-]+(?:source|document)"
     r"|primary[\s-]+(?:source|document)[^.<>]{0,80}?\b(?:every|each|all)\b",
     re.I,
 )
@@ -102,6 +102,20 @@ class TheHonestVocabularyIsActuallyUsed(unittest.TestCase):
         text = (PLUGIN / "templates/page-tracker.php").read_text()
         self.assertIn("named source report", text)
         self.assertIn("employer statement", text)
+
+
+class PressCitationGuidance(unittest.TestCase):
+    def test_guidance_matches_the_two_date_bases_and_coverage_limits(self):
+        press = (PLUGIN / "templates/page-press.php").read_text()
+        guidance = press.split('id="alt-why-cite"', 1)[1].split('id="alt-brand"', 1)[0].lower()
+        for claim in ("every layoff is dated", "never summed twice", "10 percent of independent",
+                      "carry every one", "rising share month over month"):
+            with self.subTest(claim=claim):
+                self.assertNotIn(claim, guidance)
+        for term in ("filing date", "effective date", "news report", "coverage varies",
+                     "ai-linked", "announced", "verified"):
+            with self.subTest(term=term):
+                self.assertIn(term, guidance)
 
 
 if __name__ == "__main__":
