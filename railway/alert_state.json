@@ -177,11 +177,6 @@
       "last": 1797265482,
       "subject": "CI RED: Recall + precision measurement \u2014 recall/precision bound breached (exit 2) - see the step above for the failing assertion"
     },
-    "rendered-contrast-audit:main:04439d7caed4f0f2": {
-      "first": 1797685666,
-      "last": 1797685666,
-      "subject": "CI RED: Rendered contrast audit \u2014 RESULT: FAIL \u2014 16 contrast violation(s) are live for readers (text and/or control boundaries)."
-    },
     "review-held-rows-two-referees:main:3b0a4a7721dfc40b": {
       "first": 1796973954,
       "last": 1796973954,
@@ -243,6 +238,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-21T12:28:05+00:00",
+  "updated_at": "2026-12-21T13:08:51+00:00",
   "version": 1
 }
