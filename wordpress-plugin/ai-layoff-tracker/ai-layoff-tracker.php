@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.458
+ * Version:           2.20.459
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.458');
+define('ALT_VERSION', '2.20.459');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -413,7 +413,7 @@ function alt_dataset_jsonld() {
         'dateModified' => alt_data_date_modified(),
         '@context' => 'https://schema.org', '@type' => 'Dataset',
         'name' => 'AI Layoff Tracker', 'alternateName' => 'AskTheRecruiter AI Layoff Tracker',
-        'description' => 'A continuously updated, source-linked database of verified job cuts worldwide, flagging the layoffs companies attribute to AI or automation. Every figure links to a primary document: an SEC filing, a state WARN notice, or a named news report.',
+        'description' => 'A continuously updated, source-linked database of verified job cuts worldwide, flagging the layoffs companies attribute to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records.',
         'url' => home_url('/ai-layoff-tracker/'),
         'keywords' => array('layoffs', 'AI layoffs', 'job cuts', 'tech layoffs', 'WARN notices', 'workforce reduction', 'AI job losses', 'layoff tracker', '2026 layoffs'),
         'license' => 'https://creativecommons.org/licenses/by/4.0/', 'isAccessibleForFree' => true,
@@ -765,7 +765,7 @@ function alt_llms_txt_content() {
     $tk = home_url('/ai-layoff-tracker/');
     $out = '';
     $out .= "# AI Layoff Tracker (AskTheRecruiter.com)\n\n";
-    $out .= "> A continuously updated, source-linked database of verified job cuts worldwide, flagging the layoffs companies attribute to AI or automation. Every figure links to a primary document (SEC filing, state WARN notice, or named news report). License: CC BY 4.0. Attribute to \"the AI Layoff Tracker by AskTheRecruiter.com\".\n\n";
+    $out .= "> A continuously updated, source-linked database of verified job cuts worldwide, flagging the layoffs companies attribute to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records. License: CC BY 4.0. Attribute to \"the AI Layoff Tracker by AskTheRecruiter.com\".\n\n";
     $out .= "## Key pages\n";
     $out .= "- Live tracker: $tk\n";
     $out .= "- Monthly / quarterly / yearly reports: {$tk}report/\n";

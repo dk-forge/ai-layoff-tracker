@@ -46,8 +46,8 @@ SURFACES = sorted(
 
 # "every|each|all ... primary source" within one clause, in either order.
 BLANKET = re.compile(
-    r"(?:\bevery\b|\beach\b|\ball\b)[^.<>]{0,80}?primary[\s-]+source"
-    r"|primary[\s-]+source[^.<>]{0,80}?\b(?:every|each|all)\b",
+    r"(?:\bevery\b|\beach\b|\ball\b)[^.<>]{0,80}?primary[\s-]+(?:source|document)"
+    r"|primary[\s-]+(?:source|document)[^.<>]{0,80}?\b(?:every|each|all)\b",
     re.I,
 )
 
