@@ -96,8 +96,24 @@ def main() -> int:
     # Never fall back to an older success while the latest rerun is pending.
     latest = next(iter(suites["workflow_runs"]), {})
     tests_ok = latest.get("status") == "completed" and latest.get("conclusion") == "success"
-    action, reason = decide(main_version(php), live_versions(html), tests_ok, deploys, running, reader)
+    version, live = main_version(php), live_versions(html)
+    action, reason = decide(version, live, tests_ok, deploys, running, reader)
     print(f"deploy-reconcile: {action}: {reason}")
+    # Ledger commits made with GITHUB_TOKEN receive no push CI. Only a
+    # scheduled check may fill that gap. Never retry an existing run here.
+    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+            and suites.get("total_count") == 0 and not suites["workflow_runs"]
+            and version and live and live != {version}
+            and not running and deploys < MAX_DEPLOYS_PER_SHA):
+        if json.loads(_gh(f"repos/{repo}/commits/main"))["sha"] != sha:
+            return 0
+        # Recheck after the tip lookup in case the merge train started CI.
+        fresh = json.loads(_gh(f"repos/{repo}/actions/workflows/tests.yml/runs?branch=main&head_sha={sha}&per_page=1"))
+        if fresh.get("total_count") == 0 and not fresh["workflow_runs"]:
+            _gh("-X", "POST", f"repos/{repo}/actions/workflows/tests.yml/dispatches",
+                "-f", "ref=main")
+            print(f"requested missing main tests for {sha}; waiting for verified completion")
+        return 0
     if action == "deploy":
         # Dispatch needs a branch ref. Never use an earlier tip's green checks.
         if json.loads(_gh(f"repos/{repo}/commits/main"))["sha"] != sha:
