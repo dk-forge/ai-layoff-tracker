@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.457
+ * Version:           2.20.458
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.457');
+define('ALT_VERSION', '2.20.458');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -936,7 +936,10 @@ function alt_key_numbers_html($ps) {
     $time = $ts ? '<time datetime="' . esc_attr(date('Y-m-d', $ts)) . '">' . esc_html($label) . '</time>' : esc_html($label);
     $out = '<section class="alt-key-numbers" aria-labelledby="alt-key-numbers-h">'
          . '<h2 id="alt-key-numbers-h">Key numbers (updated ' . $time . ')</h2><ul>';
-    foreach ($lines as $line) $out .= '<li>' . esc_html($line) . '</li>';
+    // The press bundle has one effective-date figure. Keep its link stable across updates.
+    $out .= '<li id="alt-figure-effective-cuts">' . esc_html($lines[0])
+          . ' <a href="' . esc_url(home_url('/ai-layoff-tracker/#alt-figure-effective-cuts'))
+          . '">Link to this figure</a></li>';
     $out .= '</ul><p>Cite as: "According to the AI Layoff Tracker by AskTheRecruiter.com." '
           . '<a href="' . esc_url(home_url('/ai-layoff-tracker/press/')) . '">Press kit and soundbites</a></p></section>';
     return $out;

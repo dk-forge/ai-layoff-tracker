@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "figure-links",
+   "date": "2026-12-21",
+   "version": "2.20.458",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The dated job cuts figure now has a direct link for citations."
+  },
+  {
    "slug": "tracker-catalog",
    "date": "2026-12-21",
    "version": "2.20.457",
