@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-21, branch `codex/3882-catalog`.** Hub dataset metadata only, todo#3882.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3882-full-text`.** Full text endpoint only, todo#3882.
 - **RELEASED - Codex, 2026-12-21, branch `codex/4288-author-order`.** Dashboard author timing only, todo#4288.
 - **RELEASED - Codex, 2026-12-21, branch `codex/4288-release-checks`.** Missing main tests and protected reconciliation.

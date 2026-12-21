@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "tracker-catalog",
+   "date": "2026-12-21",
+   "version": "2.20.457",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The dashboard dataset now identifies the shared tracker catalog and links to the public layoffs query API."
+  },
+  {
    "slug": "full-text",
    "date": "2026-12-21",
    "version": "2.20.456",
