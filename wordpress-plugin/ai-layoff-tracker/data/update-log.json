@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "dashboard-author-order",
+   "date": "2026-12-21",
+   "version": "2.20.455",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The dashboard credits the Ask The Recruiter Editorial Team in article metadata after Rank Math links the article to its page."
+  },
+  {
    "slug": "dashboard-editorial-credit",
    "date": "2026-12-20",
    "version": "2.20.454",
