@@ -10,6 +10,10 @@ on:
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -22,6 +26,13 @@ concurrency:
 
 jobs:
   reconcile:
+    # Only main dispatches from this repository can wake the protected
+    # reconciler. Never check out the triggering workflow's head or artifacts.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'workflow_dispatch' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

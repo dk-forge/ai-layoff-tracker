@@ -81,6 +81,54 @@ class ReconcileTests(unittest.TestCase):
                 self.assertEqual(sum(call[-1].endswith("/commits/main") for call in calls), 2)
 
 
+    def test_only_missing_checks_on_a_stable_lagging_main_get_dispatched(self):
+        import json
+        from io import BytesIO
+        from unittest.mock import patch
+        sha = "a" * 40
+        for status, moved, live, expected in [
+                (None, False, "1.2.3", 1), (None, True, "1.2.3", 0),
+                (None, False, "1.2.4", 0), ("queued", False, "1.2.3", 0),
+                ("completed", False, "1.2.3", 0)]:
+            posts = []
+            tips = iter([sha, "b" * 40 if moved else sha])
+
+            def api(*args):
+                if "POST" in args:
+                    posts.append(args)
+                    return ""
+                if args[-1].endswith("/commits/main"):
+                    return json.dumps({"sha": next(tips)})
+                if "/contents/" in args[-1]:
+                    return "define('ALT_VERSION', '1.2.4');"
+                runs = [{"status": status, "conclusion": "failure"}] if (
+                    status and "tests.yml" in args[-1]) else []
+                return json.dumps({"workflow_runs": runs, "total_count": len(runs)})
+
+            def page(*args, **kwargs):
+                return BytesIO(f"/plugins/ai-layoff-tracker/a.css?ver={live}".encode())
+
+            with self.subTest(status=status, moved=moved, live=live), patch.dict(
+                    pr.os.environ, GITHUB_REPOSITORY="test/alt", GITHUB_EVENT_NAME="schedule"
+            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api):
+                self.assertEqual(pr.main(), 0)
+                self.assertEqual(len(posts), expected)
+                if posts:
+                    self.assertIn("repos/test/alt/actions/workflows/tests.yml/dispatches", posts[0])
+                    self.assertIn("ref=main", posts[0])
+
+    def test_only_trusted_main_test_dispatches_wake_reconciliation(self):
+        import yaml
+        root = Path(pr.__file__).resolve().parents[1]
+        wf = yaml.safe_load((root / ".github/workflows/plugin-deploy-reconcile.yml").read_text())
+        trigger = wf[True]["workflow_run"]
+        self.assertEqual(trigger, dict(workflows=["Tests"], types=["completed"], branches=["main"]))
+        guard = wf["jobs"]["reconcile"]["if"]
+        for condition in ("event == 'workflow_dispatch'", "conclusion == 'success'",
+                          "head_repository.full_name == github.repository"):
+            self.assertIn(condition, guard)
+
+
 class DeployReceiverTests(unittest.TestCase):
     """Run the actual Python workflow step offline, never an upload."""
     SHA = "a" * 40
