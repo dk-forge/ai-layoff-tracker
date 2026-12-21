@@ -1,6 +1,16 @@
 {
   "editions": [
     {
+      "date": "2026-12-21",
+      "kind": "daily",
+      "path": "2026/12/2026-12-21-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-21-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Brightness International + 4 more \u00b7 Dec 21"
+    },
+    {
       "date": "2026-12-20",
       "kind": "weekly",
       "path": "2026/12/2026-12-20-weekly.html",
