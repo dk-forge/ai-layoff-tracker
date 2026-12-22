@@ -83,9 +83,9 @@ function alt_seo_layoff_parts($name, $last_date, $jobs, $now_ts, $ytd_jobs, $fir
     $first = (int) substr((string) $first_date, 0, 4);
     $ytd = (int) $ytd_jobs; $jobs = (int) $jobs;
     if ($latest >= $now_year && $ytd > 0) {
-        return array($name . ' layoffs ' . $now_year, number_format($ytd) . ' jobs cut so far', true);
+        return array($name . ' layoffs ' . $now_year, number_format($ytd) . ($ytd === 1 ? ' job cut tracked' : ' job cuts tracked'), true);
     }
-    $all = $jobs > 0 ? number_format($jobs) . ' jobs cut' . ($first > 0 ? ' since ' . $first : '') : '';
+    $all = $jobs > 0 ? number_format($jobs) . ($jobs === 1 ? ' job cut tracked' : ' job cuts tracked') . ($first > 0 ? ' since ' . $first : '') : '';
     if ($latest > 0 && $latest < $now_year) return array($name . ' layoffs: ' . $latest . ' and history', $all, false);
     return array($name . ' layoffs', $all, false);
 }
@@ -100,7 +100,7 @@ function alt_seo_layoff_title($name, $last_date, $jobs, $has_warn, $now_ts, $ytd
     $docs = $has_warn ? 'WARN notices and timeline' : 'dates and timeline';
     $sep = strpos($head, ':') === false ? ': ' : ', ';
     $cands = array();
-    if ($cut !== '' && $month !== '' && $current) $cands[] = $head . $sep . $cut . ', latest ' . $month;
+    if ($cut !== '' && $month !== '' && $current) $cands[] = $head . $sep . $cut . ', last ' . $month;
     if ($cut !== '') $cands[] = $head . $sep . $cut;
     if ($cut !== '' && !$current) $cands[] = $name . ' layoffs: ' . $cut;
     $cands[] = $head . $sep . $docs;
@@ -127,7 +127,7 @@ function alt_seo_layoff_description($name, $count, $jobs, $last_date, $has_warn,
     if ($current) {
         $lead = $head . ': ' . $cut . ($month !== '' ? ', latest ' . $month : '') . '.';
         if ($layoffs !== '') {
-            $lead .= ' ' . ($jobs > 0 ? number_format($jobs) . ' jobs across ' : '') . $layoffs . $since . ' in total.';
+            $lead .= ' ' . ($jobs > 0 ? number_format($jobs) . ($jobs === 1 ? ' job across ' : ' jobs across ') : '') . $layoffs . $since . ' in total.';
         }
     } else {
         $facts = trim($cut . ($cut !== '' && $layoffs !== '' ? ' across ' : '') . $layoffs
