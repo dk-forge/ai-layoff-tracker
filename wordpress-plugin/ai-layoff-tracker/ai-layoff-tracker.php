@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.466
+ * Version:           2.20.467
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.466');
+define('ALT_VERSION', '2.20.467');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -421,7 +421,7 @@ function alt_dataset_jsonld() {
         'isBasedOn' => array('@type' => 'WebPage', 'name' => 'AI Layoff Tracker sources',
                             'url' => home_url('/ai-layoff-tracker/sources/')),
         'temporalCoverage' => (function_exists('alt_live_numbers') ? alt_live_numbers()['start'] : '2015') . '-01-01/' . $now,
-        'measurementTechnique' => 'Primary-source verification: SEC EDGAR filings, official state WARN notices, EU restructuring records, and named news reports from an allowlist of reviewed outlets.',
+        'measurementTechnique' => 'The tracker checks SEC EDGAR filings, official state WARN notices and EU restructuring records. It also uses reporting from reviewed news outlets.',
         'variableMeasured' => array(
             array('@type' => 'PropertyValue', 'name' => 'Verified job cuts', 'description' => 'Layoffs with a filing, an employer statement, or a named source report behind each figure.'),
             array('@type' => 'PropertyValue', 'name' => 'AI-attributed job cuts', 'description' => 'The tracker classifies cuts in the strict count only when the employer cites AI or automation as a cause. A report may paraphrase the employer, so the wording is not necessarily a direct employer quote. A reporter’s own interpretation belongs only in the broad count.'),
@@ -2123,7 +2123,7 @@ function alt_seo_head() {
         'variableMeasured'    => array('company', 'job_count', 'layoff_date', 'country', 'US state', 'industry', 'AI attribution', 'source URL'),
         // Merged from the tracker template's former (duplicate) Dataset block —
         // this head emitter is now the ONE Dataset object per page.
-        'measurementTechnique' => 'Primary-source verification: SEC EDGAR filings, official state WARN notices, EU restructuring records, and named news reports from an allowlist of reviewed outlets.',
+        'measurementTechnique' => 'The tracker checks SEC EDGAR filings, official state WARN notices and EU restructuring records. It also uses reporting from reviewed news outlets.',
         'creator'             => array(
             '@type' => 'Organization',
             'name'  => 'AskTheRecruiter',
