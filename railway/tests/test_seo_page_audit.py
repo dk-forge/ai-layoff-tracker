@@ -97,10 +97,12 @@ class PageSeo(unittest.TestCase):
             function alt_report_canonical_url() { return 'https://example.test/2025-09/'; }
             function alt_sitemap_lastmod_by($group) { return ['2025-09'=>'2025-09-30']; }
             function home_url($path) { return 'https://example.test'.$path; }
+            function rest_url($path) { return 'https://example.test/wp-json/'.$path; }
             function wp_json_encode($value, $flags) { return json_encode($value, $flags); }
             """
             + _fn(REPORT, "alt_report_is_noindex")
-            + _fn(article, "alt_report_article_node") + _fn(article, "alt_report_article_schema")
+            + _fn(article, "alt_report_article_node") + _fn(article, "alt_report_period_range")
+            + _fn(article, "alt_report_dataset_node") + _fn(article, "alt_report_article_schema")
             + """ob_start(); alt_report_article_schema(); $world = ob_get_clean();
                  $_GET['scope'] = 'us'; ob_start(); alt_report_article_schema();
                  echo json_encode([$world, ob_get_clean()]);"""

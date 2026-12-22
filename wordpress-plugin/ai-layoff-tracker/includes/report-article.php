@@ -79,7 +79,7 @@ function alt_report_dataset_node($kind, $slug, $label, $url, $today, $modified =
         'distribution'        => array(array(
             '@type'          => 'DataDownload',
             'encodingFormat' => 'application/json',
-            'contentUrl'     => rest_url('layoffs/v1/query') . '?from=' . $from . '&to=' . $to,
+            'contentUrl'     => rest_url('layoffs/v1/query') . '?stage=verified&from=' . $from . '&to=' . $to,
         )),
     );
     if (is_string($modified) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $modified)) $node['dateModified'] = $modified;

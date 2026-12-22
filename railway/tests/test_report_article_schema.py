@@ -54,7 +54,7 @@ class Behaviour(unittest.TestCase):
             self.assertEqual(d["temporalCoverage"], want)
             self.assertEqual(d["isPartOf"]["@id"], "https://x.example/blog/ai-layoff-tracker/#dataset")
             self.assertEqual(d["@id"], "https://x.example/r/#dataset")
-            self.assertIn("from=" + want.split("/")[0], d["distribution"][0]["contentUrl"])
+            self.assertIn("stage=verified&from=" + want.split("/")[0], d["distribution"][0]["contentUrl"])
             self.assertIn("to=" + want.split("/")[1], d["distribution"][0]["contentUrl"])
 
     def test_open_period_ends_today_not_in_the_future(self):
