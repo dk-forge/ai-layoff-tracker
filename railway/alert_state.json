@@ -107,11 +107,6 @@
       "last": 1797908530,
       "subject": "CI RED: Deploy WordPress plugin \u2014 Refusing automatic deployment: SHA is not current main"
     },
-    "deploy-wordpress-plugin:main:f3247d9e8f4ffc16": {
-      "first": 1797901595,
-      "last": 1797901595,
-      "subject": "CI RED: Deploy WordPress plugin \u2014 urllib.error.HTTPError: HTTP Error 403: rate limit exceeded"
-    },
     "depth-source-snapshot-test-only:main:c34a64053cf61a19": {
       "first": 1791216897,
       "last": 1791216897,
@@ -238,6 +233,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-22T03:02:11+00:00",
+  "updated_at": "2026-12-22T03:28:43+00:00",
   "version": 1
 }
