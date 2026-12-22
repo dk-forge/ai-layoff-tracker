@@ -318,14 +318,20 @@ function alt_company_directory_lede($data, $label) {
     }
     $year = alt_company_directory_headline_year($data);
     if ($latest === null || $year === '') return '';
-    $types = array('gold' => 'an SEC filing', 'warn' => 'a state WARN notice',
-                   'silver' => 'a press release', 'bronze' => 'a news report');
+    // A verification level is shared by different documents. For example,
+    // both an ERM record and an employer press release can be silver.
+    $types = array('8k' => 'an SEC filing', 'erm' => 'the European Restructuring Monitor',
+                   'press_release' => 'a press release', 'news' => 'a news report',
+                   'warn' => 'a government notice', 'federal_rif' => 'a federal reduction-in-force record');
+    if (trim((string) ($latest['country'] ?? '')) === 'United States') {
+        $types['warn'] = 'a state WARN notice';
+    }
     $jobs = (int) ($latest['job_count'] ?? 0);
     $s = $label . ' layoffs ' . $year . ': the latest recorded entry is dated ' . $latest['layoff_date'];
     if ($jobs > 0) $s .= ', ' . number_format($jobs) . ' jobs';
     $loc = function_exists('alt_short_location') ? alt_short_location($latest['state'] ?? '', $latest['country'] ?? '') : '';
     if ($loc !== '') $s .= ' in ' . $loc;
-    $type = $types[$latest['verification_level'] ?? ''] ?? '';
+    $type = $types[strtolower(trim((string) ($latest['source_type'] ?? '')))] ?? '';
     $s .= $type !== '' ? ', backed by ' . $type . ' with the source linked below.' : ', with the source linked below.';
     $n = count((array) ($data['events'] ?? array()));
     $s .= ' In total ' . number_format((int) ($data['total_jobs'] ?? 0)) . ' jobs across ' . $n . ' recorded '
