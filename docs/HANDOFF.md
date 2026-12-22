@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-22, branch `codex/3476-trend-evidence`.** Trend-only AI evidence prevention. Historical row 188788 remains with referees, todo#3476.
 - **RELEASED - Codex, 2026-12-22, branch `codex/3476-measurement-source`.** Measurement wording only, todo#3476.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3476-ai-source-credit`.** Tracker source wording, todo#3476.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3476-protect-declared-rows`.** Protect declaration endpoints only, todo#3476.
@@ -2140,10 +2141,8 @@ comments in `includes/subscribe.php` (plus one in
 slot that no longer exists. **Claiming 2.20.118**, and re-reading main
 immediately before the merge, per the 2.20.92 collision note below.
 
-- **STATUS:** HELD
-- **HOLDER:** cloud Codex
-- **SINCE:** 2026-12-22
-- **WORKING ON:** codex/3476-trend-evidence, AI evidence only.
+- **STATUS:** FREE
+- **HOLDER:** -
 - **RELEASED (2026-09-23): Codex buddy, citation-grade ingest protection and
   current-feed audit.** Removed the Freeport job-creation false positive,
   declared four Microsoft/Xbox restatements and geographic subsets under the
