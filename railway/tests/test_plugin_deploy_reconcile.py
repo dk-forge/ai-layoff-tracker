@@ -154,14 +154,23 @@ class ReconcileTests(unittest.TestCase):
 
             with self.subTest(outcome=outcome), patch.dict(
                     pr.os.environ, GITHUB_REPOSITORY="test/alt", GITHUB_EVENT_NAME="schedule"
-            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api), patch("time.sleep"):
+            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api), patch("time.sleep") as sleep:
                 self.assertEqual(pr.main(), 0)
+                self.assertLessEqual(sum(call.args[0] for call in sleep.call_args_list), 195)
                 self.assertIn("repos/test/alt/actions/workflows/tests.yml/dispatches", posts[0])
                 self.assertLessEqual(polls, 15)
                 self.assertEqual(len(posts), 2 if outcome == "success" else 1)
                 if outcome == "success":
                     self.assertIn("repos/test/alt/actions/workflows/deploy-plugin.yml/dispatches", posts[1])
                     self.assertIn("inputs[expected_sha]=" + sha, posts[1])
+
+    def test_slow_initial_reads_leave_time_to_finish_without_polling(self):
+        from unittest.mock import patch
+
+        with patch("time.monotonic", return_value=190), patch("time.sleep") as sleep, patch.object(pr, "_gh") as api:
+            self.assertFalse(pr._wait_for_tests("test/alt", "a" * 40, deadline=195))
+            sleep.assert_not_called()
+            api.assert_not_called()
 
     def test_only_trusted_main_test_dispatches_wake_reconciliation(self):
         import yaml
