@@ -172,6 +172,59 @@ class ReconcileTests(unittest.TestCase):
             sleep.assert_not_called()
             api.assert_not_called()
 
+    def test_slow_poll_cannot_consume_the_revalidation_reserve(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        now = [170]
+        sha = "a" * 40
+
+        def slow(cmd, **kwargs):
+            timeout = kwargs.get("timeout", 300)
+            now[0] += min(60, timeout)
+            if timeout < 60:
+                raise pr.subprocess.TimeoutExpired(cmd, timeout)
+            return SimpleNamespace(stdout='{"sha":"' + sha + '","workflow_runs":[]}')
+
+        with patch.object(pr.time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(pr.time, "sleep", side_effect=lambda n: now.__setitem__(0, now[0] + n)), \
+                patch.object(pr.subprocess, "run", side_effect=slow) as run:
+            self.assertFalse(pr._wait_for_tests("test/alt", sha, deadline=195))
+            self.assertLessEqual(now[0], 195)
+            self.assertEqual(run.call_count, 1)
+
+    def test_no_late_dispatch_after_slow_final_tip_check(self):
+        from unittest.mock import patch
+        from io import BytesIO
+        from types import SimpleNamespace
+
+        now = [0]
+        tips = []
+        posts = []
+
+        def api(cmd, **kwargs):
+            if "POST" in cmd:
+                posts.append(cmd)
+                return SimpleNamespace(stdout="")
+            if cmd[-1].endswith("/commits/main"):
+                tips.append(cmd)
+                if len(tips) == 2:
+                    now[0] = 254
+                return SimpleNamespace(stdout='{"sha":"abc"}')
+            if "/contents/" in cmd[-1]:
+                return SimpleNamespace(stdout="define('ALT_VERSION', '1.2.4');")
+            if "tests.yml" in cmd[-1]:
+                return SimpleNamespace(stdout='{"workflow_runs":[{"status":"completed","conclusion":"success"}]}')
+            return SimpleNamespace(stdout='{"workflow_runs":[]}')
+
+        with patch.dict(pr.os.environ, GITHUB_REPOSITORY="test/alt"), \
+                patch.object(pr.time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(pr.subprocess, "run", side_effect=api), \
+                patch.object(pr, "_open", side_effect=lambda *a, **kw: BytesIO(b'/plugins/ai-layoff-tracker/a.css?ver=1.2.3')):
+            self.assertEqual(pr.main(), 0)
+            self.assertEqual(len(tips), 2)
+            self.assertFalse(posts)
+
     def test_only_trusted_main_test_dispatches_wake_reconciliation(self):
         import yaml
         root = Path(pr.__file__).resolve().parents[1]
