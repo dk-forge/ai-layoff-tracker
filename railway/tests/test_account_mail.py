@@ -185,6 +185,11 @@ class ConfirmationNamesTheList(unittest.TestCase):
         self.assertIn("tracker digest", subject)
         self.assertEqual(label, "EMAIL UPDATES")
 
+    def test_change_mail_label_follows_the_lists_not_the_layoff_tracker(self):
+        send = _fn("alt_digest_send_confirm_email", SUB)
+        self.assertNotIn("'AI LAYOFF TRACKER'", send)
+        self.assertIn("alt_digest_brand_label_for($prefs)", send)
+
     def test_header_label_is_rendered_in_the_html(self):
         html = _php("echo alt_account_mail_confirm_html('x', '" + CONFIRM + "', false, 'THE BLOG');")
         self.assertIn(">THE BLOG</div>", html)

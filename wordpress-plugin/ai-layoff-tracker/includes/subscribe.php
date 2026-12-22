@@ -2002,7 +2002,7 @@ function alt_digest_send_confirm_email($email, $confirm_token, $unsub_token, $de
     // because some mail clients offer their own unsubscribe action.
     $html = function_exists('alt_account_mail_confirm_html')
         ? alt_account_mail_confirm_html($body, $confirm_url, is_array($delta),
-            is_array($delta) ? 'AI LAYOFF TRACKER' : alt_digest_brand_label_for($prefs)) : '';
+            alt_digest_brand_label_for($prefs)) : '';
     $ok = alt_digest_deliver_confirmation($email, $subject, $html, $body, $unsub_token);
     // Recorded for the adaptive welcome cap's "yesterday's sends" (2026-09-28).
     if ($ok && function_exists('alt_mail_budget_record')) alt_mail_budget_record('confirm');
