@@ -34,7 +34,7 @@ def _run(data_php, label="Rockstar Games"):
 class LedeTests(unittest.TestCase):
     def test_latest_dated_entry_leads_with_count_date_evidence_and_ai(self):
         year, lede = _run("""array('last_date'=>'2026-11-27','total_jobs'=>1688,'ai_events'=>1,'events'=>array(
-            array('layoff_date'=>'2026-11-27','job_count'=>1600,'verification_level'=>'bronze'),
+            array('layoff_date'=>'2026-11-27','job_count'=>1600,'source_type'=>'news','verification_level'=>'bronze'),
             array('layoff_date'=>'2025-10-30','job_count'=>34,'verification_level'=>'warn')))""")
         self.assertEqual(year, "2026")
         self.assertTrue(lede.startswith("Rockstar Games layoffs 2026: the latest recorded entry is dated 2026-11-27, 1,600 jobs"))
@@ -42,6 +42,31 @@ class LedeTests(unittest.TestCase):
         self.assertIn("1,688 jobs across 2 recorded entries", lede)
         self.assertIn("1 entry is attributed to AI by the employer", lede)
         self.assertLess(len(lede.split()), 100, "the answer must sit inside the first 100 words")
+
+    def test_evidence_names_follow_the_source_even_when_levels_overlap(self):
+        for kind, level, evidence in (
+            ("erm", "silver", "the European Restructuring Monitor"),
+            ("news", "gold", "a news report"),
+            ("8K", "gold", "an SEC filing"),
+            ("press_release", "silver", "a press release"),
+            ("", "bronze", ""),
+            ("warn", "gold", "a government notice"),
+            ("unknown", "silver", ""),
+        ):
+            with self.subTest(source=kind):
+                _, lede = _run(f"""array('last_date'=>'2026-10-07','events'=>array(
+                    array('layoff_date'=>'2026-10-07','source_type'=>'{kind}',
+                          'verification_level'=>'{level}','job_count'=>253)))""")
+                if evidence:
+                    self.assertIn("backed by " + evidence + " with the source linked below.", lede)
+                else:
+                    self.assertNotIn("backed by", lede)
+
+    def test_us_warn_notice_is_identified_by_country_and_source(self):
+        _, lede = _run("""array('last_date'=>'2026-10-07','events'=>array(
+            array('layoff_date'=>'2026-10-07','source_type'=>'warn',
+                  'country'=>'United States','verification_level'=>'gold')))""")
+        self.assertIn("backed by a state WARN notice", lede)
 
     def test_year_is_the_latest_entry_year_not_the_current_year(self):
         year, lede = _run("array('last_date'=>'2023-03-01','total_jobs'=>10,'ai_events'=>0,'events'=>array(array('layoff_date'=>'2023-03-01','job_count'=>10)))")
