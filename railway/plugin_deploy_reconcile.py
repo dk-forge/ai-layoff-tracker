@@ -71,20 +71,27 @@ def _gh(*args: str) -> str:
     return subprocess.run(["gh", "api", *args], capture_output=True, text=True, check=True).stdout
 
 
-def _wait_for_tests(repo: str, sha: str) -> bool:
+def _wait_for_tests(repo: str, sha: str, *, deadline: float) -> bool:
     """Bot-dispatched tests may finish without a workflow_run notification."""
     for _ in range(12):
-        time.sleep(25)
+        if time.monotonic() + 15 >= deadline:
+            return False
+        time.sleep(15)
         if json.loads(_gh(f"repos/{repo}/commits/main"))["sha"] != sha:
             return False
         page = _gh(f"repos/{repo}/actions/workflows/tests.yml/runs?branch=main&head_sha={sha}&per_page=1")
         latest = next(iter(json.loads(page)["workflow_runs"]), {})
         if latest.get("status") == "completed":
-            return latest.get("head_sha") == sha and latest.get("conclusion") == "success"
+            return (time.monotonic() < deadline and latest.get("head_sha") == sha
+                    and latest.get("conclusion") == "success")
     return False
 
 
 def main(*, tested_sha: str | None = None) -> int:
+    # Five-minute job including checkout. Count initial reads against the
+    # polling budget and reserve 105s for runner overhead and revalidation.
+    deadline = time.monotonic() + 195
+    read_timeout = 15 if tested_sha is not None else 60
     repo = os.environ["GITHUB_REPOSITORY"]
     sha = json.loads(_gh(f"repos/{repo}/commits/main"))["sha"]
     if tested_sha is not None and sha != tested_sha:
@@ -92,13 +99,13 @@ def main(*, tested_sha: str | None = None) -> int:
     php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref={sha}")
     req = urllib.request.Request(f"{LIVE_URL}?cb={os.getpid()}", headers={"User-Agent": UA})
     try:
-        html = _open(req, timeout=60).read().decode("utf-8", "replace")
+        html = _open(req, timeout=read_timeout).read().decode("utf-8", "replace")
     except Exception as exc:  # noqa: BLE001 - an unreadable page is a wait, never a deploy
         print(f"live page unreadable: {type(exc).__name__}")
         html = ""
     # Readers request the bare URL, which a shared cache can hold after the origin moved on.
     try:
-        bare = _open(urllib.request.Request(LIVE_URL, headers={"User-Agent": UA}), timeout=60)
+        bare = _open(urllib.request.Request(LIVE_URL, headers={"User-Agent": UA}), timeout=read_timeout)
         reader = live_versions(bare.read().decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001 - unreadable reader view is a wait
         reader = set()
@@ -129,7 +136,7 @@ def main(*, tested_sha: str | None = None) -> int:
             _gh("-X", "POST", f"repos/{repo}/actions/workflows/tests.yml/dispatches",
                 "-f", "ref=main")
             print(f"requested missing main tests for {sha}; waiting for verified completion")
-            if _wait_for_tests(repo, sha):
+            if _wait_for_tests(repo, sha, deadline=deadline):
                 # Re-read both live views, deployment attempts and latest CI.
                 # This second pass cannot request another test run.
                 return main(tested_sha=sha)
