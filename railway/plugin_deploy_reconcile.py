@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 
 PLUGIN_FILE = "wordpress-plugin/ai-layoff-tracker/ai-layoff-tracker.php"
@@ -70,9 +71,24 @@ def _gh(*args: str) -> str:
     return subprocess.run(["gh", "api", *args], capture_output=True, text=True, check=True).stdout
 
 
-def main() -> int:
+def _wait_for_tests(repo: str, sha: str) -> bool:
+    """Bot-dispatched tests may finish without a workflow_run notification."""
+    for _ in range(12):
+        time.sleep(25)
+        if json.loads(_gh(f"repos/{repo}/commits/main"))["sha"] != sha:
+            return False
+        page = _gh(f"repos/{repo}/actions/workflows/tests.yml/runs?branch=main&head_sha={sha}&per_page=1")
+        latest = next(iter(json.loads(page)["workflow_runs"]), {})
+        if latest.get("status") == "completed":
+            return latest.get("head_sha") == sha and latest.get("conclusion") == "success"
+    return False
+
+
+def main(*, tested_sha: str | None = None) -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     sha = json.loads(_gh(f"repos/{repo}/commits/main"))["sha"]
+    if tested_sha is not None and sha != tested_sha:
+        return 0
     php = _gh("-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{PLUGIN_FILE}?ref={sha}")
     req = urllib.request.Request(f"{LIVE_URL}?cb={os.getpid()}", headers={"User-Agent": UA})
     try:
@@ -101,7 +117,7 @@ def main() -> int:
     print(f"deploy-reconcile: {action}: {reason}")
     # Ledger commits made with GITHUB_TOKEN receive no push CI. Only a
     # scheduled check may fill that gap. Never retry an existing run here.
-    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+    if (tested_sha is None and os.environ.get("GITHUB_EVENT_NAME") == "schedule"
             and suites.get("total_count") == 0 and not suites["workflow_runs"]
             and version and live and live != {version}
             and not running and deploys < MAX_DEPLOYS_PER_SHA):
@@ -113,6 +129,10 @@ def main() -> int:
             _gh("-X", "POST", f"repos/{repo}/actions/workflows/tests.yml/dispatches",
                 "-f", "ref=main")
             print(f"requested missing main tests for {sha}; waiting for verified completion")
+            if _wait_for_tests(repo, sha):
+                # Re-read both live views, deployment attempts and latest CI.
+                # This second pass cannot request another test run.
+                return main(tested_sha=sha)
         return 0
     if action == "deploy":
         # Dispatch needs a branch ref. Never use an earlier tip's green checks.
