@@ -58,7 +58,7 @@ class ReconcileTests(unittest.TestCase):
                 calls = []
                 tips = iter((checked, latest))
 
-                def api(*args):
+                def api(*args, deadline):
                     calls.append(args)
                     if args[-1].endswith("/commits/main"):
                         return json.dumps({"sha": next(tips)})
@@ -93,7 +93,7 @@ class ReconcileTests(unittest.TestCase):
             posts = []
             tips = iter([sha, "b" * 40 if moved else sha] + [sha] * 15)
 
-            def api(*args):
+            def api(*args, deadline):
                 if "POST" in args:
                     posts.append(args)
                     return ""
@@ -126,9 +126,11 @@ class ReconcileTests(unittest.TestCase):
         for outcome in ("success", "failure", "queued", "moved", "running", "caught-up", "rerun"):
             posts = []
             polls = 0
+            deadlines = []
 
-            def api(*args):
+            def api(*args, deadline):
                 nonlocal polls
+                deadlines.append(deadline)
                 path = args[-1]
                 if "POST" in args:
                     posts.append(args)
@@ -161,6 +163,8 @@ class ReconcileTests(unittest.TestCase):
                 self.assertLessEqual(polls, 15)
                 self.assertEqual(len(posts), 2 if outcome == "success" else 1)
                 if outcome == "success":
+                    self.assertEqual(deadlines[-1], deadlines[0])
+                    self.assertIn(deadlines[0] - 60, deadlines)
                     self.assertIn("repos/test/alt/actions/workflows/deploy-plugin.yml/dispatches", posts[1])
                     self.assertIn("inputs[expected_sha]=" + sha, posts[1])
 
