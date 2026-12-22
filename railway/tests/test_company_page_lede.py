@@ -62,6 +62,26 @@ class LedeTests(unittest.TestCase):
                 else:
                     self.assertNotIn("backed by", lede)
 
+    def test_event_evidence_uses_document_type_not_verification_level(self):
+        self.assertIn("$alt_level = alt_company_evidence_label($alt_event);", TEMPLATE)
+        self.assertNotIn("$alt_verif[", TEMPLATE)
+        for kind, country, expected in (
+            ("erm", "Finland", "European Restructuring Monitor"),
+            ("press_release", "", "Press release"),
+            ("warn", "Canada", "Government notice"),
+            ("warn", "United States", "State WARN notice"),
+            ("8K", "", "SEC filing"),
+            ("news", "", "News report"),
+            ("federal_rif", "", "Federal reduction-in-force record"),
+            ("unknown", "", ""),
+            ("", "", ""),
+        ):
+            with self.subTest(source=kind):
+                code = _function("alt_company_evidence_label") + (
+                    f"echo alt_company_evidence_label(['source_type'=>'{kind}',"
+                    f"'country'=>'{country}','verification_level'=>'silver']);")
+                self.assertEqual(subprocess.check_output(["php", "-r", code], text=True), expected)
+
     def test_us_warn_notice_is_identified_by_country_and_source(self):
         _, lede = _run("""array('last_date'=>'2026-10-07','events'=>array(
             array('layoff_date'=>'2026-10-07','source_type'=>'warn',
