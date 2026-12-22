@@ -69,6 +69,31 @@ class AttributionSpeakerTests(unittest.TestCase):
                 self.assertIsNone(row["ai_language"])
                 self.assertEqual(row["reason_tags"], ["restructuring"])
 
+    def test_industry_trend_alone_is_not_employer_evidence(self):
+        for quote in ("AI, automation reshape music streaming operations",
+                      "AI reshapes retail operations", "Automation is reshaping the industry."):
+            with self.subTest(quote=quote):
+                source = "Spotify plans 650 job cuts as " + quote
+                row = finalize_extraction(_parsed(650, company="Spotify", quote=quote,
+                                          reason_tags=["ai_automation", "restructuring"]), _entry(source))
+                self.assertEqual(row["job_count"], 650)
+                self.assertFalse(row["ai_explicit"])
+                self.assertIsNone(row["ai_language"])
+                self.assertEqual(row["reason_tags"], ["restructuring"])
+                verdict = extractor.finalize_ai_causation(
+                    {"ai_language": quote, "ai_causation": "contributing_cause"}, source)
+                self.assertEqual(verdict["ai_causation"], "unknown")
+                tags = extractor._validate_reason_result(
+                    {"ai_evidence": quote, "reason_tags": ["ai_automation"]}, source)
+                self.assertEqual(tags["reason_tags"], [])
+
+    def test_separate_employer_statement_survives_trend_headline(self):
+        quote = "AI reshaped our operations and eliminated the need for these roles"
+        source = "Widget Inc cuts 500 jobs as AI reshapes retail operations. The CEO said: " + quote
+        row = finalize_extraction(_parsed(500, company="Widget Inc", quote=quote), _entry(source))
+        self.assertTrue(row["ai_explicit"])
+        self.assertIn("ai_automation", row["reason_tags"])
+
     def test_union_assessment_is_not_employer_evidence(self):
         claim = "the cuts can be attributed to AI"
         for text, quote in [
