@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **CLAIMED - Codex, 2026-12-22, branch `codex/3476-company-source-kind`.** Company summary evidence type only, todo#3476.
 - **RELEASED - Codex, 2026-12-22, branch `codex/3476-trend-evidence`.** Trend-only AI evidence prevention. Historical row 188788 remains with referees, todo#3476.
 - **RELEASED - Codex, 2026-12-22, branch `codex/3476-utf8-description`.** Generated description Unicode boundary, todo#3476.
 - **RELEASED - Codex, 2026-12-22, branch `codex/3476-tracked-seo-counts`.** Company and industry search count wording, todo#3476.
