@@ -91,7 +91,7 @@ class ReconcileTests(unittest.TestCase):
                 (None, False, "1.2.4", 0), ("queued", False, "1.2.3", 0),
                 ("completed", False, "1.2.3", 0)]:
             posts = []
-            tips = iter([sha, "b" * 40 if moved else sha])
+            tips = iter([sha, "b" * 40 if moved else sha] + [sha] * 15)
 
             def api(*args):
                 if "POST" in args:
@@ -110,12 +110,58 @@ class ReconcileTests(unittest.TestCase):
 
             with self.subTest(status=status, moved=moved, live=live), patch.dict(
                     pr.os.environ, GITHUB_REPOSITORY="test/alt", GITHUB_EVENT_NAME="schedule"
-            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api):
+            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api), patch("time.sleep"):
                 self.assertEqual(pr.main(), 0)
                 self.assertEqual(len(posts), expected)
                 if posts:
                     self.assertIn("repos/test/alt/actions/workflows/tests.yml/dispatches", posts[0])
                     self.assertIn("ref=main", posts[0])
+
+    def test_scheduled_missing_tests_recheck_before_ledger_moves(self):
+        import json
+        from io import BytesIO
+        from unittest.mock import patch
+
+        sha = "a" * 40
+        for outcome in ("success", "failure", "queued", "moved", "running", "caught-up", "rerun"):
+            posts = []
+            polls = 0
+
+            def api(*args):
+                nonlocal polls
+                path = args[-1]
+                if "POST" in args:
+                    posts.append(args)
+                    return ""
+                if path.endswith("/commits/main"):
+                    return json.dumps({"sha": "b" * 40 if posts and outcome == "moved" else sha})
+                if "/contents/" in path:
+                    return "define('ALT_VERSION', '1.2.4');"
+                runs = []
+                if posts and "tests.yml" in path:
+                    self.assertIn("head_sha=" + sha, path)
+                    polls += 1
+                    pending = polls == 1 or outcome == "queued" or (outcome == "rerun" and polls > 2)
+                    runs = [{"head_sha": sha, "status": "queued" if pending else "completed",
+                             "conclusion": "failure" if outcome == "failure" else "success"}]
+                elif posts and outcome == "running":
+                    runs = [{"head_sha": sha, "status": "in_progress"}]
+                return json.dumps({"workflow_runs": runs, "total_count": len(runs)})
+
+            def page(*args, **kwargs):
+                live = "1.2.4" if posts and outcome == "caught-up" else "1.2.3"
+                return BytesIO(f"/plugins/ai-layoff-tracker/a.css?ver={live}".encode())
+
+            with self.subTest(outcome=outcome), patch.dict(
+                    pr.os.environ, GITHUB_REPOSITORY="test/alt", GITHUB_EVENT_NAME="schedule"
+            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api), patch("time.sleep"):
+                self.assertEqual(pr.main(), 0)
+                self.assertIn("repos/test/alt/actions/workflows/tests.yml/dispatches", posts[0])
+                self.assertLessEqual(polls, 15)
+                self.assertEqual(len(posts), 2 if outcome == "success" else 1)
+                if outcome == "success":
+                    self.assertIn("repos/test/alt/actions/workflows/deploy-plugin.yml/dispatches", posts[1])
+                    self.assertIn("inputs[expected_sha]=" + sha, posts[1])
 
     def test_only_trusted_main_test_dispatches_wake_reconciliation(self):
         import yaml
