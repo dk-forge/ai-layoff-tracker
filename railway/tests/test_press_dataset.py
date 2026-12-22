@@ -19,7 +19,11 @@ def _run(code):
 
 class Wiring(unittest.TestCase):
     def test_loaded(self):
-        self.assertIn("includes/press-dataset.php", (PLUGIN / "ai-layoff-tracker.php").read_text())
+        main = (PLUGIN / "ai-layoff-tracker.php").read_text()
+        self.assertIn("includes/press-dataset.php", main)
+        # New include must be guarded: FTPS can upload the main file first.
+        self.assertIn("if (is_readable($alt_press_dataset))", main)
+        self.assertNotIn("require_once ALT_PLUGIN_DIR . 'includes/press-dataset.php'", main)
 
 
 @unittest.skipUnless(shutil.which("php"), "UNKNOWN, NOT RUN: no php binary")

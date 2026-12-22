@@ -49,6 +49,11 @@ $alt_rank_math_meta = ALT_PLUGIN_DIR . 'includes/rank-math-meta.php';
 if (is_readable($alt_rank_math_meta)) {
     require_once $alt_rank_math_meta;
 }
+// Press kit Dataset node (2.20.469). NEW file, GUARDED for the FTPS race.
+$alt_press_dataset = ALT_PLUGIN_DIR . 'includes/press-dataset.php';
+if (is_readable($alt_press_dataset)) {
+    require_once $alt_press_dataset;
+}
 // Trust tiers (2.20.232): verified / reported / measured. Guarded like every
 // new include; db.php calls into it only behind function_exists.
 $alt_trust_tiers = ALT_PLUGIN_DIR . 'includes/trust-tiers.php';
@@ -94,7 +99,6 @@ if (is_readable(ALT_PLUGIN_DIR . 'includes/daily-scorecard.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/daily-scorecard.php';
 }
 require_once ALT_PLUGIN_DIR . 'includes/report-article.php';
-require_once ALT_PLUGIN_DIR . 'includes/press-dataset.php';
 require_once ALT_PLUGIN_DIR . 'includes/shortcodes.php';
 require_once ALT_PLUGIN_DIR . 'includes/export.php';
 require_once ALT_PLUGIN_DIR . 'includes/rss.php';
