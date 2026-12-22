@@ -17,6 +17,14 @@ class DatasetPublisher(unittest.TestCase):
         start = self.source.index(marker)
         self.head = self.source[start:start + 2500]
 
+    def test_dataset_does_not_promise_a_direct_employer_quote(self):
+        self.assertNotIn("supporting quote on file", self.helper)
+        self.assertNotIn("layoffs companies attribute", self.helper)
+        self.assertIn("The tracker classifies", self.helper)
+        self.assertIn("the employer cites AI or automation as a cause", self.helper)
+        self.assertIn("paraphrase the employer", self.helper)
+        self.assertIn("reporter’s own interpretation belongs only in the broad count", self.helper)
+
     def test_helper_separates_publisher_from_unchanged_creator(self):
         self.assertIn("Ask The Recruiter Research", self.helper)
         self.assertIn("'publisher' => $publisher", self.helper)

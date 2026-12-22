@@ -40,6 +40,17 @@ class TrackerLlms(unittest.TestCase):
     def _txt(self, ps):
         return self._php("echo alt_tracker_llms_txt_content(json_decode(%s, true));" % json.dumps(json.dumps(ps)))
 
+    def test_strict_classification_does_not_identify_the_speaker(self):
+        text = self._txt(PS)
+        self.assertIn("The tracker classifies", text)
+        self.assertIn("the employer cites AI or automation as a cause", text)
+        self.assertIn("paraphrase the employer", text)
+        self.assertIn("reporter’s own interpretation belongs only in the broad count", text)
+        self.assertIn("news reports", text)
+        self.assertIn("not necessarily a direct employer quote", text)
+        self.assertNotIn("quote on file", text)
+        self.assertNotIn("layoffs companies attribute", text)
+
     def test_quotable_figures_have_date_number_and_source(self):
         out = self._txt(PS)
         self.assertEqual(out.count("https://example.org/blog/contact/"), 1)
