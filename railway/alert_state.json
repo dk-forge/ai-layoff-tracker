@@ -92,6 +92,11 @@
       "last": 1797100288,
       "subject": "CI RED: Collector dry run (read-only, one custom WARN state) \u2014 RuntimeError: GA: nonce not found on landing page"
     },
+    "contabo-ops:main:237b5321e53d573b": {
+      "first": 1797982541,
+      "last": 1797982541,
+      "subject": "CI RED: Contabo ops \u2014 fatal: unable to access 'https://github.com/dk-forge/ai-layoff-tracker/': The requested URL returned error: 403"
+    },
     "deploy-wordpress-plugin:codex-top3-restore-route:9dcbe4b14617f230": {
       "first": 1788899590,
       "last": 1788899590,
@@ -228,6 +233,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-22T23:28:56+00:00",
+  "updated_at": "2026-12-22T23:35:42+00:00",
   "version": 1
 }
