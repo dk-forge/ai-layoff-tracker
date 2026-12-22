@@ -2140,8 +2140,10 @@ comments in `includes/subscribe.php` (plus one in
 slot that no longer exists. **Claiming 2.20.118**, and re-reading main
 immediately before the merge, per the 2.20.92 collision note below.
 
-- **STATUS:** FREE
-- **HOLDER:** -
+- **STATUS:** HELD
+- **HOLDER:** cloud Codex
+- **SINCE:** 2026-12-22
+- **WORKING ON:** codex/3476-trend-evidence, AI evidence only.
 - **RELEASED (2026-09-23): Codex buddy, citation-grade ingest protection and
   current-feed audit.** Removed the Freeport job-creation false positive,
   declared four Microsoft/Xbox restatements and geographic subsets under the
