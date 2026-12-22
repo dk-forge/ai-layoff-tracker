@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "confirm-change-mail-names-the-list",
+   "date": "2026-12-22",
+   "version": "2.20.474",
+   "type": "Fix",
+   "area": "signup",
+   "text": "The email that confirms a change to your lists no longer says AI Layoff Tracker in its header when you are on the blog or Talent Intelligence Tracker. The header now names the list, or \"Email updates\" for several lists."
+  },
+  {
    "slug": "press-dataset",
    "date": "2026-12-22",
    "version": "2.20.469",
