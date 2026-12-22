@@ -60,6 +60,19 @@ class Descriptions(unittest.TestCase):
         self.assertTrue(out.endswith("\u2026"))
         self.assertTrue(long.startswith(out[:-1].rstrip()))
 
+    def test_cut_preserves_whole_characters_before_punctuation(self):
+        # 道 ends in 0x93, also the final byte of an en dash.
+        for limit in (154, 155):
+            for suffix in ("", "–", "—", ".,"):
+                with self.subTest(limit=limit, suffix=suffix):
+                    prefix = "Layoff notices in 北海道"
+                    text = prefix + suffix + " " + "reported by employers " * 3
+                    # Put the space after the name at the last available character.
+                    padding = "A" * (limit - len(prefix + suffix) - 3) + " "
+                    out = _php(_meta() + "echo alt_seo_cap_description(%r, %d);" %
+                               (padding + text, limit))
+                    self.assertEqual(out, padding + prefix + "…")
+
     def test_short_description_untouched(self):
         self.assertEqual(_php(_meta() + "echo alt_seo_cap_description('Short one.');"), "Short one.")
 
