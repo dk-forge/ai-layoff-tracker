@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.468
+ * Version:           2.20.469
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.468');
+define('ALT_VERSION', '2.20.469');
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -48,6 +48,11 @@ if (is_readable($alt_restore_merged)) {
 $alt_rank_math_meta = ALT_PLUGIN_DIR . 'includes/rank-math-meta.php';
 if (is_readable($alt_rank_math_meta)) {
     require_once $alt_rank_math_meta;
+}
+// Press kit Dataset node (2.20.469). NEW file, GUARDED for the FTPS race.
+$alt_press_dataset = ALT_PLUGIN_DIR . 'includes/press-dataset.php';
+if (is_readable($alt_press_dataset)) {
+    require_once $alt_press_dataset;
 }
 // Trust tiers (2.20.232): verified / reported / measured. Guarded like every
 // new include; db.php calls into it only behind function_exists.
