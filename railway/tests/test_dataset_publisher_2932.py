@@ -17,6 +17,14 @@ class DatasetPublisher(unittest.TestCase):
         start = self.source.index(marker)
         self.head = self.source[start:start + 2500]
 
+    def test_measurement_separates_news_from_official_records(self):
+        for block in (self.helper, self.head):
+            with self.subTest(emitter="helper" if block == self.helper else "head"):
+                method = re.search(r"'measurementTechnique'\s*=>\s*'([^']+)'", block)[1]
+                self.assertNotIn("Primary-source verification", method)
+                self.assertIn("SEC EDGAR filings, official state WARN notices and EU restructuring records.", method)
+                self.assertIn("reporting from reviewed news outlets", method)
+
     def test_dataset_does_not_promise_a_direct_employer_quote(self):
         self.assertNotIn("supporting quote on file", self.helper)
         self.assertNotIn("layoffs companies attribute", self.helper)

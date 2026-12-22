@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-22, branch `codex/3476-measurement-source`.** Measurement wording only, todo#3476.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3476-ai-source-credit`.** Tracker source wording, todo#3476.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3476-protect-declared-rows`.** Protect declaration endpoints only, todo#3476.
 - **RELEASED - Codex, 2026-12-21, branch `codex/3476-ballot-eligibility`.** Ballot eligibility only, todo#3476.

@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "measurement-source",
+   "date": "2026-12-22",
+   "version": "2.20.467",
+   "type": "Fix",
+   "area": "data",
+   "text": "The tracker’s dataset description now distinguishes official records from reporting by reviewed news outlets."
+  },
+  {
    "slug": "ai-source-credit",
    "date": "2026-12-21",
    "version": "2.20.466",
