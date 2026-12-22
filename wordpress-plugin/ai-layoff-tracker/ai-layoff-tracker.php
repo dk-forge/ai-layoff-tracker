@@ -424,7 +424,7 @@ function alt_dataset_jsonld() {
         'measurementTechnique' => 'Primary-source verification: SEC EDGAR filings, official state WARN notices, EU restructuring records, and named news reports from an allowlist of reviewed outlets.',
         'variableMeasured' => array(
             array('@type' => 'PropertyValue', 'name' => 'Verified job cuts', 'description' => 'Layoffs with a filing, an employer statement, or a named source report behind each figure.'),
-            array('@type' => 'PropertyValue', 'name' => 'AI-attributed job cuts', 'description' => 'The tracker classifies these cuts as AI-related when source material identifies AI or automation as a cause. Check the source for the speaker.'),
+            array('@type' => 'PropertyValue', 'name' => 'AI-attributed job cuts', 'description' => 'The tracker classifies cuts in the strict count only when the employer cites AI or automation as a cause. A report may paraphrase the employer, so the wording is not necessarily a direct employer quote. A reporter’s own interpretation belongs only in the broad count.'),
             array('@type' => 'PropertyValue', 'name' => 'Announced job cuts', 'description' => 'Company plans at announcement stage, in a separate labeled tier.'),
         ),
         'distribution' => array(
@@ -776,8 +776,8 @@ function alt_llms_txt_content() {
     $out .= "- Aggregates & totals: " . rest_url('layoffs/v1/aggregate') . "\n\n";
     $out .= "## Metric definitions\n";
     $out .= "- Verified: a filing or named report is behind each figure (the headline number).\n";
-    $out .= "- AI-attributed (strict): The tracker classifies cuts using source language identifying AI or automation as a cause. The wording may come from news reports and is not necessarily a direct employer quote.\n";
-    $out .= "- AI-linked (broad): a wider lens that also counts press AI-framing; intentionally larger.\n";
+    $out .= "- AI-attributed (strict): The tracker classifies cuts in the strict count only when the employer cites AI or automation as a cause. A report may paraphrase the employer, so the wording is not necessarily a direct employer quote. A reporter’s own interpretation belongs only in the broad count.\n";
+    $out .= "- AI-linked (broad): includes the strict count and cuts that news reports link to AI without employer attribution.\n";
     $out .= "- Announced: company plans at announcement stage, in a separate labeled tier, never mixed into verified.\n\n";
     $out .= "## How to cite\n";
     $out .= "\"According to the AI Layoff Tracker by AskTheRecruiter.com.\" Figures are live and change as new sources are verified.\n";

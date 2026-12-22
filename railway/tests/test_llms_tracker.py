@@ -43,6 +43,9 @@ class TrackerLlms(unittest.TestCase):
     def test_strict_classification_does_not_identify_the_speaker(self):
         text = self._txt(PS)
         self.assertIn("The tracker classifies", text)
+        self.assertIn("the employer cites AI or automation as a cause", text)
+        self.assertIn("paraphrase the employer", text)
+        self.assertIn("reporter’s own interpretation belongs only in the broad count", text)
         self.assertIn("news reports", text)
         self.assertIn("not necessarily a direct employer quote", text)
         self.assertNotIn("quote on file", text)

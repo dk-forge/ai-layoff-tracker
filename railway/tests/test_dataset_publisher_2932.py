@@ -21,6 +21,9 @@ class DatasetPublisher(unittest.TestCase):
         self.assertNotIn("supporting quote on file", self.helper)
         self.assertNotIn("layoffs companies attribute", self.helper)
         self.assertIn("The tracker classifies", self.helper)
+        self.assertIn("the employer cites AI or automation as a cause", self.helper)
+        self.assertIn("paraphrase the employer", self.helper)
+        self.assertIn("reporter’s own interpretation belongs only in the broad count", self.helper)
 
     def test_helper_separates_publisher_from_unchanged_creator(self):
         self.assertIn("Ask The Recruiter Research", self.helper)
