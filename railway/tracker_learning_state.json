@@ -1442,7 +1442,23 @@
       "rules": 0,
       "unknown": 0,
       "unmatched": 2
+    },
+    {
+      "candidates": 6,
+      "causes": {
+        "not_wired": 5
+      },
+      "date": "2026-12-22",
+      "dropped": 0,
+      "independent_recall_pct": 16.7,
+      "matched": 1,
+      "method": "m5",
+      "recall_high_pct": 56.4,
+      "recall_low_pct": 3.0,
+      "rules": 0,
+      "unknown": 2,
+      "unmatched": 5
     }
   ],
-  "quiet_runs": 2
+  "quiet_runs": 3
 }
