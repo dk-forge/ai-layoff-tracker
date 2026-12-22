@@ -1,6 +1,6 @@
 """The company page's first paragraph answers "<company> layoffs <year>" (todo#3476).
 
-Behavioural: the two PHP helpers are extracted from the plugin source and run
+Behavioural: the PHP helpers are extracted from the plugin source and run
 under the php CLI, so a change to the sentence is caught by what it prints and
 not by a grep. Skipped when php is not installed (deployment CI lints PHP).
 """
@@ -23,7 +23,7 @@ def _function(name):
 
 
 def _run(data_php, label="Rockstar Games"):
-    code = "<?php\n" + _function("alt_company_directory_headline_year") + _function("alt_company_directory_lede") + \
+    code = "<?php\n" + _function("alt_company_directory_headline_year") + _function("alt_company_evidence_label") + _function("alt_company_directory_lede") + \
         "$data = %s;\necho json_encode(array(alt_company_directory_headline_year($data), alt_company_directory_lede($data, %r)));\n" % (data_php, label)
     out = subprocess.run(["php", "-r", code[5:]], capture_output=True, text=True, check=True).stdout
     import json
@@ -61,6 +61,26 @@ class LedeTests(unittest.TestCase):
                     self.assertIn("backed by " + evidence + " with the source linked below.", lede)
                 else:
                     self.assertNotIn("backed by", lede)
+
+    def test_event_evidence_uses_document_type_not_verification_level(self):
+        self.assertIn("$alt_level = alt_company_evidence_label($alt_event);", TEMPLATE)
+        self.assertNotIn("$alt_verif[", TEMPLATE)
+        for kind, country, expected in (
+            ("erm", "Finland", "European Restructuring Monitor"),
+            ("press_release", "", "Press release"),
+            ("warn", "Canada", "Government notice"),
+            ("warn", "United States", "State WARN notice"),
+            ("8K", "", "SEC filing"),
+            ("news", "", "News report"),
+            ("federal_rif", "", "Federal reduction-in-force record"),
+            ("unknown", "", ""),
+            ("", "", ""),
+        ):
+            with self.subTest(source=kind):
+                code = _function("alt_company_evidence_label") + (
+                    f"echo alt_company_evidence_label(['source_type'=>'{kind}',"
+                    f"'country'=>'{country}','verification_level'=>'silver']);")
+                self.assertEqual(subprocess.check_output(["php", "-r", code], text=True), expected)
 
     def test_us_warn_notice_is_identified_by_country_and_source(self):
         _, lede = _run("""array('last_date'=>'2026-10-07','events'=>array(
