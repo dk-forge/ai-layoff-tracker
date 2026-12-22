@@ -58,7 +58,7 @@ class ReconcileTests(unittest.TestCase):
                 calls = []
                 tips = iter((checked, latest))
 
-                def api(*args):
+                def api(*args, deadline):
                     calls.append(args)
                     if args[-1].endswith("/commits/main"):
                         return json.dumps({"sha": next(tips)})
@@ -91,9 +91,9 @@ class ReconcileTests(unittest.TestCase):
                 (None, False, "1.2.4", 0), ("queued", False, "1.2.3", 0),
                 ("completed", False, "1.2.3", 0)]:
             posts = []
-            tips = iter([sha, "b" * 40 if moved else sha])
+            tips = iter([sha, "b" * 40 if moved else sha] + [sha] * 15)
 
-            def api(*args):
+            def api(*args, deadline):
                 if "POST" in args:
                     posts.append(args)
                     return ""
@@ -110,12 +110,124 @@ class ReconcileTests(unittest.TestCase):
 
             with self.subTest(status=status, moved=moved, live=live), patch.dict(
                     pr.os.environ, GITHUB_REPOSITORY="test/alt", GITHUB_EVENT_NAME="schedule"
-            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api):
+            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api), patch("time.sleep"):
                 self.assertEqual(pr.main(), 0)
                 self.assertEqual(len(posts), expected)
                 if posts:
                     self.assertIn("repos/test/alt/actions/workflows/tests.yml/dispatches", posts[0])
                     self.assertIn("ref=main", posts[0])
+
+    def test_scheduled_missing_tests_recheck_before_ledger_moves(self):
+        import json
+        from io import BytesIO
+        from unittest.mock import patch
+
+        sha = "a" * 40
+        for outcome in ("success", "failure", "queued", "moved", "running", "caught-up", "rerun"):
+            posts = []
+            polls = 0
+            deadlines = []
+
+            def api(*args, deadline):
+                nonlocal polls
+                deadlines.append(deadline)
+                path = args[-1]
+                if "POST" in args:
+                    posts.append(args)
+                    return ""
+                if path.endswith("/commits/main"):
+                    return json.dumps({"sha": "b" * 40 if posts and outcome == "moved" else sha})
+                if "/contents/" in path:
+                    return "define('ALT_VERSION', '1.2.4');"
+                runs = []
+                if posts and "tests.yml" in path:
+                    self.assertIn("head_sha=" + sha, path)
+                    polls += 1
+                    pending = polls == 1 or outcome == "queued" or (outcome == "rerun" and polls > 2)
+                    runs = [{"head_sha": sha, "status": "queued" if pending else "completed",
+                             "conclusion": "failure" if outcome == "failure" else "success"}]
+                elif posts and outcome == "running":
+                    runs = [{"head_sha": sha, "status": "in_progress"}]
+                return json.dumps({"workflow_runs": runs, "total_count": len(runs)})
+
+            def page(*args, **kwargs):
+                live = "1.2.4" if posts and outcome == "caught-up" else "1.2.3"
+                return BytesIO(f"/plugins/ai-layoff-tracker/a.css?ver={live}".encode())
+
+            with self.subTest(outcome=outcome), patch.dict(
+                    pr.os.environ, GITHUB_REPOSITORY="test/alt", GITHUB_EVENT_NAME="schedule"
+            ), patch.object(pr, "_open", page), patch.object(pr, "_gh", api), patch("time.sleep") as sleep:
+                self.assertEqual(pr.main(), 0)
+                self.assertLessEqual(sum(call.args[0] for call in sleep.call_args_list), 195)
+                self.assertIn("repos/test/alt/actions/workflows/tests.yml/dispatches", posts[0])
+                self.assertLessEqual(polls, 15)
+                self.assertEqual(len(posts), 2 if outcome == "success" else 1)
+                if outcome == "success":
+                    self.assertEqual(deadlines[-1], deadlines[0])
+                    self.assertIn(deadlines[0] - 60, deadlines)
+                    self.assertIn("repos/test/alt/actions/workflows/deploy-plugin.yml/dispatches", posts[1])
+                    self.assertIn("inputs[expected_sha]=" + sha, posts[1])
+
+    def test_slow_initial_reads_leave_time_to_finish_without_polling(self):
+        from unittest.mock import patch
+
+        with patch("time.monotonic", return_value=190), patch("time.sleep") as sleep, patch.object(pr, "_gh") as api:
+            self.assertFalse(pr._wait_for_tests("test/alt", "a" * 40, deadline=195))
+            sleep.assert_not_called()
+            api.assert_not_called()
+
+    def test_slow_poll_cannot_consume_the_revalidation_reserve(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        now = [170]
+        sha = "a" * 40
+
+        def slow(cmd, **kwargs):
+            timeout = kwargs.get("timeout", 300)
+            now[0] += min(60, timeout)
+            if timeout < 60:
+                raise pr.subprocess.TimeoutExpired(cmd, timeout)
+            return SimpleNamespace(stdout='{"sha":"' + sha + '","workflow_runs":[]}')
+
+        with patch.object(pr.time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(pr.time, "sleep", side_effect=lambda n: now.__setitem__(0, now[0] + n)), \
+                patch.object(pr.subprocess, "run", side_effect=slow) as run:
+            self.assertFalse(pr._wait_for_tests("test/alt", sha, deadline=195))
+            self.assertLessEqual(now[0], 195)
+            self.assertEqual(run.call_count, 1)
+
+    def test_no_late_dispatch_after_slow_final_tip_check(self):
+        from unittest.mock import patch
+        from io import BytesIO
+        from types import SimpleNamespace
+
+        now = [0]
+        tips = []
+        posts = []
+
+        def api(cmd, **kwargs):
+            if "POST" in cmd:
+                posts.append(cmd)
+                return SimpleNamespace(stdout="")
+            if cmd[-1].endswith("/commits/main"):
+                tips.append(cmd)
+                if len(tips) == 2:
+                    now[0] = 254
+                return SimpleNamespace(stdout='{"sha":"abc"}')
+            if "/contents/" in cmd[-1]:
+                return SimpleNamespace(stdout="define('ALT_VERSION', '1.2.4');")
+            if "tests.yml" in cmd[-1]:
+                return SimpleNamespace(stdout='{"workflow_runs":[{"status":"completed","conclusion":"success"}]}')
+            return SimpleNamespace(stdout='{"workflow_runs":[]}')
+
+        with patch.dict(pr.os.environ, GITHUB_REPOSITORY="test/alt"), \
+                patch.object(pr.time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(pr.subprocess, "run", side_effect=api), \
+                patch.object(pr, "_open", side_effect=lambda *a, **kw: BytesIO(b'/plugins/ai-layoff-tracker/a.css?ver=1.2.3')):
+            self.assertEqual(pr.main(), 0)
+            self.assertEqual(len(tips), 2)
+            self.assertFalse(posts)
 
     def test_only_trusted_main_test_dispatches_wake_reconciliation(self):
         import yaml
