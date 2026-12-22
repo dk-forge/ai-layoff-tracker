@@ -1,6 +1,6 @@
 """The company page's first paragraph answers "<company> layoffs <year>" (todo#3476).
 
-Behavioural: the two PHP helpers are extracted from the plugin source and run
+Behavioural: the PHP helpers are extracted from the plugin source and run
 under the php CLI, so a change to the sentence is caught by what it prints and
 not by a grep. Skipped when php is not installed (deployment CI lints PHP).
 """
@@ -23,7 +23,7 @@ def _function(name):
 
 
 def _run(data_php, label="Rockstar Games"):
-    code = "<?php\n" + _function("alt_company_directory_headline_year") + _function("alt_company_directory_lede") + \
+    code = "<?php\n" + _function("alt_company_directory_headline_year") + _function("alt_company_evidence_label") + _function("alt_company_directory_lede") + \
         "$data = %s;\necho json_encode(array(alt_company_directory_headline_year($data), alt_company_directory_lede($data, %r)));\n" % (data_php, label)
     out = subprocess.run(["php", "-r", code[5:]], capture_output=True, text=True, check=True).stdout
     import json

@@ -301,6 +301,23 @@ function alt_company_directory_headline_year($data) {
     return preg_match('/^(\d{4})-/', $d, $m) ? $m[1] : '';
 }
 
+// Verification tiers can span multiple document types, including ERM
+// records and press releases. Keep the summary and event list consistent.
+function alt_company_evidence_label($row, $in_sentence = false) {
+    $us = trim((string) ($row['country'] ?? '')) === 'United States';
+    $types = array(
+        '8k' => array('SEC filing', 'an SEC filing'),
+        'erm' => array('European Restructuring Monitor', 'the European Restructuring Monitor'),
+        'press_release' => array('Press release', 'a press release'),
+        'news' => array('News report', 'a news report'),
+        'warn' => $us ? array('State WARN notice', 'a state WARN notice')
+                      : array('Government notice', 'a government notice'),
+        'federal_rif' => array('Federal reduction-in-force record', 'a federal reduction-in-force record'),
+    );
+    $kind = strtolower(trim((string) ($row['source_type'] ?? '')));
+    return $types[$kind][$in_sentence ? 1 : 0] ?? '';
+}
+
 /**
  * First-paragraph answer to "<company> layoffs <year>" (todo#3476 section B):
  * the latest dated entry with its job count, date, location and evidence type,
@@ -318,20 +335,12 @@ function alt_company_directory_lede($data, $label) {
     }
     $year = alt_company_directory_headline_year($data);
     if ($latest === null || $year === '') return '';
-    // A verification level is shared by different documents. For example,
-    // both an ERM record and an employer press release can be silver.
-    $types = array('8k' => 'an SEC filing', 'erm' => 'the European Restructuring Monitor',
-                   'press_release' => 'a press release', 'news' => 'a news report',
-                   'warn' => 'a government notice', 'federal_rif' => 'a federal reduction-in-force record');
-    if (trim((string) ($latest['country'] ?? '')) === 'United States') {
-        $types['warn'] = 'a state WARN notice';
-    }
     $jobs = (int) ($latest['job_count'] ?? 0);
     $s = $label . ' layoffs ' . $year . ': the latest recorded entry is dated ' . $latest['layoff_date'];
     if ($jobs > 0) $s .= ', ' . number_format($jobs) . ' jobs';
     $loc = function_exists('alt_short_location') ? alt_short_location($latest['state'] ?? '', $latest['country'] ?? '') : '';
     if ($loc !== '') $s .= ' in ' . $loc;
-    $type = $types[strtolower(trim((string) ($latest['source_type'] ?? '')))] ?? '';
+    $type = alt_company_evidence_label($latest, true);
     $s .= $type !== '' ? ', backed by ' . $type . ' with the source linked below.' : ', with the source linked below.';
     $n = count((array) ($data['events'] ?? array()));
     $s .= ' In total ' . number_format((int) ($data['total_jobs'] ?? 0)) . ' jobs across ' . $n . ' recorded '

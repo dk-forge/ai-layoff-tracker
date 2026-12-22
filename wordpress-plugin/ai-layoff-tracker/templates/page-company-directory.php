@@ -20,12 +20,6 @@ $alt_company = $alt_dir['company'];
 $alt_name = $alt_company['display_name'];
 $alt_label = alt_company_directory_name($alt_dir);
 $alt_count = count($alt_dir['events']);
-$alt_verif = array(
-    'gold'   => 'SEC filing',
-    'warn'   => 'State WARN notice',
-    'silver' => 'Press release',
-    'bronze' => 'News report',
-);
 ?>
 <main class="alt-wrap alt-company-directory">
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_breadcrumbs_company_trail($alt_label . ' layoffs', $alt_dir['url'])); ?>
@@ -90,7 +84,7 @@ $alt_verif = array(
         $alt_jobs = (int) $alt_event['job_count'];
         $alt_loc = function_exists('alt_short_location')
             ? alt_short_location($alt_event['state'] ?? '', $alt_event['country'] ?? '') : '';
-        $alt_level = $alt_verif[$alt_event['verification_level'] ?? ''] ?? '';
+        $alt_level = alt_company_evidence_label($alt_event);
     ?>
         <li>
             <h2>
