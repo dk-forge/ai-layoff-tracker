@@ -429,3 +429,45 @@ class ScriptRunHasTwoModuleCopies(unittest.TestCase):
         self.assertNotIn("_di()._default_fetch", src)
         self.assertNotIn("di._default_fetch", src,
                          "compare through ctx.is_live, not module identity")
+
+
+class ServerDeviceWindows(Clocked):
+    def test_separate_observations_respect_shared_hourly_cap(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        calls = []
+        raw_open = bc.blog_reads.urlopen
+
+        def transport(req, **kwargs):
+            self.assertEqual(req.full_url, bc.PAGE_URL)
+            ua = req.get_header("User-agent")
+            calls.append(ua)
+            counts = dict(GOOD)
+            if ua == bc.PHONE_UA:
+                counts[WINDOWS[0]] = 0
+            return 200, {}, page(list(counts.items())).encode()
+
+        def observe(hour, minute):
+            bc.now_utc = lambda: CLOCK.replace(hour=hour, minute=minute)
+            context = ctx(Live("", GOOD))
+            context.is_live = True
+            return bc.BoardTilesMatchQuery().run(context)
+
+        with tempfile.TemporaryDirectory() as root:
+            cache = bc.blog_reads.ReadCache(Path(root) / "reads", clock=lambda: bc.now_utc().timestamp())
+            with patch.object(bc.blog_reads, "urlopen", side_effect=lambda req, **kw:
+                              raw_open(req, reader=cache, open_one=transport, **kw)):
+                morning = observe(11, 50)
+                self.assertEqual(morning.state, di.PASS, morning.detail)
+                self.assertIn("desktop", morning.detail)
+                self.assertNotIn("phone", morning.detail)
+                blocked = observe(12, 5)
+                self.assertEqual(blocked.state, di.UNKNOWN)
+                self.assertIn("phone", blocked.detail)
+                self.assertEqual(calls, [bc.DESKTOP_UA])
+                afternoon = observe(17, 30)
+                self.assertEqual(afternoon.state, di.FAIL, afternoon.detail)
+                self.assertIn("phone", afternoon.detail)
+                self.assertEqual(calls, [bc.DESKTOP_UA, bc.PHONE_UA])
