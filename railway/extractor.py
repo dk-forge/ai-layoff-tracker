@@ -817,6 +817,17 @@ def _number_pattern(n):
     return rf"(?<![\d.,])(?:{alt})(?![\d])(?![.,    ]\d{{3}})"
 
 
+def _count_is_only_net_target(job_count, raw_text):
+    """A target net of hires is not a count of dismissals (Endava, todo#4332)."""
+    text = re.sub(r"\s+", " ", raw_text or "")
+    number = _number_pattern(job_count)
+    target = (r"\btarget(?:s|ing|ed)? (?:a |an |the )?net (?:headcount|workforce) "
+              r"reduction of (?:at least |approximately |about |up to )?" + number)
+    # Keep independent evidence of the same count, even in the same sentence.
+    rest, matches = re.subn(target, " ", text, flags=re.I)
+    return matches > 0 and not re.search(number, rest)
+
+
 def _count_describes_union_ballot(job_count, raw_text):
     """Flag a voter headcount for review, never infer a dismissal from a vote.
 
@@ -1761,6 +1772,10 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
     elif raw_text and not _count_in_text(job_count, raw_text):
         print(f"Extraction rejected: job_count {job_count} not found verbatim in source "
               f"(model likely derived it) — source: {raw_entry.get('source_url')}")
+        return None
+    if estimate is None and _count_is_only_net_target(job_count, raw_text):
+        print(f"Extraction rejected: job_count {job_count} is a net staffing target "
+              f"- source: {raw_entry.get('source_url')}")
         return None
     # A job-creation figure is not a layoff count. Row 182100 was published
     # from a sentence saying an expansion "will create 20 new jobs" because
