@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "newsletter-create-account-line",
+   "date": "2026-12-23",
+   "version": "2.20.479",
+   "type": "New",
+   "area": "site",
+   "text": "The welcome email now has a \"Create your free account\" link below Manage subscriptions, so one account can show all your lists in one dashboard. Manage subscriptions still works without logging in."
+  },
+  {
    "slug": "manage-subscriptions-label",
    "date": "2026-12-23",
    "version": "2.20.478",
