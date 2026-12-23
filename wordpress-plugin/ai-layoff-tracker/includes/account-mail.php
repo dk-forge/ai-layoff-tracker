@@ -171,6 +171,6 @@ function alt_account_mail_confirm_html($body_text, $confirm_url, $is_change, $br
 /** Welcome: preferences + unsubscribe links in the footer. */
 function alt_account_mail_welcome_html($body_text, $prefs_url, $unsub_url, $brand_label = 'AI LAYOFF TRACKER') {
     return alt_account_mail_html("You're subscribed", $body_text, $prefs_url, 'Open my preferences',
-        array(array('Manage subscriptions', $prefs_url), array('Unsubscribe', $unsub_url)),
+        array(array('Manage subscriptions', $prefs_url), array('Create your free account', 'https://asktherecruiter.com/signin?invite=NEWSLETTER'), array('Unsubscribe', $unsub_url)),
         'Your lists and when the first edition arrives.', $brand_label);
 }
