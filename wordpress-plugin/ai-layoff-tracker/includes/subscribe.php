@@ -8664,6 +8664,14 @@ function alt_digest_register_routes() {
         'callback'            => 'alt_api_subscriber_stats',
         'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
     ));
+    // One login, one dashboard (Dk 2026-12-23): the app asks which lists a
+    // VERIFIED email already has, so a subscriber's first app sign-in opens with
+    // their lists in place. POST so the address is never in a URL or a log.
+    register_rest_route('layoffs/v1', '/subscriber-lists', array(
+        'methods'             => 'POST',
+        'callback'            => 'alt_api_subscriber_lists',
+        'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
+    ));
     register_rest_route('layoffs/v1', '/click', array(
         'methods'             => 'GET',
         'callback'            => 'alt_api_digest_click',
@@ -8675,6 +8683,29 @@ function alt_digest_register_routes() {
     ));
 }
 add_action('rest_api_init', 'alt_digest_register_routes');
+
+/**
+ * The lists a CONFIRMED subscriber has, by email. Key gated. Only a confirmed
+ * row answers (a pending or unsubscribed row reads as no lists), and the answer
+ * carries no token, id or timestamp: just which lists and how often. Never
+ * cached.
+ */
+function alt_api_subscriber_lists($request) {
+    $body = $request->get_json_params();
+    $email = sanitize_email(is_array($body) ? (string) ($body['email'] ?? '') : '');
+    $lists = array('layoff' => null, 'talent' => null, 'articles' => null);
+    if (is_email($email) && function_exists('alt_subscribers_table_ready') && alt_subscribers_table_ready()) {
+        $row = alt_digest_get_by_email($email);
+        if ($row && ($row['status'] ?? '') === 'confirmed') {
+            foreach (array('layoff', 'talent', 'articles') as $k) {
+                if (!empty($row['consent_' . $k])) $lists[$k] = (string) ($row['freq_' . $k] ?? 'weekly');
+            }
+        }
+    }
+    $res = new WP_REST_Response(array('lists' => $lists), 200);
+    $res->header('Cache-Control', 'no-store, max-age=0');
+    return $res;
+}
 
 function alt_api_subscriber_stats($request) {
     $res = new WP_REST_Response(alt_digest_stats(), 200);
