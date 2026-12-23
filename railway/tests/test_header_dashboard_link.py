@@ -1,9 +1,11 @@
-"""Signed-in app users see "Dashboard" in the blog header (Dk 2026-12-23).
+"""Signed-in app users get a Dashboard link in the blog header (Dk 2026-12-23).
 
 The script runs in the browser because the blog page is cached and identical
-for everyone. Pinned: it swaps ONLY the header sign-in link, only when an
-unexpired app session exists, never touches the footer's sign-in link, never
-sends or stores the token, and does nothing (and does not throw) without one.
+for everyone. The real header (header.atr-header) has no sign-in link, only the
+"Tailor my resume" button, so the script ADDS one link before that button's
+group. Pinned: only with a finite, future session expiry; never twice; nothing
+else on the page is touched; no header means no change and no error; the token
+is never sent or stored.
 """
 import json
 import os
@@ -12,56 +14,82 @@ import shutil
 import subprocess
 import textwrap
 
-import pytest
+import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "..", "wordpress-plugin", "ai-layoff-tracker")
 SRC = open(os.path.join(PLUGIN, "includes", "header-dashboard-link.php"), encoding="utf-8").read()
+SCRIPT = open(os.path.join(PLUGIN, "assets", "header-dashboard-link.js"), encoding="utf-8").read()
 MAIN = open(os.path.join(PLUGIN, "ai-layoff-tracker.php"), encoding="utf-8").read()
-SCRIPT = re.search(r"<script id=\"alt-header-dashboard-link\">(.*?)</script>", SRC, re.S).group(1)
-
 NODE = shutil.which("node")
+FAR = 4102444800
 
 
-def _run(storage, links):
+def _run(storage, has_header=True):
+    """A tiny fake of the real header: a buttons group holding the CTA link, plus an inline login CTA elsewhere."""
     harness = textwrap.dedent("""
         const store = %s;
         global.localStorage = { get length(){return Object.keys(store).length;},
           key:(i)=>Object.keys(store)[i], getItem:(k)=>store[k] ?? null };
-        const links = %s.map(l => ({ ...l, attrs:{href:l.href},
-          closest:(s)=> l.footer ? {} : null,
-          setAttribute(k,v){ this.attrs[k]=v; }, textContent:l.text }));
-        global.document = { querySelectorAll:()=>links };
+        const mk = (tag) => ({ tag, attrs:{}, children:[], style:{}, parentNode:null,
+          setAttribute(k,v){ this.attrs[k]=v; }, textContent:'',
+          insertBefore(n, ref){ n.parentNode=this; this.children.splice(this.children.indexOf(ref),0,n); },
+          appendChild(n){ n.parentNode=this; this.children.push(n); },
+          querySelector(sel){ return find(this, sel); } });
+        const find = (root, sel) => { for (const c of root.children) {
+          if (sel.includes('data-alt-dashboard-link') && c.attrs['data-alt-dashboard-link']) return c;
+          if (sel === 'a.wp-block-button__link' && c.cls === 'wp-block-button__link') return c;
+          const r = find(c, sel); if (r) return r; } return null; };
+        const header = mk('header'); const group = mk('div'); group.cls='wp-block-buttons';
+        const cta = mk('a'); cta.cls='wp-block-button__link'; cta.textContent='Tailor my resume';
+        cta.parentNode = group; group.children.push(cta); cta.closest = (s)=> s==='.wp-block-buttons' ? group : null;
+        group.parentNode = header; header.children.push(group);
+        const inline = mk('a'); inline.attrs.href='https://asktherecruiter.com/?login=1'; inline.textContent='Sign in';
+        global.document = { createElement: mk,
+          querySelector:(s)=> %s && s==='header.atr-header' ? header : null };
         %s
-        console.log(JSON.stringify(links.map(l=>({text:l.textContent,href:l.attrs.href}))));
-    """) % (json.dumps(storage), json.dumps(links), SCRIPT)
+        %s
+        console.log(JSON.stringify({
+          added: header.children.filter(c=>c.attrs['data-alt-dashboard-link']).map(c=>({text:c.textContent,href:c.attrs.href})),
+          beforeCta: header.children.length>1 && header.children[0].attrs['data-alt-dashboard-link']==='1',
+          ctaText: cta.textContent, inline: inline.textContent + '|' + inline.attrs.href }));
+    """) % (json.dumps(storage), "true" if has_header else "false", SCRIPT, "(function(){})();")
     out = subprocess.run([NODE, "-e", harness], capture_output=True, text=True, check=True).stdout
     return json.loads(out.strip().splitlines()[-1])
 
 
-HEADER = {"href": "https://asktherecruiter.com/?login=1&utm_source=blog", "text": "Sign in", "footer": False}
-FOOTER = {"href": "https://asktherecruiter.com/?login=1", "text": "Sign in", "footer": True}
+def _session(**kw):
+    return {"sb-abcdefg-auth-token": json.dumps({"access_token": "x", **kw})}
 
 
-@pytest.mark.skipif(not NODE, reason="node not installed")
-def test_signed_in_header_link_becomes_dashboard_and_footer_is_untouched():
-    far = 4102444800
-    got = _run({"sb-abcdefg-auth-token": json.dumps({"access_token": "x", "expires_at": far})}, [HEADER, FOOTER])
-    assert got[0] == {"text": "Dashboard", "href": "https://asktherecruiter.com/dashboard"}
-    assert got[1]["text"] == "Sign in"
+@unittest.skipUnless(NODE, "node not installed")
+class DashboardLink(unittest.TestCase):
+    def test_signed_in_adds_one_dashboard_link_before_the_cta_and_changes_nothing_else(self):
+        got = _run(_session(expires_at=FAR))
+        self.assertEqual(got["added"], [{"text": "Dashboard", "href": "https://asktherecruiter.com/dashboard"}])
+        self.assertTrue(got["beforeCta"])
+        self.assertEqual(got["ctaText"], "Tailor my resume")
+        self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
+
+    def test_no_finite_future_session_adds_nothing_and_never_throws(self):
+        for storage in ({}, _session(), _session(expires_at=0), _session(expires_at=1),
+                        _session(expires_at="soon"), {"sb-abcdefg-auth-token": "not json"},
+                        {"other-key": json.dumps({"access_token": "x", "expires_at": FAR})}):
+            with self.subTest(storage=storage):
+                got = _run(storage)
+                self.assertEqual(got["added"], [])
+                self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
+
+    def test_a_page_without_the_header_is_left_alone(self):
+        self.assertEqual(_run(_session(expires_at=FAR), has_header=False)["added"], [])
 
 
-@pytest.mark.skipif(not NODE, reason="node not installed")
-@pytest.mark.parametrize("storage", [
-    {},
-    {"sb-abcdefg-auth-token": json.dumps({"access_token": "x", "expires_at": 1})},
-    {"sb-abcdefg-auth-token": "not json"},
-    {"other-key": json.dumps({"access_token": "x"})},
-])
-def test_no_unexpired_session_changes_nothing_and_never_throws(storage):
-    got = _run(storage, [HEADER])
-    assert got[0]["text"] == "Sign in" and "login=1" in got[0]["href"]
+class Wiring(unittest.TestCase):
+    def test_script_never_sends_or_stores_the_token_and_is_enqueued_from_a_file(self):
+        self.assertIsNone(re.search(r"fetch\(|XMLHttpRequest|sendBeacon|setItem|document\.cookie", SCRIPT))
+        self.assertNotIn("<script", SRC)
+        self.assertIn("wp_enqueue_script('alt-header-dashboard-link'", SRC)
+        self.assertIn("header-dashboard-link.php", MAIN)
 
 
-def test_script_never_sends_or_stores_the_token_and_is_registered():
-    assert not re.search(r"fetch\(|XMLHttpRequest|sendBeacon|setItem|document\.cookie", SCRIPT)
-    assert "header-dashboard-link.php" in MAIN
+if __name__ == "__main__":
+    unittest.main()
