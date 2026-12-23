@@ -1042,6 +1042,11 @@
         var p = currentParams();
         var keys = Object.keys(p).sort().join(',');
         if (keys !== 'date_basis,years' || String(p.years) !== String(BOARD_YTD.year)) return '';
+        // The switch updates captions before the next totals arrive. Never
+        // subtract filing YTD from a previous basis, year or filtered scope.
+        if (!LAST_AGG_PARAMS || LAST_AGG_PARAMS.date_basis !== 'notice'
+            || String(LAST_AGG_PARAMS.years) !== String(p.years)
+            || Object.keys(LAST_AGG_PARAMS).sort().join(',') !== keys) return '';
         var gap = ((t.jobs || 0) - (t.announced_jobs || 0)) - (BOARD_YTD.jobs || 0);
         return gap > 0 ? laterSentence(gap) : '';
     }
@@ -1406,6 +1411,7 @@
 
     var DASH_PRESENT = false;
     var LAST_AGG = null;
+    var LAST_AGG_PARAMS = null;
 
     // Announced-vs-executed reconciliation, loaded once and keyed by a loose
     // company name so a row's detail panel can show the link between a company's
@@ -1509,7 +1515,7 @@
         var seq = ++AGG_SEQ; // drop stale responses that resolve out of order
         var aggParams = (window.altData && window.altData.embedParams) || currentParams();
         var boot = takeBoot('aggregate', aggParams);
-        if (boot) { LAST_AGG = boot; renderStats(boot.totals); renderCharts(boot); return; }
+        if (boot) { LAST_AGG = boot; LAST_AGG_PARAMS = aggParams; renderStats(boot.totals); renderCharts(boot); return; }
         // The tiles and the chart grid are two regions because they are two
         // places a reader looks; both are stale until this one call answers.
         // The grid rides along as a companion so that ONE deadline moves both.
@@ -1522,6 +1528,7 @@
             .then(function (agg) {
                 if (seq !== AGG_SEQ) return;
                 LAST_AGG = agg;
+                LAST_AGG_PARAMS = aggParams;
                 renderStats(agg.totals);
                 renderCharts(agg);
             })

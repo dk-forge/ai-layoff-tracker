@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-23, branch `codex/3476-pending-gap`.** Suppress stale gap during date changes, todo#3476. Reserves 2.20.476.
 - **RELEASED - Codex, 2026-12-23, branch `codex/3476-notice-date-fallback`.** Notice date fallback wording, todo#3476. Reserves 2.20.475.
 - **RELEASED - Codex, 2026-12-22, branch `codex/3476-reconcile-test-completion`.** Scheduled reconciliation after missing tests, todo#3476. No plugin change.
 - **RELEASED - Codex, 2026-12-22, branch `codex/3476-company-event-labels`.** Company event evidence labels, todo#3476. Reserves 2.20.473.
