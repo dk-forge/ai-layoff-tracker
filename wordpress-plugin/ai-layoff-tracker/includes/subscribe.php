@@ -577,7 +577,7 @@ function alt_digest_state_panel($code, $receipt) {
         // No receipt: say the state, promise nothing about the contents.
         $out .= '<p>Your choices are stored and the next digest will include you.</p>';
     }
-    $out .= '<p>Use Manage preferences in your digest to update your choices.</p>';
+    $out .= '<p>Use Manage subscriptions in your digest to update your choices.</p>';
     if ($receipt && !empty($receipt['unsub'])) {
         $out .= '<p class="alt-digest-panel-actions"><a href="'
               . esc_url(alt_digest_unsub_url($receipt['unsub'])) . '">Unsubscribe</a></p>';
@@ -926,7 +926,7 @@ function alt_digest_subscribe_form($context = '') {
                  - the form - which is what the rendered tests measure. */ ?>
         <?php if ($panel !== '') : echo $panel; else : ?>
         <p class="alt-digest-intro"><?php if ($lead !== '') echo esc_html($lead) . ' '; ?>Choose the emails you want.
-            Confirm your address by email. Already subscribed? Use Manage preferences in your digest.</p>
+            Confirm your address by email. Already subscribed? Use Manage subscriptions in your digest.</p>
         <?php /* The context rides on the FORM, not on the <section>. The
                  section's opening tag is matched by a regex in
                  tests/test_digest_route_is_findable.py that reads the signup's
@@ -8057,9 +8057,9 @@ function alt_digest_footer_blocks($unsub_url, $manage_url = '') {
     if ($manage_url) {
         $blocks[] = array(
             'url' => $manage_url,
-            'anchor' => 'Manage preferences',
+            'anchor' => 'Manage subscriptions',
             'sentences' => array(
-                'Manage preferences for places, lists and frequency.',
+                'Manage subscriptions for places, lists and frequency.',
                 'Adding mail needs an email confirmation.',
             ),
         );

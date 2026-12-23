@@ -1247,7 +1247,7 @@ class TheTwoFootersAreOneDefinition(unittest.TestCase):
         self.assertEqual(_visible(run.stdout), relay)
 
         # And the link is on the same words, pointing at the same place.
-        self.assertIn(f'<a href="{self.MANAGE}">Manage preferences</a>',
+        self.assertIn(f'<a href="{self.MANAGE}">Manage subscriptions</a>',
                       run.stdout)
         # The one unsubscribe link now sits in the tracking note (todo#2763),
         # which the eval'd fallback renders only with the plugin's constants.
