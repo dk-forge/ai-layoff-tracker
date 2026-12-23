@@ -86,6 +86,32 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
             self.assertNotIn("jobs filed with a date after today", text)
 
     @unittest.skipUnless(_shutil.which("node"), "node unavailable")
+    def test_switch_back_waits_for_the_filing_aggregate(self):
+        pre = """
+        var fmt=String, DATE_BASIS='effective', LAST_AGG=null, LAST_AGG_PARAMS=null, AGG_SEQ=0;
+        var BOARD_YTD={jobs:1049998, world:true, year:2026};
+        var window={}, document={getElementById:()=>true}, receive;
+        function currentParams(){return {years:'2026',date_basis:DATE_BASIS};}
+        function takeBoot(){return DATE_BASIS==='effective' ? {totals:{jobs:1065309}} : null;}
+        function renderStats(){}
+        function renderCharts(){}
+        function busyTrack(){return {then(fn){receive=fn; return {catch(){}};}};}
+        """
+        result = jsrun.run(["fetchAndRenderAggregate", "laterNote", "laterSentence"], pre, """
+            (function(){
+                fetchAndRenderAggregate();
+                DATE_BASIS='notice';
+                var pending=laterNote();
+                fetchAndRenderAggregate();
+                var loading=laterNote();
+                receive({totals:{jobs:1063541}});
+                return [pending,loading,laterNote()];
+            })()
+        """)
+        self.assertEqual(result[:2], ["", ""])
+        self.assertIn("13543 jobs dated after today", result[2])
+
+    @unittest.skipUnless(_shutil.which("node"), "node unavailable")
     def test_future_warn_without_announcement_is_not_a_future_filing(self):
         import sqlite3
         basis = re.search(r"if \(\$basis === 'notice'\) return '([^']+)'", _read("includes/db.php")).group(1)
