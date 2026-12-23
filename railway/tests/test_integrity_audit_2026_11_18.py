@@ -122,6 +122,7 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
             total, ytd = db.execute(f"SELECT SUM(jobs), SUM(CASE WHEN {basis} <= '2026-12-23' THEN jobs ELSE 0 END) FROM warn").fetchone()
         self.assertEqual((total, ytd), (100, 25))
         pre = ("var fmt=String, DATE_BASIS='notice';"
+               "var LAST_AGG_PARAMS={years:'2026',date_basis:'notice'};"
                "var LAST_AGG={totals:{jobs:%d}}, BOARD_YTD={jobs:%d,world:true,year:2026};"
                "function currentParams(){return {years:'2026',date_basis:'notice'};}" % (total, ytd))
         note = jsrun.run(["boardBasisNote", "laterNote", "laterSentence"], pre, "boardBasisNote()")
@@ -148,6 +149,7 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
     def test_the_note_computes_the_gap_only_on_the_default_view(self):
         pre = ("var fmt=function(n){return Number(n).toLocaleString('en-US');};"
                "var DATE_BASIS='notice';"
+               "var LAST_AGG_PARAMS={years:'2026',date_basis:'notice'};"
                "var LAST_AGG={totals:{jobs:900000,announced_jobs:56}};"
                "var BOARD_YTD={jobs:881076,world:true,year:2026};"
                "var P={years:'2026',date_basis:'notice'};"
@@ -160,3 +162,6 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
         effective = jsrun.run(["laterNote", "laterSentence"],
                               pre + "DATE_BASIS='effective';", "laterNote()")
         self.assertEqual(effective, "")
+        for stale in ("years:'2025'", "years:'2026',country:'Germany'"):
+            scope = "LAST_AGG_PARAMS={date_basis:'notice'," + stale + "};"
+            self.assertEqual(jsrun.run(["laterNote", "laterSentence"], pre + scope, "laterNote()"), "")
