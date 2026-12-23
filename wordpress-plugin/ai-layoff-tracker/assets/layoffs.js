@@ -983,7 +983,7 @@
             // The (i) body on the Verified job cuts tile. Names ONE basis. It
             // used to name both ("Filed or reported, counted on the day each
             // cut takes effect"), which was wrong on whichever basis was live.
-            tile: 'Counted on the day each cut was filed or announced. This is the basis layoffs are reported on elsewhere, so this figure can be set beside a national estimate for the same month. It is not the same measurement: we count only cuts with a public filing or named report behind them. Every row behind it links to its source.',
+            tile: 'Counted on the day each cut was filed or announced. If the filing or announcement date is missing, we use the effective date. This is the basis layoffs are reported on elsewhere, so this figure can be set beside a national estimate for the same month. It is not the same measurement: we count only cuts with a public filing or named report behind them. Every row behind it links to its source.',
             // The switch itself, so the active option states the question it
             // answers rather than only naming a date.
             toggleTitle: 'Counts each layoff on the day its notice was filed or the cut was announced. This is the basis layoffs are reported on elsewhere, so our figure can be read beside a national estimate for the same month rather than converted first. It is not the same measurement. This is the default.'
@@ -1022,8 +1022,8 @@
     */
     function boardBasisNote() {
         return DATE_BASIS === 'effective'
-            ? 'Every row counts verified entries by filing date, the day the cut was announced or filed. The headline figure above is set to count by effective date, so the two answer different questions and are not meant to match.'
-            : 'Every row counts verified entries by filing date, the same basis as the headline figure above.' + laterNote();
+            ? 'Every row counts verified entries by filing date, the day the cut was announced or filed. If the filing or announcement date is missing, we use the effective date. The headline figure above is set to count by effective date, so the two answer different questions and are not meant to match.'
+            : 'Every row counts verified entries by filing date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.' + laterNote();
     }
     /*
       SAME BASIS, DIFFERENT WINDOW (2026-11-18). The headline counts the whole
@@ -1047,7 +1047,7 @@
     }
     function laterSentence(gap) {
         return ' The headline counts the whole calendar year, which adds ' + fmt(gap)
-            + ' jobs filed with a date after today; every column here stops at today.';
+            + ' jobs dated after today. Every column here stops at today.';
     }
 
     // One writer for the basis state: the closure variable, the segmented
