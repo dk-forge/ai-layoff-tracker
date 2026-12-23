@@ -582,6 +582,23 @@ class ABackfillCannotStarveTheCollectors(_LedgerSandbox):
 class TheOwnerCanSeeWhereTheMonthIsGoing(_LedgerSandbox):
     """Rule 5: one line, readable by someone who is not a developer."""
 
+    def test_forecast_uses_higher_current_key_read_without_changing_headroom(self):
+        from unittest.mock import patch
+
+        day = datetime.date(2026, 12, 23)
+        ledger = {"entries": [{"date": day.isoformat(), "job": "railway-cron",
+                               "cost_usd": 4.9762}]}
+        frame = spend._month_frame(day)
+        for live, expected in [(8.0122, "$10.80 for 2026-12 — OVER"),
+                               (3.0, "$6.71 for 2026-12 — on track"),
+                               (None, "ledger only")]:
+            with self.subTest(live=live), patch.object(
+                    spend, "_live_mtd", (live, "fixture for 2026-12")), patch.object(
+                    spend, "_month_frame", return_value=frame):
+                before = spend.discretionary_headroom_usd(day, ledger)
+                self.assertIn(expected, spend.budget_line(day, ledger))
+                self.assertEqual(before, spend.discretionary_headroom_usd(day, ledger))
+
     def test_the_budget_line_names_spent_allowance_days_and_projection(self):
         ledger = {"v": 1, "entries": [
             {"job": "railway-cron", "date": f"2026-09-{d:02d}",

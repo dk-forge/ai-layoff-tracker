@@ -1520,13 +1520,21 @@ def budget_line(today: datetime.date | None = None,
     """One line answering 'am I on track for the month?'. For ops_status.py,
     which the owner reads and who is not a developer."""
     m = month_spend_by_class(today, ledger)
-    projected = (m["total_usd"] / m["day"]) * m["days_in_month"]
     headroom, _ = discretionary_headroom_usd(today, ledger)
+    # The headroom calculation already cached the current key reading.
+    # Never add it to overlapping jobs or apply it to a historical month.
+    live = _live_mtd[0] if _live_mtd and m["month"] == _month_frame()[0] else None
+    spent = m["total_usd"]
+    basis = "ledger only"
+    if live is not None:
+        basis = "higher of key and ledger"
+        spent = max(spent, live)
+    projected = (spent / m["day"]) * m["days_in_month"]
     verdict = "on track" if projected <= MONTHLY_ALLOWANCE_USD else "OVER"
-    return (f"${m['total_usd']:.2f} of ${MONTHLY_ALLOWANCE_USD:.2f} spent "
+    return (f"${spent:.2f} of ${MONTHLY_ALLOWANCE_USD:.2f} spent "
             f"({m['day']}/{m['days_in_month']} days), projecting "
             f"${projected:.2f} for {m['month']} — {verdict}; "
-            f"${headroom:.2f} left for catch-up work")
+            f"${headroom:.2f} left for catch-up work ({basis})")
 
 
 def _merge_ledger_entries(ledger: dict, new_entries: list[dict]) -> int:
