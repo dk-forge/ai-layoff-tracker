@@ -67,6 +67,26 @@ class PlanLanguage(unittest.TestCase):
 
 
 class Finalize(unittest.TestCase):
+    def test_net_target_is_not_a_gross_cut_even_in_a_filing(self):
+        # Endava 6-K, accession 0001193125-26-506141 (todo#4332).
+        text = ("The Company is targeting a net headcount reduction of at least "
+                "1,300 employees and a measurable increase in utilization by the "
+                "end of fiscal 2027 compared to March 31, 2026. From March 31 "
+                "through November 30, 2026, the Company reduced staffing by "
+                "approximately 2,300 employees while hiring approximately 1,500 individuals.")
+        for source in ("sec", "news"):
+            with self.subTest(source=source):
+                self.assertIsNone(finalize_extraction(_parsed(1300), _entry(text, source)))
+
+    def test_net_target_does_not_hide_separately_reported_cuts(self):
+        target = "Acme targets a net headcount reduction of 1300 employees."
+        for count in (1300, 300):
+            with self.subTest(count=count):
+                text = target + f" Acme laid off {count} workers on Monday."
+                row = finalize_extraction(_parsed(count), _entry(text, "sec"))
+                self.assertEqual(row["job_count"], count)
+
+
     def test_vw_board_backs_row_is_announced_even_when_the_model_says_false(self):
         row = finalize_extraction(_parsed(), _entry(PLANS[0]))
         self.assertTrue(row["announced"])
