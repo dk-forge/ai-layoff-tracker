@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "manage-subscriptions-label",
+   "date": "2026-12-23",
+   "version": "2.20.478",
+   "type": "Change",
+   "area": "email",
+   "text": "The digest and welcome-mail footers, and the page they open, now say \"Manage subscriptions\" instead of \"Manage preferences\", matching the app (Dk 2026-12-23). The link, the no-login access and the unsubscribe link are unchanged."
+  },
+  {
    "slug": "blog-header-dashboard-link",
    "date": "2026-12-23",
    "version": "2.20.477",

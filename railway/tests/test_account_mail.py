@@ -104,7 +104,7 @@ class AccountMailDesign(unittest.TestCase):
         self.assertIn(f'href="{PREFS_URL}"', html)
         self.assertIn(f'href="{UNSUB}"', html)
         self.assertIn(">Unsubscribe<", html)
-        self.assertIn(">Manage preferences<", html)
+        self.assertIn(">Manage subscriptions<", html)
         self.assertEqual(html.count("Ask The Recruiter, Torenlaan 5, 1402 AT Bussum, Netherlands"), 1)
         # Preferences: the button, its paste-able fallback, and the footer.
         self.assertEqual(html.count(f'href="{PREFS_URL}"'), 3)

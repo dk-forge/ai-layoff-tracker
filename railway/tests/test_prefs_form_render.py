@@ -1,4 +1,4 @@
-"""Manage preferences (todo#3906): the REAL form code, rendered for a synthetic subscriber, offline.
+"""Manage subscriptions (todo#3906): the REAL form code, rendered for a synthetic subscriber, offline.
 
 A live click-through needs a real subscriber token (a row plus a confirmation email), so this
 renders alt_prefs_form() from the plugin source with WordPress stubbed and checks the controls a

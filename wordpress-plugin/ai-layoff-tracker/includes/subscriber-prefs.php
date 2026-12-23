@@ -183,7 +183,7 @@ function alt_follow_stop_handle($token) {
     if (!$hit) alt_prefs_dead_link_page();
     list($row, $follow_id) = $hit;
     $follow = alt_prefs_follow($row['id'], $follow_id);
-    $prefs_link = '<p class="note"><a href="' . esc_url(alt_prefs_url($row)) . '">Manage preferences</a></p>';
+    $prefs_link = '<p class="note"><a href="' . esc_url(alt_prefs_url($row)) . '">Manage subscriptions</a></p>';
     if (!$follow) {
         alt_prefs_page('Already stopped', '<p>You no longer follow this.</p>' . $prefs_link);
     }
@@ -286,11 +286,11 @@ function alt_prefs_handle($token) {
     $row = alt_prefs_verify((string) $token);
     if (!$row || ($row['status'] ?? '') !== 'confirmed') alt_prefs_dead_link_page();
     if (!alt_prefs_is_post() || empty($_POST['alt_prefs_save'])) {
-        alt_prefs_page('Manage preferences', alt_prefs_form($row));
+        alt_prefs_page('Manage subscriptions', alt_prefs_form($row));
     }
     $wanted = alt_digest_prefs_from_post($_POST);
     if ($wanted === null) {
-        alt_prefs_page('Manage preferences', alt_prefs_form($row,
+        alt_prefs_page('Manage subscriptions', alt_prefs_form($row,
             '<p role="alert"><strong>Tick at least one list, or use the unsubscribe link below to stop everything.</strong></p>'));
     }
     foreach (alt_digest_lists() as $key => $cols) {
@@ -302,7 +302,7 @@ function alt_prefs_handle($token) {
     if (isset($_POST['alt_other_places']) && function_exists('alt_signup_places_from_post')) {
         $places = alt_signup_places_from_post(wp_unslash($_POST));
         if ($places === null) {
-            alt_prefs_page('Manage preferences', alt_prefs_form($row, '<p role="alert">Check your place choices and try again.</p>'));
+            alt_prefs_page('Manage subscriptions', alt_prefs_form($row, '<p role="alert">Check your place choices and try again.</p>'));
         }
         // An older form may post places without displaying industry and role.
         $previous = json_decode((string) ($row['signup_places'] ?? ''), true);
@@ -317,7 +317,7 @@ function alt_prefs_handle($token) {
             if (!alt_signup_places_ready()
                 || $wpdb->update(alt_subscribers_table(), array('signup_places' => $saved),
                                  array('id' => $row['id'], 'status' => 'confirmed')) === false) {
-                alt_prefs_page('Manage preferences', alt_prefs_form($row, '<p role="alert">Your places could not be saved. Please try again.</p>'));
+                alt_prefs_page('Manage subscriptions', alt_prefs_form($row, '<p role="alert">Your places could not be saved. Please try again.</p>'));
             }
             if (function_exists('alt_listmonk_sync_email')) alt_listmonk_sync_email($row['email']);
             $said[] = 'Saved your places, industry and role.';
@@ -362,7 +362,7 @@ function alt_prefs_handle($token) {
     $fresh = alt_prefs_row_by_id($row['id']) ?: $row;
     $notice = '<div role="status">';
     foreach ($said as $s) $notice .= '<p><strong>' . esc_html($s) . '</strong></p>';
-    alt_prefs_page('Manage preferences', alt_prefs_form($fresh, $notice . '</div>'));
+    alt_prefs_page('Manage subscriptions', alt_prefs_form($fresh, $notice . '</div>'));
 }
 
 /* ------------------------------------------------------------------ */
@@ -509,7 +509,7 @@ function alt_welcome_body($row, $prefs_url, $unsub_url = '') {
     return "You're in. Thanks for confirming your subscription at asktherecruiter.com.\n\n"
          . "You get:\n" . $lines . "\n"
          . ($next !== '' ? "Your first edition is due " . $next . " (New York time).\n\n" : '')
-         . "Manage preferences:\n" . $prefs_url . "\n\n"
+         . "Manage subscriptions:\n" . $prefs_url . "\n\n"
          . "Every edition has a one-click unsubscribe at the foot.\n"
          // The plain part carries the link too, as the HTML footer does
          // (audit 2026-11-13: a text-only reader had no way out of this one).

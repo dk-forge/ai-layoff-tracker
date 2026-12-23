@@ -568,7 +568,7 @@ class TheManageLinkPromisesWhatTheReaderWillActuallyGet(unittest.TestCase):
         """Since 2026-09-27 (owner decision) the link IS a preferences page,
         the reader's own, so the footer may and must say so, and link it."""
         for part in self._parts():
-            self.assertIn("Manage preferences", " ".join(part.split()))
+            self.assertIn("Manage subscriptions", " ".join(part.split()))
             self.assertIn(MANAGE, part)
 
     def test_it_warns_that_nothing_changes_until_they_confirm(self):
@@ -587,7 +587,7 @@ class TheManageLinkPromisesWhatTheReaderWillActuallyGet(unittest.TestCase):
         intro = " ".join(src[start:src.find("</p>", start)].split())
         self.assertGreater(start, 0, "the signup intro moved or was renamed")
         self.assertIn("Already subscribed?", intro)
-        self.assertIn("Use Manage preferences in your digest.", intro)
+        self.assertIn("Use Manage subscriptions in your digest.", intro)
 
     def test_the_confirmation_warns_that_signup_replaces_existing_lists(self):
         """Anyone who resubmits still sees an itemised removal before it can apply."""

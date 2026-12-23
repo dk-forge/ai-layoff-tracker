@@ -221,7 +221,7 @@ class TheConfirmationSaysWhatTheyActuallyGet(unittest.TestCase):
 
     def test_it_offers_both_ways_to_change_their_mind(self):
         html = body_of(self.r["confirmed"])
-        self.assertIn("Use Manage preferences in your digest", html)
+        self.assertIn("Use Manage subscriptions in your digest", html)
         self.assertIn(">Unsubscribe<", html)
         # Asserted as "a URL that carries a token and names the action",
         # not as one spelling of it. This pinned `alt_digest_unsub`, the
