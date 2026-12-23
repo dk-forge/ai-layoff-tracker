@@ -102,6 +102,11 @@
       "last": 1788899985,
       "subject": "CI RED: Deploy WordPress plugin \u2014 json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
     },
+    "deploy-wordpress-plugin:main:71f257e258c8a1ac": {
+      "first": 1798003265,
+      "last": 1798003265,
+      "subject": "CI RED: Deploy WordPress plugin \u2014 Refusing automatic deployment: SHA is not current main"
+    },
     "deploy-wordpress-plugin:main:f3247d9e8f4ffc16": {
       "first": 1798002722,
       "last": 1798002722,
@@ -228,6 +233,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-23T05:12:03+00:00",
+  "updated_at": "2026-12-23T05:21:05+00:00",
   "version": 1
 }
