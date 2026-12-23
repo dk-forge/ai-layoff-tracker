@@ -14,8 +14,9 @@ Fixed in 2.20.270 (siteNow()). These checks are what would have caught it.
 Three checks, each three-state (PASS / FAIL / UNKNOWN; could-not-check is never
 a pass):
 
-  board_tiles_match_query  stdlib. Fetches the page as a desktop AND as a phone
-      browser, reads every "Verified layoffs" tile (each cell names its own
+  board_tiles_match_query  stdlib. Checks the desktop response before noon UTC
+      and the phone response from noon UTC. Reads every "Verified layoffs"
+      tile (each cell names its own
       window in data-from/data-to), and for each window asks /query and
       /aggregate live. FAIL if a tile is 0 while /query has rows, if a tile is
       off by more than a cache lag, if /aggregate's entries plus its excluded
@@ -230,7 +231,7 @@ def _transport_or_answer(inv, exc, what):
 
 class BoardTilesMatchQuery:
     key = "board_tiles_match_query"
-    label = "At-a-glance tiles and the table match /query (desktop and phone)"
+    label = "At-a-glance tiles and the table match /query (scheduled device)"
     reads_live_data = True
 
     def __init__(self, render=None):
@@ -239,16 +240,23 @@ class BoardTilesMatchQuery:
     def run(self, ctx):
         di = _di()
         pages = {}
-        for name, ua in AGENTS:
+        # The bare URL shares one hourly read budget across user agents.
+        # Zeros watch runs at 10:23 UTC and integrity at 17:30 UTC. Choose by
+        # actual time, even on retries. Injected fixtures can exercise both.
+        agents = AGENTS
+        if getattr(ctx, "is_live", False):
+            agents = (AGENTS[0 if now_utc().hour < 12 else 1],)
+        for name, ua in agents:
             try:
                 pages[name] = _fetch_page(ctx, name, ua)
             except Exception as exc:                       # noqa: BLE001
-                return _transport_or_answer(self, exc, "the tracker page")
+                return _transport_or_answer(self, exc, f"the tracker page ({name})")
+        devices = " and ".join(pages)
         try:
             tiles = {n: page_tiles(h) for n, h in pages.items()}
         except UndatedCell as exc:
             return di.Result(self, di.UNKNOWN,
-                             detail=f"{exc} in the at-a-glance board: not checked, NOT passing")
+                             detail=f"{exc} in the {devices} at-a-glance board: not checked, NOT passing")
         if not all(tiles.values()):
             missing = [n for n, t in tiles.items() if not t]
             return di.Result(self, di.UNKNOWN,
@@ -258,8 +266,8 @@ class BoardTilesMatchQuery:
         try:
             live = {w: live_window(ctx, *w) for w in windows}
         except Exception as exc:                           # noqa: BLE001
-            return _transport_or_answer(self, exc, "the live API")
-        bad = window_problems(live)
+            return _transport_or_answer(self, exc, f"the live API ({devices})")
+        bad = [f"{devices}: {problem}" for problem in window_problems(live)]
         for name in pages:
             bad += tile_problems(name, tiles[name], live)
             tbl = page_table(pages[name])
@@ -267,9 +275,10 @@ class BoardTilesMatchQuery:
                 bad.append(f"{name}: the table's first page is empty but reports {tbl[0]:,} rows")
         if bad:
             return di.Result(self, di.FAIL, observed=len(bad), detail="; ".join(bad[:6]))
-        shown = ", ".join(f"{f}..{t}={n:,}" for f, t, n in tiles["phone"])
+        shown = "; ".join(name + ": " + ", ".join(f"{f}..{t}={n:,}" for f, t, n in rows)
+                          for name, rows in tiles.items())
         return di.Result(self, di.PASS, observed=0,
-                         detail=f"{len(windows)} windows agree on desktop and phone ({shown})")
+                         detail=f"{len(windows)} windows agree ({shown})")
 
 
 # --------------------------------------------------------------------------
