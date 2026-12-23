@@ -77,7 +77,30 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
     date. The gap is headline verified minus the board's own YTD cell, never
     the aggregate's to_date_* (cut on the EFFECTIVE date; Codex, PR #691)."""
 
-    SENTENCE = "jobs filed with a date after today; every column here stops at today."
+    SENTENCE = "jobs dated after today. Every column here stops at today."
+
+    def test_missing_notice_date_is_explained_on_board_and_headline(self):
+        for path in ("templates/page-tracker.php", "assets/layoffs.js"):
+            text = _read(path)
+            self.assertGreaterEqual(text.count("If the filing or announcement date is missing, we use the effective date."), 2)
+            self.assertNotIn("jobs filed with a date after today", text)
+
+    @unittest.skipUnless(_shutil.which("node"), "node unavailable")
+    def test_future_warn_without_announcement_is_not_a_future_filing(self):
+        import sqlite3
+        basis = re.search(r"if \(\$basis === 'notice'\) return '([^']+)'", _read("includes/db.php")).group(1)
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE warn (announcement_date TEXT, layoff_date TEXT, jobs INTEGER)")
+            db.executemany("INSERT INTO warn VALUES (?, ?, ?)", [
+                (None, "2026-12-30", 75), ("2026-12-01", "2026-12-30", 25)])
+            total, ytd = db.execute(f"SELECT SUM(jobs), SUM(CASE WHEN {basis} <= '2026-12-23' THEN jobs ELSE 0 END) FROM warn").fetchone()
+        self.assertEqual((total, ytd), (100, 25))
+        pre = ("var fmt=String, DATE_BASIS='notice';"
+               "var LAST_AGG={totals:{jobs:%d}}, BOARD_YTD={jobs:%d,world:true,year:2026};"
+               "function currentParams(){return {years:'2026',date_basis:'notice'};}" % (total, ytd))
+        note = jsrun.run(["boardBasisNote", "laterNote", "laterSentence"], pre, "boardBasisNote()")
+        self.assertIn("75 jobs dated after today", note)
+        self.assertIn("we use the effective date", note)
 
     def test_server_uses_the_board_ytd_cell_not_to_date(self):
         tpl = _read("templates/page-tracker.php")
@@ -104,7 +127,7 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
                "var P={years:'2026',date_basis:'notice'};"
                "function currentParams(){return P;}\n")
         out = jsrun.run(["laterNote", "laterSentence"], pre, "laterNote()")
-        self.assertIn("18,868 jobs filed with a date after today", out)
+        self.assertIn("18,868 jobs dated after today", out)
         filtered = jsrun.run(["laterNote", "laterSentence"],
                              pre + "P={years:'2026',date_basis:'notice',country:'Germany'};", "laterNote()")
         self.assertEqual(filtered, "")
