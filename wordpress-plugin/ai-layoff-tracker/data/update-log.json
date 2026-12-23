@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-header-dashboard-link",
+   "date": "2026-12-23",
+   "version": "2.20.476",
+   "type": "New",
+   "area": "header",
+   "text": "People who are signed in to the Ask The Recruiter app now see \"Dashboard\" instead of \"Sign in\" in the blog header, and it opens their app dashboard."
+  },
+  {
    "slug": "confirm-change-mail-names-the-list",
    "date": "2026-12-22",
    "version": "2.20.474",

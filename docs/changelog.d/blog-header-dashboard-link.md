@@ -1,0 +1,7 @@
+---
+version: 2.20.476
+type: feature
+area: header
+date: 2026-12-23
+---
+Signed-in app users see a Dashboard link in the blog header (one login, one dashboard). Refs dk-forge/todo#4216.
