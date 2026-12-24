@@ -732,12 +732,31 @@ jobs:
         shell: python
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha || github.event.after }}
+          GH_READ_TOKEN: ${{ github.token }}
         run: |
           import json
           import os
           import re
           import time
+          import urllib.error
           import urllib.request
+
+          def api(request_or_url):
+              # Authenticated public read (5000/h, not 60/h per shared runner IP);
+              # a 403/429/5xx is retried with backoff, never read as a verdict.
+              req = (request_or_url if isinstance(request_or_url, urllib.request.Request)
+                     else urllib.request.Request(request_or_url))
+              token = os.environ.get("GH_READ_TOKEN")
+              if token:
+                  req.add_header("Authorization", f"Bearer {token}")
+              for wait in (5, 20, 60, None):
+                  try:
+                      with urllib.request.urlopen(req, timeout=30) as response:
+                          return json.load(response)
+                  except urllib.error.HTTPError as err:
+                      if err.code not in (403, 429, 500, 502, 503, 504) or wait is None:
+                          raise
+                  time.sleep(wait)
 
           expected = os.environ.get("EXPECTED_SHA", "")
           sha = os.environ["GITHUB_SHA"]
@@ -755,8 +774,7 @@ jobs:
               # Push and train deployments may start before their tests appear.
               attempts = 25
               for attempt in range(attempts):
-                  with urllib.request.urlopen(url, timeout=30) as response:
-                      runs = json.load(response)["workflow_runs"]
+                  runs = api(url)["workflow_runs"]
                   latest = runs[0] if runs else {}
                   if latest.get("status") == "completed" or attempt + 1 == attempts:
                       break
@@ -768,8 +786,7 @@ jobs:
               # Read the tip last, while holding the workflow-wide deploy lock.
               ref = urllib.request.Request(f"https://api.github.com/repos/{repo}/git/ref/heads/main",
                                            headers={"Cache-Control": "no-cache"})
-              with urllib.request.urlopen(ref, timeout=30) as response:
-                  tip = json.load(response).get("object", {}).get("sha")
+              tip = api(ref).get("object", {}).get("sha")
               if tip != sha:
                   raise SystemExit("Refusing automatic deployment: SHA is not current main")
               print(f"Tests and main tip verified for {sha}")
