@@ -10,6 +10,14 @@
    "text": "When you unsubscribe or switch a tracker list off in your Ask The Recruiter account, the tracker emails to the same address now stop too."
   },
   {
+   "slug": "header-sign-in-link",
+   "date": "2026-12-24",
+   "version": "2.20.481",
+   "type": "New",
+   "area": "site",
+   "text": "The blog header now shows \"Sign in\" where \"Dashboard\" appears once you are signed in, so visitors can sign in from any tracker page."
+  },
+  {
    "slug": "digest-change-mail-neutral-label",
    "date": "2026-12-24",
    "version": "2.20.480",
