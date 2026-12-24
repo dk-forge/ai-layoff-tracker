@@ -27,8 +27,26 @@ function alt_ai_year_description($year) {
          . 'Check the linked filings, notices and reports.';
 }
 
-/** PURE. Canonical path piece. */
-function alt_ai_year_url() { return home_url('/ai-layoffs-' . alt_ai_year_value() . '/'); }
+/**
+ * PURE. The years that have a page: 2026 (the first full record), every year
+ * since, and the NEXT year, so the new year's page is live and linked before
+ * 1 January and simply starts filling. Older years stay at their own address as
+ * a year archive; none is ever redirected away.
+ */
+function alt_ai_years($now = null) {
+    return range(2026, alt_ai_year_value($now) + 1);
+}
+
+/** PURE. 'archive' (year over), 'current', or 'upcoming' (not started). */
+function alt_ai_year_status($year, $now = null) {
+    $cur = alt_ai_year_value($now);
+    return (int) $year < $cur ? 'archive' : ((int) $year > $cur ? 'upcoming' : 'current');
+}
+
+/** PURE. Canonical path piece; defaults to the current year. */
+function alt_ai_year_url($year = null) {
+    return home_url('/ai-layoffs-' . ($year === null ? alt_ai_year_value() : (int) $year) . '/');
+}
 
 /** PURE. Indexable only with a real list to show: ten AI-attributed entries. */
 function alt_ai_year_indexable($entries) { return (int) $entries >= 10; }
@@ -57,15 +75,18 @@ function alt_ai_year_intro(array $d) {
 }
 
 /** The figures, from the same SQL basis as the yearly report. Cached per data version. */
-function alt_ai_year_data() {
-    $year = alt_ai_year_value();
+function alt_ai_year_data($year = null) {
+    $year = $year === null ? alt_ai_year_value() : (int) $year;
     $key = 'alt_ai_year_' . md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1) . '|' . $year);
     $cached = get_transient($key);
     if (is_array($cached)) return $cached;
     global $wpdb;
     $t = alt_db_table();
     $from = sprintf('%04d-01-01', $year);
-    $to = gmdate('Y-m-d');
+    // A finished year ends on 31 Dec; the running year on today; a year that has
+    // not started has an empty window (its first day only).
+    $status = alt_ai_year_status($year);
+    $to = $status === 'archive' ? sprintf('%04d-12-31', $year) : ($status === 'upcoming' ? $from : gmdate('Y-m-d'));
     $base = "superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s";
     $tot = $wpdb->get_row($wpdb->prepare(
         "SELECT COUNT(*) entries, COALESCE(SUM(job_count),0) jobs, MAX(layoff_date) max_date
@@ -85,7 +106,7 @@ function alt_ai_year_data() {
         'entries' => (int) ($tot['entries'] ?? 0), 'jobs' => (int) ($tot['jobs'] ?? 0),
         'verified_jobs' => $all, 'max_date' => (string) ($tot['max_date'] ?? ''),
         'rows' => $rows, 'industries' => $inds,
-        'url' => alt_ai_year_url(),
+        'url' => alt_ai_year_url($year), 'status' => $status,
     );
     $data['indexable'] = alt_ai_year_indexable($data['entries']);
     set_transient($key, $data, 30 * MINUTE_IN_SECONDS);
@@ -94,14 +115,21 @@ function alt_ai_year_data() {
 
 function alt_ai_year_is_request() { return (string) get_query_var('alt_ai_year') !== ''; }
 
+/** The year of a page request (the rewrite rule only matches listed years), or 0 for the sitemap. */
+function alt_ai_year_requested() {
+    $v = (string) get_query_var('alt_ai_year');
+    return ctype_digit($v) && in_array((int) $v, alt_ai_years(), true) ? (int) $v : 0;
+}
+
 function alt_ai_year_current() {
-    if (!alt_ai_year_is_request()) return null;
-    if (!array_key_exists('alt_ai_year_current', $GLOBALS)) $GLOBALS['alt_ai_year_current'] = alt_ai_year_data();
+    $year = alt_ai_year_requested();
+    if (!$year) return null;
+    if (!array_key_exists('alt_ai_year_current', $GLOBALS)) $GLOBALS['alt_ai_year_current'] = alt_ai_year_data($year);
     return $GLOBALS['alt_ai_year_current'];
 }
 
 add_action('init', function () {
-    add_rewrite_rule('^ai-layoffs-' . alt_ai_year_value() . '/?$', 'index.php?alt_ai_year=1', 'top');
+    add_rewrite_rule('^ai-layoffs-(' . implode('|', alt_ai_years()) . ')/?$', 'index.php?alt_ai_year=$matches[1]', 'top');
     add_rewrite_rule('^layoff-ai-year-sitemap\.xml$', 'index.php?alt_ai_year=sitemap', 'top');
 }, 1);
 add_filter('query_vars', function ($vars) { $vars[] = 'alt_ai_year'; return $vars; });
@@ -121,17 +149,16 @@ add_filter('template_include', function ($template) {
 
 /* ---- SEO head ---- */
 function alt_ai_year_title_filter($title) {
-    return (alt_ai_year_is_request() && (string) get_query_var('alt_ai_year') === '1') ? alt_ai_year_title(alt_ai_year_value()) : $title;
+    return alt_ai_year_requested() ? alt_ai_year_title(alt_ai_year_requested()) : $title;
 }
 add_filter('wpseo_title', 'alt_ai_year_title_filter', 5);
 add_filter('rank_math/frontend/title', 'alt_ai_year_title_filter', 5);
 add_filter('document_title_parts', function ($parts) {
-    return (alt_ai_year_is_request() && (string) get_query_var('alt_ai_year') === '1')
-        ? array('title' => alt_ai_year_title(alt_ai_year_value())) : $parts;
+    return alt_ai_year_requested() ? array('title' => alt_ai_year_title(alt_ai_year_requested())) : $parts;
 }, 5);
 function alt_ai_year_desc_filter($desc) {
-    return (alt_ai_year_is_request() && (string) get_query_var('alt_ai_year') === '1')
-        ? alt_seo_cap_description(alt_ai_year_description(alt_ai_year_value()), 154) : $desc;
+    return alt_ai_year_requested()
+        ? alt_seo_cap_description(alt_ai_year_description(alt_ai_year_requested()), 154) : $desc;
 }
 add_filter('wpseo_metadesc', 'alt_ai_year_desc_filter', 5);
 add_filter('rank_math/frontend/description', 'alt_ai_year_desc_filter', 5);
@@ -177,15 +204,18 @@ add_action('template_redirect', function () {
     status_header(200);
     header('Content-Type: application/xml; charset=UTF-8');
     header('X-Robots-Tag: noindex, follow');
-    $d = alt_ai_year_data();
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    if ($d['indexable']) echo alt_sitemap_url_line($d['url'], $d['max_date']);
+    foreach (alt_ai_years() as $year) {
+        $d = alt_ai_year_data($year);
+        if ($d['indexable']) echo alt_sitemap_url_line($d['url'], $d['max_date']);
+    }
     echo '</urlset>';
     exit;
 }, 0);
 function alt_ai_year_sitemap_index_entry($xml) {
-    $d = alt_ai_year_data();
-    return $d['indexable'] ? $xml . '<sitemap><loc>' . esc_url(alt_ai_year_sitemap_url()) . '</loc></sitemap>' . "\n" : $xml;
+    $any = false;
+    foreach (alt_ai_years() as $year) { if (alt_ai_year_data($year)['indexable']) { $any = true; break; } }
+    return $any ? $xml . '<sitemap><loc>' . esc_url(alt_ai_year_sitemap_url()) . '</loc></sitemap>' . "\n" : $xml;
 }
 add_filter('wpseo_sitemap_index', 'alt_ai_year_sitemap_index_entry');
 add_filter('rank_math/sitemap/index', 'alt_ai_year_sitemap_index_entry');

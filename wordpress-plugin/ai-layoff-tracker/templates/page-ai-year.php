@@ -17,6 +17,11 @@ $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : arra
     <p class="alt-eyebrow">AI classification by the tracker</p>
     <h1>AI layoffs <?php echo $alt_y; ?></h1>
     <p class="alt-facet-summary"><?php echo esc_html(alt_ai_year_intro($alt_d)); ?></p>
+    <?php if ($alt_d['status'] === 'upcoming') : ?>
+        <p class="alt-facet-summary">Tracking for <?php echo $alt_y; ?> starts on 1 January <?php echo $alt_y; ?>. Entries appear here as they are verified, with the same rules as every earlier year.</p>
+    <?php elseif ($alt_d['status'] === 'archive') : ?>
+        <p class="alt-facet-summary">This is the record for <?php echo $alt_y; ?>, a finished year. An entry can still change if a source is corrected; every change is dated in the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/corrections/')); ?>">corrections log</a>.</p>
+    <?php endif; ?>
     <?php if (!$alt_d['indexable']) : ?>
         <p class="alt-directory-notice">This record is kept out of search results until it holds ten or more entries.</p>
     <?php endif; ?>
@@ -48,6 +53,16 @@ $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : arra
     ?>
         <li><b><?php echo $alt_iurl ? '<a href="' . esc_url($alt_iurl) . '">' . esc_html($alt_ind) . '</a>' : esc_html($alt_ind); ?></b>
             <span class="alt-ai-meta"><?php echo number_format((int) $alt_i['jobs']); ?> jobs in <?php echo number_format((int) $alt_i['entries']); ?> entries</span></li>
+    <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+
+    <?php $alt_years = alt_ai_years(); if (count($alt_years) > 1) : ?>
+    <h2>Other years</h2>
+    <ul class="alt-ai-year-list">
+    <?php foreach (array_reverse($alt_years) as $alt_yy) : if ($alt_yy === $alt_y) continue; ?>
+        <li><b><a href="<?php echo esc_url(alt_ai_year_url($alt_yy)); ?>">AI layoffs <?php echo (int) $alt_yy; ?></a></b>
+            <span class="alt-ai-meta"><?php echo alt_ai_year_status($alt_yy) === 'upcoming' ? 'Starts 1 January ' . (int) $alt_yy : (alt_ai_year_status($alt_yy) === 'archive' ? 'Finished year' : 'Year in progress'); ?></span></li>
     <?php endforeach; ?>
     </ul>
     <?php endif; ?>
