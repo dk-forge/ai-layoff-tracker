@@ -4,10 +4,18 @@
   {
    "slug": "header-jobs-community",
    "date": "2026-12-24",
-   "version": "2.20.485",
+   "version": "2.20.486",
    "type": "New",
    "area": "header",
    "text": "The top bar on the blog and both trackers now has a Jobs link for everyone, and a boxed Community link for signed-in approved community members only. The static \"HR Community\" footer link is removed: the community is only reachable by approved members, through the boxed Community link in the top bar."
+  },
+  {
+   "slug": "ai-layoffs-2027-page",
+   "date": "2026-12-24",
+   "version": "2.20.485",
+   "type": "New",
+   "area": "site",
+   "text": "The AI layoffs page now exists for every year from 2026 plus the next one. /ai-layoffs-2027/ is live before the year starts (kept out of search results until it holds ten entries), /ai-layoffs-2026/ stays at its own address as the record for a finished year after New Year, and each page links to the other years."
   },
   {
    "slug": "hub-corrections-slim",
