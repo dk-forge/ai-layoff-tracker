@@ -1,5 +1,5 @@
 {
-  "consecutive_fails": 5,
+  "consecutive_fails": 6,
   "open": {
     "sandbox-uptime:down": {
       "first": 1798082272,
@@ -7,6 +7,6 @@
       "subject": "sandbox uptime check failing: https://sandbox.asktherecruiter.com/healthz/deep: check(s) not ok: checks.brevo"
     }
   },
-  "updated_at": "2026-12-24T04:01:20+00:00",
+  "updated_at": "2026-12-24T04:18:25+00:00",
   "version": 1
 }
