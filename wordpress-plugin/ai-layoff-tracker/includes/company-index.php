@@ -153,7 +153,7 @@ function alt_company_index_entries($bucket) {
 function alt_company_top_links($limit = 50) {
     global $wpdb;
     $limit = max(1, min(100, (int) $limit));
-    $cache_key = 'alt_company_top_' . md5((string) get_option('alt_data_ver', 1) . '|' . gmdate('Y-m-d') . '|' . $limit);
+    $cache_key = 'alt_company_top_' . md5('v2|' . (string) get_option('alt_data_ver', 1) . '|' . gmdate('Y-m-d') . '|' . $limit);
     $cached = get_transient($cache_key);
     if (is_array($cached)) return $cached;
     $t = alt_db_table();
@@ -161,11 +161,13 @@ function alt_company_top_links($limit = 50) {
         "SELECT company, SUM(job_count) AS jobs FROM $t
           WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND company <> '' AND job_count > 0
           GROUP BY company ORDER BY jobs DESC LIMIT %d",
-        gmdate('Y-m-d', strtotime('-12 months')), gmdate('Y-m-d'), $limit * 3), ARRAY_A) ?: array();
+        gmdate('Y-m-d', strtotime('-12 months')), gmdate('Y-m-d'), $limit * 6), ARRAY_A) ?: array();
+    // Only pages the sitemap offers: a directory row can exist and still be noindex.
+    $indexable = function_exists('alt_company_directory_indexable_lastmods') ? alt_company_directory_indexable_lastmods() : array();
     $out = array(); $seen = array();
     foreach ($rows as $row) {
         $url = function_exists('alt_company_directory_url_for_company') ? alt_company_directory_url_for_company((string) $row['company']) : '';
-        if ($url === '' || isset($seen[$url])) continue;
+        if ($url === '' || isset($seen[$url]) || !isset($indexable[$url])) continue;
         $seen[$url] = true;
         $out[] = array('name' => (string) $row['company'], 'jobs' => (int) $row['jobs'], 'url' => $url);
         if (count($out) >= $limit) break;

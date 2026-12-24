@@ -17,7 +17,10 @@ class TopEmployers(unittest.TestCase):
         # employer without one is skipped, so the hub never links a noindex page.
         body = INDEX.split("function alt_company_top_links", 1)[1].split("/* ---", 1)[0]
         self.assertIn("alt_company_directory_url_for_company", body)
-        self.assertIn("if ($url === '' || isset($seen[$url])) continue;", body)
+        # 24 Dec 2026: 14 of the first 50 live links were noindex pages, because a directory row
+        # exists for a company below the two-event floor. Keep only urls the sitemap offers.
+        self.assertIn("alt_company_directory_indexable_lastmods()", body)
+        self.assertIn("!isset($indexable[$url])", body)
 
     def test_it_uses_the_trackers_own_population_and_is_cached(self):
         body = INDEX.split("function alt_company_top_links", 1)[1].split("/* ---", 1)[0]
