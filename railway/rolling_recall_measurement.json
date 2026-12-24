@@ -3,7 +3,7 @@
     "sec_item_205_us",
     "state_warn_official_totals"
   ],
-  "measured_at": "2026-12-17T16:35:04Z",
+  "measured_at": "2026-12-24T16:42:37Z",
   "note": "Rolling recall against denominators the tracker does not construct. Written by rolling-recall.yml. Committed on purpose: the data being measured changes without a commit. NEVER hand-edit a figure here \u2014 re-run the module. Recall is a BAND, not a point, because no editor adjudicated these matches; see the module docstring.",
   "slices": {
     "sec_item_205_us": {
@@ -383,14 +383,14 @@
           "why": "ambiguous_multiple_counts:64,16"
         },
         {
-          "accession": "0001493152-26-042189",
-          "filer": "CVD EQUIPMENT CORP",
+          "accession": "0001193125-26-387279",
+          "filer": "Commerce.com, Inc.",
           "filing_date": "2026-09-10",
           "why": "headcount_may_be_exhibit_only"
         },
         {
-          "accession": "0001193125-26-387279",
-          "filer": "Commerce.com, Inc.",
+          "accession": "0001493152-26-042189",
+          "filer": "CVD EQUIPMENT CORP",
           "filing_date": "2026-09-10",
           "why": "headcount_may_be_exhibit_only"
         },
