@@ -51,7 +51,10 @@ def _run(storage, has_header=True):
         console.log(JSON.stringify({
           added: header.children.filter(c=>c.attrs['data-alt-dashboard-link']==='1').map(c=>({text:c.textContent,href:c.attrs.href})),
           signin: header.children.filter(c=>c.attrs['data-alt-dashboard-link']==='signin').map(c=>({text:c.textContent,href:c.attrs.href})),
-          beforeCta: header.children.length>1 && header.children[0].attrs['data-alt-dashboard-link']==='1',
+          order: header.children.filter(c=>c!==group).map(c=>c.textContent),
+          jobs: header.children.filter(c=>c.attrs['data-alt-jobs-link']).map(c=>c.attrs.href),
+          community: header.children.filter(c=>c.attrs['data-alt-community-link']).map(c=>c.attrs.href),
+          ctaLast: header.children[header.children.length-1]===group,
           ctaText: cta.textContent, inline: inline.textContent + '|' + inline.attrs.href }));
     """) % (json.dumps(storage), "true" if has_header else "false", SCRIPT, "(function(){})();")
     out = subprocess.run([NODE, "-e", harness], capture_output=True, text=True, check=True).stdout
@@ -67,7 +70,8 @@ class DashboardLink(unittest.TestCase):
     def test_signed_in_adds_one_dashboard_link_before_the_cta_and_changes_nothing_else(self):
         got = _run(_session(expires_at=FAR))
         self.assertEqual(got["added"], [{"text": "Dashboard", "href": "https://asktherecruiter.com/dashboard"}])
-        self.assertTrue(got["beforeCta"])
+        self.assertTrue(got["ctaLast"])
+        self.assertEqual(got["order"], ["Jobs", "Dashboard"])
         self.assertEqual(got["signin"], [])
         self.assertEqual(got["ctaText"], "Tailor my resume")
         self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
@@ -81,6 +85,21 @@ class DashboardLink(unittest.TestCase):
                 self.assertEqual(got["added"], [])
                 self.assertEqual(got["signin"], [{"text": "Sign in", "href": "https://asktherecruiter.com/?login=1"}])
                 self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
+
+    def test_jobs_is_shown_to_everyone_signed_in_or_not(self):
+        for storage in ({}, _session(expires_at=FAR)):
+            with self.subTest(storage=storage):
+                self.assertEqual(_run(storage)["jobs"], ["https://asktherecruiter.com/jobs"])
+
+    def test_community_shows_only_to_a_signed_in_member_and_is_hidden_when_unknown(self):
+        member = {**_session(expires_at=FAR), "atr_community_member": "1"}
+        got = _run(member)
+        self.assertEqual(got["community"], ["https://community.asktherecruiter.com/"])
+        self.assertEqual(got["order"], ["Jobs", "Community", "Dashboard"])
+        for storage in (_session(expires_at=FAR), {**_session(expires_at=FAR), "atr_community_member": "0"},
+                        {"atr_community_member": "1"}, {**_session(expires_at=1), "atr_community_member": "1"}):
+            with self.subTest(storage=storage):
+                self.assertEqual(_run(storage)["community"], [])
 
     def test_a_page_without_the_header_is_left_alone(self):
         self.assertEqual(_run(_session(expires_at=FAR), has_header=False)["added"], [])
