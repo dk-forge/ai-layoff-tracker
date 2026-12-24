@@ -1,5 +1,5 @@
 ---
-version: 2.20.480
+version: 2.20.481
 type: feature
 area: site
 date: 2026-12-24
