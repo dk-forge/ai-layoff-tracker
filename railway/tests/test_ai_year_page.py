@@ -35,7 +35,7 @@ class Wiring(unittest.TestCase):
     def test_sitemap_and_route_registered(self):
         src = MOD.read_text()
         self.assertIn("layoff-ai-year-sitemap", src)
-        self.assertIn("add_rewrite_rule('^ai-layoffs-'", src)
+        self.assertIn("add_rewrite_rule('^ai-layoffs-(", src)
 
 
 @unittest.skipUnless(shutil.which("php"), "UNKNOWN, NOT RUN: no php binary")
@@ -86,3 +86,23 @@ class Behaviour(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(shutil.which("php"), "UNKNOWN, NOT RUN: no php binary")
+class Years(unittest.TestCase):
+    def test_the_next_year_has_a_page_before_it_starts(self):
+        now = "strtotime('2026-12-24')"
+        self.assertEqual(run(f"echo implode(',', alt_ai_years({now}));"), "2026,2027")
+        self.assertEqual(run(f"echo alt_ai_year_status(2026, {now});"), "current")
+        self.assertEqual(run(f"echo alt_ai_year_status(2027, {now});"), "upcoming")
+
+    def test_a_finished_year_stays_listed_as_an_archive(self):
+        now = "strtotime('2027-03-01')"
+        self.assertEqual(run(f"echo implode(',', alt_ai_years({now}));"), "2026,2027,2028")
+        self.assertEqual(run(f"echo alt_ai_year_status(2026, {now});"), "archive")
+
+    def test_each_year_has_its_own_address(self):
+        self.assertEqual(run("echo alt_ai_year_url(2027);"), "https://x.example/blog/ai-layoffs-2027/")
+
+    def test_rewrite_rule_lists_every_year(self):
+        self.assertIn("implode('|', alt_ai_years())", MOD.read_text())
