@@ -49,7 +49,8 @@ def _run(storage, has_header=True):
         %s
         %s
         console.log(JSON.stringify({
-          added: header.children.filter(c=>c.attrs['data-alt-dashboard-link']).map(c=>({text:c.textContent,href:c.attrs.href})),
+          added: header.children.filter(c=>c.attrs['data-alt-dashboard-link']==='1').map(c=>({text:c.textContent,href:c.attrs.href})),
+          signin: header.children.filter(c=>c.attrs['data-alt-dashboard-link']==='signin').map(c=>({text:c.textContent,href:c.attrs.href})),
           beforeCta: header.children.length>1 && header.children[0].attrs['data-alt-dashboard-link']==='1',
           ctaText: cta.textContent, inline: inline.textContent + '|' + inline.attrs.href }));
     """) % (json.dumps(storage), "true" if has_header else "false", SCRIPT, "(function(){})();")
@@ -67,20 +68,23 @@ class DashboardLink(unittest.TestCase):
         got = _run(_session(expires_at=FAR))
         self.assertEqual(got["added"], [{"text": "Dashboard", "href": "https://asktherecruiter.com/dashboard"}])
         self.assertTrue(got["beforeCta"])
+        self.assertEqual(got["signin"], [])
         self.assertEqual(got["ctaText"], "Tailor my resume")
         self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
 
-    def test_no_finite_future_session_adds_nothing_and_never_throws(self):
+    def test_no_finite_future_session_adds_sign_in_only_and_never_throws(self):
         for storage in ({}, _session(), _session(expires_at=0), _session(expires_at=1),
                         _session(expires_at="soon"), {"sb-abcdefg-auth-token": "not json"},
                         {"other-key": json.dumps({"access_token": "x", "expires_at": FAR})}):
             with self.subTest(storage=storage):
                 got = _run(storage)
                 self.assertEqual(got["added"], [])
+                self.assertEqual(got["signin"], [{"text": "Sign in", "href": "https://asktherecruiter.com/?login=1"}])
                 self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
 
     def test_a_page_without_the_header_is_left_alone(self):
         self.assertEqual(_run(_session(expires_at=FAR), has_header=False)["added"], [])
+        self.assertEqual(_run({}, has_header=False)["signin"], [])
 
 
 class Wiring(unittest.TestCase):
