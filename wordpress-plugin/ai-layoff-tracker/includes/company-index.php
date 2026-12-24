@@ -141,6 +141,39 @@ function alt_company_index_entries($bucket) {
     return $out;
 }
 
+/**
+ * The employers with the most tracked job cuts in the last 12 months, each only
+ * if it has an indexable company page, as {name, jobs, url}.
+ *
+ * These are the pages people search for by name ("<company> layoffs"), and the
+ * tracker page used to link three of 7,500. Same population as the rest of the
+ * tracker: superset_of=0, announced=0, effective date in the window. Six-hour
+ * transient keyed on the data version, like the A-Z counts.
+ */
+function alt_company_top_links($limit = 50) {
+    global $wpdb;
+    $limit = max(1, min(100, (int) $limit));
+    $cache_key = 'alt_company_top_' . md5((string) get_option('alt_data_ver', 1) . '|' . gmdate('Y-m-d') . '|' . $limit);
+    $cached = get_transient($cache_key);
+    if (is_array($cached)) return $cached;
+    $t = alt_db_table();
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT company, SUM(job_count) AS jobs FROM $t
+          WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND company <> '' AND job_count > 0
+          GROUP BY company ORDER BY jobs DESC LIMIT %d",
+        gmdate('Y-m-d', strtotime('-12 months')), gmdate('Y-m-d'), $limit * 3), ARRAY_A) ?: array();
+    $out = array(); $seen = array();
+    foreach ($rows as $row) {
+        $url = function_exists('alt_company_directory_url_for_company') ? alt_company_directory_url_for_company((string) $row['company']) : '';
+        if ($url === '' || isset($seen[$url])) continue;
+        $seen[$url] = true;
+        $out[] = array('name' => (string) $row['company'], 'jobs' => (int) $row['jobs'], 'url' => $url);
+        if (count($out) >= $limit) break;
+    }
+    set_transient($cache_key, $out, 6 * HOUR_IN_SECONDS);
+    return $out;
+}
+
 /* ---------------------------------------------------------------- routing */
 
 function alt_company_index_register_routes() {

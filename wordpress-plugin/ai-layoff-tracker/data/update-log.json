@@ -4,10 +4,18 @@
   {
    "slug": "header-jobs-community",
    "date": "2026-12-24",
-   "version": "2.20.486",
+   "version": "2.20.488",
    "type": "New",
    "area": "header",
    "text": "The top bar on the blog and both trackers now has a Jobs link for everyone, and a boxed Community link for signed-in approved community members only. The static \"HR Community\" footer link is removed: the community is only reachable by approved members, through the boxed Community link in the top bar."
+  },
+  {
+   "slug": "hub-top-employers",
+   "date": "2026-12-24",
+   "version": "2.20.487",
+   "type": "Improvement",
+   "area": "site",
+   "text": "The tracker page now links the 50 employers with the most tracked job cuts in the last 12 months, each to its own company page, instead of three sample employers. These are the pages people search for by company name."
   },
   {
    "slug": "ai-layoffs-2027-page",

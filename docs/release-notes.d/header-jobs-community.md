@@ -1,5 +1,5 @@
 ---
-version: 2.20.486
+version: 2.20.488
 type: feature
 area: header
 date: 2026-12-24
