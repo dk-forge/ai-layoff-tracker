@@ -8703,18 +8703,24 @@ function alt_api_subscriber_lists($request) {
     $email = sanitize_email(is_array($body) ? (string) ($body['email'] ?? '') : '');
     $lists = array('layoff' => null, 'talent' => null, 'articles' => null);
     $stopped = false;
+    $stopped_at = null;
     if (is_email($email) && function_exists('alt_subscribers_table_ready') && alt_subscribers_table_ready()) {
         $row = alt_digest_get_by_email($email);
         // 'stopped' is true only for a row whose owner unsubscribed, so the app can
         // tell "unsubscribed on the tracker" from "never subscribed there".
-        if ($row && ($row['status'] ?? '') === 'unsubscribed') $stopped = true;
+        if ($row && ($row['status'] ?? '') === 'unsubscribed') {
+            $stopped = true;
+            // UTC time of the unsubscribe, so the app only applies it over choices made BEFORE it.
+            $ts = strtotime((string) ($row['unsubscribed_at'] ?? '') . ' UTC');
+            $stopped_at = $ts ? gmdate('Y-m-d\TH:i:s\Z', $ts) : null;
+        }
         if ($row && ($row['status'] ?? '') === 'confirmed') {
             foreach (array('layoff', 'talent', 'articles') as $k) {
                 if (!empty($row['consent_' . $k])) $lists[$k] = (string) ($row['freq_' . $k] ?? 'weekly');
             }
         }
     }
-    $res = new WP_REST_Response(array('lists' => $lists, 'stopped' => $stopped), 200);
+    $res = new WP_REST_Response(array('lists' => $lists, 'stopped' => $stopped, 'stopped_at' => $stopped_at), 200);
     $res->header('Cache-Control', 'no-store, max-age=0');
     return $res;
 }
