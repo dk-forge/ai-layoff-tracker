@@ -182,6 +182,11 @@
       "last": 1796973954,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
+    "review-held-rows-two-referees:main:821435fd33c9963b": {
+      "first": 1798096903,
+      "last": 1798096903,
+      "subject": "CI RED: Review held rows (two referees) \u2014 WordPress read traffic: {\"authenticated_api\": {\"budget_refusals\": 0, \"requests\": 1, \"retries\": 0}, \"public_blog\": {\"cache_hits\": 0, \"cap_r"
+    },
     "seo-hub-probe-read-only:main:51fffc736e37f835": {
       "first": 1797115699,
       "last": 1797115699,
@@ -223,6 +228,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-23T16:46:21+00:00",
+  "updated_at": "2026-12-24T07:21:43+00:00",
   "version": 1
 }
