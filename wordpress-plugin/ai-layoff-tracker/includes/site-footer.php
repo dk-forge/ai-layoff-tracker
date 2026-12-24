@@ -59,7 +59,6 @@ function alt_site_footer_groups() {
             array('Talent Intelligence Tracker', $blog . '/talent-intelligence-tracker/', ''),
             array('Email Archive', $app . '/email-archive', ''),
             array('Webinars', $blog . '/webinars', ''),
-            array('HR Community', 'https://community.asktherecruiter.com/', ''),
         )),
         'topics' => array('Blog topics', array(
             array('All articles', $blog . '/', ''),
