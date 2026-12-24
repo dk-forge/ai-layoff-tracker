@@ -1,0 +1,21 @@
+# Reviewed 24 Dec 2026 (Refs dk-forge/todo#3516): every fingerprint below is a test fixture,
+# a public identifier (LEI code, file hash, snake_case statistic key) or an expired example nonce.
+# Fingerprints only; no secret values.
+0c1977f47b1e8b975e42bbaf71c1da4404dd7d38:wordpress-plugin/ai-layoff-tracker/data/country-coverage.json:generic-api-key:4684
+96fa7d51eb76d045dae89a2a35a2670f46e45bb3:railway/tests/test_map_selfhost.py:generic-api-key:15
+14d76a5dc3224ea0c597746401535bf8b9f9c410:railway/tests/test_map_selfhost.py:generic-api-key:15
+77d2467ecd18933093af6c380db511a1e5739aa8:railway/tests/test_ingest_yield.py:generic-api-key:40
+68e15f215867682746ef8cf04fce6f171ed0b5a9:railway/tests/test_ingest_yield.py:generic-api-key:37
+696327370cb6bb07d443e6de06e8de260d5ac4cc:railway/tests/test_security_alerts_mirror.py:generic-api-key:18
+1631da7e39c3027ccbe27b62969242f98cf9f183:railway/tests/test_security_alerts_mirror.py:generic-api-key:18
+59734a38441f772a89065b010ff2103ee56f0d1a:wordpress-plugin/ai-layoff-tracker/data/company_lei.json:generic-api-key:150
+59734a38441f772a89065b010ff2103ee56f0d1a:wordpress-plugin/ai-layoff-tracker/data/company_lei.json:generic-api-key:151
+59734a38441f772a89065b010ff2103ee56f0d1a:wordpress-plugin/ai-layoff-tracker/data/company_lei.json:generic-api-key:624
+59734a38441f772a89065b010ff2103ee56f0d1a:wordpress-plugin/ai-layoff-tracker/data/company_lei.json:generic-api-key:670
+b262eb8cdd8a75dbbb2305623be2bb04bac92e35:railway/tests/test_new_error_watch.py:generic-api-key:145
+711226be656a0abdc0863024b2f1036b01721014:railway/tests/test_new_error_watch.py:generic-api-key:145
+f14289d94a4ff2a4358cb3f89e29bb14a8d7fbb9:wordpress-plugin/ai-layoff-tracker/data/country-coverage.json:generic-api-key:4695
+4c9c9267e0d493855a4b3bcf450274aecdd619cf:docs/TECHLOG.md:generic-api-key:15
+e0d3277c8e9a1f3f9f1ff3c71baa7aee191e9d71:railway/national_denominators_measurement.json:generic-api-key:88
+f0f4b020c47f460cc320cd5035844b39017a0d76:railway/tests/test_digest_brevo_feedback.py:generic-api-key:58
+1f51f9da32d2cbb269b0441cc56e8d982894744f:railway/tests/test_spend_guard.py:generic-api-key:94
