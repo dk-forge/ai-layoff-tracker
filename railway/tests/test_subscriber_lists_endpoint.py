@@ -27,7 +27,11 @@ class SubscriberListsEndpoint(unittest.TestCase):
         for forbidden in ("confirm_token", "unsub_token", "$row['id']", "created_at"):
             self.assertNotIn(forbidden, FUNC)
         self.assertIn("no-store", FUNC)
-        self.assertIn("array('lists' => $lists)", FUNC)
+        self.assertIn("array('lists' => $lists, 'stopped' => $stopped, 'stopped_at' => $stopped_at)", FUNC)
+
+    def test_stopped_is_true_only_for_an_unsubscribed_row(self):
+        self.assertIn("=== 'unsubscribed'", FUNC)
+        self.assertIn("unsubscribed_at", FUNC)
 
 
 if __name__ == "__main__":

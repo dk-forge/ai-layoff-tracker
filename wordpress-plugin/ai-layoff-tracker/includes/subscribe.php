@@ -8673,6 +8673,13 @@ function alt_digest_register_routes() {
         'callback'            => 'alt_api_subscriber_lists',
         'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
     ));
+    // One login (Dk 2026-12-24): the app's "Unsubscribe from everything" and its
+    // per-list switches must stop tracker mail for the same address. Opt-outs only.
+    register_rest_route('layoffs/v1', '/subscriber-optout', array(
+        'methods'             => 'POST',
+        'callback'            => 'alt_api_subscriber_optout',
+        'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
+    ));
     register_rest_route('layoffs/v1', '/click', array(
         'methods'             => 'GET',
         'callback'            => 'alt_api_digest_click',
@@ -8695,15 +8702,65 @@ function alt_api_subscriber_lists($request) {
     $body = $request->get_json_params();
     $email = sanitize_email(is_array($body) ? (string) ($body['email'] ?? '') : '');
     $lists = array('layoff' => null, 'talent' => null, 'articles' => null);
+    $stopped = false;
+    $stopped_at = null;
     if (is_email($email) && function_exists('alt_subscribers_table_ready') && alt_subscribers_table_ready()) {
         $row = alt_digest_get_by_email($email);
+        // 'stopped' is true only for a row whose owner unsubscribed, so the app can
+        // tell "unsubscribed on the tracker" from "never subscribed there".
+        if ($row && ($row['status'] ?? '') === 'unsubscribed') {
+            $stopped = true;
+            // UTC time of the unsubscribe, so the app only applies it over choices made BEFORE it.
+            $ts = strtotime((string) ($row['unsubscribed_at'] ?? '') . ' UTC');
+            $stopped_at = $ts ? gmdate('Y-m-d\TH:i:s\Z', $ts) : null;
+        }
         if ($row && ($row['status'] ?? '') === 'confirmed') {
             foreach (array('layoff', 'talent', 'articles') as $k) {
                 if (!empty($row['consent_' . $k])) $lists[$k] = (string) ($row['freq_' . $k] ?? 'weekly');
             }
         }
     }
-    $res = new WP_REST_Response(array('lists' => $lists), 200);
+    $res = new WP_REST_Response(array('lists' => $lists, 'stopped' => $stopped, 'stopped_at' => $stopped_at), 200);
+    $res->header('Cache-Control', 'no-store, max-age=0');
+    return $res;
+}
+
+/**
+ * Apply an opt-out the person made in the app. Key gated, POST (the address
+ * stays out of URLs and logs). Body: {email, all: true} or {email, lists:
+ * ["layoff","talent","articles"]}. It can only STOP mail: it never creates a
+ * row, confirms one or turns a list on, and it ignores rows that are not
+ * confirmed. Turning the last list off is an unsubscribe, the same state the
+ * email link produces. Idempotent; answers {ok:true, changed:bool}.
+ */
+function alt_api_subscriber_optout($request) {
+    global $wpdb;
+    $body = $request->get_json_params();
+    $body = is_array($body) ? $body : array();
+    $email = sanitize_email((string) ($body['email'] ?? ''));
+    $changed = false;
+    if (is_email($email) && function_exists('alt_subscribers_table_ready') && alt_subscribers_table_ready()) {
+        $row = alt_digest_get_by_email($email);
+        if ($row && ($row['status'] ?? '') === 'confirmed') {
+            $keys = array('layoff', 'talent', 'articles');
+            $off = !empty($body['all']) ? $keys
+                 : array_values(array_intersect($keys, is_array($body['lists'] ?? null) ? $body['lists'] : array()));
+            $left = 0;
+            $set = array();
+            foreach ($keys as $k) {
+                $on = !empty($row['consent_' . $k]) && !in_array($k, $off, true);
+                if (!empty($row['consent_' . $k]) && !$on) $set['consent_' . $k] = 0;
+                if ($on) $left++;
+            }
+            if ($set && $left === 0) {
+                $changed = alt_digest_stop_sending($email, 'unsubscribed');
+            } elseif ($set) {
+                $changed = $wpdb->update(alt_subscribers_table(), $set, array('id' => $row['id'])) !== false;
+            }
+            if ($changed && function_exists('alt_digest_mirror')) alt_digest_mirror($email);
+        }
+    }
+    $res = new WP_REST_Response(array('ok' => true, 'changed' => (bool) $changed), 200);
     $res->header('Cache-Control', 'no-store, max-age=0');
     return $res;
 }
