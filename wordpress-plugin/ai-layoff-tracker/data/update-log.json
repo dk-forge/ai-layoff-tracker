@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "header-jobs-community",
+   "date": "2026-12-24",
+   "version": "2.20.483",
+   "type": "New",
+   "area": "header",
+   "text": "The top bar on the blog and both trackers now has a Jobs link for everyone, and a boxed Community link for signed-in approved community members only."
+  },
+  {
    "slug": "subscriber-optout-route",
    "date": "2026-12-24",
    "version": "2.20.482",

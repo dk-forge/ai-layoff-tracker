@@ -9,13 +9,21 @@
   }
   var hdr=document.querySelector('header.atr-header');
   if(!hdr||hdr.querySelector('[data-alt-dashboard-link]'))return;
-  var a=document.createElement('a');
-  /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Sign in in the same slot. */
-  a.setAttribute('href',signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1');
-  a.setAttribute('data-alt-dashboard-link',signedIn?'1':'signin');
-  a.textContent=signedIn?'Dashboard':'Sign in';
-  a.style.cssText='font-weight:600;white-space:nowrap;text-decoration:none;color:inherit;margin-right:16px';
   var cta=hdr.querySelector('a.wp-block-button__link');
   var slot=cta&&(cta.closest('.wp-block-buttons')||cta.parentNode);
-  if(slot&&slot.parentNode)slot.parentNode.insertBefore(a,slot);else hdr.appendChild(a);
+  function put(a){if(slot&&slot.parentNode)slot.parentNode.insertBefore(a,slot);else hdr.appendChild(a);}
+  function link(href,label,flag,extra){
+    var a=document.createElement('a');
+    a.setAttribute('href',href);a.setAttribute(flag[0],flag[1]);a.textContent=label;
+    a.style.cssText='font-weight:600;white-space:nowrap;text-decoration:none;color:inherit;margin-right:16px'+(extra||'');
+    put(a);
+  }
+  /* Jobs is open to everyone, signed in or not (Dk 2026-12-24). */
+  link('https://asktherecruiter.com/jobs','Jobs',['data-alt-jobs-link','1']);
+  /* Community: only for an approved member, and only while signed in. The app sets this yes/no
+     after asking the server and clears it at sign-out; unknown or missing means hidden. */
+  var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e3){}
+  if(member)link('https://community.asktherecruiter.com/','Community',['data-alt-community-link','1'],';border:1px solid currentColor;border-radius:8px;padding:4px 10px');
+  /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Sign in in the same slot. */
+  link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Sign in',['data-alt-dashboard-link',signedIn?'1':'signin']);
 }catch(e){}})();
