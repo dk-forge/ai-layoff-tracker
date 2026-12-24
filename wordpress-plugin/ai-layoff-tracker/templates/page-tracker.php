@@ -1707,7 +1707,14 @@ $alt_hero_basis  = 'counted by filing date';
                 // headcount) is a figure and prints, and an absent one prints
                 // nothing at all rather than the words "0 jobs", which would
                 // be a number nobody ever measured.
-                foreach (array_reverse($alt_log_items) as $c) : ?>
+                // Only the newest ALT_HUB_CORRECTIONS_MAX entries are printed here: the
+                // whole log was 73 KB of this page's HTML. The full log, with the
+                // same per-entry anchors (public-logs.php), is on its own page, and
+                // a visit to a cited older #log- anchor is sent there by the small
+                // script after the list.
+                $alt_log_total = count($alt_log_items);
+                $alt_log_show  = array_slice(array_reverse($alt_log_items), 0, ALT_HUB_CORRECTIONS_MAX);
+                foreach ($alt_log_show as $c) : ?>
                 <li id="<?php echo esc_attr($c['anchor']); ?>"><b><?php echo esc_html($c['date']); ?>: <?php echo (int) $c['count']; ?> entr<?php echo ((int) $c['count'] === 1) ? 'y' : 'ies'; ?> <?php echo esc_html($c['action']); ?><?php echo (array_key_exists('jobs', $c) && is_numeric($c['jobs'])) ? ', ' . number_format(max(0, (int) $c['jobs'])) . ' job' . (((int) $c['jobs'] === 1) ? '' : 's') : ''; ?><?php echo $c['detail'] ? ' (' . esc_html($c['detail']) . ')' : ''; ?>.</b> <?php echo esc_html($c['reason']); ?> <a class="alt-log-anchor" href="#<?php echo esc_attr($c['anchor']); ?>" aria-label="Link to this correction">#</a></li>
                 <?php endforeach; ?>
                 <li id="log-2026-07-15-s1"><b>2026-07-15: Florida test rows removed, 87,600 jobs.</b> Florida's official WARN export contains internal test entries, which are fictitious notices sharing one WARN number and using non-existent zip codes. Eight such rows were removed, the largest a fake 78,788-worker "AT&amp;T" notice that briefly ranked as our biggest entry. Our importer now skips test-named rows, and each removed row is permanently blocked from re-import. <a class="alt-log-anchor" href="#log-2026-07-15-s1" aria-label="Link to this correction">#</a></li>
@@ -1715,6 +1722,10 @@ $alt_hero_basis  = 'counted by filing date';
                 <li id="log-2026-07-15-s3"><b>2026-07-15: Ideal US Talent Systems RI corrected from 9,891 to 2.</b> The Rhode Island notice states the company-wide figure, but only 2 RI employees are affected. The per-state filings for DC, GA, IL and VA are already separate entries. Counting the company-wide total under RI double-counted the layoff. <a class="alt-log-anchor" href="#log-2026-07-15-s3" aria-label="Link to this correction">#</a></li>
                 <li id="log-2026-07-15-s4"><b>2026-07-15: Ten non-layoffs removed.</b> These were SEC-filing extraction mistakes. Some were severance dollar figures and job-cut percentages misread as headcounts. Some were WARN Act boilerplate clauses from acquisition agreements. Three were duplicate rows of one Meta story carrying wrong dates. <a class="alt-log-anchor" href="#log-2026-07-15-s4" aria-label="Link to this correction">#</a></li>
             </ul>
+            <?php if ($alt_log_total > ALT_HUB_CORRECTIONS_MAX) : ?>
+            <p class="alt-corrections-more">Showing the newest <?php echo (int) ALT_HUB_CORRECTIONS_MAX; ?> of <?php echo number_format($alt_log_total); ?> machine-written entries. <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/corrections/')); ?>">Read every entry on the corrections log</a>.</p>
+            <script>(function(){var h=location.hash;if(h.indexOf('#log-')===0&&!document.getElementById(h.slice(1))){location.replace(<?php echo wp_json_encode(home_url('/ai-layoff-tracker/corrections/')); ?>+h);}})();</script>
+            <?php endif; ?>
             <p>The full log has its own citable page: <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/corrections/')); ?>">corrections log</a>. Changes to how the tracker works are in the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/update-log/')); ?>">update log</a>.</p>
             <p>Spotted something off? Every entry links to the source it came from, whether that is a filing, an employer statement, or a named source report, so you can check us. Send corrections through the <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a> and they get priority.</p>
         </div>
