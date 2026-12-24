@@ -1822,6 +1822,15 @@ $alt_hero_basis  = 'counted by filing date';
                         </ul>
                     <?php endif;
                 endif; ?>
+                <?php $alt_top = function_exists('alt_company_top_links') ? alt_company_top_links(50) : array();
+                if ($alt_top) : ?>
+                <h4 class="alt-browse-heading alt-browse-top-h">Employers with the most tracked job cuts, last 12 months</h4>
+                <ul class="alt-browse-list alt-browse-top">
+                <?php foreach ($alt_top as $alt_t) : ?>
+                    <li><a href="<?php echo esc_url($alt_t['url']); ?>"><?php echo esc_html($alt_t['name']); ?><span class="alt-browse-n"><?php echo esc_html(number_format($alt_t['jobs'])); ?></span></a></li>
+                <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
                 <p class="alt-browse-note"><a href="<?php echo esc_url(alt_company_index_url()); ?>">All
                 <?php echo esc_html(number_format(array_sum($alt_emp_counts))); ?> employers, A to Z</a></p>
             </div>
