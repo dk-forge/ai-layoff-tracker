@@ -76,3 +76,11 @@ class PressPitchFooter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChangeMailHeaderLabel(unittest.TestCase):
+    """todo#4324: a change email must not wear one tracker's label."""
+
+    def test_change_mail_uses_the_neutral_label(self):
+        src = _fn("alt_digest_send_confirm_email")
+        self.assertIn("is_array($delta) ? 'EMAIL UPDATES' : alt_digest_brand_label_for($prefs)", src)
