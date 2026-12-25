@@ -1241,7 +1241,7 @@ $alt_hero_basis  = 'counted by filing date';
             <div class="alt-chart-head">
                 <div class="alt-chart-h" id="alt-loc-title">By location <span class="alt-chart-sub">verified cuts, a rollup and its parts counted once &middot; a country means where the jobs are, not where the employer is based &middot; tap a row to filter the page</span></div>
                 <span class="alt-chart-btns">
-                    <button type="button" class="alt-loc-copy" id="alt-loc-copy" aria-label="Copy a link to this view">Copy link</button>
+                    <button type="button" class="alt-loc-copy" id="alt-loc-copy" aria-label="Copy link to this view">Copy link</button>
                 </span>
             </div>
             <div class="alt-loc-controls">
