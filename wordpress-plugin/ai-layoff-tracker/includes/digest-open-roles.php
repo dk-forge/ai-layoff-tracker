@@ -29,7 +29,9 @@ if (!defined('ABSPATH')) exit;
 /** ISO2 or '' (everywhere). */
 function alt_open_roles_country($row) {
     $c = strtoupper(trim((string) ($row['talent_country'] ?? '')));
-    return preg_match('/^[A-Z]{2}$/', $c) ? $c : '';
+    if (preg_match('/^[A-Z]{2}$/', $c)) return $c;
+    // No explicit choice: the country of the place chosen at sign-up (todo#3738).
+    return function_exists('alt_near_you_country') ? alt_near_you_country($row) : '';
 }
 
 /** Role family slug or '' (all topics). */

@@ -581,6 +581,14 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     # 2026-11-04). The plugin's twin: alt_digest_articles_only_for_layoff_reader.
     if "layoff" in (recipient.get("lists") or []) and [p[0] for p in parts] == ["articles"]:
         return None
+    # NEAR YOU (plugin includes/digest-near-you.php, todo#3738): the reader's own
+    # place, or a one-line prompt when none is saved. First, layoff readers only,
+    # never a reason to send on its own.
+    near = recipient.get("near_you_section")
+    if (isinstance(near, dict) and "layoff" in (recipient.get("lists") or [])
+            and (near.get("html") or "").strip() and (near.get("text") or "").strip()):
+        parts.insert(0, ("near_you", near["html"].strip(), near["text"].strip(),
+                         "", ("", True)))
     # COMPANY / STATE FOLLOWS (plugin includes/follows.php). Composed by the
     # site per recipient, because it carries figures; appended AFTER the
     # sections the reader consented to, and only for layoff-list readers. It
@@ -642,8 +650,11 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     # head and every style block with it. No figure is composed there either.
     # The subject header is set here, not by render_html, so the same
     # no-em-dash boundary (digest_layout.plain_dashes) is applied here.
+    # The personal "near you" block is body only: it never leads the subject,
+    # the preview line or the CTA campaign (todo#3738).
+    head_parts = [p for p in parts if p[0] != "near_you"] or parts
     subject = digest_layout.with_subject_emoji(
-        digest_layout.plain_dashes(digest_layout.subject_line(payload, parts)), parts)
+        digest_layout.plain_dashes(digest_layout.subject_line(payload, head_parts)), head_parts)
     if int(payload.get("send_id") or 0) == 0 and int(recipient.get("id") or 0) == 0 and recipient.get("email"):
         # A test send is stamped with the minute so Gmail does not fold it into
         # an earlier edition's thread and hide every repeated line behind "..."
@@ -676,9 +687,9 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     images: list = []
     cta = digest_layout.cta_url(str(payload.get("to") or ""),
                                 str(payload.get("freq") or "daily"),
-                                str(parts[0][0]) if parts else "articles")
+                                str(head_parts[0][0]) if head_parts else "articles")
     html = digest_layout.render_html(
-        parts, subject=subject, preheader=digest_layout.preheader_text(parts),
+        parts, subject=subject, preheader=digest_layout.preheader_text(head_parts),
         kicker=kicker, notice=notice, unsub_url=unsub, manage_url=manage,
         edition_note=edition_note, resume_url=resume, images=images if IMAGE_CHARTS else None,
         dark_mode=True, cta=cta)
