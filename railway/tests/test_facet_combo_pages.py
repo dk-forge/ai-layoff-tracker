@@ -42,7 +42,9 @@ function sanitize_key($text) { return strtolower($text); }
 function sanitize_title($text) { return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($text)), '-'); }
 function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags); }
 function get_query_var($name) { return $GLOBALS['route'][$name] ?? ''; }
-function get_option($name, $default = false) { return $default; }
+function get_option($name, $default = false) { return array_key_exists($name, $GLOBALS['opts']) ? $GLOBALS['opts'][$name] : $default; }
+function update_option($name, $value, $autoload = null) { $GLOBALS['opts'][$name] = $value; return true; }
+$GLOBALS['opts'] = array();
 function get_transient($key) { return $GLOBALS['cache'][$key] ?? false; }
 function set_transient($key, $value, $ttl) { $GLOBALS['cache'][$key] = $value; }
 function status_header($code) {}
@@ -121,6 +123,20 @@ if ($mode === 'sitemap') {
 }
 if ($mode === 'gaps') {
     echo json_encode(array_map(function ($c) { return $c['industry'] . '|' . $c['place']; }, alt_facet_combo_gaps()));
+    exit;
+}
+if ($mode === 'budget') {
+    $GLOBALS['alt_combo_budget'] = 0;
+    $sizes = array();
+    for ($i = 0; $i < 4; $i++) { $sizes[] = count(alt_facet_combo_published(true)); }
+    echo json_encode($sizes);
+    exit;
+}
+if ($mode === 'stale') {
+    alt_facet_combo_published(true);
+    $before = count(alt_facet_combo_published(false));
+    $GLOBALS['opts']['alt_data_ver'] = 2;
+    echo json_encode(array('before' => $before, 'after_expiry' => count(alt_facet_combo_published(false))));
     exit;
 }
 if ($mode === 'aggcalls') {
@@ -225,6 +241,19 @@ class ComboPagesExecution(unittest.TestCase):
         self.assertNotIn("entries", html)
         page = json.loads(run_php("page", "technology", "california"))["html"]
         self.assertNotIn("alt-facet-links-val", page)
+
+
+class ComboPagesRefresh(unittest.TestCase):
+    def test_build_is_time_budgeted_and_finishes_over_several_runs(self):
+        sizes = json.loads(run_php("budget"))
+        self.assertEqual(sizes, sorted(sizes))
+        self.assertLess(sizes[0], sizes[-1], "a zero budget must build one cell per run, not everything")
+        self.assertEqual(sizes[-1], 2)
+
+    def test_expired_flags_keep_serving_the_old_links(self):
+        got = json.loads(run_php("stale"))
+        self.assertEqual(got["before"], 2)
+        self.assertEqual(got["after_expiry"], 2)
 
 
 class ComboPagesGuards(unittest.TestCase):

@@ -111,28 +111,74 @@ function alt_facet_combo_floor_cells() {
 }
 
 /**
+ * Seconds one request or cron run may spend building indexability flags.
+ * One flag costs one cached page-data build (two queries). The build stops at
+ * the budget and the rest waits for the next run, so a slow database can never
+ * time a request out. $GLOBALS['alt_combo_budget'] overrides it in tests.
+ */
+function alt_facet_combo_build_budget() {
+    return isset($GLOBALS['alt_combo_budget']) ? (float) $GLOBALS['alt_combo_budget'] : 8.0;
+}
+
+function alt_facet_combo_cell_key(array $c) { return $c['kind'] . '|' . $c['industry'] . '|' . $c['place']; }
+
+/**
  * Cells whose page is INDEXABLE: at the event floor and with an intro that
  * clears the prose bar, so the sitemap and the link blocks never point at a
- * page that serves noindex. Building it reads each cell's page data (cached
- * 30 minutes), so the result is kept 6 hours against the data version.
- * $compute = false returns the cached list or null and never builds: page
- * renders use that, and the sitemap builds it.
+ * page that serves noindex.
+ *
+ * STALE-WHILE-REVALIDATE. The per-cell flags live in a persistent option, not
+ * a transient: when the data version moves, the previous flags keep serving
+ * (links and sitemap never go empty) while alt_facet_combo_refresh() re-checks
+ * cells in budgeted slices, oldest first, and reschedules itself until every
+ * flag is current. A cell that falls below the floor drops out at once, because
+ * the list is always intersected with the current floor cells.
+ *
+ * $compute = false only reads. Page renders use that and, when no flag has ever
+ * been built, schedule one warm-up run and print no combo links meanwhile.
  */
 function alt_facet_combo_published($compute = true) {
-    static $memo = null;
-    if ($memo !== null) return $memo;
-    $cache_key = 'alt_facet_combo_pub_' . md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1));
-    $cached = get_transient($cache_key);
-    if (is_array($cached)) { $memo = $cached; return $memo; }
-    if (!$compute) return null;
+    $state = get_option('alt_facet_combo_state', false);
+    if ($compute) {
+        alt_facet_combo_refresh();
+        $state = get_option('alt_facet_combo_state', false);
+    } elseif (!is_array($state)) {
+        if (function_exists('wp_next_scheduled') && !wp_next_scheduled('alt_facet_combo_warm')) {
+            wp_schedule_single_event(time() + 60, 'alt_facet_combo_warm');
+        }
+        return array();
+    }
+    if (!is_array($state)) return array();
     $out = array();
     foreach (alt_facet_combo_floor_cells() as $c) {
-        $d = alt_facet_combo_data(alt_facet_slug($c['industry_display']), alt_facet_slug($c['place_display']));
-        if ($d && $d['indexable']) $out[] = $c;
+        $row = $state[alt_facet_combo_cell_key($c)] ?? null;
+        if (is_array($row) && !empty($row['ok'])) $out[] = $c;
     }
-    set_transient($cache_key, $out, 6 * HOUR_IN_SECONDS);
-    $memo = $out;
-    return $memo;
+    return $out;
+}
+
+/** Re-check cells whose flag is missing or from an older data version, within the time budget. */
+function alt_facet_combo_refresh() {
+    $ver = md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1));
+    $state = get_option('alt_facet_combo_state', array());
+    if (!is_array($state)) $state = array();
+    $t0 = microtime(true);
+    $budget = alt_facet_combo_build_budget();
+    $pending = 0;
+    $changed = false;
+    foreach (alt_facet_combo_floor_cells() as $c) {
+        $key = alt_facet_combo_cell_key($c);
+        if (isset($state[$key]['v']) && $state[$key]['v'] === $ver) continue;
+        if ($changed && (microtime(true) - $t0) >= $budget) { $pending++; continue; }
+        $d = alt_facet_combo_data(alt_facet_slug($c['industry_display']), alt_facet_slug($c['place_display']));
+        $state[$key] = array('v' => $ver, 'ok' => (bool) ($d && $d['indexable']));
+        $changed = true;
+    }
+    if ($changed) update_option('alt_facet_combo_state', $state, false);
+    if ($pending > 0 && function_exists('wp_next_scheduled') && !wp_next_scheduled('alt_facet_combo_warm')) {
+        wp_schedule_single_event(time() + 30, 'alt_facet_combo_warm');
+    }
+    return $pending;
 }
 
 /** The published cells; the sitemap path, which may build them. */
@@ -164,12 +210,6 @@ function alt_facet_combo_links($by, $value, $limit = 0) {
     // Page renders never build the published list; until the sitemap or a
     // warm-up has, a page prints no combo links rather than a slow first hit.
     $published = alt_facet_combo_published(false);
-    if ($published === null) {
-        if (function_exists('wp_next_scheduled') && !wp_next_scheduled('alt_facet_combo_warm')) {
-            wp_schedule_single_event(time() + 60, 'alt_facet_combo_warm');
-        }
-        return array();
-    }
     foreach ($published as $c) {
         if ($by === 'industry' && $c['industry'] !== $value) continue;
         if ($by === 'state' && !($c['kind'] === 'state' && $c['place'] === $value)) continue;
@@ -546,7 +586,7 @@ function alt_facet_combo_sitemap_index_entry($xml) {
 add_filter('wpseo_sitemap_index', 'alt_facet_combo_sitemap_index_entry');
 add_filter('rank_math/sitemap/index', 'alt_facet_combo_sitemap_index_entry');
 
-add_action('alt_facet_combo_warm', function () { alt_facet_combo_published(true); });
+add_action('alt_facet_combo_warm', 'alt_facet_combo_refresh');
 
 /* ------------------------------------------------------------------ */
 /* Hub links, rendered by the facet template                           */
