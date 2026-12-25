@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-facet-links",
+   "date": "2026-12-25",
+   "version": "2.20.496",
+   "type": "New",
+   "area": "site",
+   "text": "The tracker page now links every industry, country and US state page that has enough sourced events to be indexed, in alphabetical order with no counts, so each of those pages is one click from the page people land on."
+  },
+  {
    "slug": "copy-link-label-in-name",
    "date": "2026-12-25",
    "version": "2.20.495",
