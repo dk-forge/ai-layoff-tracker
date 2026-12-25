@@ -192,6 +192,11 @@
       "last": 1797115699,
       "subject": "CI RED: SEO hub probe (read-only) \u2014 UNKNOWN: 7 page(s) could not be read"
     },
+    "vps-watch:main:d3a2f13ea3d7af1b": {
+      "first": 1798162137,
+      "last": 1798162137,
+      "subject": "CI RED: VPS watch \u2014 UNKNOWN: 4 reading(s) could not be taken. Not a pass, not a fault."
+    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -228,6 +233,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-24T22:57:38+00:00",
+  "updated_at": "2026-12-25T01:28:57+00:00",
   "version": 1
 }
