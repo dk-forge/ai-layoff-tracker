@@ -57,6 +57,11 @@
     font: inherit;
 }
 .tit-signup .tit-signup-link { padding: 0 0.25rem; text-decoration: underline; }
+/* The card is always a light panel. In dark mode the theme's
+   `select { background: var(--atr-surface) !important }` turned the field dark
+   under this card's dark text (axe color-contrast 1.02:1 on the job topic
+   select). Same weight as the theme rule, scoped to this card. */
+:root body .tit-signup :is(input:not([type=checkbox]), select) { background: #fff !important; color: #1d2a24 !important; }
 .tit-signup .tit-signup-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0; margin: 0.375rem 0 0; }
 .tit-signup .tit-signup-chips li {
     display: inline-flex;
