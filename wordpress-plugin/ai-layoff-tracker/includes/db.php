@@ -7267,6 +7267,22 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
         return $out;
     };
 
+    // Event counts per industry x place cell, for the industry-in-place pages
+    // (includes/facet-combo-pages.php). Opt-in with facet_counts, and its own
+    // return key, so facet_counts keeps its documented three-dimension shape.
+    // Shape: {industry_state: {"Industry|CA": n}, industry_country: {"Industry|Country": n}}.
+    $combo_counts = array('industry_state' => array(), 'industry_country' => array());
+    if ($want('facet_counts')) {
+        foreach (array('industry_state' => 'state', 'industry_country' => 'country') as $combo_key => $combo_col) {
+            $rows = $wpdb->get_results(alt_db_prep(
+                "SELECT industry i, $combo_col k, COUNT(*) n FROM $table
+                  WHERE $where_dd AND industry <> '' AND $combo_col <> '' GROUP BY industry, $combo_col", $params));
+            foreach ($rows ?: array() as $row) {
+                $combo_counts[$combo_key][(string) $row->i . '|' . (string) $row->k] = (int) $row->n;
+            }
+        }
+    }
+
     // Per-value EVENT COUNTS for the three facet dimensions, as
     // {dimension: {value: entries}}, uncapped.
     //
@@ -7631,6 +7647,7 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
         'map_countries'  => $want('map_countries') ? $topN('country', 'country', 260) : array(),
         'top_roles'      => $top_roles,
         'facet_counts'   => $facet_counts,
+        'combo_counts'   => $combo_counts,
         'source_types'   => $want('source_types') ? $topN('source_type', 'sources') : array(),
         // Opt-in (include=tiers): jobs per trust tier, same row shape as source_types.
         'tiers'          => ($want('tiers') && function_exists('alt_trust_tier_sql'))
