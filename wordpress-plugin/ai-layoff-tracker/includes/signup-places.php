@@ -59,6 +59,13 @@ function alt_signup_places_from_post($post) {
         $choices[$field] = $choice;
     }
 
+    // Job topic for the hiring email (todo#3738): only a slug the talent plugin offers.
+    $topic = $post['alt_signup_topic'] ?? '';
+    if (is_string($topic) && $topic !== '' && function_exists('tit_open_roles_choices')) {
+        $families = (array) (tit_open_roles_choices()['families'] ?? array());
+        if (isset($families[$topic])) $choices['topic'] = array('value' => $topic, 'suggestion' => '');
+    }
+
     $items = $post['alt_other_places'] ?? '[]';
     if (!is_string($items) || strlen($items) > 64000) return null;
     $items = json_decode($items, true);
@@ -166,7 +173,7 @@ function alt_signup_picker($id, $label, $kind, $name, $choice = array()) {
     <?php
 }
 
-function alt_signup_places_fields($id, $saved = '') {
+function alt_signup_places_fields($id, $saved = '', $with_topic = false) {
     if (!alt_signup_places_options()) return;
     $places = json_decode((string) $saved, true);
     alt_signup_places_assets();
@@ -179,6 +186,20 @@ function alt_signup_places_fields($id, $saved = '') {
         <?php alt_signup_picker($id . '-place', 'Where are you based?', 'places', 'alt_place', $places['place'] ?? array()); ?>
         <?php alt_signup_picker($id . '-industry', 'Industry', 'industry', 'alt_industry', $places['industry'] ?? array()); ?>
         <?php alt_signup_picker($id . '-role', 'Role', 'role', 'alt_role', $places['role'] ?? array()); ?>
+        <?php if ($with_topic && function_exists('tit_open_roles_choices')) :
+            $families = (array) (tit_open_roles_choices()['families'] ?? array()); ?>
+        <div class="tit-signup-picker">
+            <label for="<?php echo esc_attr($id); ?>-topic">Job topic (optional, for the hiring email)</label>
+            <div class="tit-signup-select">
+                <select id="<?php echo esc_attr($id); ?>-topic" name="alt_signup_topic">
+                    <option value="">All topics</option>
+                    <?php foreach ($families as $slug => $label) : ?>
+                        <option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <?php endif; ?>
         <fieldset class="tit-signup-other">
             <legend>Other places you watch <span>(optional)</span></legend>
             <ul class="tit-signup-chips" aria-label="Selected other places"></ul>

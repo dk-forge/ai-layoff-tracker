@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "signup-job-topic",
+   "date": "2026-12-25",
+   "version": "2.20.493",
+   "type": "New",
+   "area": "emails",
+   "text": "The sign-up form now also asks for a job topic (optional). The hiring email shows open roles for your country and that topic, unless you set them on the preferences page, which still wins."
+  },
+  {
    "slug": "near-you-emails",
    "date": "2026-12-25",
    "version": "2.20.492",

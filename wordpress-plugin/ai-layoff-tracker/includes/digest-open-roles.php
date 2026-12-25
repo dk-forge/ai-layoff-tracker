@@ -37,7 +37,11 @@ function alt_open_roles_country($row) {
 /** Role family slug or '' (all topics). */
 function alt_open_roles_family($row) {
     $f = strtolower(trim((string) ($row['talent_family'] ?? '')));
-    return preg_match('/^[a-z_]{2,40}$/', $f) ? $f : '';
+    if (preg_match('/^[a-z_]{2,40}$/', $f)) return $f;
+    // No explicit choice: the job topic picked at sign-up (todo#3738).
+    $c = json_decode((string) ($row['signup_places'] ?? ''), true);
+    $t = strtolower(trim((string) ($c['topic']['value'] ?? '')));
+    return preg_match('/^[a-z_]{2,40}$/', $t) ? $t : '';
 }
 
 /**
