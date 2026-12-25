@@ -988,7 +988,7 @@ function alt_digest_subscribe_form($context = '') {
             <?php if (function_exists('alt_signup_places_fields') && alt_signup_places_options()) : ?>
             <details class="alt-digest-places" open>
                 <summary>Your city: get news and jobs for your own place</summary>
-                <?php alt_signup_places_fields($alt_dg_form_id); ?>
+                <?php alt_signup_places_fields($alt_dg_form_id, '', true); ?>
             </details>
             <?php endif; ?>
             <div class="alt-digest-row">

@@ -4,10 +4,18 @@
   {
    "slug": "copy-link-voice-name",
    "date": "2026-12-25",
-   "version": "2.20.493",
+   "version": "2.20.494",
    "type": "Fix",
    "area": "accessibility",
    "text": "The \"Copy link\" button on the tracker now has an accessible name that starts with its visible words, so voice-control users can say \"click Copy link\"."
+  },
+  {
+   "slug": "signup-job-topic",
+   "date": "2026-12-25",
+   "version": "2.20.493",
+   "type": "New",
+   "area": "emails",
+   "text": "The sign-up form now also asks for a job topic (optional). The hiring email shows open roles for your country and that topic, unless you set them on the preferences page, which still wins."
   },
   {
    "slug": "near-you-emails",

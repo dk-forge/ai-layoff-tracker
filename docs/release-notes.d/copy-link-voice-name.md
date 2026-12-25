@@ -1,5 +1,5 @@
 ---
-version: 2.20.493
+version: 2.20.494
 type: fix
 area: accessibility
 date: 2026-12-25
