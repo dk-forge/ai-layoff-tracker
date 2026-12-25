@@ -127,6 +127,9 @@ if (is_readable($alt_account_mail)) {
 require_once ALT_PLUGIN_DIR . 'includes/subscribe.php';
 require_once ALT_PLUGIN_DIR . 'includes/digest-api.php';
 require_once ALT_PLUGIN_DIR . 'includes/nav-submenu.php';
+if (is_readable(ALT_PLUGIN_DIR . 'includes/a11y-landmarks.php')) {
+    require_once ALT_PLUGIN_DIR . 'includes/a11y-landmarks.php';
+}
 // The US jurisdiction registry page (/ai-layoff-tracker/us-warn-registry/).
 // GUARDED with is_readable like every NEW include below: the deploy that
 // introduces it can land this main file first, and a hard require of a file

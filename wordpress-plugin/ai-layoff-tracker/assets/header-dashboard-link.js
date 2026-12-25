@@ -7,7 +7,7 @@
     var v=null;try{v=JSON.parse(localStorage.getItem(k)||'null');}catch(e2){}
     if(v&&v.access_token&&typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now){signedIn=true;break;}
   }
-  var hdr=document.querySelector('header.atr-header');
+  var hdr=document.querySelector('.atr-header');
   if(!hdr||hdr.querySelector('[data-alt-dashboard-link]'))return;
   var cta=hdr.querySelector('a.wp-block-button__link');
   var slot=cta&&(cta.closest('.wp-block-buttons')||cta.parentNode);

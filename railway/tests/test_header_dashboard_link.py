@@ -45,7 +45,7 @@ def _run(storage, has_header=True):
         group.parentNode = header; header.children.push(group);
         const inline = mk('a'); inline.attrs.href='https://asktherecruiter.com/?login=1'; inline.textContent='Log in';
         global.document = { createElement: mk,
-          querySelector:(s)=> %s && s==='header.atr-header' ? header : null };
+          querySelector:(s)=> %s && s==='.atr-header' ? header : null };
         %s
         %s
         console.log(JSON.stringify({
