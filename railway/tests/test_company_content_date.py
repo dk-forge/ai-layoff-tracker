@@ -71,6 +71,11 @@ class SignatureAndWiring(unittest.TestCase):
         # the base date may read created_at, never updated_at
         self.assertNotIn("l.updated_at", sig)
 
+    def test_every_row_field_the_template_prints_is_in_the_signature(self):
+        # ai_language is printed as the employer's quote; an edit to it must move the date.
+        self.assertIn("'ai_language'", _src(MOD))
+        self.assertIn("['ai_language']", _src(TPL))
+
     def test_sitemap_lastmod_page_label_and_schema_read_the_same_function(self):
         d = _src(DIR)
         self.assertIn("alt_company_content_dates()", d)                       # sitemap (all)

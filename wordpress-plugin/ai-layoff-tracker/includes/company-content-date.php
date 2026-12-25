@@ -31,7 +31,7 @@
 function alt_company_content_sig_expr($alias = 'l') {
     $a = preg_replace('/[^a-z_]/', '', (string) $alias);
     $cols = array('company', 'layoff_date', 'announcement_date', 'job_count', 'state', 'country', 'industry',
-        'source_type', 'source_url', 'ai_causation', 'ai_explicit', 'reason_tags', 'roles', 'role_categories');
+        'source_type', 'source_url', 'ai_causation', 'ai_explicit', 'ai_language', 'reason_tags', 'roles', 'role_categories');
     $parts = array();
     foreach ($cols as $c) $parts[] = "IFNULL($a.$c, '')";
     return 'CRC32(CONCAT_WS(\'|\', ' . implode(', ', $parts) . '))';
