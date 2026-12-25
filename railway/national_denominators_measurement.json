@@ -10,7 +10,7 @@
     "pl_group_layoffs",
     "is_hopuppsagnir"
   ],
-  "measured_at": "2026-12-18T16:52:43Z",
+  "measured_at": "2026-12-25T16:41:46Z",
   "note": "Coverage against national collective-redundancy denominators the tracker does not construct. Written by national-denominators.yml. NEVER hand-edit a figure here — re-run the module. Every figure is a BAND (strict job location .. inclusive employer basis) and describes the NOTIFIED population only, never 'layoffs in the country'. These denominators are NOT comparable across countries and must never be summed — see combine().",
   "slices": {
     "ee_collective_redundancy_notices": {
@@ -20,42 +20,15 @@
         "the series is revised back to the start of the previous calendar year at every monthly release, and the whole history was revised in January 2025 — this collector re-reads the FULL history every run for that reason",
         "'Teade 1' vs 'Teade 2' is undefined in the file's own legend; Teade 2 runs at 84-89% of Teade 1 every year, so they are two stages of one duty and are never summed. The wider one is used, which cannot flatter us"
       ],
-      "confirmed_interval": [
-        0.1584866374012278,
-        0.1846241793656401
-      ],
       "country": "Estonia",
       "counts": "persons named in redundancy notices (notice type 'Teade 1')",
-      "coverage_lower": 0.17115987460815046,
-      "coverage_upper": 0.17115987460815046,
-      "denominator": 3190,
       "denominator_basis": "national_notification_aggregate",
-      "detail": "of the 3,190 workers notified to Eesti Töötukassa in 2025-11..2026-10, we hold between 546 (17.1%) and 546 (17.1%) jobs",
-      "held_detail": {
-        "entries_any": 5,
-        "entries_strict": 5
-      },
-      "held_jobs_any": 546,
-      "held_jobs_strict": 546,
+      "detail": "could not read the denominator (URLError: <urlopen error timed out>) — the publisher moved, changed layout or was unreachable. UNVERIFIED, not a coverage regression",
       "key": "ee_collective_redundancy_notices",
       "label": "Estonia koondamisteated — recipients of collective redundancy notices filed with Töötukassa",
       "licence": "CC BY-NC 3.0 — non-commercial. Used here to MEASURE, never republished to a reader-facing surface",
-      "period": {
-        "from": "2025-11-01",
-        "kind": "months_12",
-        "label": "2025-11..2026-10",
-        "to": "2026-10-31"
-      },
-      "period_age_days": 48,
-      "publisher_updated": "2026-12-08T08:33:26.647Z",
       "robots": "avaandmed.eesti.ee and andmed.eesti.ee both serve no robots.txt (404). tootukassa.ee allows the statistics path with Crawl-delay: 10, and is not fetched by this collector",
-      "secondary": {
-        "note": "summed over 12 months, so an employer filing in two months counts twice",
-        "unit": "employers",
-        "value": 121
-      },
-      "source_url": "https://andmed.eesti.ee/api/v2/datasets/4c2af1b0-711a-4b7f-9751-be90f8963a5e/distribution/38d297d0-4f7b-4d26-b31a-f93261952221/file",
-      "state": "measured",
+      "state": "unknown",
       "unit": "workers"
     },
     "gb_hr1_potential_redundancies": {
@@ -94,7 +67,7 @@
         "label": "2025-10..2026-10",
         "to": "2026-10-31"
       },
-      "period_age_days": 48,
+      "period_age_days": 55,
       "publisher_updated": "2026-12-15T00:00:00.000Z",
       "robots": "ons.gov.uk serves no robots.txt (404) — no directive to obey",
       "secondary": {
@@ -154,7 +127,7 @@
         "label": "2024/25",
         "to": "2025-03-31"
       },
-      "period_age_days": 627,
+      "period_age_days": 634,
       "publisher_updated": "2026-12",
       "robots": "www.nisra.gov.uk's robots.txt disallows '/*.xlsx', '/*.ods' and '/*.zip' for every agent (re-read 2026-09-04), so the redundancy workbook and the ODS bundle are refused to us and are NOT fetched; the refusal is recorded in country_coverage.REFUSAL_LEDGER, whose ruling names the HTML report as the alternative. The two www.nisra.gov.uk HTML pages read to find the latest report are 'Allow' under the same file. datavis.nisra.gov.uk serves no readable robots.txt: /robots.txt answers HTTP 200 with the host's HTML 'Unavailable' placeholder, which robots_gate reads as UNKNOWN",
       "secondary": {
@@ -226,7 +199,7 @@
         "label": "2025",
         "to": "2025-12-31"
       },
-      "period_age_days": 352,
+      "period_age_days": 359,
       "publisher_updated": "20260611T154255",
       "robots": "apiservice.mol.gov.tw returns an F5 'Request Rejected' page for /robots.txt itself, so no directive could be read. The data endpoints answer 200 to our own identifying agent string under an explicit open-data licence, and no block aimed at agents was found. Recorded as PERMITTED WITH THE ROBOTS FILE UNREADABLE — if that ever becomes a 403 to this agent it is a refusal and stays one. statfy.mol.gov.tw was unreachable and its robots.txt has never been read: treat as NOT permitted",
       "secondary": {
