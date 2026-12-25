@@ -62,6 +62,12 @@ if (is_readable(__DIR__ . '/signup-places.php')) require_once __DIR__ . '/signup
 
 if (!defined('ABSPATH')) exit;
 
+// Form limits key on the real visitor (public-rate-limits.php). If that file is not readable yet
+// (FTP deploy race) fall back to the TCP peer, never to a header a direct caller could forge.
+if (!function_exists('alt_rate_limit_ip')) {
+    function alt_rate_limit_ip() { return sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? '')); }
+}
+
 // Biggest-cuts regional grouping (digest-regions.php). New include, guarded
 // for the FTPS upload race: without it the list stays flat.
 if (is_readable(__DIR__ . '/digest-regions.php')) {
@@ -1117,7 +1123,7 @@ function alt_digest_subscribe_submit() {
     if (!$ts || (time() - $ts) < 3) $fail('spam');
 
     // Per-IP rate limit, same pattern as the contact form: 5 signups/hour.
-    $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? '');
+    $ip = alt_rate_limit_ip();
     $rate_key = 'alt_digest_rate_' . md5($ip);
     $count = (int) get_transient($rate_key);
     if ($count >= 5) $fail('rate');
@@ -2219,7 +2225,7 @@ function alt_api_digest_click($request) {
     // hash of the address in a transient that expires, exactly as the signup
     // limiter does; nothing about the visitor reaches the click store.
     if ($row && $url !== $home) {
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = alt_rate_limit_ip();
         $key = 'alt_digest_click_' . md5($ip);
         $hits = (int) get_transient($key);
         set_transient($key, $hits + 1, 5 * MINUTE_IN_SECONDS);

@@ -195,3 +195,37 @@ class PublicLimits(unittest.TestCase):
                     '"expr=%{REQUEST_STATUS} >= 400"'])
                 self.assertTrue(any(line.startswith('Header set Cache-Control "public,')
                                     for line in block))
+
+
+class FormLimitAddress(unittest.TestCase):
+    """Form and export limits key on the real visitor, never on a header a direct caller can forge."""
+
+    SCRIPT = r"""<?php
+function add_filter(){} function add_action(){} function register_deactivation_hook(){}
+function sanitize_text_field($v){return trim(strip_tags($v));} function get_current_user_id(){return 0;}
+define('ABSPATH','/'); require $argv[1];
+foreach (json_decode($argv[2], true) as [$peer,$cf,$xff]) {
+  $_SERVER['REMOTE_ADDR']=$peer; $_SERVER['HTTP_CF_CONNECTING_IP']=$cf; $_SERVER['HTTP_X_FORWARDED_FOR']=$xff;
+  echo alt_rate_limit_ip(), "\n";
+}"""
+
+    def addresses(self, cases):
+        self.assertIsNotNone(PHP)
+        with tempfile.TemporaryDirectory() as d:
+            script = Path(d) / 'probe.php'
+            script.write_text(self.SCRIPT)
+            out = subprocess.run([PHP, str(script), str(SITE / 'includes/public-rate-limits.php'), json.dumps(cases)],
+                                 text=True, capture_output=True, timeout=30, check=True).stdout
+        return out.split()
+
+    def test_cloudflare_visitor_is_seen_and_a_forged_header_from_a_direct_caller_is_ignored(self):
+        got = self.addresses([['172.70.1.1', '203.0.113.7', '198.51.100.9, 203.0.113.7'],
+                              ['203.0.113.50', '', '1.2.3.4'],
+                              ['203.0.113.50', '6.6.6.6', '6.6.6.6']])
+        self.assertEqual(got, ['203.0.113.7', '203.0.113.50', '203.0.113.50'])
+
+    def test_every_form_and_export_limit_uses_the_helper(self):
+        for name in ('subscribe.php', 'contact.php', 'export.php'):
+            # subscribe.php keeps exactly one: the fallback used when the limiter file is not readable yet.
+            allowed = 1 if name == 'subscribe.php' else 0
+            self.assertEqual((SITE / 'includes' / name).read_text().count("$_SERVER['REMOTE_ADDR']"), allowed, name)

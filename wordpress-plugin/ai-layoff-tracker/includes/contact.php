@@ -359,7 +359,7 @@ function alt_contact_submit() {
             'body' => array(
                 'secret'   => ALT_TURNSTILE_SECRET,
                 'response' => (string) ($_POST['cf-turnstile-response'] ?? ''),
-                'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+                'remoteip' => alt_rate_limit_ip(),
             )));
         // THREE STATES, NOT TWO. A verifier we could not REACH has returned no
         // verdict, and treating that as spam tells an honest person they failed
@@ -389,7 +389,7 @@ function alt_contact_submit() {
             'body' => array(
                 'secret'   => ALT_RECAPTCHA_SECRET,
                 'response' => (string) ($_POST['g-recaptcha-response'] ?? ''),
-                'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+                'remoteip' => alt_rate_limit_ip(),
             )));
         $rc_ok = false;
         if (!is_wp_error($rc)) { $rc_body = json_decode((string) wp_remote_retrieve_body($rc), true); $rc_ok = !empty($rc_body['success']); }
@@ -399,7 +399,7 @@ function alt_contact_submit() {
     }
 
     // Per-IP rate limit: 3 messages/hour.
-    $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? '');
+    $ip = alt_rate_limit_ip();
     $rate_key = 'alt_contact_rate_' . md5($ip);
     $count = (int) get_transient($rate_key);
     if ($count >= 3) $fail('rate');
