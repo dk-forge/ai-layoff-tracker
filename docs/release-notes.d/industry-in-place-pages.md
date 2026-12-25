@@ -1,5 +1,5 @@
 ---
-version: 2.20.492
+version: 2.20.493
 type: feature
 area: seo
 date: 2026-12-25
