@@ -128,7 +128,7 @@ function alt_export_walk($cb) {
  * over that, 429 + exit. Filtered exports and the API remain the fast paths.
  */
 function alt_export_throttle() {
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? preg_replace('/[^0-9a-f:.]/i', '', (string) $_SERVER['REMOTE_ADDR']) : '0';
+    $ip = preg_replace('/[^0-9a-f:.]/i', '', alt_rate_limit_ip()) ?: '0';
     $key = 'alt_export_rl_' . md5($ip);
     $n = (int) get_transient($key);
     if ($n >= 20) {

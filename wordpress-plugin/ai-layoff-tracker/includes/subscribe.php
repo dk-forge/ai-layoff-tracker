@@ -62,6 +62,20 @@ if (is_readable(__DIR__ . '/signup-places.php')) require_once __DIR__ . '/signup
 
 if (!defined('ABSPATH')) exit;
 
+/**
+ * Address to key a form or export limit on (also used by contact.php and export.php): the real
+ * visitor behind Cloudflare via alt_public_client_ip(), else the TCP peer. Never a header a direct
+ * caller could forge. The peer fallback also covers the FTP deploy race, when the limiter file
+ * public-rate-limits.php is not readable yet.
+ */
+function alt_rate_limit_ip() {
+    if (function_exists('alt_public_client_ip')) {
+        $ip = alt_public_client_ip();
+        if ($ip !== null) return $ip;
+    }
+    return sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+}
+
 // Biggest-cuts regional grouping (digest-regions.php). New include, guarded
 // for the FTPS upload race: without it the list stays flat.
 if (is_readable(__DIR__ . '/digest-regions.php')) {
@@ -1117,7 +1131,7 @@ function alt_digest_subscribe_submit() {
     if (!$ts || (time() - $ts) < 3) $fail('spam');
 
     // Per-IP rate limit, same pattern as the contact form: 5 signups/hour.
-    $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? '');
+    $ip = alt_rate_limit_ip();
     $rate_key = 'alt_digest_rate_' . md5($ip);
     $count = (int) get_transient($rate_key);
     if ($count >= 5) $fail('rate');
@@ -2219,7 +2233,7 @@ function alt_api_digest_click($request) {
     // hash of the address in a transient that expires, exactly as the signup
     // limiter does; nothing about the visitor reaches the click store.
     if ($row && $url !== $home) {
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = alt_rate_limit_ip();
         $key = 'alt_digest_click_' . md5($ip);
         $hits = (int) get_transient($key);
         set_transient($key, $hits + 1, 5 * MINUTE_IN_SECONDS);
