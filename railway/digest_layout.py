@@ -1370,6 +1370,8 @@ CTA_LEADS = {
 
 
 def cta_lead(parts) -> str:
+    # The personal "near you" block never decides the call to action (todo#3738).
+    parts = [p for p in (parts or ()) if p and p[0] != "near_you"]
     key = str(parts[0][0]) if parts else ""
     return CTA_LEADS.get(key, CTA_LEADS["articles"])
 

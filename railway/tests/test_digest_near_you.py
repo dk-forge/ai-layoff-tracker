@@ -153,6 +153,10 @@ class NearYouIsBodyOnly(unittest.TestCase):
         self.assertEqual(a.subject, b.subject)
         pre = lambda h: re.findall(r'display:none[^>]*>([^<]*)<', h)[:1]
         self.assertEqual(pre(a.html), pre(b.html))
+        self.assertEqual(a.text.count("Affected by a layoff?"), b.text.count("Affected by a layoff?"))
+        self.assertGreaterEqual(b.text.count("Affected by a layoff?"), 1)
+        self.assertEqual(a.html.count("Affected by a layoff?"), b.html.count("Affected by a layoff?"))
+        self.assertGreaterEqual(b.html.count("Affected by a layoff?"), 1)
         camp = lambda h: sorted(set(re.findall(r"utm_campaign=([A-Za-z0-9_-]+)", h)))
         self.assertEqual(camp(a.html), camp(b.html))
 
