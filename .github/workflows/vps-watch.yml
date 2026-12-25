@@ -23,7 +23,13 @@ name: VPS watch
 
 on:
   schedule:
-    - cron: '27 * * * *'
+    # Minute 3, not 27: the PAT below is one user's REST budget (5,000 an hour,
+    # reset at :00) shared with every other job that uses it. Runs at :27 read
+    # "API rate limit exceeded" four times between 01:28Z and 05:28Z on
+    # 25 Dec (exit 3, a red run, a rolling card), because the budget was spent
+    # before :27. Just after the reset it is whole. Pinned by
+    # tests/test_vps_watch_schedule.py.
+    - cron: '3 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
