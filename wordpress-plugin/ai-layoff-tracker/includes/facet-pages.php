@@ -786,12 +786,30 @@ add_action('wp_head', 'alt_facet_dataset_schema', 22);
  * no counts: a link list ordered by size reads as a ranking, and the rule is no
  * country or industry rankings from tracker data. Same set as the sitemap (the
  * event floor plus the country content gate), so the hub never links a noindex
- * page. Six-hour transient on the data version, like the other hub lists.
+ * page.
+ *
+ * The hub render only READS the last good list from an option. Building it runs
+ * the country gate's per-country queries, which must never happen on the
+ * hottest page, and the data version changes on every ingest. When the stored
+ * list is for an older version or missing, one warm-up is scheduled and the
+ * last good list is shown meanwhile (empty only on the very first render).
  */
+function alt_facet_hub_links_version() { return md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1)); }
+
 function alt_facet_hub_links() {
-    $cache_key = 'alt_facet_hub_links_' . md5('v1|' . (string) get_option('alt_data_ver', 1));
-    $cached = get_transient($cache_key);
-    if (is_array($cached)) return $cached;
+    $state = get_option('alt_facet_hub_links_state', array());
+    if (!is_array($state)) $state = array();
+    if (($state['ver'] ?? '') !== alt_facet_hub_links_version()
+        && function_exists('wp_next_scheduled') && !wp_next_scheduled('alt_facet_hub_warm')) {
+        wp_schedule_single_event(time() + 30, 'alt_facet_hub_warm');
+    }
+    return is_array($state['links'] ?? null) ? $state['links'] : array();
+}
+
+/** Build the list once and store it; a short lock keeps two warm-ups from overlapping. */
+function alt_facet_hub_links_refresh() {
+    if (get_transient('alt_facet_hub_links_lock')) return;
+    set_transient('alt_facet_hub_links_lock', 1, 5 * MINUTE_IN_SECONDS);
     $out = array('industry' => array(), 'country' => array(), 'state' => array());
     foreach (alt_facet_sitemap_entries() as $entry) {
         if (!isset($out[$entry['dim']])) continue;
@@ -801,9 +819,10 @@ function alt_facet_hub_links() {
         usort($rows, function ($a, $b) { return strcasecmp($a['display'], $b['display']); });
         $out[$dim] = $rows;
     }
-    set_transient($cache_key, $out, 6 * HOUR_IN_SECONDS);
-    return $out;
+    update_option('alt_facet_hub_links_state', array('ver' => alt_facet_hub_links_version(), 'links' => $out), false);
+    delete_transient('alt_facet_hub_links_lock');
 }
+add_action('alt_facet_hub_warm', 'alt_facet_hub_links_refresh');
 
 function alt_facet_sitemap_url() { return home_url('/layoff-facets-sitemap.xml'); }
 
