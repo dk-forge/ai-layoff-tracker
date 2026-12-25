@@ -172,6 +172,11 @@
       "last": 1797756816,
       "subject": "CI RED: Mailbox janitor \u2014 The mailbox could not be read. UNKNOWN, not a pass."
     },
+    "national-denominators-measurement:main:ee973e4020d0a49c": {
+      "first": 1798216939,
+      "last": 1798216939,
+      "subject": "CI RED: National denominators measurement \u2014 a declared country could not be measured (exit 3). UNKNOWN is not a pass - read the slice detail above."
+    },
     "new-error-watch:fix-sentry-watch-query:228fa1d96faf886a": {
       "first": 1789615249,
       "last": 1789615249,
@@ -228,6 +233,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-25T06:20:28+00:00",
+  "updated_at": "2026-12-25T16:42:20+00:00",
   "version": 1
 }
