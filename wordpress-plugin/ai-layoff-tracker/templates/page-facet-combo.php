@@ -18,8 +18,8 @@ $alt_verif = array(
     'bronze' => 'News report',
 );
 $alt_is_state = $alt_f['cell']['kind'] === 'state';
-$alt_sector_rows = alt_facet_combo_links($alt_f['cell']['kind'], (string) $alt_f['cell']['place'], 12);
-$alt_place_rows = alt_facet_combo_links('industry', (string) $alt_f['cell']['industry'], 12);
+$alt_sector_rows = alt_facet_combo_links($alt_f['cell']['kind'], (string) $alt_f['cell']['place']);
+$alt_place_rows = alt_facet_combo_links('industry', (string) $alt_f['cell']['industry']);
 ?>
 <main class="alt-wrap alt-facet-page">
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_facet_combo_trail($alt_f)); ?>
@@ -144,8 +144,7 @@ $alt_place_rows = alt_facet_combo_links('industry', (string) $alt_f['cell']['ind
         <ul class="alt-facet-links">
         <?php foreach ($alt_sector_rows as $alt_row) :
             if ($alt_row['industry'] === $alt_f['cell']['industry']) continue; ?>
-            <li><a href="<?php echo esc_url($alt_row['url']); ?>"><?php echo esc_html($alt_row['industry_display']); ?></a>
-                <span class="alt-facet-links-val"><?php echo number_format((int) $alt_row['events']); ?> entries</span></li>
+            <li><a href="<?php echo esc_url($alt_row['url']); ?>"><?php echo esc_html($alt_row['industry_display']); ?></a></li>
         <?php endforeach; ?>
         </ul>
     <?php endif; ?>
@@ -155,8 +154,7 @@ $alt_place_rows = alt_facet_combo_links('industry', (string) $alt_f['cell']['ind
         <ul class="alt-facet-links">
         <?php foreach ($alt_place_rows as $alt_row) :
             if ($alt_row['kind'] === $alt_f['cell']['kind'] && $alt_row['place'] === $alt_f['cell']['place']) continue; ?>
-            <li><a href="<?php echo esc_url($alt_row['url']); ?>"><?php echo esc_html($alt_row['place_display']); ?></a>
-                <span class="alt-facet-links-val"><?php echo number_format((int) $alt_row['events']); ?> entries</span></li>
+            <li><a href="<?php echo esc_url($alt_row['url']); ?>"><?php echo esc_html($alt_row['place_display']); ?></a></li>
         <?php endforeach; ?>
         </ul>
     <?php endif; ?>

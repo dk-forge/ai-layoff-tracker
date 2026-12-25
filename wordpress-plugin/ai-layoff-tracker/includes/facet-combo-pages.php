@@ -39,8 +39,8 @@ function alt_facet_combo_floor() { return 25; }
 /** Events listed on the page, newest first. */
 function alt_facet_combo_visible_rows() { return 25; }
 
-/** How many cells one hub block links to. */
-function alt_facet_combo_links_max() { return 8; }
+/** Safety cap on one link block; the list is alphabetical, never a top-N. */
+function alt_facet_combo_links_max() { return 60; }
 
 /* ------------------------------------------------------------------ */
 /* Cells                                                               */
@@ -114,7 +114,11 @@ function alt_facet_combo_url($industry_display, $place_display) {
         . '/in/' . rawurlencode(alt_facet_slug($place_display)) . '/');
 }
 
-/** Indexed cells for one industry, or for one place. Biggest first, capped. */
+/**
+ * Indexed cells for one industry, or for one place, ALPHABETICAL by the label
+ * the list shows. Never ordered by tracker counts: coverage differs by place
+ * and sector, so an order by count would read as a ranking.
+ */
 function alt_facet_combo_links($by, $value, $limit = 0) {
     $limit = $limit > 0 ? $limit : alt_facet_combo_links_max();
     $rows = array();
@@ -123,9 +127,10 @@ function alt_facet_combo_links($by, $value, $limit = 0) {
         if ($by === 'state' && !($c['kind'] === 'state' && $c['place'] === $value)) continue;
         if ($by === 'country' && !($c['kind'] === 'country' && $c['place'] === $value)) continue;
         $rows[] = $c;
-        if (count($rows) >= $limit) break;
     }
-    return $rows;
+    $label = $by === 'industry' ? 'place_display' : 'industry_display';
+    usort($rows, function ($a, $b) use ($label) { return strcmp($a[$label], $b[$label]); });
+    return array_slice($rows, 0, $limit);
 }
 
 /* ------------------------------------------------------------------ */
@@ -497,8 +502,7 @@ add_filter('rank_math/sitemap/index', 'alt_facet_combo_sitemap_index_entry');
 /**
  * "{Industry} layoffs by place" on an industry page, "Layoffs by sector in
  * {place}" on a state or country page. Only cells that are published pages, so
- * a link can never be a 404. Plain list, no ranking language: ordered by
- * recorded entries, labelled with the count of entries.
+ * a link can never be a 404. Alphabetical, no counts, no ranking language.
  */
 function alt_facet_combo_links_html($dim, $value, $display) {
     if (!in_array($dim, array('industry', 'state', 'country'), true)) return '';
@@ -511,7 +515,7 @@ function alt_facet_combo_links_html($dim, $value, $display) {
     foreach ($rows as $c) {
         $label = $dim === 'industry' ? $c['place_display'] : $c['industry_display'];
         $out .= '<li><a href="' . esc_url($c['url']) . '">' . esc_html($label) . '</a>'
-            . ' <span class="alt-facet-links-val">' . number_format((int) $c['events']) . ' entries</span></li>';
+            . '</li>';
     }
     return $out . '</ul>';
 }

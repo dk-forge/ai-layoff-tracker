@@ -196,6 +196,14 @@ class ComboPagesExecution(unittest.TestCase):
         self.assertEqual(run_php("links", "industry", "Healthcare & Pharma", "Healthcare & Pharma"), "")
 
 
+    def test_link_lists_are_alphabetical_and_carry_no_counts(self):
+        html = run_php("links", "industry", "Technology", "Technology")
+        self.assertLess(html.index("California"), html.index("Germany"))
+        self.assertNotIn("entries", html)
+        page = json.loads(run_php("page", "technology", "california"))["html"]
+        self.assertNotIn("alt-facet-links-val", page)
+
+
 class ComboPagesGuards(unittest.TestCase):
     def test_floor_is_one_number_and_is_the_count_gate(self):
         self.assertEqual(len(re.findall(r"function alt_facet_combo_floor\(\) \{ return 25; \}", MODULE)), 1)
