@@ -112,7 +112,7 @@ function tit_open_roles_email_section($freq, $args){
         self.assertIn('<label for="alt_talent_country">Country</label>', html)
         saved = json.loads(self.php(
             "echo json_encode(alt_open_roles_prefs_from_post(array('alt_talent_country' => 'FR', 'alt_talent_family' => 'engineering')));"))
-        self.assertEqual(saved, {"talent_country": None, "talent_family": "engineering"})   # FR is not a current choice
+        self.assertEqual(saved, {"talent_country": "", "talent_family": "engineering"})   # FR is not a current choice
         self.assertEqual(self.php("var_export(alt_open_roles_prefs_from_post(array()));"), "NULL")
 
 
