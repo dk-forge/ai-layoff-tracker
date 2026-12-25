@@ -342,6 +342,9 @@ $alt_bd_titles = array(
     <?php endif; ?>
 
     <?php
+    // Industry-in-place pages (includes/facet-combo-pages.php): only cells that are published pages.
+    if (function_exists('alt_facet_combo_links_html')) echo alt_facet_combo_links_html($alt_f['dim'], $alt_f['value'], $alt_f['display']);
+
     // Link to sibling pages that meet the event floor. Country records can
     // still be linked here when their intro does not qualify for indexing.
     $alt_siblings = alt_facet_index($alt_f['dim']);

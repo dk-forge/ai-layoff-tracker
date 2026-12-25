@@ -170,7 +170,7 @@ function alt_breadcrumbs_strip_rank_math($data, $ours) {
 /* ------------------------------------------------------------------ */
 
 function alt_breadcrumbs_is_plugin_route() {
-    foreach (array('alt_facet_is_request', 'alt_company_directory_is_request', 'alt_company_index_is_request',
+    foreach (array('alt_facet_is_request', 'alt_facet_combo_is_request', 'alt_company_directory_is_request', 'alt_company_index_is_request',
                    'alt_edition_is_index_request', 'alt_edition_is_single_request') as $f) {
         if (function_exists($f) && $f()) return true;
     }
