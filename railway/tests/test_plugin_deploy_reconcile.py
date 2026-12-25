@@ -258,7 +258,7 @@ class DeployReceiverTests(unittest.TestCase):
         self.code = compile(step["run"], str(wf), "exec")
 
     def check_receiver(self, runs, *, sha=SHA, expected=SHA, actor="github-actions[bot]",
-                       event="workflow_dispatch", current=SHA):
+                       event="workflow_dispatch", current=SHA, compare=None):
         import json
         from io import BytesIO
         from unittest.mock import patch
@@ -268,12 +268,18 @@ class DeployReceiverTests(unittest.TestCase):
         with patch.dict(pr.os.environ, env), patch("urllib.request.urlopen") as fetch, patch("time.sleep"):
             polls = 25 if not runs or runs[0]["status"] != "completed" else 1
             page = json.dumps({"workflow_runs": runs}).encode()
-            fetch.side_effect = [
+            responses = [
                 *(BytesIO(page) for _ in range(polls)),
                 BytesIO(json.dumps({"object": {"sha": current}}).encode()),
             ]
+            if current not in (sha, None):
+                # Main moved: the receiver asks what it gained. Default is a plugin change.
+                responses.append(BytesIO(json.dumps(compare or {
+                    "status": "ahead", "ahead_by": 1,
+                    "files": [{"filename": "wordpress-plugin/ai-layoff-tracker/ai-layoff-tracker.php"}]}).encode()))
+            fetch.side_effect = responses
             exec(self.code, {})
-            if fetch.call_count > 1:
+            if fetch.call_count > 1 and current in (sha, None):
                 self.assertEqual(fetch.call_args.args[0].full_url,
                                  "https://api.github.com/repos/org/repo/git/ref/heads/main")
             return fetch.call_count
@@ -285,6 +291,20 @@ class DeployReceiverTests(unittest.TestCase):
                 self.check_receiver([green], current=tip)
         self.assertEqual(self.check_receiver([], actor="maintainer", expected="", current="b" * 40), 0)
 
+
+    def test_ledger_only_commits_do_not_block_a_green_deploy(self):
+        green = dict(head_sha=self.SHA, head_branch="main", status="completed", conclusion="success")
+        ledger = {"status": "ahead", "ahead_by": 3, "files": [{"filename": "railway/sandbox_uptime_state.json"},
+                                                              {"filename": "railway/alert_state.json"}]}
+        self.assertEqual(self.check_receiver([green], current="b" * 40, compare=ledger), 3)
+        for bad in ({"status": "ahead", "ahead_by": 2, "files": [{"filename": "railway/x.json"},
+                                                                  {"filename": "wordpress-plugin/ai-layoff-tracker/includes/api.php"}]},
+                    {"status": "ahead", "ahead_by": 1, "files": [{"filename": ".github/workflows/deploy-plugin.yml"}]},
+                    {"status": "ahead", "ahead_by": 1, "files": [{"filename": "a", "previous_filename": "wordpress-plugin/ai-layoff-tracker/a.php"}]},
+                    {"status": "diverged", "ahead_by": 1, "files": []},
+                    {"status": "ahead", "ahead_by": 1, "files": [{"filename": str(i)} for i in range(100)]}):
+            with self.subTest(bad=bad), self.assertRaisesRegex(SystemExit, "current main"):
+                self.check_receiver([green], current="b" * 40, compare=bad)
 
     def test_tip_moves_after_final_read(self):
         with self.assertRaisesRegex(SystemExit, "differs"):

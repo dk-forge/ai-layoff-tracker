@@ -771,5 +771,23 @@ jobs:
               with urllib.request.urlopen(ref, timeout=30) as response:
                   tip = json.load(response).get("object", {}).get("sha")
               if tip != sha:
-                  raise SystemExit("Refusing automatic deployment: SHA is not current main")
+                  # Bot ledger commits (uptime, alerts) land on main every few minutes and used
+                  # to refuse every deploy that waited on tests (24 Dec 2026: PR 943 had to be
+                  # deployed by hand). Main may have moved on only if nothing it gained touches
+                  # the plugin or this workflow: then this SHA ships the same plugin files.
+                  moved = False
+                  if tip:
+                      cmp_url = f"https://api.github.com/repos/{repo}/compare/{sha}...{tip}?per_page=100"
+                      with urllib.request.urlopen(urllib.request.Request(cmp_url, headers={"Cache-Control": "no-cache"}), timeout=30) as response:
+                          diff = json.load(response)
+                      files = diff.get("files") or []
+                      moved = (diff.get("status") == "ahead" and diff.get("ahead_by", 0) <= 100
+                               and len(files) < 100
+                               and not any(f.get("filename", "").startswith("wordpress-plugin/ai-layoff-tracker/")
+                                           or f.get("filename") == ".github/workflows/deploy-plugin.yml"
+                                           or f.get("previous_filename", "").startswith("wordpress-plugin/ai-layoff-tracker/")
+                                           for f in files))
+                  if not moved:
+                      raise SystemExit("Refusing automatic deployment: SHA is not current main")
+                  print(f"Main moved past {sha} without touching the plugin; deploying {sha}")
               print(f"Tests and main tip verified for {sha}")
