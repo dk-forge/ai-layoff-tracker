@@ -3903,3 +3903,11 @@ treating it as online.
 runs every 30 minutes, so two hours is already four missed ticks. If the
 heartbeat is stale because a long sandbox job holds the runner, that is the
 runner being starved, which is worth knowing.
+
+## Company page dates (lastmod, "Last updated", dateModified) look wrong
+
+Source: `includes/company-content-date.php`. Each company keeps a signature of what its page shows (never `updated_at`) and the date it last changed, in ONE option, `alt_company_content_state` (autoload off, about 8,000 entries). First sighting takes the newest honest content date, never today. A changed signature takes today (UTC). An unchanged one keeps its date.
+
+- Many URLs share a recent date: a displayed field really changed for them (check the corrections log). A bulk `updated_at` touch alone cannot do this.
+- A changed page kept its old date: two simultaneous requests rewrite the whole option and one change can be lost; it corrects at the next change. Not a wrong "today".
+- To rebuild from scratch: delete the option. Every company then returns to its honest baseline date on the next read (never today). Do not delete it to "refresh" dates.
