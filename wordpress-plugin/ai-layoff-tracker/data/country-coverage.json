@@ -4367,7 +4367,7 @@
           "held_jobs_any": 0,
           "coverage_lower": 0.0,
           "coverage_upper": 0.0,
-          "measured_at": "2026-12-25T18:28:51Z",
+          "measured_at": "2026-12-25T19:33:54Z",
           "source": "railway/national_denominators_measurement.json"
         }
       ]
@@ -4676,7 +4676,7 @@
           "held_jobs_any": 89413,
           "coverage_lower": 0.19662660337339663,
           "coverage_upper": 0.30102346564320104,
-          "measured_at": "2026-12-25T18:28:51Z",
+          "measured_at": "2026-12-25T19:33:54Z",
           "source": "railway/national_denominators_measurement.json"
         }
       ]
