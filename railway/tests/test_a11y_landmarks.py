@@ -22,9 +22,9 @@ def _run(html, name):
 
 @unittest.skipUnless(PHP, "php not installed")
 class A11yLandmarks(unittest.TestCase):
-    def test_inner_header_becomes_div_outer_stays_the_one_banner(self):
+    def test_inner_header_loses_banner_role_but_keeps_its_tag(self):
         out = _run('<header class="wp-block-group atr-header x"><nav>a</nav></header>', "core/group")
-        self.assertEqual(out, '<div class="wp-block-group atr-header x"><nav>a</nav></div>')
+        self.assertEqual(out, '<header role="none" class="wp-block-group atr-header x"><nav>a</nav></header>')
 
     def test_other_groups_untouched(self):
         h = '<header class="wp-block-group other"><p>x</p></header>'
@@ -32,7 +32,8 @@ class A11yLandmarks(unittest.TestCase):
 
     def test_table_figure_is_keyboard_reachable_once(self):
         out = _run('<figure class="wp-block-table"><table></table></figure>', "core/table")
-        self.assertTrue(out.startswith('<figure tabindex="0" role="region" aria-label="'))
+        self.assertTrue(out.startswith('<figure tabindex="0" class="wp-block-table"'))
+        self.assertNotIn("role=", out)
         self.assertEqual(_run(out, "core/table"), out)
 
     def test_wired_into_main_file_with_is_readable_guard(self):
