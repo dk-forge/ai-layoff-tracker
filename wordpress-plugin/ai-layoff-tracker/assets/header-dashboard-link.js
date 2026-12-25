@@ -24,6 +24,9 @@
      after asking the server and clears it at sign-out; unknown or missing means hidden. */
   var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e3){}
   if(member)link('https://community.asktherecruiter.com/','Community',['data-alt-community-link','1'],';border:1px solid currentColor;border-radius:8px;padding:4px 10px');
-  /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Sign in in the same slot. */
-  link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Sign in',['data-alt-dashboard-link',signedIn?'1':'signin']);
+  /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Log in in the same slot.
+     Same words as the app: "Log in" and "Start free" (coordinator call 2026-12-25). Only the label of the
+     main button changes, and only when signed out; its link is untouched. */
+  link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Log in',['data-alt-dashboard-link',signedIn?'1':'signin']);
+  if(!signedIn&&cta)cta.textContent='Start free';
 }catch(e){}})();

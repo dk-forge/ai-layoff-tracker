@@ -24,6 +24,11 @@ function alt_cookie_banner_compact_css() {
         . ".cmplz-cookiebanner .cmplz-buttons .cmplz-btn{flex:1 1 40%!important;width:auto!important;min-width:0!important;height:auto!important;min-height:44px!important;margin:0!important;padding:6px 8px!important;font-size:14px!important}"
         . ".cmplz-cookiebanner .cmplz-buttons .cmplz-view-preferences,.cmplz-cookiebanner .cmplz-buttons .cmplz-save-preferences{flex-basis:100%!important}"
         . ".cmplz-cookiebanner .cmplz-links{margin:0!important}"
+        . ".cmplz-cookiebanner .cmplz-message{font-size:12px!important;line-height:1.3!important}"
+        . ".cmplz-cookiebanner .cmplz-buttons{flex-wrap:nowrap!important}"
+        . ".cmplz-cookiebanner .cmplz-buttons .cmplz-btn{flex:1 1 0!important;font-size:12px!important;padding:4px!important}"
+        . ".cmplz-cookiebanner .cmplz-buttons .cmplz-view-preferences,.cmplz-cookiebanner .cmplz-buttons .cmplz-save-preferences{flex-basis:0!important}"
+        . ".cmplz-cookiebanner .cmplz-documents{margin:0!important;font-size:12px!important;display:flex!important;gap:12px!important}"
         . "}</style>\n";
 }
 add_action('wp_head', 'alt_cookie_banner_compact_css', 99);
