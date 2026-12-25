@@ -113,5 +113,37 @@ class Wiring(unittest.TestCase):
             self.assertIn("alt_near_you_section_for", (PLUGIN / "includes" / f).read_text(encoding="utf-8"))
 
 
+class NearYouIsBodyOnly(unittest.TestCase):
+    """It must not lead the subject, the preview line or the CTA campaign."""
+
+    @staticmethod
+    def _build(with_near):
+        payload = {"freq": "daily", "from": "2026-12-23", "to": "2026-12-24",
+                   "sections": {"layoff": {
+                       "html": "<h2>Layoffs today</h2><p>Big cuts at Acme.</p>",
+                       "text": "Layoffs today\nBig cuts at Acme.",
+                       "preheader": "Acme cut 900 jobs", "metric": "900 jobs"}}}
+        rec = {"email": "r@example.test", "unsub_url": "https://asktherecruiter.com/blog/u/1",
+               "manage_url": "https://asktherecruiter.com/blog/p/1", "lists": ["layoff"]}
+        if with_near:
+            rec["near_you_section"] = {"html": "<h2>Near you: New York</h2><ul><li>Local Co</li></ul>",
+                                       "text": "Near you: New York\n- Local Co"}
+        return digest_send.build_message(payload, rec, "A <n@example.test>", "r@example.test")
+
+    def test_subject_preheader_and_cta_campaign_are_unchanged(self):
+        import re
+        a, b = self._build(False), self._build(True)
+        self.assertEqual(a.subject, b.subject)
+        pre = lambda h: re.findall(r'display:none[^>]*>([^<]*)<', h)[:1]
+        self.assertEqual(pre(a.html), pre(b.html))
+        camp = lambda h: sorted(set(re.findall(r"utm_campaign=([A-Za-z0-9_-]+)", h)))
+        self.assertEqual(camp(a.html), camp(b.html))
+
+    def test_the_block_is_in_the_body_before_the_news(self):
+        b = self._build(True)
+        self.assertIn("Near you: New York", b.html)
+        self.assertLess(b.text.index("Near you: New York"), b.text.index("Big cuts at Acme"))
+
+
 if __name__ == "__main__":
     unittest.main()

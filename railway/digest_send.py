@@ -650,8 +650,11 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     # head and every style block with it. No figure is composed there either.
     # The subject header is set here, not by render_html, so the same
     # no-em-dash boundary (digest_layout.plain_dashes) is applied here.
+    # The personal "near you" block is body only: it never leads the subject,
+    # the preview line or the CTA campaign (todo#3738).
+    head_parts = [p for p in parts if p[0] != "near_you"] or parts
     subject = digest_layout.with_subject_emoji(
-        digest_layout.plain_dashes(digest_layout.subject_line(payload, parts)), parts)
+        digest_layout.plain_dashes(digest_layout.subject_line(payload, head_parts)), head_parts)
     if int(payload.get("send_id") or 0) == 0 and int(recipient.get("id") or 0) == 0 and recipient.get("email"):
         # A test send is stamped with the minute so Gmail does not fold it into
         # an earlier edition's thread and hide every repeated line behind "..."
@@ -684,9 +687,9 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     images: list = []
     cta = digest_layout.cta_url(str(payload.get("to") or ""),
                                 str(payload.get("freq") or "daily"),
-                                str(parts[0][0]) if parts else "articles")
+                                str(head_parts[0][0]) if head_parts else "articles")
     html = digest_layout.render_html(
-        parts, subject=subject, preheader=digest_layout.preheader_text(parts),
+        parts, subject=subject, preheader=digest_layout.preheader_text(head_parts),
         kicker=kicker, notice=notice, unsub_url=unsub, manage_url=manage,
         edition_note=edition_note, resume_url=resume, images=images if IMAGE_CHARTS else None,
         dark_mode=True, cta=cta)
