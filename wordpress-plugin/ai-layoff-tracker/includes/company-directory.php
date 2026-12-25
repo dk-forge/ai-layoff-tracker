@@ -556,10 +556,19 @@ function alt_company_directory_dataset_schema() {
     if ($data['countries']) {
         $node['spatialCoverage'] = array_values($data['countries']);
     }
-    if (function_exists('alt_page_dataset_freshness')) $node += alt_page_dataset_freshness();
+    if (function_exists('alt_page_dataset_freshness')) {
+        $node += alt_page_dataset_freshness(alt_company_directory_content_date($data));
+    }
     echo '<script type="application/ld+json">' . wp_json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
 }
 add_action('wp_head', 'alt_company_directory_dataset_schema', 22);
+
+/** The company page's own content date ('Y-m-d' or ''), from its directory row's company_key. */
+function alt_company_directory_content_date($data) {
+    if (!function_exists('alt_company_content_date_for')) return '';
+    $key = (string) ($data['company']['company_key'] ?? '');
+    return $key === '' ? '' : alt_company_content_date_for($key);
+}
 
 /**
  * Indexable company URLs: approved mappings whose evidence support still
@@ -669,11 +678,22 @@ function alt_company_directory_indexable_lastmods() {
            INNER JOIN ($supported) s ON s.company_key = d.company_key AND s.supported >= %d
           WHERE d.review_status = 'approved'
           GROUP BY d.company_key ORDER BY canon_slug ASC", $floor), ARRAY_A) ?: array();
-    $dates = function_exists('alt_sitemap_lastmod_by') ? alt_sitemap_lastmod_by('company_key') : array();
+    // CONTENT dates, not row updated_at (includes/company-content-date.php): a
+    // bulk updated_at touch with no displayed change must not tell crawlers the
+    // page changed. Falls back to the old per-row dates only if that include is
+    // missing (FTPS upload race), so the sitemap never goes dateless.
+    if (function_exists('alt_company_content_dates')) {
+        $dates = alt_company_content_dates();
+        $legacy = false;
+    } else {
+        $dates = function_exists('alt_sitemap_lastmod_by') ? alt_sitemap_lastmod_by('company_key') : array();
+        $legacy = true;
+    }
     $out = array();
     foreach ($rows as $r) {
-        $out[alt_company_directory_url((string) $r['canon_slug'])] = alt_sitemap_max_date(
-            array($dates[(string) $r['company_key']] ?? '', $r['directory_updated'] ?? ''));
+        $out[alt_company_directory_url((string) $r['canon_slug'])] = $legacy
+            ? alt_sitemap_max_date(array($dates[(string) $r['company_key']] ?? '', $r['directory_updated'] ?? ''))
+            : (string) ($dates[(string) $r['company_key']] ?? '');
     }
     set_transient($cache_key, $out, 15 * MINUTE_IN_SECONDS);
     return $out;

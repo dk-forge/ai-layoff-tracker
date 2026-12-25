@@ -28,7 +28,7 @@ $alt_count = count($alt_dir['events']);
           $alt_lede = function_exists('alt_company_directory_lede') ? alt_company_directory_lede($alt_dir, $alt_label) : ''; ?>
     <h1><?php echo esc_html($alt_label); ?> layoffs<?php echo $alt_year !== '' ? ' ' . esc_html($alt_year) : ''; ?></h1>
     <?php if ($alt_lede !== '') : ?><p class="alt-company-lede"><?php echo esc_html($alt_lede); ?></p><?php endif; ?>
-    <?php if (function_exists('alt_page_freshness_html')) echo alt_page_freshness_html($alt_dir['events']); ?>
+    <?php if (function_exists('alt_page_freshness_html')) echo alt_page_freshness_html($alt_dir['events'], function_exists('alt_company_directory_content_date') ? alt_company_directory_content_date($alt_dir) : ''); ?>
     <?php // GLEIF LEI, only when every name on the page agrees on one (includes/company-lei.php).
     if (function_exists('alt_company_lei_for_events')) echo alt_company_lei_html(alt_company_lei_for_events($alt_dir['events'])); // escaped inside ?>
 
