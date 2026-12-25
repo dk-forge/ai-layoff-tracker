@@ -93,10 +93,19 @@ class CommittedTiersTests(unittest.TestCase):
                 self.assertTrue(sample.get("measured_at"))
 
     def test_estonia_and_taiwan_carry_a_comparison_and_no_recall(self):
+        # The comparison exists exactly when the publisher was readable on the
+        # last run. An unreadable publisher is UNKNOWN (never a pass, never a
+        # fabricated figure), so it must produce no comparison at all.
+        measured = {s["country"] for s in json.loads(_read(
+            RAILWAY, "national_denominators_measurement.json"))["slices"].values()
+            if s.get("state") == "measured"}
         for c in ("Estonia", "Taiwan"):
             row = self.rows[c]
             self.assertEqual(row["recall"], [], c)
-            self.assertTrue(row["official_total_comparisons"], c)
+            if c in measured:
+                self.assertTrue(row["official_total_comparisons"], c)
+            else:
+                self.assertEqual(row["official_total_comparisons"], [], c)
             for comp in row["official_total_comparisons"]:
                 self.assertIn("coverage_lower", comp)
                 self.assertNotIn("recall", json.dumps(comp).lower(), c)
