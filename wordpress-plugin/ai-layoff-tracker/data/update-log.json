@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "copy-link-voice-name",
+   "date": "2026-12-25",
+   "version": "2.20.493",
+   "type": "Fix",
+   "area": "accessibility",
+   "text": "The \"Copy link\" button on the tracker now has an accessible name that starts with its visible words, so voice-control users can say \"click Copy link\"."
+  },
+  {
    "slug": "near-you-emails",
    "date": "2026-12-25",
    "version": "2.20.492",
