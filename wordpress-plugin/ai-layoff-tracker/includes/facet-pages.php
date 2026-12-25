@@ -781,6 +781,30 @@ add_action('wp_head', 'alt_facet_dataset_schema', 22);
 /* Sitemap                                                             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The facet pages the tracker hub links, as dim => [{display, url}], A to Z with
+ * no counts: a link list ordered by size reads as a ranking, and the rule is no
+ * country or industry rankings from tracker data. Same set as the sitemap (the
+ * event floor plus the country content gate), so the hub never links a noindex
+ * page. Six-hour transient on the data version, like the other hub lists.
+ */
+function alt_facet_hub_links() {
+    $cache_key = 'alt_facet_hub_links_' . md5('v1|' . (string) get_option('alt_data_ver', 1));
+    $cached = get_transient($cache_key);
+    if (is_array($cached)) return $cached;
+    $out = array('industry' => array(), 'country' => array(), 'state' => array());
+    foreach (alt_facet_sitemap_entries() as $entry) {
+        if (!isset($out[$entry['dim']])) continue;
+        $out[$entry['dim']][] = array('display' => $entry['display'], 'url' => $entry['url']);
+    }
+    foreach ($out as $dim => $rows) {
+        usort($rows, function ($a, $b) { return strcasecmp($a['display'], $b['display']); });
+        $out[$dim] = $rows;
+    }
+    set_transient($cache_key, $out, 6 * HOUR_IN_SECONDS);
+    return $out;
+}
+
 function alt_facet_sitemap_url() { return home_url('/layoff-facets-sitemap.xml'); }
 
 /**

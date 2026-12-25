@@ -1833,6 +1833,17 @@ $alt_hero_basis  = 'counted by filing date';
                 <?php endif; ?>
                 <p class="alt-browse-note"><a href="<?php echo esc_url(alt_company_index_url()); ?>">All
                 <?php echo esc_html(number_format(array_sum($alt_emp_counts))); ?> employers, A to Z</a></p>
+                <?php $alt_facets = function_exists('alt_facet_hub_links') ? alt_facet_hub_links() : array();
+                $alt_facet_heads = array('industry' => 'Layoffs by industry', 'country' => 'Layoffs by country', 'state' => 'Layoffs by US state');
+                foreach ($alt_facet_heads as $alt_fd => $alt_fh) :
+                    if (empty($alt_facets[$alt_fd])) continue; ?>
+                <h4 class="alt-browse-heading alt-browse-top-h"><?php echo esc_html($alt_fh); ?></h4>
+                <ul class="alt-browse-list alt-browse-facets">
+                <?php foreach ($alt_facets[$alt_fd] as $alt_fl) : ?>
+                    <li><a href="<?php echo esc_url($alt_fl['url']); ?>"><?php echo esc_html($alt_fl['display']); ?></a></li>
+                <?php endforeach; ?>
+                </ul>
+                <?php endforeach; ?>
             </div>
         <?php endif; ?>
     </section>
