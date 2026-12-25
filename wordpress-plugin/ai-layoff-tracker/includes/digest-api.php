@@ -241,6 +241,12 @@ function alt_api_digest_recipients($request) {
             $follow = alt_follows_section_for((int) $row['id'], $from_date, $to_date);
             if ($follow) $recipient['follow_section'] = $follow;
         }
+        // Near you (includes/digest-near-you.php, todo#3738): the reader's own
+        // place first; a one-line prompt when none is saved. Layoff-list readers.
+        if (in_array('layoff', $lists, true) && function_exists('alt_near_you_section_for')) {
+            $near = alt_near_you_section_for($row, $from_date, $to_date);
+            if ($near) $recipient['near_you_section'] = $near;
+        }
         // Talent follows (city / employer on the talent tracker): talent-list
         // readers only, appended by the relay after their sections.
         if (in_array('talent', $lists, true) && function_exists('alt_follows_section_for')) {

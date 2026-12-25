@@ -581,6 +581,14 @@ def build_message(payload: dict, recipient: dict, from_addr: str,
     # 2026-11-04). The plugin's twin: alt_digest_articles_only_for_layoff_reader.
     if "layoff" in (recipient.get("lists") or []) and [p[0] for p in parts] == ["articles"]:
         return None
+    # NEAR YOU (plugin includes/digest-near-you.php, todo#3738): the reader's own
+    # place, or a one-line prompt when none is saved. First, layoff readers only,
+    # never a reason to send on its own.
+    near = recipient.get("near_you_section")
+    if (isinstance(near, dict) and "layoff" in (recipient.get("lists") or [])
+            and (near.get("html") or "").strip() and (near.get("text") or "").strip()):
+        parts.insert(0, ("near_you", near["html"].strip(), near["text"].strip(),
+                         "", ("", True)))
     # COMPANY / STATE FOLLOWS (plugin includes/follows.php). Composed by the
     # site per recipient, because it carries figures; appended AFTER the
     # sections the reader consented to, and only for layoff-list readers. It

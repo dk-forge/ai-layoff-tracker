@@ -1215,6 +1215,7 @@ def product_name(parts=()) -> str:
     A reader who takes only the talent list is not sent a layoff masthead.
     """
     keys = {str(p[0]).strip().lower() for p in (parts or ()) if p}
+    keys.discard("near_you")
     if keys and not (keys & {"layoff", "follows"}) and "talent" in keys:
         return "Talent Intelligence Tracker"
     # The blog digest alone is not a layoff tracker (owner, 2026-11-03).
