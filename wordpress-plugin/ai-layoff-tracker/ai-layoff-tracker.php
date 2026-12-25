@@ -92,6 +92,7 @@ if (is_readable(ALT_PLUGIN_DIR . 'includes/company-lei.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/company-lei.php';
 }
 require_once ALT_PLUGIN_DIR . 'includes/facet-pages.php';
+require_once ALT_PLUGIN_DIR . 'includes/facet-combo-pages.php';
 require_once ALT_PLUGIN_DIR . 'includes/page-freshness.php';
 require_once ALT_PLUGIN_DIR . 'includes/report-seo.php';
 require_once ALT_PLUGIN_DIR . 'includes/ai-year-page.php';
@@ -1755,6 +1756,7 @@ function alt_body_class_attr() {
 function alt_page_needs_assets() {
     if (function_exists('alt_company_directory_is_request') && alt_company_directory_is_request()) return true;
     if (function_exists('alt_facet_is_request') && alt_facet_is_request()) return true;
+    if (function_exists('alt_facet_combo_is_request') && alt_facet_combo_is_request()) return true;
     // The employer browse index. Its routes are not `is_singular()` and carry no
     // shortcode, so without this line it rendered at 2.20.110 with NO stylesheet
     // at all: the A-Z strip came out as a bulleted list of underlined links.
