@@ -84,8 +84,17 @@ function alt_facet_combo_cells() {
     return $memo;
 }
 
-/** Cells that clear the floor, each with its page URL and display names. */
-function alt_facet_combo_index() {
+/** Event count of one cell from the cached grouped query; 0 when unknown. No aggregate. */
+function alt_facet_combo_count(array $cell) {
+    $want = $cell['industry'] . '|' . $cell['place'];
+    foreach (alt_facet_combo_cells() as $c) {
+        if ($c['kind'] === $cell['kind'] && $c['industry'] . '|' . $c['place'] === $want) return (int) $c['events'];
+    }
+    return 0;
+}
+
+/** Cells that clear the event floor (count only), each with its page URL and display names. */
+function alt_facet_combo_floor_cells() {
     $catalogue = alt_facet_catalogue();
     $floor = alt_facet_combo_floor();
     $out = array();
@@ -99,6 +108,36 @@ function alt_facet_combo_index() {
         $out[] = $c;
     }
     return $out;
+}
+
+/**
+ * Cells whose page is INDEXABLE: at the event floor and with an intro that
+ * clears the prose bar, so the sitemap and the link blocks never point at a
+ * page that serves noindex. Building it reads each cell's page data (cached
+ * 30 minutes), so the result is kept 6 hours against the data version.
+ * $compute = false returns the cached list or null and never builds: page
+ * renders use that, and the sitemap builds it.
+ */
+function alt_facet_combo_published($compute = true) {
+    static $memo = null;
+    if ($memo !== null) return $memo;
+    $cache_key = 'alt_facet_combo_pub_' . md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1));
+    $cached = get_transient($cache_key);
+    if (is_array($cached)) { $memo = $cached; return $memo; }
+    if (!$compute) return null;
+    $out = array();
+    foreach (alt_facet_combo_floor_cells() as $c) {
+        $d = alt_facet_combo_data(alt_facet_slug($c['industry_display']), alt_facet_slug($c['place_display']));
+        if ($d && $d['indexable']) $out[] = $c;
+    }
+    set_transient($cache_key, $out, 6 * HOUR_IN_SECONDS);
+    $memo = $out;
+    return $memo;
+}
+
+/** The published cells; the sitemap path, which may build them. */
+function alt_facet_combo_index() {
+    return (array) alt_facet_combo_published(true);
 }
 
 /** Cells below the floor that have at least 5 events: the editors' list, never linked. */
@@ -122,7 +161,16 @@ function alt_facet_combo_url($industry_display, $place_display) {
 function alt_facet_combo_links($by, $value, $limit = 0) {
     $limit = $limit > 0 ? $limit : alt_facet_combo_links_max();
     $rows = array();
-    foreach (alt_facet_combo_index() as $c) {
+    // Page renders never build the published list; until the sitemap or a
+    // warm-up has, a page prints no combo links rather than a slow first hit.
+    $published = alt_facet_combo_published(false);
+    if ($published === null) {
+        if (function_exists('wp_next_scheduled') && !wp_next_scheduled('alt_facet_combo_warm')) {
+            wp_schedule_single_event(time() + 60, 'alt_facet_combo_warm');
+        }
+        return array();
+    }
+    foreach ($published as $c) {
         if ($by === 'industry' && $c['industry'] !== $value) continue;
         if ($by === 'state' && !($c['kind'] === 'state' && $c['place'] === $value)) continue;
         if ($by === 'country' && !($c['kind'] === 'country' && $c['place'] === $value)) continue;
@@ -198,6 +246,9 @@ function alt_facet_combo_summary($industry_display, $place_phrase, array $events
 function alt_facet_combo_data($industry_slug, $place_slug) {
     $cell = alt_facet_combo_resolve($industry_slug, $place_slug);
     if (!$cell) return null;
+    // The cached grouped count decides first: a thin cell is a 404 without an
+    // aggregate, so a hit on any of the hundreds of thin URLs is cheap.
+    if (alt_facet_combo_count($cell) < alt_facet_combo_floor()) return null;
     $key = $cell['industry'] . '|' . $cell['place'];
     $cache_key = 'alt_facet_combo_' . md5(ALT_VERSION . '|' . get_option('alt_data_ver', 1) . '|' . $cell['kind'] . '|' . $key);
     $cached = get_transient($cache_key);
@@ -487,13 +538,15 @@ function alt_facet_combo_render_sitemap() {
 add_action('template_redirect', 'alt_facet_combo_render_sitemap', 0);
 
 function alt_facet_combo_sitemap_index_entry($xml) {
-    foreach (alt_facet_combo_index() as $c) {
+    foreach (alt_facet_combo_floor_cells() as $c) {
         return $xml . '<sitemap><loc>' . esc_url(alt_facet_combo_sitemap_url()) . '</loc></sitemap>' . "\n";
     }
     return $xml;
 }
 add_filter('wpseo_sitemap_index', 'alt_facet_combo_sitemap_index_entry');
 add_filter('rank_math/sitemap/index', 'alt_facet_combo_sitemap_index_entry');
+
+add_action('alt_facet_combo_warm', function () { alt_facet_combo_published(true); });
 
 /* ------------------------------------------------------------------ */
 /* Hub links, rendered by the facet template                           */

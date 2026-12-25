@@ -56,13 +56,14 @@ class WP_REST_Request {
     public $params;
     function set_query_params($params) { $this->params = $params; }
 }
-function make_rows($industry, $place, $n) {
+function make_rows($industry, $place, $n, $same = false) {
     $rows = array();
     for ($i = 1; $i <= $n; $i++) {
         $slug = sanitize_title($industry . $place);
         $rows[] = array(
-            'company_name' => $industry . ' ' . $place . ' Employer ' . $i,
-            'job_count' => 100 + $i,
+            'company_name' => $same ? 'Same Employer' : $industry . ' ' . $place . ' Employer ' . $i,
+            'job_count' => $same ? 100 : 100 + $i,
+            'company_name_override' => null,
             'layoff_date' => sprintf('2026-06-%02d', 28 - ($i % 27)),
             'source_url' => "https://sources.example/$slug/$i",
             'source_name' => 'Fixture filing',
@@ -74,6 +75,7 @@ $GLOBALS['cells'] = array(
     'Technology|CA' => make_rows('Technology', 'CA', 26),
     'Technology|Germany' => make_rows('Technology', 'Germany', 30),
     'Healthcare & Pharma|CA' => make_rows('Healthcare', 'CA', 24),
+    'Technology|TX' => make_rows('Technology', 'TX', 26, true),
 );
 function alt_api_facets($request) {
     return array('countries' => array('Germany', 'Japan', 'Multiple countries'), 'states' => array('CA', 'TX'),
@@ -83,8 +85,10 @@ function cell_key($p) {
     $place = $p['state'] ?? $p['country'] ?? null;
     return ($p['industry'] ?? '') . '|' . $place;
 }
+$GLOBALS['agg_calls'] = 0;
 function alt_api_aggregate_compute($request) {
     $p = $request->params;
+    if (($p['include'] ?? '') !== 'facet_counts') $GLOBALS['agg_calls']++;
     if (($p['include'] ?? '') === 'facet_counts') {
         $state = array(); $country = array();
         foreach ($GLOBALS['cells'] as $k => $rows) {
@@ -119,10 +123,18 @@ if ($mode === 'gaps') {
     echo json_encode(array_map(function ($c) { return $c['industry'] . '|' . $c['place']; }, alt_facet_combo_gaps()));
     exit;
 }
+if ($mode === 'aggcalls') {
+    $route = array('alt_combo_ind' => $argv[2], 'alt_combo_place' => $argv[3]);
+    alt_facet_combo_current();
+    echo json_encode(array('aggregates' => $GLOBALS['agg_calls']));
+    exit;
+}
 if ($mode === 'links') {
+    alt_facet_combo_published(true);
     echo alt_facet_combo_links_html($argv[2], $argv[3], $argv[4]);
     exit;
 }
+alt_facet_combo_published(true);
 $route = array('alt_combo_ind' => $argv[2], 'alt_combo_place' => $argv[3]);
 if (!alt_facet_combo_current()) { echo json_encode(array('missing' => true)); exit; }
 ob_start();
@@ -183,6 +195,17 @@ class ComboPagesExecution(unittest.TestCase):
         self.assertIn("/industry-layoffs/technology/in/california/", xml)
         self.assertIn("/industry-layoffs/technology/in/germany/", xml)
         self.assertNotIn("healthcare", xml)
+
+    def test_cell_at_the_floor_with_a_thin_intro_is_noindex_and_not_in_sitemap(self):
+        page = json.loads(run_php("page", "technology", "texas"))
+        self.assertFalse(page["indexable"])
+        self.assertEqual(page["core"], {"noindex": True})
+        self.assertNotIn("/in/texas/", run_php("sitemap"))
+        self.assertNotIn("in/texas", run_php("links", "industry", "Technology", "Technology"))
+
+    def test_below_floor_url_costs_no_aggregate(self):
+        self.assertEqual(json.loads(run_php("aggcalls", "healthcare-pharma", "california")), {"aggregates": 0})
+        self.assertEqual(json.loads(run_php("aggcalls", "technology", "california")), {"aggregates": 1})
 
     def test_below_floor_cells_are_listed_for_editors_not_published(self):
         gaps = json.loads(run_php("gaps"))
