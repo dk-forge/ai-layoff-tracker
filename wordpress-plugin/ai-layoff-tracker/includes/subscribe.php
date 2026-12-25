@@ -62,10 +62,18 @@ if (is_readable(__DIR__ . '/signup-places.php')) require_once __DIR__ . '/signup
 
 if (!defined('ABSPATH')) exit;
 
-// Form limits key on the real visitor (public-rate-limits.php). If that file is not readable yet
-// (FTP deploy race) fall back to the TCP peer, never to a header a direct caller could forge.
-if (!function_exists('alt_rate_limit_ip')) {
-    function alt_rate_limit_ip() { return sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? '')); }
+/**
+ * Address to key a form or export limit on (also used by contact.php and export.php): the real
+ * visitor behind Cloudflare via alt_public_client_ip(), else the TCP peer. Never a header a direct
+ * caller could forge. The peer fallback also covers the FTP deploy race, when the limiter file
+ * public-rate-limits.php is not readable yet.
+ */
+function alt_rate_limit_ip() {
+    if (function_exists('alt_public_client_ip')) {
+        $ip = alt_public_client_ip();
+        if ($ip !== null) return $ip;
+    }
+    return sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
 }
 
 // Biggest-cuts regional grouping (digest-regions.php). New include, guarded

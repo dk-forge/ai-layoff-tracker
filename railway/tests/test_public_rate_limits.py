@@ -204,6 +204,7 @@ class FormLimitAddress(unittest.TestCase):
 function add_filter(){} function add_action(){} function register_deactivation_hook(){}
 function sanitize_text_field($v){return trim(strip_tags($v));} function get_current_user_id(){return 0;}
 define('ABSPATH','/'); require $argv[1];
+$src = file_get_contents($argv[3]); preg_match('/function alt_rate_limit_ip\\(\\) \\{.*?\\n\\}\\n/s', $src, $m); eval($m[0]);
 foreach (json_decode($argv[2], true) as [$peer,$cf,$xff]) {
   $_SERVER['REMOTE_ADDR']=$peer; $_SERVER['HTTP_CF_CONNECTING_IP']=$cf; $_SERVER['HTTP_X_FORWARDED_FOR']=$xff;
   echo alt_rate_limit_ip(), "\n";
@@ -214,7 +215,8 @@ foreach (json_decode($argv[2], true) as [$peer,$cf,$xff]) {
         with tempfile.TemporaryDirectory() as d:
             script = Path(d) / 'probe.php'
             script.write_text(self.SCRIPT)
-            out = subprocess.run([PHP, str(script), str(SITE / 'includes/public-rate-limits.php'), json.dumps(cases)],
+            out = subprocess.run([PHP, str(script), str(SITE / 'includes/public-rate-limits.php'), json.dumps(cases),
+                                  str(SITE / 'includes/subscribe.php')],
                                  text=True, capture_output=True, timeout=30, check=True).stdout
         return out.split()
 
@@ -226,6 +228,6 @@ foreach (json_decode($argv[2], true) as [$peer,$cf,$xff]) {
 
     def test_every_form_and_export_limit_uses_the_helper(self):
         for name in ('subscribe.php', 'contact.php', 'export.php'):
-            # subscribe.php keeps exactly one: the fallback used when the limiter file is not readable yet.
+            # subscribe.php keeps exactly one: inside alt_rate_limit_ip() itself.
             allowed = 1 if name == 'subscribe.php' else 0
             self.assertEqual((SITE / 'includes' / name).read_text().count("$_SERVER['REMOTE_ADDR']"), allowed, name)

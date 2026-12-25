@@ -83,16 +83,6 @@ function alt_public_client_ip() {
     return null;
 }
 
-/**
- * Address to key a form or export limit on: the real client behind Cloudflare, else the TCP peer.
- * Never returns a forwarding header the caller could forge (see alt_public_client_ip()).
- */
-function alt_rate_limit_ip() {
-    $ip = alt_public_client_ip();
-    if ($ip !== null) return $ip;
-    return sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
-}
-
 function alt_public_limit_check() {
     $budgets = array();
     $ip = alt_public_client_ip();
