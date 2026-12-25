@@ -986,8 +986,8 @@ function alt_digest_subscribe_form($context = '') {
             </fieldset>
 
             <?php if (function_exists('alt_signup_places_fields') && alt_signup_places_options()) : ?>
-            <details class="alt-digest-places">
-                <summary>Place, industry and role (needed for Layoffs and Hiring)</summary>
+            <details class="alt-digest-places" open>
+                <summary>Your city: get news and jobs for your own place</summary>
                 <?php alt_signup_places_fields($alt_dg_form_id); ?>
             </details>
             <?php endif; ?>
@@ -8239,6 +8239,12 @@ function alt_digest_send($freq) {
             if ((int) $row[$cols['consent']] === 1 && $row[$cols['freq']] === $freq && $sections[$list]) $alt_lists[] = $list;
         }
         if (alt_digest_articles_only_for_layoff_reader($row, $freq, $alt_lists)) continue;
+        // Near you (includes/digest-near-you.php): first section, layoff readers.
+        if ((int) $row['consent_layoff'] === 1 && $row['freq_layoff'] === $freq
+            && function_exists('alt_near_you_section_for')) {
+            $alt_ny = alt_near_you_section_for($row, $from_date, $to_date);
+            if ($alt_ny) { array_unshift($parts_html, $alt_ny['html']); array_unshift($parts_text, $alt_ny['text']); }
+        }
         // Company/state follows (includes/follows.php), after the consented
         // sections and only for layoff-list readers. Same as the relay.
         if ((int) $row['consent_layoff'] === 1 && $row['freq_layoff'] === $freq
