@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "signup-select-dark-contrast",
+   "date": "2026-12-25",
+   "version": "2.20.498",
+   "type": "Fix",
+   "area": "accessibility",
+   "text": "In dark mode the job topic field in the tracker sign-up card no longer shows dark text on a dark field."
+  },
+  {
    "slug": "a11y-landmarks-live",
    "date": "2026-12-25",
    "version": "2.20.497",
