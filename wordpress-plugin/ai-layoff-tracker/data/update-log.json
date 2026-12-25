@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "header-login-cookie-compact",
+   "date": "2026-12-25",
+   "version": "2.20.490",
+   "type": "Improvement",
+   "area": "header",
+   "text": "The top bar on the blog and both trackers now says \"Log in\" and \"Start free\" when you are signed out, the same words as the app. On phones the cookie box is smaller: the three choices (Accept, Deny, View preferences) sit on one row at the same size, and the wording is unchanged."
+  },
+  {
    "slug": "hub-top-employers-indexable",
    "date": "2026-12-24",
    "version": "2.20.489",
