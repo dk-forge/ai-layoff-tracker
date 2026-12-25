@@ -592,8 +592,27 @@ if (!function_exists('alt_nav_dark_submenu_css')) {
         }
         $descDecl = '{color:#b6becd !important;}';
         $badgeDecl = '{background-color:#2a2f3a !important;color:#e9eaee !important;}';
+        // The "View <tracker> ->" first row is painted by the theme with
+        // `.wp-block-navigation .wp-block-navigation__submenu-container
+        // li.atr-nav-view>.wp-block-navigation-item__content` (4 classes, all
+        // !important: #eef3ef tile, #4f7257 text, #e1ebe3 hover), which beats
+        // the rules above, so in dark mode the open dropdown showed that row as
+        // a pale tile with near-invisible text (owner screenshot 2026-12-25).
+        // `body` plus the same chain outranks it. Light hover also moves from
+        // 4.4:1 to above 4.5:1 (#3f6147 on #e1ebe3).
+        $viewChain = 'body .wp-block-navigation .wp-block-navigation__submenu-container li.atr-nav-view>.wp-block-navigation-item__content';
+        $viewDecl = '{background-color:#232d26 !important;color:#b7d0bb !important;}';
+        $viewHoverDecl = '{background-color:#2d3a30 !important;color:#d3e6d6 !important;}';
+        $viewLightHover = 'html:root:not([data-theme="dark"]) ' . $viewChain . ':hover{color:#3f6147 !important;}';
+        $viewDark = array('html:root[data-theme="dark"] ', 'html:root:not([data-theme="light"]) ');
+        $viewRules = array();
+        foreach ($viewDark as $i => $pre) {
+            $viewRules[$i] = $pre . $viewChain . $viewDecl
+                . $pre . $viewChain . ':hover,' . $pre . $viewChain . ':focus-visible' . $viewHoverDecl;
+        }
         return implode(',', $explicit) . $decl . $desc[0] . $descDecl . $badge[0] . $badgeDecl
+            . $viewRules[0] . $viewLightHover
             . '@media (prefers-color-scheme:dark){' . implode(',', $auto) . $decl
-            . $desc[1] . $descDecl . $badge[1] . $badgeDecl . '}';
+            . $desc[1] . $descDecl . $badge[1] . $badgeDecl . $viewRules[1] . '}';
     }
 }

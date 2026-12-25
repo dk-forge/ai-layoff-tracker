@@ -865,3 +865,37 @@ class DarkDropdownDescriptionIsReadable(unittest.TestCase):
     def test_the_badges_get_a_dark_tile_in_dark_mode(self):
         self.assertIn('li.wp-block-navigation-item.has-child > .wp-block-navigation-item__content::after', self.SRC)
         self.assertIn('#2a2f3a', self.SRC)
+
+
+class DarkViewRowIsReadable(unittest.TestCase):
+    """The first dropdown row ("View <tracker> ->") is painted by the theme with
+    a 4-class !important rule (pale tile, green text), which beat the generic dark
+    submenu repaint: in dark mode it showed near-invisible text on a pale panel
+    (owner screenshot 2026-12-25). The repaint must carry the same selector chain
+    behind `body`, and its colour pairs must reach 4.5:1."""
+
+    SRC = open(os.path.join(os.path.dirname(__file__), '..', '..', 'wordpress-plugin',
+                            'ai-layoff-tracker', 'includes', 'nav-submenu.php'),
+               encoding='utf-8').read()
+
+    @staticmethod
+    def _lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    def _ratio(self, a, b):
+        la, lb = sorted((self._lum(a), self._lum(b)), reverse=True)
+        return (la + 0.05) / (lb + 0.05)
+
+    def test_the_view_row_has_its_own_dark_rule_outranking_the_theme(self):
+        self.assertIn('li.atr-nav-view>.wp-block-navigation-item__content', self.SRC)
+        self.assertIn("'body .wp-block-navigation .wp-block-navigation__submenu-container li.atr-nav-view", self.SRC)
+
+    def test_dark_pairs_meet_4_5(self):
+        for fg, bg in (('#b7d0bb', '#232d26'), ('#d3e6d6', '#2d3a30'), ('#b6becd', '#232d26'), ('#b6becd', '#2d3a30')):
+            self.assertGreaterEqual(self._ratio(fg, bg), 4.5, (fg, bg))
+
+    def test_light_pairs_meet_4_5_including_hover(self):
+        for fg, bg in (('#4f7257', '#eef3ef'), ('#5b655e', '#eef3ef'), ('#3f6147', '#e1ebe3'), ('#5b655e', '#e1ebe3')):
+            self.assertGreaterEqual(self._ratio(fg, bg), 4.5, (fg, bg))
