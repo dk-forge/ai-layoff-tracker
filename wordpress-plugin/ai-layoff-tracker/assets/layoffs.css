@@ -1168,7 +1168,7 @@ body:has(.alt-tracker-wrap) main > .wp-block-group.alignfull { padding-top: 24px
 /* While the pipeline is refreshing/cleaning, the green pill dims and the
    amber pill blinks alongside it, so visitors can see the data is being
    updated in real time. */
-.alt-status-dim { opacity: .45; }
+.alt-status-dim { opacity: .75; }
 /* white-space was nowrap; now that the say line is server-rendered (and can
    carry both the last pull and the next run) it must be allowed to wrap on
    narrow screens rather than bleed past the strip edge. */
