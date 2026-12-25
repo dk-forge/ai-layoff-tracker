@@ -306,7 +306,7 @@ function alt_prefs_handle($token) {
         }
         // An older form may post places without displaying industry and role.
         $previous = json_decode((string) ($row['signup_places'] ?? ''), true);
-        foreach (array('industry', 'role') as $field) {
+        foreach (array('industry', 'role', 'topic') as $field) {
             if (!array_key_exists('alt_' . $field, $_POST) && isset($previous[$field])) {
                 $places[$field] = $previous[$field];
             }
@@ -334,8 +334,8 @@ function alt_prefs_handle($token) {
     // Open roles country and topic: narrowing only, so it applies at once.
     if (function_exists('alt_open_roles_prefs_from_post')) {
         $or = alt_open_roles_prefs_from_post($_POST);
-        if ($or !== null && ((string) ($row['talent_country'] ?? '') !== (string) $or['talent_country']
-                             || (string) ($row['talent_family'] ?? '') !== (string) $or['talent_family'])) {
+        if ($or !== null && (($row['talent_country'] ?? null) !== $or['talent_country']
+                             || ($row['talent_family'] ?? null) !== $or['talent_family'])) {
             $wpdb->update(alt_subscribers_table(), $or, array('id' => $row['id']));
             $said[] = 'Saved your open roles country and topic.';
         }

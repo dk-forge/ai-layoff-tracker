@@ -30,6 +30,8 @@ if (!defined('ABSPATH')) exit;
 function alt_open_roles_country($row) {
     $c = strtoupper(trim((string) ($row['talent_country'] ?? '')));
     if (preg_match('/^[A-Z]{2}$/', $c)) return $c;
+    // '' is an explicit "All countries"; only NULL means no choice yet.
+    if (array_key_exists('talent_country', $row) && $row['talent_country'] !== null) return '';
     // No explicit choice: the country of the place chosen at sign-up (todo#3738).
     return function_exists('alt_near_you_country') ? alt_near_you_country($row) : '';
 }
@@ -37,7 +39,13 @@ function alt_open_roles_country($row) {
 /** Role family slug or '' (all topics). */
 function alt_open_roles_family($row) {
     $f = strtolower(trim((string) ($row['talent_family'] ?? '')));
-    return preg_match('/^[a-z_]{2,40}$/', $f) ? $f : '';
+    if (preg_match('/^[a-z_]{2,40}$/', $f)) return $f;
+    // '' is an explicit "All topics"; only NULL means no choice yet.
+    if (array_key_exists('talent_family', $row) && $row['talent_family'] !== null) return '';
+    // No explicit choice: the job topic picked at sign-up (todo#3738).
+    $c = json_decode((string) ($row['signup_places'] ?? ''), true);
+    $t = strtolower(trim((string) ($c['topic']['value'] ?? '')));
+    return preg_match('/^[a-z_]{2,40}$/', $t) ? $t : '';
 }
 
 /**
@@ -118,6 +126,6 @@ function alt_open_roles_prefs_from_post($post) {
     $countries = function_exists('alt_signup_country_options') ? alt_signup_country_options() : array();
     if ($country !== '' && !isset($countries[$country]) && !isset($c['countries'][$country])) $country = '';
     if ($family !== '' && !isset($c['families'][$family])) $family = '';
-    return array('talent_country' => $country === '' ? null : $country,
-                 'talent_family' => $family === '' ? null : $family);
+    // '' (not NULL) records a deliberate "All", so the sign-up defaults stop applying.
+    return array('talent_country' => $country, 'talent_family' => $family);
 }
