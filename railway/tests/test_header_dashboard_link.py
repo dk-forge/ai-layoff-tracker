@@ -43,7 +43,7 @@ def _run(storage, has_header=True):
         const cta = mk('a'); cta.cls='wp-block-button__link'; cta.textContent='Tailor my resume';
         cta.parentNode = group; group.children.push(cta); cta.closest = (s)=> s==='.wp-block-buttons' ? group : null;
         group.parentNode = header; header.children.push(group);
-        const inline = mk('a'); inline.attrs.href='https://asktherecruiter.com/?login=1'; inline.textContent='Sign in';
+        const inline = mk('a'); inline.attrs.href='https://asktherecruiter.com/?login=1'; inline.textContent='Log in';
         global.document = { createElement: mk,
           querySelector:(s)=> %s && s==='header.atr-header' ? header : null };
         %s
@@ -74,7 +74,7 @@ class DashboardLink(unittest.TestCase):
         self.assertEqual(got["order"], ["Jobs", "Dashboard"])
         self.assertEqual(got["signin"], [])
         self.assertEqual(got["ctaText"], "Tailor my resume")
-        self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
+        self.assertEqual(got["inline"], "Log in|https://asktherecruiter.com/?login=1")
 
     def test_no_finite_future_session_adds_sign_in_only_and_never_throws(self):
         for storage in ({}, _session(), _session(expires_at=0), _session(expires_at=1),
@@ -83,8 +83,8 @@ class DashboardLink(unittest.TestCase):
             with self.subTest(storage=storage):
                 got = _run(storage)
                 self.assertEqual(got["added"], [])
-                self.assertEqual(got["signin"], [{"text": "Sign in", "href": "https://asktherecruiter.com/?login=1"}])
-                self.assertEqual(got["inline"], "Sign in|https://asktherecruiter.com/?login=1")
+                self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/?login=1"}])
+                self.assertEqual(got["inline"], "Log in|https://asktherecruiter.com/?login=1")
 
     def test_jobs_is_shown_to_everyone_signed_in_or_not(self):
         for storage in ({}, _session(expires_at=FAR)):
