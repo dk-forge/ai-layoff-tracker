@@ -113,6 +113,23 @@ class Wiring(unittest.TestCase):
             self.assertIn("alt_near_you_section_for", (PLUGIN / "includes" / f).read_text(encoding="utf-8"))
 
 
+class FallbackSenderKeepsSubjectApart(unittest.TestCase):
+    """alt_digest_send builds subject and preview from its own lists, not from the body parts."""
+
+    def test_subject_and_preheader_do_not_read_the_body_parts(self):
+        src = (PLUGIN / "includes" / "subscribe.php").read_text(encoding="utf-8")
+        start = src.index("if (!$parts_html) continue;")
+        end = src.index("implode('', $parts_html)", start)
+        block = src[start:end]
+        self.assertIn("alt_digest_subject_line($freq, $from_date, $to_date, $headings,", block)
+        self.assertIn("$subject_parts", block)
+        self.assertIn("$sections[$list]['preheader']", block)
+        # the only place the near-you block touches the parts is a body unshift, after the empty check
+        self.assertEqual(block.count("array_unshift($parts_html"), 1)
+        self.assertNotIn("$parts_html[0]", block)
+        self.assertNotIn("reset($parts_html)", block)
+
+
 class NearYouIsBodyOnly(unittest.TestCase):
     """It must not lead the subject, the preview line or the CTA campaign."""
 
