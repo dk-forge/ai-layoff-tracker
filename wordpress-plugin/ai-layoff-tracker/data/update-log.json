@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-app-cta-box",
+   "date": "2026-12-26",
+   "version": "2.20.503",
+   "type": "New",
+   "area": "blog",
+   "text": "Every blog article now ends with a box that says \"Check your resume against a real job ad, free\", with a button to the free resume match check. Articles that already have a match-check button near their end keep it and get no second one."
+  },
+  {
    "slug": "newsletter-footer-plain-signin",
    "date": "2026-12-26",
    "version": "2.20.502",

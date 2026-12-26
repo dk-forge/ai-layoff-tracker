@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Claude (Content Writer thread), 2026-12-26, branch `claude/blog-app-cta`.** End-of-article resume check box on blog posts (plugin 2.20.503), Dk request 26 Dec.
 - **RELEASED - Codex, 2026-12-23, branch `codex/4332-net-headcount-target`.** Net target extraction, todo#4279 (#4332). No plugin change.
 - **RELEASED - Codex, 2026-12-23, branch `codex/3476-pending-gap`.** Suppress stale gap during date changes, todo#3476. Reserves 2.20.476.
 - **RELEASED - Codex, 2026-12-23, branch `codex/3476-notice-date-fallback`.** Notice date fallback wording, todo#3476. Reserves 2.20.475.
