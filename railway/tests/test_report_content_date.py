@@ -21,6 +21,24 @@ class ReportDatesComeFromContentNotUpdatedAt(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertNotIn("updated_at", m.group(0))
 
+    def test_a_reclassification_of_announced_moves_the_signature(self):
+        src = _src("includes", "report-content-date.php")
+        self.assertIn("IFNULL(l.announced, 0)", src)
+        self.assertIn("$r['asig']", src)
+
+    def test_result_is_cached_across_requests_by_data_revision(self):
+        src = _src("includes", "report-content-date.php")
+        self.assertIn("get_transient($ckey)", src)
+        self.assertIn("md5((string) get_option('alt_data_ver', 1))", src)
+        self.assertIn("set_transient($ckey, $out", src)
+
+    def test_a_failed_read_is_never_stored(self):
+        src = _src("includes", "report-content-date.php")
+        failed = src.index("$wpdb->last_error !== ''")
+        stored = src.index("set_transient($ckey")
+        self.assertLess(failed, stored)
+        self.assertIn("return $memo = (function_exists('alt_sitemap_lastmod_by')", src[failed:stored])
+
     def test_sitemap_eligibility_and_schema_read_the_same_month_dates(self):
         seo = _src("includes", "report-seo.php")
         art = _src("includes", "report-article.php")
