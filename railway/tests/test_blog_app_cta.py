@@ -126,6 +126,17 @@ class TheLook(unittest.TestCase):
 
 
 class TheWiring(unittest.TestCase):
+    def test_runs_before_the_components_that_append_after_the_article(self):
+        prio = lambda f, fn: int(re.search(r"add_filter\('the_content', '" + fn + r"', (\d+)\)", (PLUGIN / "includes" / f).read_text()).group(1))
+        mine = prio("blog-app-cta.php", "alt_blog_app_cta_append")
+        self.assertLess(mine, prio("blog-claps.php", "alt_claps_append_to_post"))
+        self.assertLess(mine, prio("subscribe-placements.php", "alt_digest_append_to_post"))
+
+    def test_short_article_button_is_found_before_a_14kb_signup_is_appended(self):
+        article = "<p>" + "Advice. " * 60 + '</p><a href="https://asktherecruiter.com/resume-score?utm_content=post_cta">Check my match score</a>'
+        out = _run_php("echo alt_blog_app_cta_append('" + article + "');")
+        self.assertNotIn("blog-app-cta", out)
+
     def test_main_file_loads_it_guarded_and_version_matches(self):
         main = MAIN.read_text(encoding="utf-8")
         self.assertIn("includes/blog-app-cta.php", main)

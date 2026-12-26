@@ -84,7 +84,12 @@ function alt_blog_app_cta_append($content) {
     $placed = true;
     return $content . alt_blog_app_cta_html($slug);
 }
-add_filter('the_content', 'alt_blog_app_cta_append', 26);
+// Priority 23, BEFORE the applause control (24) and the digest signup (25): the
+// "own button in the last 30%" check must measure the article alone. Run after
+// them, the signup's inline stylesheet (about 14 KB) pushes a button that really
+// is at the end of a short article out of the searched suffix and the reader
+// gets two calls to action (Codex review of this file, 2026-12-26).
+add_filter('the_content', 'alt_blog_app_cta_append', 23);
 
 function alt_blog_app_cta_enqueue() {
     if (!is_singular('post')) return;
