@@ -68,6 +68,19 @@ function alt_blog_app_cta_body_has_button($content) {
     return preg_match('#resume-score\?#', substr($content, $cut)) === 1;
 }
 
+/**
+ * Job-hunting categories only (owner request 2026-12-26). The layoff and
+ * unemployment data articles are posts in `career-growth` alone and already carry
+ * the tracker's own "Laid off?" line, so they get no box. A post in any listed
+ * category qualifies, even when it is also in career-growth.
+ */
+function alt_blog_app_cta_categories() {
+    return (array) apply_filters('alt_blog_app_cta_categories', array(
+        'job-search', 'resume-writing', 'interview-prep', 'salary-negotiation',
+        'cover-letters', 'guides', 'students',
+    ));
+}
+
 function alt_blog_app_cta_append($content) {
     static $placed = false;
     if ($placed) return $content;
@@ -77,6 +90,7 @@ function alt_blog_app_cta_append($content) {
     if (!in_the_loop() || !is_main_query()) return $content;
     if (!function_exists('alt_resume_cta_base')) return $content;
     if (!apply_filters('alt_blog_app_cta_enabled', true)) return $content;
+    if (!has_category(alt_blog_app_cta_categories(), get_the_ID())) return $content;
     if (strpos((string) $content, 'data-alt="blog-app-cta"') !== false) return $content;
     if (alt_blog_app_cta_body_has_button($content)) return $content;
     $slug = (string) get_post_field('post_name', get_the_ID());
