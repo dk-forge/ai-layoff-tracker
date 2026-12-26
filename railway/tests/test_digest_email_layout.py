@@ -863,3 +863,19 @@ class HouseStyle(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrackerEmailsCarryRooAndTheSignOff(unittest.TestCase):
+    """todo#3960 (Dk, 26 Dec 2026): every email is signed, and tracker mail wears the house Roo."""
+
+    def test_both_parts_end_with_the_one_sign_off_before_the_footer(self):
+        built = message(("layoff", "talent", "articles"))
+        sign = "Roo and the Ask The Recruiter team"
+        self.assertEqual(built.html.count(sign), 1)
+        self.assertEqual(built.text.count(sign), 1)
+        self.assertLess(built.text.index(sign), built.text.index("Unsubscribe:"))
+
+    def test_the_header_shows_roo_with_alt_text(self):
+        built = message(("layoff", "talent", "articles"))
+        self.assertIn("https://asktherecruiter.com/brand/roo-email.png", built.html)
+        self.assertIn("Roo, the Ask The Recruiter robot", built.html)

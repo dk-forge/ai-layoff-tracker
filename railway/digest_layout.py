@@ -1706,6 +1706,9 @@ def render_html(parts, *, subject: str, preheader: str, kicker: str,
         rows.append(cell)
     if cta:
         rows.append(_cell(cta_box(parts, cta), padding="8px 28px 18px"))
+    rows.append(_cell(f'<p class="{email_theme.CLASSES["ink"]}" style="margin:0;font-family:{FONT};font-size:{TYPE_BODY}px;'
+                      f'line-height:1.5;color:{INK};">{escape(email_theme.SIGN_OFF)}</p>',
+                      padding="8px 28px 4px"))
     rows.append(_cell(_footer(unsub_url, manage_url, edition_note, resume_url),
                       padding="18px 28px 26px", top_rule=True))
 
@@ -1830,7 +1833,7 @@ def render_text(parts, *, kicker: str, unsub_url: str, manage_url: str,
         body.append("")
         body.append(_reflow(cta_lead(parts)))
         body.append(f"{CTA_LABEL}:\n{cta}")
-    footer = [rule]
+    footer = [email_theme.SIGN_OFF, "", rule]
     for index, (key, sentences, _anchor) in enumerate(
             footer_blocks(bool(manage_url))):
         if index:
