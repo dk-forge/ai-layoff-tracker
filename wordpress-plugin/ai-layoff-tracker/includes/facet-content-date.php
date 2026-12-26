@@ -16,6 +16,12 @@
  * Industry x place pages (facet-combo-pages.php) keep the site-wide stamp and
  * carry no sitemap lastmod; they are not read here.
  *
+ * STATE KEY IS VERSIONED (_v2): the signature format changed in 2.20.508 (sourced
+ * population plus retained sources). Reusing the 2.20.507 option would read every
+ * old signature as a content change and re-date every page to the deploy day, so
+ * the new format starts from its own state, whose first sighting is the honest
+ * content date. Change the suffix whenever the signature format changes.
+ *
  * FAILURE: an unreadable query returns array() and is not stored. Callers then
  * print no lastmod and fall back to the site-wide stamp, never an empty
  * "noindex" style answer.
@@ -76,10 +82,10 @@ function alt_facet_content_dates_all() {
             );
         }
     }
-    $state = get_option('alt_facet_content_state');
+    $state = get_option('alt_facet_content_state_v2');
     $state = is_array($state) ? $state : array();
     list($state, $dates, $changed) = alt_company_content_dates_apply($state, $computed, gmdate('Y-m-d'));
-    if ($changed) update_option('alt_facet_content_state', $state, false);
+    if ($changed) update_option('alt_facet_content_state_v2', $state, false);
     if ($dates) set_transient($ckey, $dates, 6 * HOUR_IN_SECONDS);
     return $memo = $dates;
 }

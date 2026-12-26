@@ -62,6 +62,12 @@ class FacetDatesComeFromContentNotUpdatedAt(unittest.TestCase):
         self.assertEqual(body.count("$wpdb->last_error !== ''"), 3)
         self.assertNotIn("?: array()", body)
 
+    def test_a_changed_signature_format_uses_a_new_state_key(self):
+        src = _src("includes", "facet-content-date.php")
+        self.assertIn("get_option('alt_facet_content_state_v2')", src)
+        self.assertIn("update_option('alt_facet_content_state_v2'", src)
+        self.assertNotIn("'alt_facet_content_state')", src)
+
     def test_include_is_required_guarded(self):
         main = _src("ai-layoff-tracker.php")
         self.assertIn("is_readable(ALT_PLUGIN_DIR . 'includes/facet-content-date.php')", main)
