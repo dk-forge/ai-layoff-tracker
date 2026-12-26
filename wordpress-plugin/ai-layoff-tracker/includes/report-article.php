@@ -94,8 +94,8 @@ function alt_report_article_schema() {
     if (function_exists('alt_report_is_noindex') && alt_report_is_noindex($id)) return;
     $url = alt_report_canonical_url();
     $mod = '';
-    if (function_exists('alt_sitemap_lastmod_by') && function_exists('alt_report_url_lastmod')) {
-        $mod = (string) alt_report_url_lastmod($url, alt_sitemap_lastmod_by('month'));
+    if (function_exists('alt_report_months_lastmod') && function_exists('alt_report_url_lastmod')) {
+        $mod = (string) alt_report_url_lastmod($url, alt_report_months_lastmod());
     }
     $node = alt_report_article_node($id['kind'], $id['slug'], alt_report_period_label($id), $url, $mod);
     if (!$node) return;

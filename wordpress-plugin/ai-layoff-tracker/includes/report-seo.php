@@ -193,7 +193,7 @@ add_filter('get_canonical_url', function ($canonical, $post) {
 function alt_report_is_noindex($id, $months = null) {
     if ($id['kind'] === 'week' || $id['kind'] === 'invalid') return true;
     if ($id['kind'] === 'archive') return false;
-    $months = $months ?? alt_sitemap_lastmod_by('month');
+    $months = $months ?? (function_exists('alt_report_months_lastmod') ? alt_report_months_lastmod() : alt_sitemap_lastmod_by('month'));
     if ($id['kind'] === 'month' || $id['kind'] === 'current') {
         $slug = $id['kind'] === 'current' ? alt_report_default_month() : $id['slug'];
         return !isset($months[$slug]);
@@ -411,7 +411,7 @@ function alt_report_render_sitemap() {
     header('X-Robots-Tag: noindex, follow');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    $months = alt_sitemap_lastmod_by('month');
+    $months = function_exists('alt_report_months_lastmod') ? alt_report_months_lastmod() : alt_sitemap_lastmod_by('month');
     foreach (alt_report_indexable_urls($months) as $url) {
         echo alt_sitemap_url_line($url, alt_report_url_lastmod($url, $months));
     }

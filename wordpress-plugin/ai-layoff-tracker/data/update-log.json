@@ -10,6 +10,14 @@
    "text": "The resume check box at the end of blog articles now keeps its own colours and type on the live blog: the button label is white on dark green and the heading and sentence are styled, instead of picking up the theme's link and paragraph styles. The box now shows only on job-hunting articles (job search, resume, interview, salary, cover letter, guides and students categories); the layoff and unemployment data articles keep the tracker's own line."
   },
   {
+   "slug": "report-honest-lastmod",
+   "date": "2026-12-26",
+   "version": "2.20.504",
+   "type": "Fix",
+   "area": "seo",
+   "text": "Report pages (monthly, quarterly, yearly and the archive) now report when their own numbers last changed. The report sitemap's lastmod and the report's dateModified agree, a real correction moves them, and routine background updates that change nothing a report counts no longer mark every report as modified."
+  },
+  {
    "slug": "blog-app-cta-box",
    "date": "2026-12-26",
    "version": "2.20.503",

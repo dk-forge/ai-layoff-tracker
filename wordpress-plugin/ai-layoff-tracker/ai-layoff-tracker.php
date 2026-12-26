@@ -90,6 +90,10 @@ require_once ALT_PLUGIN_DIR . 'includes/company-directory.php';
 if (is_readable(ALT_PLUGIN_DIR . 'includes/company-content-date.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/company-content-date.php';
 }
+// Honest per-month content dates for the report sitemap and report dateModified; new include, guarded for the FTPS upload race.
+if (is_readable(ALT_PLUGIN_DIR . 'includes/report-content-date.php')) {
+    require_once ALT_PLUGIN_DIR . 'includes/report-content-date.php';
+}
 if (file_exists(ALT_PLUGIN_DIR . 'includes/company-faq.php')) { require_once ALT_PLUGIN_DIR . 'includes/company-faq.php'; }
 // GLEIF LEI lookup; new include, so guarded for the FTPS upload race.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/company-lei.php')) {
