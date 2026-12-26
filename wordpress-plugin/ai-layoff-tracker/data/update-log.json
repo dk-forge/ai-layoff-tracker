@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-app-cta-div",
+   "date": "2026-12-26",
+   "version": "2.20.506",
+   "type": "Fix",
+   "area": "blog",
+   "text": "The heading and sentence in the resume check box at the end of blog articles are now plain blocks instead of paragraphs, so the blog theme's forced paragraph weight and size no longer flatten them. The heading is bold again on the live blog."
+  },
+  {
    "slug": "blog-app-cta-theme-fix",
    "date": "2026-12-26",
    "version": "2.20.505",

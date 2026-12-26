@@ -52,8 +52,8 @@ function alt_blog_app_cta_html($slug) {
     return '<aside class="alt-blog-app-cta" aria-labelledby="alt-blog-app-cta-title" data-alt="blog-app-cta">'
         . '<img class="alt-blog-app-cta__roo" src="' . esc_url($base . '/brand/roo-point.png') . '" alt="" width="64" height="64" loading="lazy" decoding="async">'
         . '<div class="alt-blog-app-cta__text">'
-        . '<p class="alt-blog-app-cta__title" id="alt-blog-app-cta-title">Check your resume against a real job ad, free</p>'
-        . '<p class="alt-blog-app-cta__sub">Add your resume and a job description to see an estimated match score and which requirements your resume covers.</p>'
+        . '<div class="alt-blog-app-cta__title" id="alt-blog-app-cta-title">Check your resume against a real job ad, free</div>'
+        . '<div class="alt-blog-app-cta__sub">Add your resume and a job description to see an estimated match score and which requirements your resume covers.</div>'
         . '</div>'
         . '<a class="alt-blog-app-cta__button" href="' . esc_url(alt_blog_app_cta_url($slug)) . '" rel="noopener nofollow">Check my match score</a>'
         . '</aside>';
