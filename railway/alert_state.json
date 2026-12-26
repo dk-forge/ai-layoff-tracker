@@ -184,7 +184,7 @@
     },
     "review-held-rows-two-referees:main:3b0a4a7721dfc40b": {
       "first": 1796973954,
-      "last": 1796973954,
+      "last": 1798269646,
       "subject": "CI RED: Review held rows (two referees) \u2014 spend $0.0446; 1 row(s) left held"
     },
     "review-held-rows-two-referees:main:821435fd33c9963b": {
@@ -238,6 +238,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-26T02:16:09+00:00",
+  "updated_at": "2026-12-26T07:20:47+00:00",
   "version": 1
 }
