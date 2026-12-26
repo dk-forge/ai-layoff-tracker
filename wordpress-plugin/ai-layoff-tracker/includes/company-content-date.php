@@ -116,11 +116,21 @@ function alt_company_content_signatures($keys = null) {
  * company (the sitemap); an array reads just those (one page).
  */
 function alt_company_content_dates($keys = null) {
+    // The sitemap scan (all keys) is cached across requests by data revision, so a
+    // crawler pass costs one scan per revision. Only a non-empty result is stored,
+    // so a failed read is never kept as "no dates".
+    $ckey = '';
+    if ($keys === null) {
+        $ckey = 'alt_company_content_dates_' . md5((string) get_option('alt_data_ver', 1));
+        $cached = get_transient($ckey);
+        if (is_array($cached) && $cached) return $cached;
+    }
     $computed = alt_company_content_signatures($keys);
     $state = get_option('alt_company_content_state');
     $state = is_array($state) ? $state : array();
     list($state, $dates, $changed) = alt_company_content_dates_apply($state, $computed, gmdate('Y-m-d'));
     if ($changed) update_option('alt_company_content_state', $state, false);
+    if ($ckey !== '' && $dates) set_transient($ckey, $dates, 6 * HOUR_IN_SECONDS);
     return $dates;
 }
 
