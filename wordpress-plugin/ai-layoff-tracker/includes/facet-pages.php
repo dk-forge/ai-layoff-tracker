@@ -772,7 +772,9 @@ function alt_facet_dataset_schema() {
     } elseif ($data['dim'] === 'state') {
         $node['spatialCoverage'] = $data['display'] . ', United States';
     }
-    if (function_exists('alt_page_dataset_freshness')) $node += alt_page_dataset_freshness();
+    if (function_exists('alt_page_dataset_freshness')) {
+        $node += alt_page_dataset_freshness(function_exists('alt_facet_content_date') ? alt_facet_content_date($data['dim'], $data['value']) : '');
+    }
     echo '<script type="application/ld+json">' . wp_json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
 }
 add_action('wp_head', 'alt_facet_dataset_schema', 22);
@@ -852,8 +854,8 @@ function alt_facet_render_sitemap() {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach (alt_facet_sitemap_entries() as $entry) {
-        $dates = alt_sitemap_lastmod_by($entry['dim']);
-        echo alt_sitemap_url_line($entry['url'], $dates[$entry['value']] ?? '');
+        $mod = function_exists('alt_facet_content_date') ? alt_facet_content_date($entry['dim'], $entry['value']) : '';
+        echo alt_sitemap_url_line($entry['url'], $mod);
     }
     echo '</urlset>';
     exit;
