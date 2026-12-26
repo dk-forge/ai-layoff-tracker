@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-app-cta-theme-fix",
+   "date": "2026-12-26",
+   "version": "2.20.505",
+   "type": "Fix",
+   "area": "blog",
+   "text": "The resume check box at the end of blog articles now keeps its own colours and type on the live blog: the button label is white on dark green and the heading and sentence are styled, instead of picking up the theme's link and paragraph styles."
+  },
+  {
    "slug": "blog-app-cta-box",
    "date": "2026-12-26",
    "version": "2.20.503",

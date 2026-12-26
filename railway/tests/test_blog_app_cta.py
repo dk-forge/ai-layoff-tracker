@@ -114,13 +114,17 @@ class TheLook(unittest.TestCase):
         def decl(sel, prop):
             blk = re.search(re.escape(sel) + r"\{([^}]*)\}", css).group(1)
             return re.search(prop + r":(#[0-9a-fA-F]{6})", blk).group(1)
-        box = decl(".alt-blog-app-cta", "background")
-        self.assertGreaterEqual(_ratio(decl(".alt-blog-app-cta .alt-blog-app-cta__title", "color"), box), 4.5)
-        self.assertGreaterEqual(_ratio(decl(".alt-blog-app-cta .alt-blog-app-cta__sub", "color"), box), 4.5)
-        btn = decl(".alt-blog-app-cta .alt-blog-app-cta__button", "background")
+        box = decl("body .entry-content .alt-blog-app-cta", "background")
+        self.assertGreaterEqual(_ratio(decl("body .entry-content .alt-blog-app-cta p.alt-blog-app-cta__title", "color"), box), 4.5)
+        self.assertGreaterEqual(_ratio(decl("body .entry-content .alt-blog-app-cta p.alt-blog-app-cta__sub", "color"), box), 4.5)
+        btn = decl("body .entry-content .alt-blog-app-cta a.alt-blog-app-cta__button:visited", "background")
         self.assertGreaterEqual(_ratio("#ffffff", btn), 4.5)
-        self.assertGreaterEqual(_ratio("#ffffff", decl(".alt-blog-app-cta .alt-blog-app-cta__button:hover", "background")), 4.5)
+        self.assertGreaterEqual(_ratio("#ffffff", decl("body .entry-content .alt-blog-app-cta a.alt-blog-app-cta__button:hover", "background")), 4.5)
         self.assertGreaterEqual(_ratio(btn, box), 3.0)  # the focus outline uses the button colour
+        # the live theme turned the label green on green: the label colour must win over `.entry-content a`
+        self.assertRegex(css, r"a\.alt-blog-app-cta__button:visited\{[^}]*color:#fff !important")
+        self.assertRegex(css, r"text-decoration:none !important")
+        self.assertNotRegex(css, r"(?m)^\.alt-blog-app-cta")
         self.assertIn("min-height:44px", css)
         self.assertIn("flex-wrap:wrap", css)
 
