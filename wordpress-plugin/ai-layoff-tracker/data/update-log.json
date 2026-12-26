@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "newsletter-footer-plain-signin",
+   "date": "2026-12-26",
+   "version": "2.20.502",
+   "type": "Fix",
+   "area": "site",
+   "text": "The welcome email footer now links to the app sign-in page without an invite code. The beta is invite only, and readers without a code can join the waitlist there."
+  },
+  {
    "slug": "company-honest-lastmod",
    "date": "2026-12-25",
    "version": "2.20.501",
