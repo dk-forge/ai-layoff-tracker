@@ -192,6 +192,11 @@
       "last": 1798096903,
       "subject": "CI RED: Review held rows (two referees) \u2014 WordPress read traffic: {\"authenticated_api\": {\"budget_refusals\": 0, \"requests\": 1, \"retries\": 0}, \"public_blog\": {\"cache_hits\": 0, \"cap_r"
     },
+    "sandbox-main-green-check:main:ffebee3fff354364": {
+      "first": 1798280185,
+      "last": 1798280185,
+      "subject": "CI RED: Sandbox main green check \u2014 error: main is NOT verifiably green: backend-architecture-gate.yml FAIL (newest completed run is failure on fa244d02); frontend-ci.yml FAIL (newe"
+    },
     "seo-hub-probe-read-only:main:51fffc736e37f835": {
       "first": 1797115699,
       "last": 1797115699,
@@ -238,6 +243,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-26T07:20:47+00:00",
+  "updated_at": "2026-12-26T10:16:25+00:00",
   "version": 1
 }
