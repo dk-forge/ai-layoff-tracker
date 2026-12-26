@@ -81,25 +81,33 @@ function alt_company_content_signatures($keys = null) {
         $rscope = $scope;
     }
     $expr = alt_company_content_sig_expr('l');
+    // Any failed read voids the whole answer (array()), never a partial signature:
+    // a partial one would look like a content change and move the stored date.
+    $wpdb->last_error = '';
     $rows = $wpdb->get_results(
         "SELECT l.company_key AS k, COUNT(*) AS n, SUM($expr) AS sig,
                 MAX(LEAST(UTC_DATE(), GREATEST(IFNULL(DATE(l.created_at), '1000-01-01'),
                     IFNULL(l.announcement_date, '1000-01-01'), IFNULL(l.layoff_date, '1000-01-01')))) AS base
            FROM $layoffs l
           WHERE l.superset_of = 0 AND $scope
-          GROUP BY l.company_key", ARRAY_A) ?: array();
+          GROUP BY l.company_key", ARRAY_A);
+    if (!is_array($rows) || $wpdb->last_error !== '') return array();
     $src = array();
-    foreach (($wpdb->get_results(
+    $srows = $wpdb->get_results(
         "SELECT l.company_key AS k, COUNT(*) AS n, SUM(CRC32(r.source_url)) AS sig
            FROM $layoffs l INNER JOIN $reports r ON r.event_id = l.event_id
           WHERE l.event_id > 0 AND l.superset_of = 0 AND r.source_url <> '' AND $rscope
-          GROUP BY l.company_key", ARRAY_A) ?: array()) as $r) {
+          GROUP BY l.company_key", ARRAY_A);
+    if (!is_array($srows) || $wpdb->last_error !== '') return array();
+    foreach ($srows as $r) {
         $src[(string) $r['k']] = $r['n'] . ':' . $r['sig'];
     }
     $dir = array();
-    foreach (($wpdb->get_results(
+    $drows = $wpdb->get_results(
         "SELECT company_key AS k, CRC32(CONCAT_WS('|', display_name, IFNULL(aliases, ''))) AS sig
-           FROM $directory WHERE $dscope", ARRAY_A) ?: array()) as $r) {
+           FROM $directory WHERE $dscope", ARRAY_A);
+    if (!is_array($drows) || $wpdb->last_error !== '') return array();
+    foreach ($drows as $r) {
         $dir[(string) $r['k']] = (string) $r['sig'];
     }
     $out = array();
