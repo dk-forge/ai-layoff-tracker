@@ -47,6 +47,21 @@ class FacetDatesComeFromContentNotUpdatedAt(unittest.TestCase):
         self.assertIn("alt_company_content_dates_' . md5((string) get_option('alt_data_ver', 1))", src)
         self.assertIn("if ($ckey !== '' && $dates) set_transient($ckey, $dates", src)
 
+    def test_signature_uses_the_pages_sourced_population_and_retained_sources(self):
+        src = _src("includes", "facet-content-date.php")
+        self.assertIn("alt_e.canonical_layoff_id = l.id", src)
+        self.assertIn("alt_r.source_url <> ''", src)
+        self.assertIn("SUM(CRC32(r.source_url))", src)
+        self.assertIn("$by[(string) $r['k']]", src)
+
+    def test_any_failed_read_voids_the_answer_in_both_scans(self):
+        facet = _src("includes", "facet-content-date.php")
+        self.assertEqual(facet.count("$wpdb->last_error !== ''"), 2)
+        company = _src("includes", "company-content-date.php")
+        body = company[company.index("function alt_company_content_signatures"):company.index("function alt_company_content_dates(")]
+        self.assertEqual(body.count("$wpdb->last_error !== ''"), 3)
+        self.assertNotIn("?: array()", body)
+
     def test_include_is_required_guarded(self):
         main = _src("ai-layoff-tracker.php")
         self.assertIn("is_readable(ALT_PLUGIN_DIR . 'includes/facet-content-date.php')", main)
