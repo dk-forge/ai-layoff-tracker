@@ -3911,3 +3911,6 @@ Source: `includes/company-content-date.php`. Each company keeps a signature of w
 - Many URLs share a recent date: a displayed field really changed for them (check the corrections log). A bulk `updated_at` touch alone cannot do this.
 - A changed page kept its old date: two simultaneous requests rewrite the whole option and one change can be lost; it corrects at the next change. Not a wrong "today".
 - To rebuild from scratch: delete the option. Every company then returns to its honest baseline date on the next read (never today). Do not delete it to "refresh" dates.
+
+## Report page dates (sitemap lastmod, dateModified) look wrong
+Month dates come from `alt_report_months_lastmod()` (includes/report-content-date.php), state in option `alt_report_content_state` (per month: signature of displayed row fields, date it last changed). A year, quarter or archive takes the newest of its months. `updated_at` is never read. If every report suddenly shows today, the option was deleted and rebuilt (first sighting uses the newest created/announcement/layoff date, capped at today); check the option exists. Same single-option race note as `alt_company_content_state`.
