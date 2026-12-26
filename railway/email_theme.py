@@ -59,6 +59,8 @@ WORDMARK = "Ask The Recruiter"
 # logo, and the trackers are Ask The Recruiter products (todo#2763).
 LOGO_URL = "https://asktherecruiter.com/apple-touch-icon.png"
 LOGO_PX = 40
+ROO_URL = "https://asktherecruiter.com/brand/roo-email.png"  # the house Roo, same file as the app emails
+SIGN_OFF = "Roo and the Ask The Recruiter team"
 # The thick rule between sections, so a long edition reads as blocks.
 DIVIDER_PX = 4
 DIVIDER = ACCENT  # brand green, clearly visible
@@ -154,7 +156,10 @@ def brand_header(product: str, kicker: str = "", logo: bool = True) -> str:
     then "by Ask The Recruiter".
     """
     if not logo:
-        out = (f'<p class="{CLASSES["ink"]}" style="margin:0;font-family:{FONT};'
+        out = (f'<img data-roo src="{ROO_URL}" width="48" height="51" '
+               f'alt="Roo, the Ask The Recruiter robot" style="display:block;border:0;'
+               f'width:48px;height:51px;margin:0 0 8px;">'
+               f'<p class="{CLASSES["ink"]}" style="margin:0;font-family:{FONT};'
                f'font-size:20px;line-height:1.25;font-weight:800;'
                f'letter-spacing:-0.01em;color:{INK};">{escape(product)}</p>'
                f'<p class="{CLASSES["muted"]}" style="margin:2px 0 0;font-family:{FONT};'
