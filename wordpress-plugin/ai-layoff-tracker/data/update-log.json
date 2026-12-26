@@ -4,10 +4,18 @@
   {
    "slug": "report-honest-lastmod",
    "date": "2026-12-26",
-   "version": "2.20.503",
+   "version": "2.20.504",
    "type": "Fix",
    "area": "seo",
    "text": "Report pages (monthly, quarterly, yearly and the archive) now report when their own numbers last changed. The report sitemap's lastmod and the report's dateModified agree, a real correction moves them, and routine background updates that change nothing a report counts no longer mark every report as modified."
+  },
+  {
+   "slug": "blog-app-cta-box",
+   "date": "2026-12-26",
+   "version": "2.20.503",
+   "type": "New",
+   "area": "blog",
+   "text": "Every blog article now ends with a box that says \"Check your resume against a real job ad, free\", with a button to the free resume match check. Articles that already have a match-check button near their end keep it and get no second one."
   },
   {
    "slug": "newsletter-footer-plain-signin",

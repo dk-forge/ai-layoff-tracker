@@ -1,5 +1,5 @@
 ---
-version: 2.20.503
+version: 2.20.504
 type: Fix
 area: seo
 date: 2026-12-26
