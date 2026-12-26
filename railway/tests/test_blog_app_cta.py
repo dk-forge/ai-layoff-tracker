@@ -25,7 +25,7 @@ INC = PLUGIN / "includes" / "blog-app-cta.php"
 CSS = PLUGIN / "assets" / "blog-app-cta.css"
 
 
-def _run_php(body, singular=True, loop=True, excerpt=False, slug="resume-tips"):
+def _run_php(body, singular=True, loop=True, excerpt=False, slug="resume-tips", cats="job-search"):
     main = MAIN.read_text(encoding="utf-8")
     const = re.search(r"define\('ALT_RESUME_CTA_DEFAULT_BASE', '[^']*'\);", main).group(0)
     base = re.search(r"\nfunction alt_resume_cta_base\s*\(.*?\n\}", main, re.S).group(0)
@@ -43,6 +43,7 @@ def _run_php(body, singular=True, loop=True, excerpt=False, slug="resume-tips"):
         "function is_main_query() { return true; }\n"
         "function get_the_ID() { return 1; }\n"
         "function get_post_field($f, $id) { return '" + slug + "'; }\n"
+        "function has_category($c, $id) { return count(array_intersect((array) $c, explode(',', '" + cats + "'))) > 0; }\n"
         "function esc_url($s) { return htmlspecialchars($s, ENT_QUOTES); }\n"
         "function wp_http_validate_url($u) { return filter_var($u, FILTER_VALIDATE_URL) ? $u : false; }\n"
         "function add_query_arg($a, $u, $url = null) { return $u . (strpos($u, '?') === false ? '?' : '&') . http_build_query($a); }\n"
@@ -91,6 +92,12 @@ class TheBox(unittest.TestCase):
             out = _run_php("echo alt_blog_app_cta_append('" + self.BODY + "');", **kw)
             self.assertNotIn("blog-app-cta", out, kw)
 
+    def test_only_job_hunting_categories_get_the_box(self):
+        data = _run_php("echo alt_blog_app_cta_append('" + self.BODY + "');", cats="career-growth")
+        self.assertNotIn("blog-app-cta", data)
+        mixed = _run_php("echo alt_blog_app_cta_append('" + self.BODY + "');", cats="career-growth,resume-writing")
+        self.assertIn('data-alt="blog-app-cta"', mixed)
+
     def test_a_post_with_its_own_button_near_the_end_keeps_one_call_to_action(self):
         own = self.BODY + '<a href="https://asktherecruiter.com/resume-score?utm_content=post_cta">Check my match score</a>'
         out = _run_php("echo alt_blog_app_cta_append('" + own + "');")
@@ -114,13 +121,17 @@ class TheLook(unittest.TestCase):
         def decl(sel, prop):
             blk = re.search(re.escape(sel) + r"\{([^}]*)\}", css).group(1)
             return re.search(prop + r":(#[0-9a-fA-F]{6})", blk).group(1)
-        box = decl(".alt-blog-app-cta", "background")
-        self.assertGreaterEqual(_ratio(decl(".alt-blog-app-cta .alt-blog-app-cta__title", "color"), box), 4.5)
-        self.assertGreaterEqual(_ratio(decl(".alt-blog-app-cta .alt-blog-app-cta__sub", "color"), box), 4.5)
-        btn = decl(".alt-blog-app-cta .alt-blog-app-cta__button", "background")
+        box = decl("body .entry-content .alt-blog-app-cta", "background")
+        self.assertGreaterEqual(_ratio(decl("body .entry-content .alt-blog-app-cta p.alt-blog-app-cta__title", "color"), box), 4.5)
+        self.assertGreaterEqual(_ratio(decl("body .entry-content .alt-blog-app-cta p.alt-blog-app-cta__sub", "color"), box), 4.5)
+        btn = decl("body .entry-content .alt-blog-app-cta a.alt-blog-app-cta__button:visited", "background")
         self.assertGreaterEqual(_ratio("#ffffff", btn), 4.5)
-        self.assertGreaterEqual(_ratio("#ffffff", decl(".alt-blog-app-cta .alt-blog-app-cta__button:hover", "background")), 4.5)
+        self.assertGreaterEqual(_ratio("#ffffff", decl("body .entry-content .alt-blog-app-cta a.alt-blog-app-cta__button:hover", "background")), 4.5)
         self.assertGreaterEqual(_ratio(btn, box), 3.0)  # the focus outline uses the button colour
+        # the live theme turned the label green on green: the label colour must win over `.entry-content a`
+        self.assertRegex(css, r"a\.alt-blog-app-cta__button:visited\{[^}]*color:#fff !important")
+        self.assertRegex(css, r"text-decoration:none !important")
+        self.assertNotRegex(css, r"(?m)^\.alt-blog-app-cta")
         self.assertIn("min-height:44px", css)
         self.assertIn("flex-wrap:wrap", css)
 
