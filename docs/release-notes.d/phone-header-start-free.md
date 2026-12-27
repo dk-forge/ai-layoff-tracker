@@ -1,5 +1,5 @@
 ---
-version: 2.20.509
+version: 2.20.510
 type: Fix
 area: mobile
 date: 2026-12-27
