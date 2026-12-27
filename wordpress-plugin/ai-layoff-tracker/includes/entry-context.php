@@ -65,8 +65,9 @@ function alt_entry_context_render(array $f) {
         if ($f['employer_others']) {
             $h .= ' The other most recent ones:</p><ul>';
             foreach ($f['employer_others'] as $o) {
-                $h .= '<li><a href="' . esc_url($o['url']) . '">' . esc_html($o['date'] !== '' ? $o['date'] : 'date unknown')
-                    . '</a>: ' . esc_html(number_format_i18n((int) $o['jobs'])) . ' jobs</li>';
+                $when = esc_html($o['date'] !== '' ? $o['date'] : 'date unknown');
+                $h .= '<li>' . ($o['url'] !== '' ? '<a href="' . esc_url($o['url']) . '">' . $when . '</a>' : $when)
+                    . ': ' . esc_html(number_format_i18n((int) $o['jobs'])) . ' jobs</li>';
             }
             $h .= '</ul>';
         } else {
@@ -97,6 +98,8 @@ function alt_entry_context_html(array $e) {
     $year = preg_match('/^(\d{4})-\d{2}-\d{2}$/', $date, $m) ? (int) $m[1] : 0;
     $industry = trim((string) ($e['industry'] ?? ''));
     $country = trim((string) ($e['country'] ?? ''));
+    // Not places: a sentence or a link about "Multiple countries" would say nothing.
+    if (in_array(strtolower($country), array('multiple countries', 'global', 'worldwide', 'unknown', 'other'), true)) $country = '';
     $state = trim((string) ($e['state'] ?? ''));
     $self_url = (string) ($e['permalink'] ?? '');
     $cache_key = 'alt_entry_context_' . (int) ($e['id'] ?? 0) . '_' . md5((string) get_option('alt_data_ver', 1) . '|' . ALT_VERSION);
@@ -122,7 +125,8 @@ function alt_entry_context_html(array $e) {
                 foreach ($q['rows'] as $row) {
                     $row = (array) $row;
                     $url = (string) ($row['permalink'] ?? '');
-                    if ($url === '' || $url === $self_url) continue;
+                    if ($url !== '' && $url === $self_url) continue;
+                    if ((string) ($row['layoff_date'] ?? '') === $date && (int) ($row['job_count'] ?? 0) === (int) ($e['job_count'] ?? -1)) continue;
                     $f['employer_others'][] = array('url' => $url, 'date' => (string) ($row['layoff_date'] ?? ''), 'jobs' => (int) ($row['job_count'] ?? 0));
                     if (count($f['employer_others']) >= 5) break;
                 }

@@ -72,6 +72,12 @@ class EntryContext(unittest.TestCase):
         self.assertNotIn("employer", erm_silver.split("which")[0])
         self.assertEqual(unknown, "The source for this entry is linked above.")
 
+    def test_rows_without_a_page_still_listed_and_placeholder_places_dropped(self):
+        src = INC.read_text()
+        self.assertIn("$o['url'] !== '' ?", src)
+        self.assertNotIn("if ($url === '' || $url === $self_url) continue;", src)
+        self.assertIn("'multiple countries'", src)
+
     def test_only_complete_reads_are_cached(self):
         src = INC.read_text()
         self.assertIn("if ($reads_ok && !empty($e['id'])) set_transient", src)
