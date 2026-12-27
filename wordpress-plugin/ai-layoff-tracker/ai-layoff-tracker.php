@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.514
+ * Version:           2.20.515
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.514');
+define('ALT_VERSION', '2.20.515');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -749,11 +749,49 @@ function alt_indexnow_ping($force = false) {
     if (!$force && get_transient('alt_indexnow_sent')) return false;
     set_transient('alt_indexnow_sent', 1, DAY_IN_SECONDS);
     alt_indexnow_submit_urls(alt_indexnow_urls(), 'alt_indexnow_last');
+    alt_indexnow_submit_new_facet_urls();
     return true;
 }
 
+/**
+ * The country / state / industry pages and the industry-in-place pages (about
+ * 570 URLs) were only ever offered through the sitemaps. Bing sends most of
+ * this site's search clicks, and Bing takes IndexNow pushes. Each such URL is
+ * pushed ONCE (a stored hash set), at most 500 a day, so a new page is
+ * announced the first day it exists and nothing is ever sprayed twice.
+ */
+function alt_indexnow_new_facet_batch($limit = 500) {
+    $urls = array();
+    if (function_exists('alt_facet_sitemap_entries')) {
+        foreach (alt_facet_sitemap_entries() as $e) $urls[] = (string) $e['url'];
+    }
+    if (function_exists('alt_facet_combo_index')) {
+        foreach (alt_facet_combo_index() as $c) $urls[] = (string) $c['url'];
+    }
+    $seen = get_option('alt_indexnow_facets_seen', array());
+    if (!is_array($seen)) $seen = array();
+    $batch = array();
+    foreach (array_unique($urls) as $u) {
+        if ($u === '' || strpos($u, home_url('/')) !== 0) continue;
+        if (isset($seen[md5($u)])) continue;
+        $batch[] = $u;
+        if (count($batch) >= $limit) break;
+    }
+    return array($batch, $seen);
+}
+
+function alt_indexnow_submit_new_facet_urls() {
+    list($batch, $seen) = alt_indexnow_new_facet_batch();
+    if (!$batch) return 0;
+    // A failed request leaves the URLs unseen, so the next daily ping retries them.
+    if (!alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets', true)) return 0;
+    foreach ($batch as $u) $seen[md5($u)] = 1;
+    update_option('alt_indexnow_facets_seen', $seen, false);
+    return count($batch);
+}
+
 /** One non-blocking IndexNow submission; outcome recorded in $log_option. */
-function alt_indexnow_submit_urls(array $urls, $log_option) {
+function alt_indexnow_submit_urls(array $urls, $log_option, $wait = false) {
     $body = array(
         'host'        => wp_parse_url(home_url('/'), PHP_URL_HOST),
         'key'         => alt_indexnow_key(),
@@ -761,8 +799,8 @@ function alt_indexnow_submit_urls(array $urls, $log_option) {
         'urlList'     => array_values($urls),
     );
     $res = wp_remote_post('https://api.indexnow.org/IndexNow', array(
-        'timeout'  => 5,
-        'blocking' => false,                      // never block a page render
+        'timeout'  => $wait ? 10 : 5,
+        'blocking' => (bool) $wait,               // false: never block a page render
         'headers'  => array('Content-Type' => 'application/json; charset=utf-8'),
         'body'     => wp_json_encode($body),
     ));
@@ -770,7 +808,12 @@ function alt_indexnow_submit_urls(array $urls, $log_option) {
         'at'    => time(),
         'urls'  => count($body['urlList']),
         'error' => is_wp_error($res) ? $res->get_error_message() : '',
+        'http'  => is_wp_error($res) || !$wait ? 0 : (int) wp_remote_retrieve_response_code($res),
     ), false);
+    if (is_wp_error($res)) return false;
+    // Fire-and-forget callers cannot see a status. A waiting caller counts only 200/202 as accepted,
+    // so a 403 (key not found at keyLocation) or 429 leaves its URLs for the next daily attempt.
+    return $wait ? in_array((int) wp_remote_retrieve_response_code($res), array(200, 202), true) : true;
 }
 
 /**

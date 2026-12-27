@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "indexnow-facet-pages",
+   "date": "2026-12-27",
+   "version": "2.20.515",
+   "type": "Improvement",
+   "area": "seo",
+   "text": "New country, state and industry pages are now announced to Bing and other search engines the day they appear, instead of waiting to be found. Each page is announced once."
+  },
+  {
    "slug": "phone-header-start-free",
    "date": "2026-12-27",
    "version": "2.20.513",
