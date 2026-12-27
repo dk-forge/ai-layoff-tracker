@@ -171,7 +171,9 @@ function alt_facet_combo_refresh() {
         if (isset($state[$key]['v']) && $state[$key]['v'] === $ver) continue;
         if ($changed && (microtime(true) - $t0) >= $budget) { $pending++; continue; }
         $d = alt_facet_combo_data(alt_facet_slug($c['industry_display']), alt_facet_slug($c['place_display']));
-        $state[$key] = array('v' => $ver, 'ok' => (bool) ($d && $d['indexable']));
+        // 'd' = the newest entry date the page shows; the sitemap lastmod. Never a deploy or edit day.
+        $state[$key] = array('v' => $ver, 'ok' => (bool) ($d && $d['indexable']),
+                             'd' => $d ? substr((string) ($d['max_date'] ?? ''), 0, 10) : '');
         $changed = true;
     }
     if ($changed) update_option('alt_facet_combo_state', $state, false);
@@ -569,8 +571,13 @@ function alt_facet_combo_render_sitemap() {
     header('X-Robots-Tag: noindex, follow');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach (alt_facet_combo_index() as $c) {
-        echo alt_sitemap_url_line($c['url'], '');
+    // Build the index first: it refreshes the per-cell state, and the dates must come from that same snapshot.
+    $cells = alt_facet_combo_index();
+    $state = get_option('alt_facet_combo_state', array());
+    $state = is_array($state) ? $state : array();
+    foreach ($cells as $c) {
+        $mod = (string) ($state[alt_facet_combo_cell_key($c)]['d'] ?? '');
+        echo alt_sitemap_url_line($c['url'], $mod);
     }
     echo '</urlset>';
     exit;
