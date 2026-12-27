@@ -783,7 +783,8 @@ function alt_indexnow_new_facet_batch($limit = 500) {
 function alt_indexnow_submit_new_facet_urls() {
     list($batch, $seen) = alt_indexnow_new_facet_batch();
     if (!$batch) return 0;
-    alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets');
+    // A failed request leaves the URLs unseen, so the next daily ping retries them.
+    if (!alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets')) return 0;
     foreach ($batch as $u) $seen[md5($u)] = 1;
     update_option('alt_indexnow_facets_seen', $seen, false);
     return count($batch);
@@ -808,6 +809,7 @@ function alt_indexnow_submit_urls(array $urls, $log_option) {
         'urls'  => count($body['urlList']),
         'error' => is_wp_error($res) ? $res->get_error_message() : '',
     ), false);
+    return !is_wp_error($res);
 }
 
 /**
