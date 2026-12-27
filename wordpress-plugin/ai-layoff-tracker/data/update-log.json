@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "footer-no-webinars",
+   "date": "2026-12-27",
+   "version": "2.20.519",
+   "type": "Fix",
+   "area": "site",
+   "text": "Removed a \"Webinars\" link from the footer of the AI Layoff Tracker pages. That page does not exist, so the link led to an error."
+  },
+  {
    "slug": "hawaii-not-collected",
    "date": "2026-12-27",
    "version": "2.20.518",
