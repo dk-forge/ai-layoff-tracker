@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **HELD - Claude (CGO nightly), 2026-12-27, branch `claude/cgo-resume-clicks-read`.** Merging main into PR 968 (todo#2983). Takes 2.20.512 (2.20.511 is claimed by PR 970).
 - **RELEASED - Claude (CGO nightly), 2026-12-26, branch `claude/cgo-resume-clicks-read`.** Weekly health digest prints the resume-line click counts (todo#2983); an unreadable counter is UNKNOWN, not zero. Reserves 2.20.509. No plugin change.
 - **RELEASED - Claude (Content Writer thread), 2026-12-26, branch `claude/blog-app-cta`.** End-of-article resume check box on blog posts (plugin 2.20.503), Dk request 26 Dec.
 - **RELEASED - Codex, 2026-12-23, branch `codex/4332-net-headcount-target`.** Net target extraction, todo#4279 (#4332). No plugin change.
