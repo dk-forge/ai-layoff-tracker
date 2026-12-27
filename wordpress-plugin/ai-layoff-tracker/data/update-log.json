@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "combo-sitemap-lastmod",
+   "date": "2026-12-27",
+   "version": "2.20.516",
+   "type": "Improvement",
+   "area": "seo",
+   "text": "The sitemap entries for the industry-in-place pages now carry the date of the newest layoff each page shows, so search engines can tell which pages have new entries."
+  },
+  {
    "slug": "indexnow-facet-pages",
    "date": "2026-12-27",
    "version": "2.20.515",
