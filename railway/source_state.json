@@ -2,7 +2,7 @@
   "sources": {
     "warn:AK": {
       "label": "AK WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-09-04",
       "observations": 6,
       "last_verdict": "UNKNOWN",
@@ -10,11 +10,11 @@
       "frontier": "2026-09-04",
       "frontier_advanced_at": "2026-08-20",
       "state": "UNKNOWN",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:AL": {
       "label": "AL WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-08",
       "rate_per_year": 34.41,
       "rate_long_run_per_year": 28.9,
@@ -23,12 +23,12 @@
       "span_days": 1086,
       "rate_basis_days": 350,
       "last_verdict": "PASS",
-      "last_reason": "18d quiet is ordinary at its recent 34.41/yr (p=0.183, needs p<0.05)",
-      "p0": 0.183245,
+      "last_reason": "19d quiet is ordinary at its recent 34.41/yr (p=0.167, needs p<0.05)",
+      "p0": 0.166759,
       "frontier": "2026-12-08",
       "frontier_advanced_at": "2026-12-10",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:AR": {
       "label": "Arkansas WARN",
@@ -40,7 +40,7 @@
     },
     "warn:AZ": {
       "label": "AZ WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": null,
       "rate_per_year": 56.46,
       "rate_long_run_per_year": 56.38,
@@ -54,7 +54,7 @@
       "frontier": "2026-12-02",
       "frontier_advanced_at": "2026-12-06",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "frontier_receded_at": "2026-12-15",
       "attempts": 0,
       "tried": [],
@@ -62,7 +62,7 @@
     },
     "warn:CA": {
       "label": "CA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": null,
       "rate_per_year": 827.27,
       "rate_long_run_per_year": 1303.67,
@@ -76,11 +76,11 @@
       "frontier": "2027-07-12",
       "frontier_advanced_at": "2026-12-02",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:CO": {
       "label": "CO WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-08",
       "rate_per_year": 56.07,
       "rate_long_run_per_year": 56.07,
@@ -94,11 +94,11 @@
       "frontier": "2027-02-08",
       "frontier_advanced_at": "2026-12-11",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:CT": {
       "label": "CT WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-01-30",
       "rate_per_year": 22.26,
       "rate_long_run_per_year": 22.26,
@@ -112,11 +112,11 @@
       "frontier": "2027-01-30",
       "frontier_advanced_at": "2026-11-25",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:DC": {
       "label": "DC WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-04",
       "rate_per_year": 20.89,
       "rate_long_run_per_year": 20.89,
@@ -130,20 +130,20 @@
       "frontier": "2027-02-04",
       "frontier_advanced_at": "2026-11-24",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "slowed": true
     },
     "warn:DE": {
       "label": "DE WARN",
-      "last_checked": "2026-12-26",
-      "max_effective": "2026-08-10",
-      "observations": 3,
+      "last_checked": "2026-12-27",
+      "max_effective": "2026-11-12",
+      "observations": 6,
       "last_verdict": "UNKNOWN",
-      "last_reason": "only 3 observation(s) on 3 distinct date(s) in the 1095d window",
+      "last_reason": "only 6 observation(s) on 6 distinct date(s) in the 1095d window",
       "frontier": "2026-11-12",
       "frontier_advanced_at": "2026-11-18",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "frontier_receded_at": "2026-12-26",
       "rate_per_year": 4.32,
       "rate_long_run_per_year": 4.32,
@@ -154,7 +154,7 @@
     },
     "warn:FL": {
       "label": "FL WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-19",
       "rate_per_year": 223.61,
       "rate_long_run_per_year": 261.67,
@@ -168,11 +168,11 @@
       "frontier": "2027-02-19",
       "frontier_advanced_at": "2026-12-17",
       "state": "HEALTHY",
-      "observation_seq": 135
+      "observation_seq": 136
     },
     "warn:GA": {
       "label": "GA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-16",
       "rate_per_year": 86.0,
       "rate_long_run_per_year": 80.55,
@@ -181,17 +181,17 @@
       "span_days": 1092,
       "rate_basis_days": 365,
       "last_verdict": "PASS",
-      "last_reason": "10d quiet, under the 14d floor",
-      "p0": 0.094783,
+      "last_reason": "11d quiet, under the 14d floor",
+      "p0": 0.074887,
       "frontier": "2026-12-17",
       "frontier_advanced_at": "2026-12-19",
       "state": "HEALTHY",
-      "observation_seq": 135,
+      "observation_seq": 136,
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-12-13",
       "slowed": true,
-      "frontier_receded_at": "2026-12-26"
+      "frontier_receded_at": "2026-12-27"
     },
     "warn:GU": {
       "label": "Guam WARN",
@@ -203,7 +203,7 @@
     },
     "warn:IA": {
       "label": "IA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-28",
       "rate_per_year": 109.6,
       "rate_long_run_per_year": 109.7,
@@ -217,11 +217,11 @@
       "frontier": "2027-02-28",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:ID": {
       "label": "ID WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-06",
       "rate_per_year": 8.46,
       "rate_long_run_per_year": 10.84,
@@ -235,11 +235,11 @@
       "frontier": "2027-02-06",
       "frontier_advanced_at": "2026-12-10",
       "state": "HEALTHY",
-      "observation_seq": 135
+      "observation_seq": 136
     },
     "warn:IL": {
       "label": "IL WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-16",
       "rate_per_year": 113.94,
       "rate_long_run_per_year": 125.11,
@@ -248,12 +248,12 @@
       "span_days": 1094,
       "rate_basis_days": 362,
       "last_verdict": "PASS",
-      "last_reason": "10d quiet, under the 14d floor",
-      "p0": 0.044085,
+      "last_reason": "11d quiet, under the 14d floor",
+      "p0": 0.032264,
       "frontier": "2026-12-16",
       "frontier_advanced_at": "2026-12-20",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-12-02",
@@ -261,7 +261,7 @@
     },
     "warn:IN": {
       "label": "IN WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-11-12",
       "rate_per_year": 36.1,
       "rate_long_run_per_year": 36.4,
@@ -270,32 +270,32 @@
       "span_days": 1073,
       "rate_basis_days": 364,
       "last_verdict": "QUIET",
-      "last_reason": "44d with no newer record: p=0.0129 at its recent 36.1/yr. Uncommon but not evidence of a break (that needs p<0.01); this source may simply not be filing",
-      "p0": 0.012884,
+      "last_reason": "45d with no newer record: p=0.0117 at its recent 36.1/yr. Uncommon but not evidence of a break (that needs p<0.01); this source may simply not be filing",
+      "p0": 0.011671,
       "frontier": "2026-11-12",
       "frontier_advanced_at": "2026-11-13",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "advisory": "quiet",
-      "days_dark": 44
+      "days_dark": 45
     },
     "warn:KS": {
       "label": "KS WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-01",
-      "rate_per_year": 9.57,
-      "rate_long_run_per_year": 8.47,
+      "rate_per_year": 10.77,
+      "rate_long_run_per_year": 8.59,
       "cadence_days": 181,
       "observations": 11,
-      "span_days": 431,
+      "span_days": 425,
       "rate_basis_days": 305,
       "last_verdict": "PASS",
-      "last_reason": "25d quiet is ordinary at its recent 9.57/yr (p=0.519, needs p<0.05)",
-      "p0": 0.519193,
+      "last_reason": "26d quiet is ordinary at its recent 10.77/yr (p=0.464, needs p<0.05)",
+      "p0": 0.464321,
       "frontier": "2026-12-01",
       "frontier_advanced_at": "2026-12-04",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-10-31",
@@ -303,7 +303,7 @@
     },
     "warn:KY": {
       "label": "KY WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-09-30",
       "rate_per_year": 12.3,
       "rate_long_run_per_year": 25.82,
@@ -317,12 +317,12 @@
       "frontier": "2027-09-30",
       "frontier_advanced_at": "2026-12-24",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "slowed": true
     },
     "warn:LA": {
       "label": "LA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-03-31",
       "rate_per_year": 15.04,
       "rate_long_run_per_year": 16.48,
@@ -337,11 +337,11 @@
       "frontier": "2027-03-31",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:MA": {
       "label": "MA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-15",
       "rate_per_year": 83.37,
       "rate_long_run_per_year": 80.85,
@@ -355,13 +355,13 @@
       "frontier": "2027-02-15",
       "frontier_advanced_at": "2026-12-19",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "slowed": true,
       "frontier_receded_at": "2026-10-05"
     },
     "warn:MD": {
       "label": "MD WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-05",
       "rate_per_year": 132.36,
       "rate_long_run_per_year": 122.91,
@@ -375,30 +375,30 @@
       "frontier": "2027-02-05",
       "frontier_advanced_at": "2026-11-05",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:ME": {
       "label": "ME WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-09-09",
       "rate_per_year": 6.76,
       "rate_long_run_per_year": 6.76,
       "cadence_days": 145,
-      "observations": 5,
+      "observations": 7,
       "span_days": 1080,
       "rate_basis_days": 1080,
       "last_verdict": "UNKNOWN",
-      "last_reason": "only 5 observation(s) on 4 distinct date(s) in the 1095d window",
+      "last_reason": "only 7 observation(s) on 6 distinct date(s) in the 1095d window",
       "p0": 0.140411,
       "frontier": "2026-10-12",
       "frontier_advanced_at": "2026-10-17",
       "state": "HEALTHY",
-      "observation_seq": 134,
-      "frontier_receded_at": "2026-12-26"
+      "observation_seq": 135,
+      "frontier_receded_at": "2026-12-27"
     },
     "warn:MI": {
       "label": "MI WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-03-19",
       "rate_per_year": 52.73,
       "rate_long_run_per_year": 57.36,
@@ -415,11 +415,11 @@
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-08-20",
-      "observation_seq": 135
+      "observation_seq": 136
     },
     "warn:MN": {
       "label": "MN WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-01",
       "rate_per_year": 61.0,
       "rate_long_run_per_year": 78.0,
@@ -428,22 +428,22 @@
       "span_days": 482,
       "rate_basis_days": 365,
       "last_verdict": "QUIET",
-      "last_reason": "25d with no newer record: p=0.0153 at its recent 61.0/yr. Uncommon but not evidence of a break (that needs p<0.01); this source may simply not be filing",
-      "p0": 0.015328,
+      "last_reason": "26d with no newer record: p=0.0130 at its recent 61.0/yr. Uncommon but not evidence of a break (that needs p<0.01); this source may simply not be filing",
+      "p0": 0.012969,
       "frontier": "2026-12-01",
       "frontier_advanced_at": "2026-10-08",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-09-13",
       "frontier_receded_at": "2026-09-13",
       "advisory": "quiet",
-      "days_dark": 25
+      "days_dark": 26
     },
     "warn:MO": {
       "label": "MO WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": null,
       "rate_per_year": 38.42,
       "rate_long_run_per_year": 41.41,
@@ -457,11 +457,11 @@
       "frontier": "2027-03-28",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:MS": {
       "label": "MS WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": null,
       "rate_per_year": 19.16,
       "rate_long_run_per_year": 18.74,
@@ -475,7 +475,7 @@
       "frontier": "2026-09-30",
       "frontier_advanced_at": "2026-10-21",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-10-21",
@@ -484,7 +484,7 @@
     },
     "warn:MT": {
       "label": "MT WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-11-05",
       "rate_per_year": 6.8,
       "rate_long_run_per_year": 6.8,
@@ -493,16 +493,16 @@
       "span_days": 966,
       "rate_basis_days": 966,
       "last_verdict": "PASS",
-      "last_reason": "51d quiet is ordinary at its recent 6.8/yr (p=0.387, needs p<0.05)",
-      "p0": 0.386688,
+      "last_reason": "52d quiet is ordinary at its recent 6.8/yr (p=0.380, needs p<0.05)",
+      "p0": 0.379551,
       "frontier": "2026-11-05",
       "frontier_advanced_at": "2026-12-01",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:NC": {
       "label": "NC WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2028-03-31",
       "rate_per_year": 55.33,
       "rate_long_run_per_year": 55.33,
@@ -516,12 +516,12 @@
       "frontier": "2028-03-31",
       "frontier_advanced_at": "2026-11-03",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "slowed": true
     },
     "warn:ND": {
       "label": "ND WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-01-15",
       "rate_per_year": 4.46,
       "rate_long_run_per_year": 4.46,
@@ -530,18 +530,18 @@
       "span_days": 900,
       "rate_basis_days": 900,
       "last_verdict": "QUIET",
-      "last_reason": "345d with no newer record: p=0.0148 at its recent 4.46/yr. Uncommon but not evidence of a break (that needs p<0.01); this source may simply not be filing",
-      "p0": 0.014763,
+      "last_reason": "346d with no newer record: p=0.0146 at its recent 4.46/yr. Uncommon but not evidence of a break (that needs p<0.01); this source may simply not be filing",
+      "p0": 0.014584,
       "frontier": "2026-01-15",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "advisory": "quiet",
-      "days_dark": 345
+      "days_dark": 346
     },
     "warn:NE": {
       "label": "NE WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-04",
       "rate_per_year": 9.21,
       "rate_long_run_per_year": 10.66,
@@ -550,12 +550,12 @@
       "span_days": 1061,
       "rate_basis_days": 317,
       "last_verdict": "PASS",
-      "last_reason": "22d quiet is ordinary at its recent 9.21/yr (p=0.574, needs p<0.05)",
-      "p0": 0.574001,
+      "last_reason": "23d quiet is ordinary at its recent 9.21/yr (p=0.560, needs p<0.05)",
+      "p0": 0.559699,
       "frontier": "2026-12-04",
       "frontier_advanced_at": "2026-12-15",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:NH": {
       "label": "New Hampshire WARN",
@@ -567,7 +567,7 @@
     },
     "warn:NJ": {
       "label": "NJ WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-04-01",
       "rate_per_year": 122.01,
       "rate_long_run_per_year": 113.33,
@@ -581,11 +581,11 @@
       "frontier": "2027-04-01",
       "frontier_advanced_at": "2026-09-30",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:NM": {
       "label": "NM WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-06-30",
       "rate_per_year": 3.72,
       "rate_long_run_per_year": 3.72,
@@ -594,16 +594,16 @@
       "span_days": 980,
       "rate_basis_days": 980,
       "last_verdict": "PASS",
-      "last_reason": "179d quiet is ordinary at its recent 3.72/yr (p=0.161, needs p<0.05)",
-      "p0": 0.161326,
+      "last_reason": "180d quiet is ordinary at its recent 3.72/yr (p=0.160, needs p<0.05)",
+      "p0": 0.15969,
       "frontier": "2026-06-30",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:NV": {
       "label": "NV WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2028-08-25",
       "rate_per_year": 11.64,
       "rate_long_run_per_year": 11.64,
@@ -617,11 +617,11 @@
       "frontier": "2028-08-25",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:NY": {
       "label": "NY WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-03-31",
       "rate_per_year": 230.0,
       "rate_long_run_per_year": 184.33,
@@ -635,7 +635,7 @@
       "frontier": "2027-03-31",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "frontier_receded_at": "2026-12-01",
       "attempts": 0,
       "tried": [],
@@ -643,7 +643,7 @@
     },
     "warn:OH": {
       "label": "OH WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-07-01",
       "rate_per_year": 38.53,
       "rate_long_run_per_year": 74.73,
@@ -658,7 +658,7 @@
       "frontier": "2027-07-01",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:OK": {
       "label": "Oklahoma WARN",
@@ -670,7 +670,7 @@
     },
     "warn:OR": {
       "label": "OR WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-03-31",
       "rate_per_year": 85.0,
       "rate_long_run_per_year": 72.0,
@@ -684,11 +684,11 @@
       "frontier": "2027-03-31",
       "frontier_advanced_at": "2026-09-02",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:PA": {
       "label": "PA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-06",
       "rate_per_year": 58.11,
       "rate_long_run_per_year": 62.88,
@@ -702,7 +702,7 @@
       "frontier": "2027-02-06",
       "frontier_advanced_at": "2026-12-16",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:PR": {
       "label": "Puerto Rico WARN",
@@ -714,7 +714,7 @@
     },
     "warn:RI": {
       "label": "RI WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-31",
       "rate_per_year": 9.2,
       "rate_long_run_per_year": 9.2,
@@ -728,11 +728,11 @@
       "frontier": "2026-12-31",
       "frontier_advanced_at": "2026-11-13",
       "state": "HEALTHY",
-      "observation_seq": 135
+      "observation_seq": 136
     },
     "warn:SC": {
       "label": "SC WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-09",
       "rate_per_year": 43.68,
       "rate_long_run_per_year": 45.67,
@@ -746,11 +746,11 @@
       "frontier": "2027-02-09",
       "frontier_advanced_at": "2026-12-12",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:SD": {
       "label": "SD WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-08-10",
       "rate_per_year": 5.86,
       "rate_long_run_per_year": 5.86,
@@ -759,16 +759,16 @@
       "span_days": 1058,
       "rate_basis_days": 1058,
       "last_verdict": "PASS",
-      "last_reason": "138d quiet is ordinary at its recent 5.86/yr (p=0.109, needs p<0.05)",
-      "p0": 0.109092,
+      "last_reason": "139d quiet is ordinary at its recent 5.86/yr (p=0.107, needs p<0.05)",
+      "p0": 0.107355,
       "frontier": "2026-08-10",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:TN": {
       "label": "TN WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-12-18",
       "rate_per_year": 68.19,
       "rate_long_run_per_year": 39.44,
@@ -777,25 +777,25 @@
       "span_days": 1092,
       "rate_basis_days": 364,
       "last_verdict": "PASS",
-      "last_reason": "8d quiet, under the 14d floor",
-      "p0": 0.224344,
+      "last_reason": "9d quiet, under the 14d floor",
+      "p0": 0.186114,
       "frontier": "2026-12-18",
       "frontier_advanced_at": "2026-12-19",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-10-21"
     },
     "warn:TX": {
       "label": "TX WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-04-02",
       "observations": 605,
       "last_verdict": "PASS",
       "last_reason": "0d quiet, under the 14d floor [SLOWED: recent 111.3/yr against a long-run 202.82/yr]",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "rate_per_year": 111.3,
       "rate_long_run_per_year": 202.82,
       "cadence_days": 8,
@@ -811,7 +811,7 @@
     },
     "warn:UT": {
       "label": "UT WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-10-30",
       "rate_per_year": 18.0,
       "rate_long_run_per_year": 18.67,
@@ -820,16 +820,16 @@
       "span_days": 1095,
       "rate_basis_days": 365,
       "last_verdict": "PASS",
-      "last_reason": "57d quiet is ordinary at its recent 18.0/yr (p=0.060, needs p<0.05)",
-      "p0": 0.060147,
+      "last_reason": "58d quiet is ordinary at its recent 18.0/yr (p=0.057, needs p<0.05)",
+      "p0": 0.057253,
       "frontier": "2026-10-30",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:VA": {
       "label": "VA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-08-14",
       "rate_per_year": 32.0,
       "rate_long_run_per_year": 50.72,
@@ -843,7 +843,7 @@
       "frontier": "2027-08-14",
       "frontier_advanced_at": "2026-12-15",
       "state": "HEALTHY",
-      "observation_seq": 134,
+      "observation_seq": 135,
       "slowed": true
     },
     "warn:VI": {
@@ -856,29 +856,29 @@
     },
     "warn:VT": {
       "label": "VT WARN",
-      "last_checked": "2026-12-26",
-      "max_effective": "2026-01-30",
-      "rate_per_year": 9.43,
-      "rate_long_run_per_year": 6.15,
-      "cadence_days": 148,
-      "observations": 4,
-      "span_days": 1009,
-      "rate_basis_days": 271,
-      "last_verdict": "UNKNOWN",
-      "last_reason": "only 4 observation(s) on 4 distinct date(s) in the 1095d window",
-      "p0": 0.186502,
+      "last_checked": "2026-12-27",
+      "max_effective": "2026-09-15",
+      "rate_per_year": 3.37,
+      "rate_long_run_per_year": 3.37,
+      "cadence_days": 471,
+      "observations": 10,
+      "span_days": 974,
+      "rate_basis_days": 974,
+      "last_verdict": "PASS",
+      "last_reason": "103d quiet is ordinary at its recent 3.37/yr (p=0.386, needs p<0.05)",
+      "p0": 0.38636,
       "frontier": "2026-10-20",
       "frontier_advanced_at": "2026-10-21",
       "state": "HEALTHY",
-      "observation_seq": 134,
-      "frontier_receded_at": "2026-12-26",
+      "observation_seq": 135,
+      "frontier_receded_at": "2026-12-27",
       "attempts": 0,
       "tried": [],
       "recovered_at": "2026-12-23"
     },
     "warn:WA": {
       "label": "WA WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-03-01",
       "rate_per_year": 148.0,
       "rate_long_run_per_year": 119.8,
@@ -892,11 +892,11 @@
       "frontier": "2027-03-01",
       "frontier_advanced_at": "2026-12-08",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:WI": {
       "label": "WI WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2027-02-28",
       "rate_per_year": 884.42,
       "rate_long_run_per_year": 350.6,
@@ -910,11 +910,11 @@
       "frontier": "2027-02-28",
       "frontier_advanced_at": "2026-08-20",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:WV": {
       "label": "WV WARN",
-      "last_checked": "2026-12-26",
+      "last_checked": "2026-12-27",
       "max_effective": "2026-10-07",
       "rate_per_year": 4.44,
       "rate_long_run_per_year": 4.44,
@@ -923,12 +923,12 @@
       "span_days": 905,
       "rate_basis_days": 905,
       "last_verdict": "PASS",
-      "last_reason": "80d quiet is ordinary at its recent 4.44/yr (p=0.378, needs p<0.05)",
-      "p0": 0.377891,
+      "last_reason": "81d quiet is ordinary at its recent 4.44/yr (p=0.373, needs p<0.05)",
+      "p0": 0.373322,
       "frontier": "2026-10-07",
       "frontier_advanced_at": "2026-11-06",
       "state": "HEALTHY",
-      "observation_seq": 134
+      "observation_seq": 135
     },
     "warn:WY": {
       "label": "Wyoming WARN",
