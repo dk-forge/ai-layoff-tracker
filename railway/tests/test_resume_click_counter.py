@@ -188,10 +188,18 @@ class Report(Harness):
         self.assertNotIn("old", json.dumps(d["by_slug"]))
         self.assertIn("no-store", out["headers"]["Cache-Control"])
 
-    def test_report_with_no_table_reads_zero_not_error(self):
-        d = self.php("report", params={"days": 7})["data"]
-        self.assertEqual(d["totals"], {"company-page": {"human": 0, "bot": 0},
-                                       "digest-email": {"human": 0, "bot": 0}})
+    def test_report_with_no_table_is_a_503_not_a_zero(self):
+        # A missing table and a failed SHOW TABLES look the same: both UNKNOWN.
+        out = self.php("report", params={"days": 7})
+        self.assertEqual(out["status"], 503)
+        self.assertNotIn("totals", out["data"])
+
+    def test_an_empty_table_is_an_observed_zero(self):
+        self.php("install")
+        out = self.php("report", params={"days": 7})
+        self.assertEqual(out["status"], 200)
+        self.assertEqual(out["data"]["totals"], {"company-page": {"human": 0, "bot": 0},
+                                                 "digest-email": {"human": 0, "bot": 0}})
 
     def test_a_failed_read_is_a_503_not_a_zero(self):
         # Codex P2 on #878: a query error must reach the report script as UNKNOWN.
@@ -202,6 +210,7 @@ class Report(Harness):
         self.assertEqual(self.php("report", params={"days": 7})["status"], 200)
 
     def test_days_is_clamped(self):
+        self.php("install")
         d = self.php("report", params={"days": 99999}, today="2026-12-18")["data"]
         self.assertEqual(d["from"], "2025-11-14")   # 400 days back, inclusive
 
@@ -297,6 +306,38 @@ class ReportScript(unittest.TestCase):
         self.assertEqual(seen["headers"]["X-Layoff-API-Key"], "k")
         self.assertIn("AiLayoffTracker/1.0", seen["headers"]["User-Agent"])
         self.assertIn("12 human", buf.getvalue())
+
+    def _run(self, payload):
+        import resume_loop_report as r
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = r.main([], env={"WP_API_KEY": "secret-k"}, fetch=lambda *a: payload)
+        return code, buf.getvalue()
+
+    def test_a_malformed_reading_is_unknown_not_zero(self):
+        zero = {"human": 0, "bot": 0}
+        good = {"from": "2026-12-01", "to": "2026-12-07",
+                "totals": {"company-page": zero, "digest-email": zero}, "by_slug": []}
+        bad = [None, [], {}, {"error": "x"},
+               {**good, "totals": None}, {**good, "totals": {"company-page": zero}},
+               {**good, "totals": {"company-page": {"human": 0}, "digest-email": zero}},
+               {**good, "totals": {"company-page": {"human": "0", "bot": 0}, "digest-email": zero}},
+               {**good, "by_slug": None}, {**good, "by_slug": [{"slug": "x"}]}, {**good, "from": None}]
+        for payload in bad:
+            with self.subTest(payload=payload):
+                code, text = self._run(payload)
+                self.assertEqual(code, 3)
+                self.assertIn("UNKNOWN", text)
+                self.assertNotIn("0 human", text)
+                self.assertNotIn("secret-k", text)
+
+    def test_a_valid_empty_reading_prints_zero(self):
+        zero = {"human": 0, "bot": 0}
+        code, text = self._run({"from": "2026-12-01", "to": "2026-12-07",
+                                "totals": {"company-page": zero, "digest-email": zero}, "by_slug": []})
+        self.assertEqual(code, 0)
+        self.assertRegex(text, r"company-page\s+0 human\s+0 bot")
+        self.assertIn("No human click counted", text)
 
     def test_missing_key_is_unknown_not_zero(self):
         import resume_loop_report as r

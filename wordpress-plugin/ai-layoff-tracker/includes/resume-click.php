@@ -166,24 +166,25 @@ function alt_api_resume_clicks($request) {
     $totals = array('company-page' => array('human' => 0, 'bot' => 0),
                     'digest-email' => array('human' => 0, 'bot' => 0));
     $by_slug = array();
-    if (alt_resume_clicks_ready(false)) {
-        $rows = $wpdb->get_results($wpdb->prepare(
-            'SELECT medium, slug, SUM(human) AS human, SUM(bot) AS bot FROM ' . alt_resume_clicks_table()
-            . ' WHERE day >= %s AND day <= %s GROUP BY medium, slug ORDER BY SUM(human) DESC, SUM(bot) DESC, slug ASC',
-            $from, $to), ARRAY_A);
-        // A failed read is not a measured zero: answer 503 so the report script reports UNKNOWN.
-        if ($rows === null || !empty($wpdb->last_error)) {
-            return new WP_REST_Response(array('error' => 'click totals could not be read'), 503,
-                array('Cache-Control' => 'no-store, private'));
-        }
-        foreach ((array) $rows as $r) {
-            $m = alt_resume_click_medium((string) $r['medium']);
-            $totals[$m]['human'] += (int) $r['human'];
-            $totals[$m]['bot'] += (int) $r['bot'];
-            if (count($by_slug) < 100) {
-                $by_slug[] = array('medium' => $m, 'slug' => (string) $r['slug'],
-                                   'human' => (int) $r['human'], 'bot' => (int) $r['bot']);
-            }
+    // A missing table and a failed SHOW TABLES look the same here: UNKNOWN, never zero.
+    $unreadable = new WP_REST_Response(array('error' => 'click totals could not be read'), 503,
+        array('Cache-Control' => 'no-store, private'));
+    if (!alt_resume_clicks_ready(false)) return $unreadable;
+    $rows = $wpdb->get_results($wpdb->prepare(
+        'SELECT medium, slug, SUM(human) AS human, SUM(bot) AS bot FROM ' . alt_resume_clicks_table()
+        . ' WHERE day >= %s AND day <= %s GROUP BY medium, slug ORDER BY SUM(human) DESC, SUM(bot) DESC, slug ASC',
+        $from, $to), ARRAY_A);
+    // A failed read is not a measured zero: answer 503 so the report script reports UNKNOWN.
+    if ($rows === null || !empty($wpdb->last_error)) {
+        return $unreadable;
+    }
+    foreach ((array) $rows as $r) {
+        $m = alt_resume_click_medium((string) $r['medium']);
+        $totals[$m]['human'] += (int) $r['human'];
+        $totals[$m]['bot'] += (int) $r['bot'];
+        if (count($by_slug) < 100) {
+            $by_slug[] = array('medium' => $m, 'slug' => (string) $r['slug'],
+                               'human' => (int) $r['human'], 'bot' => (int) $r['bot']);
         }
     }
     return new WP_REST_Response(array('from' => $from, 'to' => $to, 'totals' => $totals, 'by_slug' => $by_slug),

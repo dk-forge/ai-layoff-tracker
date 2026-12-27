@@ -46,3 +46,13 @@ jobs:
           OPS_MAIL_TO: ${{ vars.OPS_MAIL_TO }}
           HEALTH_DIGEST_DRY: ${{ github.event.inputs.dry_run }}
         run: python health_digest.py
+      # Resume-line clicks (dk-forge/todo#2983): the server counter had no
+      # scheduled reader. Read-only, stdlib, keyed. UNKNOWN is printed as a
+      # warning and never fails the digest run.
+      - name: Read layoff-to-resume click counts
+        if: ${{ !cancelled() }}
+        working-directory: railway
+        env:
+          WP_SITE_URL: https://asktherecruiter.com/blog
+          WP_API_KEY: ${{ secrets.WP_API_KEY }}
+        run: python resume_loop_report.py --days 40 || echo "::warning::resume-line clicks UNKNOWN, not zero"
