@@ -58,7 +58,6 @@ function alt_site_footer_groups() {
             array('AI Layoff Tracker', $blog . '/ai-layoff-tracker/', ''),
             array('Talent Intelligence Tracker', $blog . '/talent-intelligence-tracker/', ''),
             array('Email Archive', $app . '/email-archive', ''),
-            array('Webinars', $blog . '/webinars', ''),
         )),
         'topics' => array('Blog topics', array(
             array('All articles', $blog . '/', ''),
