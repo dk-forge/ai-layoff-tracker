@@ -98,6 +98,8 @@ $cite = sprintf(
     </p>
     <?php endif; ?>
 
+    <?php if (function_exists('alt_entry_context_html')) echo alt_entry_context_html($e); ?>
+
     <div class="alt-single-block alt-cite">
         <span class="alt-detail-h">Cite this entry</span>
         <code><?php echo esc_html($cite); ?></code>
