@@ -7,9 +7,13 @@ name: Hawaii WARN OCR import
 # Required secret: WP_API_KEY. tesseract/pytesseract installed here only, kept out
 # of the shared requirements so the other daily jobs stay lean and OCR-free.
 
+# SCHEDULE OFF 2026-12-27 (owner decision, dk-forge/todo#4361): Hawaii is marked
+# not collected. The importer parsed 0 notices and turned main red every day.
+# Re-run it by hand with workflow_dispatch; to collect Hawaii again, restore the
+# `schedule: - cron: '30 16 * * *'` trigger, reopen warn:HI in source_state.json
+# (`source_freshness.py --reopen warn:HI`) and remove warn_hi_ocr from
+# alt_retired_sources() in the same change.
 on:
-  schedule:
-    - cron: '30 16 * * *'   # daily ~12:30pm ET, after the main WARN import
   workflow_dispatch:
 
 # Least privilege: nothing here writes through GITHUB_TOKEN.

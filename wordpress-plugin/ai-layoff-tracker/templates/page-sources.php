@@ -104,8 +104,8 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
       </tr>
       <tr>
         <td><b>Hawaii WARN notices (OCR)</b></td><td>Hawaii</td>
-        <td>Hawaii posts each notice as a scanned image PDF. So we read the scan with OCR, character recognition software, to recover the affected-employee count the state gives in the letter. We use only a clearly stated count. A notice without one, or with a redacted total, is left out, never estimated. Every row links its source PDF.</td>
-        <td>Verified</td>
+        <td>Hawaii posts each notice as a scanned image PDF. So we read the scan with OCR, character recognition software, to recover the affected-employee count the state gives in the letter. We use only a clearly stated count. A notice without one, or with a redacted total, is left out, never estimated. Every row links its source PDF. <b>Not collected since 27 December 2026:</b> the reading step found no notices, so Hawaii is not covered until it is fixed. Earlier Hawaii rows stay.</td>
+        <td>Not collected</td>
         <td><a href="https://labor.hawaii.gov/wdc/real-time-warn-updates/" target="_blank" rel="noopener">HI WDC WARN notices &#8599;</a></td>
       </tr>
       <tr>
