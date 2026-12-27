@@ -424,6 +424,7 @@ $alt_hero_basis  = 'counted by filing date';
     </header>
     <?php // Tracked sign-up path (CLAUDE.md conversion rule, owner 2026-11-17).
     if (function_exists('alt_atr_cta_line_html')) echo alt_atr_cta_line_html('tracker_home'); ?>
+    <?php if (function_exists('alt_hub_month_html')) echo alt_hub_month_html(); ?>
         <?php /* INTRO + LATEST REPORTS (2.20.265). One plain sentence that says
                  what this AI layoffs tracker is, in the words people search with,
                  and links to the latest complete monthly reports, which nothing
@@ -1853,6 +1854,7 @@ $alt_hero_basis  = 'counted by filing date';
           // sentences, from the press page's own cached bundle, visible and dated.
           if (function_exists('alt_key_numbers_html') && function_exists('alt_key_numbers_bundle'))
               echo alt_key_numbers_html(alt_key_numbers_bundle()); ?>
+    <?php if (function_exists('alt_hub_dataset_html')) echo alt_hub_dataset_html(); ?>
     <div class="alt-journalist">
         <div class="alt-journalist-text">
             <strong>Built for journalists &amp; researchers</strong>
