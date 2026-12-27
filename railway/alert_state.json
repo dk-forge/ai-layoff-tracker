@@ -107,6 +107,11 @@
       "last": 1788899985,
       "subject": "CI RED: Deploy WordPress plugin \u2014 json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
     },
+    "deploy-wordpress-plugin:main:be08e338f9007141": {
+      "first": 1798351897,
+      "last": 1798351897,
+      "subject": "CI RED: Deploy WordPress plugin \u2014 Latest main tests are not conclusively green for this deployment SHA"
+    },
     "depth-source-snapshot-test-only:main:c34a64053cf61a19": {
       "first": 1791216897,
       "last": 1791216897,
@@ -207,6 +212,11 @@
       "last": 1797115699,
       "subject": "CI RED: SEO hub probe (read-only) \u2014 UNKNOWN: 7 page(s) could not be read"
     },
+    "tests:main:a643bfa4de4ed511": {
+      "first": 1798351868,
+      "last": 1798351868,
+      "subject": "CI RED: Tests \u2014 AssertionError: 2 != 1 : ['                      with urllib.request.urlopen(req, timeout=30) as response:', '                      with urllib.request.urlopen(urll"
+    },
     "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
       "first": 1794830557,
       "last": 1794830557,
@@ -243,6 +253,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-27T05:12:07+00:00",
+  "updated_at": "2026-12-27T06:11:37+00:00",
   "version": 1
 }
