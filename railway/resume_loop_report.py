@@ -38,6 +38,23 @@ def _fetch(url: str, headers: dict, timeout: int) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _count(row: object, key: str) -> bool:
+    value = row.get(key) if isinstance(row, dict) else None
+    return type(value) is int and value >= 0
+
+
+def is_reading(payload: object) -> bool:
+    """True only for a complete reading; anything less is UNKNOWN, never zero."""
+    if not isinstance(payload, dict):
+        return False
+    totals, rows = payload.get("totals"), payload.get("by_slug")
+    return (isinstance(payload.get("from"), str) and isinstance(payload.get("to"), str)
+            and isinstance(totals, dict) and isinstance(rows, list)
+            and all(_count(totals.get(m), k) for m in ("company-page", "digest-email")
+                    for k in ("human", "bot"))
+            and all(_count(r, "human") for r in rows))
+
+
 def summarize(payload: dict) -> str:
     lines = [f"Layoff-to-resume clicks, {payload.get('from')} to {payload.get('to')}"]
     for medium in ("company-page", "digest-email"):
@@ -68,6 +85,9 @@ def main(argv=None, env=None, fetch=_fetch) -> int:
         payload = fetch(url, {"X-Layoff-API-Key": key, "User-Agent": UA}, TIMEOUT)
     except (urllib.error.URLError, OSError, ValueError) as exc:
         print(f"UNKNOWN: could not read the count ({type(exc).__name__}).")
+        return 3
+    if not is_reading(payload):
+        print("UNKNOWN: the answer was not a complete click reading.")
         return 3
     print(summarize(payload))
     return 0
