@@ -348,6 +348,46 @@ class ToolAction(unittest.TestCase):
         self.assertEqual(self._run([176911], {"primary": 176911}, True, boom)[0], 1)
         self.assertEqual(self._run([178740], {}, True, boom)[0], 1)
 
+    def test_withdrawing_a_member_that_no_longer_exists_still_reaches_the_server(self):
+        # The whole point of a withdrawal can be that the member row is gone
+        # (merged away, trashed) - declared_superset_findings() itself tells a
+        # reviewer to withdraw exactly in that case ("member row no longer
+        # exists; withdraw the declaration"). The pre-flight must not refuse
+        # the one correction that situation calls for.
+        seen = {}
+
+        def get(url, params=None, **kw):
+            assert "User-Agent" in kw.get("headers", {})
+            if url.endswith("/query"):
+                assert "q" in params and "company" not in params
+                return _Resp({"data": [
+                    {"id": 188479, "company_name": "Santander", "job_count": 2308,
+                     "layoff_date": "2026-12-01", "country": "Spain", "source_type": "news"},
+                ]})
+            if url.endswith("/declared-supersets"):
+                return _Resp({"count": 1, "declarations": [
+                    {"member_id": 188754, "primary_id": 188479, "member_exists": False,
+                     "primary_exists": True, "member_job_count": 1200},
+                ]})
+            if url.endswith("/aggregate"):
+                return _Resp({"totals": {"jobs": 1000000, "entries": 500}})
+            raise AssertionError("unexpected GET " + url)
+
+        def post(url, json=None, headers=None, **kw):
+            seen.update(json=json, url=url)
+            return _Resp({"dry_run": True, "removed": [188754], "unchanged": [], "rejected": [], "jobs_moved": 1200})
+
+        buf = io.StringIO()
+        with mock.patch.object(ac.requests, "get", get), \
+             mock.patch.object(ac.requests, "post", post), \
+             mock.patch.object(ac.time, "sleep", lambda *_: None), redirect_stdout(buf):
+            rc = ac.run_superset("https://x/blog", "k", [188754], {"primary": 188479, "remove": True},
+                                 "withdraw: member row no longer exists", "Santander", False)
+        out = buf.getvalue()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(seen["json"]["remove"], "1")
+        self.assertEqual(seen["json"]["members"], [188754])
+
     def test_a_server_refusal_is_a_red_run(self):
         def post(*a, **kw):
             return _Resp({"dry_run": True, "declared": [], "rejected": [{"id": 62215, "reason": "company keys differ"}]})
