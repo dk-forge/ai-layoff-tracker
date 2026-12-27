@@ -10,6 +10,14 @@
    "text": "On phones the blog and tracker header no longer pushes the menu button off the screen, and the \"Start free\" button is back next to \"Log in\"."
   },
   {
+   "slug": "entry-context-places",
+   "date": "2026-12-27",
+   "version": "2.20.510",
+   "type": "Fix",
+   "area": "seo",
+   "text": "The context block on single layoff pages now lists an employer's other events even when they have no page of their own (such as WARN notices), and no longer writes sentences or links about \"Multiple countries\"."
+  },
+  {
    "slug": "entry-page-context",
    "date": "2026-12-27",
    "version": "2.20.509",
