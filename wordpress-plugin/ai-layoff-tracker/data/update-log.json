@@ -10,6 +10,14 @@
    "text": "On phones the blog and tracker header no longer pushes the menu button off the screen, and the \"Start free\" button is back next to \"Log in\"."
   },
   {
+   "slug": "entry-page-context",
+   "date": "2026-12-27",
+   "version": "2.20.509",
+   "type": "Improvement",
+   "area": "seo",
+   "text": "Each single layoff page now shows more than a few lines: the employer's other recorded events, how many sourced events the tracker holds for the same sector and place in the same year, what the source type means, and links to the matching country, state, industry, month and tracker pages."
+  },
+  {
    "slug": "facet-date-sources",
    "date": "2026-12-26",
    "version": "2.20.508",

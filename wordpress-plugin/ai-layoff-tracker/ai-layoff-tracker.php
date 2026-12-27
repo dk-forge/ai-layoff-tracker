@@ -98,6 +98,10 @@ if (is_readable(ALT_PLUGIN_DIR . 'includes/report-content-date.php')) {
 if (is_readable(ALT_PLUGIN_DIR . 'includes/facet-content-date.php')) {
     require_once ALT_PLUGIN_DIR . 'includes/facet-content-date.php';
 }
+// Context block on single entry pages (employer's other events, same sector and place, links up); new include, guarded for the FTPS upload race.
+if (is_readable(ALT_PLUGIN_DIR . 'includes/entry-context.php')) {
+    require_once ALT_PLUGIN_DIR . 'includes/entry-context.php';
+}
 if (file_exists(ALT_PLUGIN_DIR . 'includes/company-faq.php')) { require_once ALT_PLUGIN_DIR . 'includes/company-faq.php'; }
 // GLEIF LEI lookup; new include, so guarded for the FTPS upload race.
 if (is_readable(ALT_PLUGIN_DIR . 'includes/company-lei.php')) {
