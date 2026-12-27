@@ -10,7 +10,7 @@ name: Hawaii WARN OCR import
 # SCHEDULE OFF 2026-12-27 (owner decision, dk-forge/todo#4361): Hawaii is marked
 # not collected. The importer parsed 0 notices and turned main red every day.
 # Re-run it by hand with workflow_dispatch; to collect Hawaii again, restore the
-# `schedule: - cron: '30 16 * * *'` trigger, reopen warn:HI in source_state.json
+# daily schedule trigger (16:30 UTC), reopen warn:HI in source_state.json
 # (`source_freshness.py --reopen warn:HI`) and remove warn_hi_ocr from
 # alt_retired_sources() in the same change.
 on:

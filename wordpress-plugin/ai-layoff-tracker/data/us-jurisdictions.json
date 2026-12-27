@@ -261,7 +261,7 @@
           "tier": "hi_ocr",
           "method": "OCR of the state's scanned notice images",
           "health_id": "warn_hi_ocr",
-          "cadence": "daily"
+          "cadence": ""
         }
       ],
       "freshness": {
