@@ -5025,3 +5025,11 @@ html body .atr-ft-chev:not(.alt-hero *):not(.alt-datastrip *) :is(a,b,strong,cod
 html body .atr-ft-copy:not(.alt-hero *):not(.alt-datastrip *) :is(a,b,strong,code,label,summary,span,small,button),
 html body .atr-ft-link:not(.alt-hero *):not(.alt-datastrip *) :is(a,b,strong,code,label,summary,span,small,button) { font-size: inherit !important; }
 }
+
+.alt-hub-block { margin: 22px 0 0; padding: 20px 24px; background: var(--alt-tint); border: 1px solid var(--alt-tint-border); border-left: 4px solid var(--alt-accent); border-radius: 14px; color: var(--alt-ink-warm); }
+.alt-hub-block h2 { margin: 0 0 8px; font-size: 20px; }
+.alt-hub-block p, .alt-hub-block li { font-size: 14.5px; line-height: 1.6; }
+.alt-hub-block ul { margin: 8px 0 0; padding-left: 20px; }
+.alt-hub-block code { overflow-wrap: anywhere; font-size: 13px; }
+.alt-hub-block a { color: var(--alt-accent); font-weight: 600; }
+.alt-hub-note { color: var(--alt-ink-warm-2); }

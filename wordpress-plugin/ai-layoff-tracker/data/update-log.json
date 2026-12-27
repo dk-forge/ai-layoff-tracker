@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "hub-month-and-dataset",
+   "date": "2026-12-27",
+   "version": "2.20.517",
+   "type": "Improvement",
+   "area": "seo",
+   "text": "The tracker home page now shows a dated \"Layoffs this month\" block (verified entries and job cuts so far, counted by effective date) and a short \"Free layoff dataset\" section with the download links, licence, citation line, columns and what the data does not cover."
+  },
+  {
    "slug": "combo-sitemap-lastmod",
    "date": "2026-12-27",
    "version": "2.20.516",
