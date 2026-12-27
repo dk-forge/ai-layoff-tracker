@@ -4855,8 +4855,10 @@ section.alt-ax .alt-ax-table td { padding: 8px 10px; border-bottom: 1px solid va
 
 /* PHONE TEXT FLOOR (27 Dec 2026). Measured at 375px: 28,000 characters on the tracker page rendered under 14px,
    down to 10px. Dk's standing rule is that every page reads well for a 60-year-old. This lifts every class that
-   measured under 14px to 14px on phones only, and lets their inline children inherit it. !important is used
-   because several of these sizes are set by more specific selectors further up the file. */
+   measured under 14px to 14px on phones only, and lets their inline children inherit it. The two small lines
+   under the hero figure are left at their own size so the email route stays on the first screen
+   (railway/tests/test_digest_route_is_findable.py). !important is used because several of these sizes are
+   set by more specific selectors further up the file. */
 @media (max-width: 640px) {
 html body .alt-af-chip,
 html body .alt-af-clear,
@@ -4901,8 +4903,6 @@ html body .alt-filters-count,
 html body .alt-fine-say,
 html body .alt-fold-d,
 html body .alt-fresh-next,
-html body .alt-hero-figure-incl,
-html body .alt-hero-figure-sub,
 html body .alt-journalist-api,
 html body .alt-loc-copy,
 html body .alt-loc-num,
@@ -4986,8 +4986,6 @@ html body .alt-filters-count :is(a,b,strong,code,label,summary,span,small,button
 html body .alt-fine-say :is(a,b,strong,code,label,summary,span,small,button),
 html body .alt-fold-d :is(a,b,strong,code,label,summary,span,small,button),
 html body .alt-fresh-next :is(a,b,strong,code,label,summary,span,small,button),
-html body .alt-hero-figure-incl :is(a,b,strong,code,label,summary,span,small,button),
-html body .alt-hero-figure-sub :is(a,b,strong,code,label,summary,span,small,button),
 html body .alt-journalist-api :is(a,b,strong,code,label,summary,span,small,button),
 html body .alt-loc-copy :is(a,b,strong,code,label,summary,span,small,button),
 html body .alt-loc-num :is(a,b,strong,code,label,summary,span,small,button),
