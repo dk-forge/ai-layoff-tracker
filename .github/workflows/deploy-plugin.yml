@@ -795,8 +795,7 @@ jobs:
                   moved = False
                   if tip:
                       cmp_url = f"https://api.github.com/repos/{repo}/compare/{sha}...{tip}?per_page=100"
-                      with urllib.request.urlopen(urllib.request.Request(cmp_url, headers={"Cache-Control": "no-cache"}), timeout=30) as response:
-                          diff = json.load(response)
+                      diff = api(urllib.request.Request(cmp_url, headers={"Cache-Control": "no-cache"}))
                       files = diff.get("files") or []
                       moved = (diff.get("status") == "ahead" and diff.get("ahead_by", 0) <= 100
                                and len(files) < 100
