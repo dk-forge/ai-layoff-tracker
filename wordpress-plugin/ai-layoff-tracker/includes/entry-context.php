@@ -28,16 +28,30 @@ function alt_entry_context_query(array $params, $per_page) {
     return array('total' => (int) $out['total'], 'rows' => (array) ($out['data'] ?? array()));
 }
 
-/** What each source type is, in one honest sentence. */
-function alt_entry_context_source_sentence($verification_level) {
-    switch ($verification_level) {
-        case 'gold':
-            return 'This entry rests on an SEC filing, a primary document the employer filed itself.';
-        case 'silver':
-            return 'This entry rests on a press release or statement from the employer.';
-        default:
-            return 'This entry rests on a news report, which is a secondary source; the link above goes to it.';
+/**
+ * What the source is, chosen from source_type (the tier comes from the type; the
+ * verification level can only downgrade it, see alt_trust_tier). Unknown types
+ * get a neutral line rather than a guess.
+ */
+function alt_entry_context_source_sentence($source_type, $verification_level = '') {
+    $t = strtolower(trim((string) $source_type));
+    $official = array(
+        '8k'          => 'This entry rests on an SEC filing (Form 8-K), a document the employer filed itself.',
+        'warn'        => 'This entry rests on a WARN notice, an official layoff notice filed with a government labour agency.',
+        'federal_rif' => 'This entry rests on a US federal government reduction-in-force record.',
+        'filing'      => 'This entry rests on an official filing.',
+    );
+    if (isset($official[$t])) {
+        $s = $official[$t];
+        if (function_exists('alt_trust_tier') && alt_trust_tier($t, $verification_level) !== 'verified') {
+            $s .= ' The tracker lists it as reported, not verified.';
+        }
+        return $s;
     }
+    if ($t === 'press_release') return 'This entry rests on a statement published by the employer.';
+    if ($t === 'erm') return 'This entry rests on a European Restructuring Monitor record (Eurofound), which compiles press and official sources.';
+    if ($t === 'news') return 'This entry rests on a news report, which is a secondary source; the link above goes to it.';
+    return 'The source for this entry is linked above.';
 }
 
 /** Pure: assemble the HTML from already-read facts. */
@@ -85,8 +99,14 @@ function alt_entry_context_html(array $e) {
     $country = trim((string) ($e['country'] ?? ''));
     $state = trim((string) ($e['state'] ?? ''));
     $self_url = (string) ($e['permalink'] ?? '');
+    $cache_key = 'alt_entry_context_' . (int) ($e['id'] ?? 0) . '_' . md5((string) get_option('alt_data_ver', 1) . '|' . ALT_VERSION);
+    if (!empty($e['id'])) {
+        $hit = get_transient($cache_key);
+        if (is_string($hit) && $hit !== '') return $hit;
+    }
+    $reads_ok = true;
 
-    $f = array('company' => $name, 'source_sentence' => alt_entry_context_source_sentence((string) ($e['verification_level'] ?? '')),
+    $f = array('company' => $name, 'source_sentence' => alt_entry_context_source_sentence((string) ($e['source_type'] ?? ''), (string) ($e['verification_level'] ?? '')),
         'employer_total' => null, 'employer_others' => array(), 'cell_total' => null,
         'industry' => $industry, 'place' => $country, 'year' => $year, 'links' => array());
 
@@ -96,6 +116,7 @@ function alt_entry_context_html(array $e) {
         $key = alt_company_key($norm);
         if ($key !== '') {
             $q = alt_entry_context_query(array('company_key' => $key), 7);
+            if ($q === null) $reads_ok = false;
             if ($q !== null) {
                 $f['employer_total'] = $q['total'];
                 foreach ($q['rows'] as $row) {
@@ -112,6 +133,7 @@ function alt_entry_context_html(array $e) {
     // Same sector, same place, same year.
     if ($industry !== '' && $country !== '' && $year > 0) {
         $q = alt_entry_context_query(array('industry' => $industry, 'country' => $country, 'years' => (string) $year), 1);
+        if ($q === null) $reads_ok = false;
         if ($q !== null) $f['cell_total'] = $q['total'];
     }
 
@@ -141,5 +163,8 @@ function alt_entry_context_html(array $e) {
     }
     $f['links'][] = array('url' => home_url('/ai-layoff-tracker/'), 'label' => 'The AI Layoff Tracker: all verified layoffs');
 
-    return alt_entry_context_render($f);
+    $html = alt_entry_context_render($f);
+    // Only a fully successful read is stored; a failed one is retried on the next view.
+    if ($reads_ok && !empty($e['id'])) set_transient($cache_key, $html, 6 * HOUR_IN_SECONDS);
+    return $html;
 }
