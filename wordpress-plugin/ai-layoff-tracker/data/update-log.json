@@ -4,7 +4,7 @@
   {
    "slug": "phone-header-start-free",
    "date": "2026-12-27",
-   "version": "2.20.510",
+   "version": "2.20.511",
    "type": "Fix",
    "area": "mobile",
    "text": "On phones the blog and tracker header no longer pushes the menu button off the screen, and the \"Start free\" button is back next to \"Log in\"."
