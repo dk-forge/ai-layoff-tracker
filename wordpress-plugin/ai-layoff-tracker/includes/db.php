@@ -2820,6 +2820,10 @@ function alt_retired_sources() {
         // the row by design, and this branch is merged by the owner. If the
         // merge slips past this date, advance it to the merge date -- the
         // collector stops posting under this id only once the merge deploys.
+        // Hawaii marked NOT COLLECTED by the owner (2026-12-27, todo#4361): the OCR
+        // importer parsed 0 notices and its schedule is now off. Date is the day
+        // after the last scheduled run (27 Dec 16:30Z), so that run's post is masked.
+        'warn_hi_ocr' => array('2026-12-27', 'Not collected since 2026-12-27 (owner decision). Hawaii posts scanned images and the OCR import parsed no notices, so Hawaii WARN is not covered. The importer stays re-runnable on demand.'),
         'mn_warn_letters' => array('2026-09-06', 'Duplicate id, retired 2026-09-04. The Minnesota per-company WARN letters collector reported under two ids; it now reports only as warn_mn_letters. No coverage was lost and nothing was retired: this row is the abandoned half of a double-write.'),
     );
 }

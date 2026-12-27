@@ -201,6 +201,13 @@
       "unavailable_reviewer": "owner (brief 2026-08-19)",
       "unavailable_since": "2026-08-19"
     },
+    "warn:HI": {
+      "state": "UNAVAILABLE",
+      "classification": "policy",
+      "unavailable_reason": "Hawaii posts notices as scanned images; the OCR import parsed 0 notices (page changed or OCR broke) and is not reliably collectable. Marked not collected by owner decision 2026-12-27; the daily schedule is off, the importer stays re-runnable on demand.",
+      "unavailable_reviewer": "Dk (27 Dec 2026 17:16Z, project chat, yes to board-thread pick, todo#4361)",
+      "unavailable_since": "2026-12-27"
+    },
     "warn:IA": {
       "label": "IA WARN",
       "last_checked": "2026-12-27",
