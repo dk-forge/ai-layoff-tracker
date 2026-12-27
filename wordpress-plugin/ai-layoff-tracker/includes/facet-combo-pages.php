@@ -571,9 +571,11 @@ function alt_facet_combo_render_sitemap() {
     header('X-Robots-Tag: noindex, follow');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    // Build the index first: it refreshes the per-cell state, and the dates must come from that same snapshot.
+    $cells = alt_facet_combo_index();
     $state = get_option('alt_facet_combo_state', array());
     $state = is_array($state) ? $state : array();
-    foreach (alt_facet_combo_index() as $c) {
+    foreach ($cells as $c) {
         $mod = (string) ($state[alt_facet_combo_cell_key($c)]['d'] ?? '');
         echo alt_sitemap_url_line($c['url'], $mod);
     }

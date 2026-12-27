@@ -23,6 +23,7 @@ class ComboLastmod(unittest.TestCase):
         self.assertIn("['d']", body)
         self.assertIn("alt_sitemap_url_line($c['url'], $mod)", body)
         self.assertNotIn("gmdate", body)
+        self.assertLess(body.index("alt_facet_combo_index()"), body.index("get_option('alt_facet_combo_state'"))
 
 
 if __name__ == "__main__":
