@@ -78,6 +78,11 @@ class EntryContext(unittest.TestCase):
         self.assertNotIn("if ($url === '' || $url === $self_url) continue;", src)
         self.assertIn("'multiple countries'", src)
 
+    def test_two_events_with_same_date_and_count_but_own_pages_both_show(self):
+        src = INC.read_text()
+        self.assertIn("if ($url === '' && (string) ($row['layoff_date']", src)
+        self.assertIn("(string) ($row['source_url'] ?? '') === (string) ($e['source_url'] ?? '')", src)
+
     def test_only_complete_reads_are_cached(self):
         src = INC.read_text()
         self.assertIn("if ($reads_ok && !empty($e['id'])) set_transient", src)
