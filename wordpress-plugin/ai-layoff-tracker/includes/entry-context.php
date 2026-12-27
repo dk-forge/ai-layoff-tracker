@@ -126,7 +126,9 @@ function alt_entry_context_html(array $e) {
                     $row = (array) $row;
                     $url = (string) ($row['permalink'] ?? '');
                     if ($url !== '' && $url === $self_url) continue;
-                    if ((string) ($row['layoff_date'] ?? '') === $date && (int) ($row['job_count'] ?? 0) === (int) ($e['job_count'] ?? -1)) continue;
+                    // A row with no page of its own is this entry only when date, count and source all match.
+                    if ($url === '' && (string) ($row['layoff_date'] ?? '') === $date && (int) ($row['job_count'] ?? 0) === (int) ($e['job_count'] ?? -1)
+                        && (string) ($row['source_url'] ?? '') === (string) ($e['source_url'] ?? '')) continue;
                     $f['employer_others'][] = array('url' => $url, 'date' => (string) ($row['layoff_date'] ?? ''), 'jobs' => (int) ($row['job_count'] ?? 0));
                     if (count($f['employer_others']) >= 5) break;
                 }
