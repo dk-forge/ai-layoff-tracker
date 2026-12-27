@@ -71,6 +71,20 @@ HEADCOUNT_PATTERN = re.compile(
     r"|\bvoluntary\s+(?:departures?|redundanc(?:y|ies)|exits?|buy-?outs?)\b",
     re.I)
 
+# The German edition's four phrases miss the usual headline shape, a count of
+# jobs beside a cut verb ("baut 2000 Stellen ab", "streicht 1300 Jobs"), which
+# the live feed served and this filter dropped (benchmark 2026-12-27). A SHAPE
+# like HEADCOUNT_PATTERN, not new query terms: the queries are unchanged.
+_DE_COUNT = (r"(?:\d[\d.]*|tausende[rn]?|hunderte[rn]?)\s+(?:weitere[rn]?\s+)?"
+             r"(?:stellen|jobs|arbeitsplätzen?)\b")
+_DE_WORDS = r"(?:\s+[\w.,-]+)"
+DE_HEADCOUNT_PATTERN = re.compile(
+    rf"\b{_DE_COUNT}{_DE_WORDS}{{0,5}}?\s+"
+    r"(?:streich\w*|gestrichen|abbauen|abbaut|wegfallen|weg|loswerden)\b"
+    rf"|\b(?:streicht|streichen|abbau){_DE_WORDS}{{0,4}}?\s+{_DE_COUNT}"
+    rf"|\bbaut\b.{{0,60}}?\b{_DE_COUNT}.{{0,40}}?\bab\b",
+    re.I)
+
 # Scripts a language is written in, for the non-Latin editions. A title in the
 # Japanese edition must contain Japanese script, and so on.
 _SCRIPT_OF_LANG = {
@@ -136,4 +150,6 @@ def title_verdict(title: str, hl: str) -> tuple[bool, str]:
     for phrase in _native.PHRASES_BY_LANG.get(lang, ()):
         if phrase.lower() in low:
             return True, f"term:{lang}:{phrase}"
+    if lang == "de" and DE_HEADCOUNT_PATTERN.search(title):
+        return True, "pattern:de-headcount"
     return False, "no-layoff-term"

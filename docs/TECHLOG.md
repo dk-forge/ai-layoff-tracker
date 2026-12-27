@@ -1,3 +1,14 @@
+## 2026-12-27 - Weekly benchmark: layoff 15/25; German prefilter keeps "streicht 1300 Jobs" shapes
+
+**What.** `docs/benchmarks/2026-12-27.md`: strict recall 15/25 (last week 11/24, different list). Ten misses: 6 no row, 4 wrong count. The German Google News edition's title filter matched four phrases only and dropped the usual "count + Stellen/Jobs + cut verb" headline; `DE_HEADCOUNT_PATTERN` keeps it. On three live German queries the filter kept 11 headlines before, 33 after. Not proven to be the cause of any one miss. Also seen, not fixed: duplicate events (Flock, Santander, Del Monte, Ford, Netflix), todo#3476. Texas WARN: 129/129 present.
+
+**Class:** novel (a discovery filter narrower than the headlines it reads)
+**Guard:** `railway/tests/test_prefilter_german_shape.py`.
+
+| Date | Strict recall | Prior | Top cause |
+|---|---|---|---|
+| 2026-12-27 | 15/25 | 11/24 (2026-12-20) | no row (6), wrong count (4) |
+
 ## 2026-12-20 - Weekly benchmark: layoff 11/24 (docs only)
 
 **What.** `docs/benchmarks/2026-12-20.md`, scored live on 2026-12-20 against `/query` (window 2026-11-20 to 2026-12-20). Strict recall 11/24 on a mixed sample (23 announced events plus the SAP reported plan; 10/23 announced-only; FedEx left unscored because its reference count was not substantiated; last week 15/25, different list). Thirteen misses: 8 no row (Husqvarna again, SK Telecom, Societe Generale, Citigroup Poland again, David Jones second round, Nexity, United Coal, Centrica; seven non-US) and 5 wrong count (Volkswagen 12,000 vs 7,500, Spotify 650 vs 400, Foster Farms 1,000 vs 1,382 WARN, Boeing 500 vs 835 WARN, Playtika 476 labelled estimate vs 375). Median time to listing 1 day; two hits took more than 7 days (SAP 20, Ford 8). Narrow evidence: the free title prefilter KEEPS the real Husqvarna and Citigroup Poland headlines, so for those two the no-row cause is discovery or the model step, not the prefilter; the other five no-row cases were not traced. No ranking is claimed; no competitor was run. No code change: the top cause is the phased-plan count rule (todo#4104 item 1), which needs a referee ruling on `job_count`. No spend, no backfill, no plugin change, no deploy.
