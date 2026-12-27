@@ -4,10 +4,18 @@
   {
    "slug": "phone-header-start-free",
    "date": "2026-12-27",
-   "version": "2.20.511",
+   "version": "2.20.513",
    "type": "Fix",
    "area": "mobile",
    "text": "On phones the blog and tracker header no longer pushes the menu button off the screen, and the \"Start free\" button is back next to \"Log in\"."
+  },
+  {
+   "slug": "phone-text-floor",
+   "date": "2026-12-27",
+   "version": "2.20.512",
+   "type": "Improvement",
+   "area": "accessibility",
+   "text": "On phones, text on the AI Layoff Tracker page that was between 10 and 13 pixels is now at least 14 pixels, so it is easier to read."
   },
   {
    "slug": "entry-context-places",
