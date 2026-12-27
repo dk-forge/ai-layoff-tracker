@@ -25,8 +25,9 @@ class FacetPush(unittest.TestCase):
         sub = _fn("alt_indexnow_submit_new_facet_urls")
         self.assertIn("$seen[md5($u)] = 1", sub)
         self.assertIn("alt_indexnow_facets_seen", sub)
-        self.assertIn("if (!alt_indexnow_submit_urls($batch", sub)
-        self.assertIn("return !is_wp_error($res)", _fn("alt_indexnow_submit_urls"))
+        self.assertIn("if (!alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets', true)", sub)
+        self.assertIn("array(200, 202)", _fn("alt_indexnow_submit_urls"))
+        self.assertIn("if (is_wp_error($res)) return false;", _fn("alt_indexnow_submit_urls"))
 
 
 if __name__ == "__main__":

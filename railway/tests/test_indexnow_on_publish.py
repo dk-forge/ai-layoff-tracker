@@ -32,7 +32,7 @@ class PublishPing(unittest.TestCase):
 
     def test_one_url_non_blocking_same_key(self):
         body = _fn("alt_indexnow_submit_urls")
-        self.assertIn("'blocking' => false", body)
+        self.assertIn("'blocking' => (bool) $wait", body)
         self.assertIn("alt_indexnow_key()", body)
         self.assertIn("api.indexnow.org", body)
         self.assertIn("get_permalink", _fn("alt_indexnow_on_publish"))

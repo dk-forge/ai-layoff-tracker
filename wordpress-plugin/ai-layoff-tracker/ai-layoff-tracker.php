@@ -784,14 +784,14 @@ function alt_indexnow_submit_new_facet_urls() {
     list($batch, $seen) = alt_indexnow_new_facet_batch();
     if (!$batch) return 0;
     // A failed request leaves the URLs unseen, so the next daily ping retries them.
-    if (!alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets')) return 0;
+    if (!alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets', true)) return 0;
     foreach ($batch as $u) $seen[md5($u)] = 1;
     update_option('alt_indexnow_facets_seen', $seen, false);
     return count($batch);
 }
 
 /** One non-blocking IndexNow submission; outcome recorded in $log_option. */
-function alt_indexnow_submit_urls(array $urls, $log_option) {
+function alt_indexnow_submit_urls(array $urls, $log_option, $wait = false) {
     $body = array(
         'host'        => wp_parse_url(home_url('/'), PHP_URL_HOST),
         'key'         => alt_indexnow_key(),
@@ -799,8 +799,8 @@ function alt_indexnow_submit_urls(array $urls, $log_option) {
         'urlList'     => array_values($urls),
     );
     $res = wp_remote_post('https://api.indexnow.org/IndexNow', array(
-        'timeout'  => 5,
-        'blocking' => false,                      // never block a page render
+        'timeout'  => $wait ? 10 : 5,
+        'blocking' => (bool) $wait,               // false: never block a page render
         'headers'  => array('Content-Type' => 'application/json; charset=utf-8'),
         'body'     => wp_json_encode($body),
     ));
@@ -808,8 +808,12 @@ function alt_indexnow_submit_urls(array $urls, $log_option) {
         'at'    => time(),
         'urls'  => count($body['urlList']),
         'error' => is_wp_error($res) ? $res->get_error_message() : '',
+        'http'  => is_wp_error($res) || !$wait ? 0 : (int) wp_remote_retrieve_response_code($res),
     ), false);
-    return !is_wp_error($res);
+    if (is_wp_error($res)) return false;
+    // Fire-and-forget callers cannot see a status. A waiting caller counts only 200/202 as accepted,
+    // so a 403 (key not found at keyLocation) or 429 leaves its URLs for the next daily attempt.
+    return $wait ? in_array((int) wp_remote_retrieve_response_code($res), array(200, 202), true) : true;
 }
 
 /**
