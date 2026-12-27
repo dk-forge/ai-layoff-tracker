@@ -302,16 +302,24 @@ ul.wp-block-post-template > li {
 .wp-block-post-title, .wp-block-post-title a { word-break: normal !important; overflow-wrap: anywhere; }
 }
 
-/* Header CTA button overflowing the viewport on phones.
-   The hamburger menu already provides navigation, and the hero has its own CTA,
-   so hide the header button on small screens to remove the clipped overflow. */
+/* Header on phones (first-visit walk 2026-12-27, todo#3350).
+   Before: the header never shrank, so the injected Jobs and Log in links pushed the menu
+   button off the right edge (it sat at x=440 on a 375px screen), and the sign-up button was
+   hidden to hide the overflow. Now the wordmark text and the Jobs link (it is in the menu)
+   give way, the gaps tighten, and "Start free" stays in view next to "Log in". Checked at
+   320, 360, 375, 414 and 599px: nothing wider than the viewport. Below 360px the theme
+   switch also gives way, because the row would not fit. */
 @media (max-width: 600px){
-.atr-header .wp-block-button,
-.atr-header .wp-block-buttons {
-	display: none !important;
+.atr-header { flex-wrap: nowrap !important; gap: 8px !important; padding-left: 12px !important; padding-right: 12px !important; }
+.atr-header > a:first-child > span { display: none !important; }
+.atr-header [data-alt-jobs-link] { display: none !important; }
+.atr-header [data-alt-dashboard-link] { margin-right: 0 !important; }
+.atr-header .wp-block-buttons { display: flex !important; margin: 0 !important; }
+.atr-header .wp-block-button { display: block !important; }
+.atr-header .wp-block-button__link { padding: 8px 12px !important; font-size: 15px !important; line-height: 1.2 !important; white-space: nowrap; }
 }
-/* Keep the header tidy: allow it to use the freed space */
-.atr-header { flex-wrap: nowrap !important; }
+@media (max-width: 360px){
+.atr-header .atr-theme-toggle { display: none !important; }
 }
     </style>
         <?php
