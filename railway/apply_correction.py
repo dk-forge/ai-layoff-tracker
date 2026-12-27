@@ -58,7 +58,12 @@ Seven actions, matching the things a review can conclude:
                    REQUIRED here: every id must be visible under it, and the
                    server separately requires one company key unless --fields
                    carries "allow_key_mismatch": true, which is recorded.
-                   {"remove": true} withdraws a declaration.
+                   {"remove": true} withdraws a declaration; a member being
+                   withdrawn need not still be a live row under
+                   --verify-company (that is often the whole reason for the
+                   withdrawal) as long as it is a currently declared member
+                   of the named primary - checked against the public
+                   /declared-supersets route instead.
 
 Every path fails loudly (non-zero exit) on any not-found or rejected id, so a
 correction that silently did nothing can never be reported as applied.
@@ -270,6 +275,19 @@ def _rows_q(site, company):
         return None
 
 
+def _declared_members(site):
+    """Current declared-superset records, keyed by member id, or None when the
+    read failed - None is UNKNOWN and is never read as "nothing declared"."""
+    try:
+        r = blog_reads.get(f"{site}/wp-json/layoffs/v1/declared-supersets",
+                         params={"cb": str(uuid.uuid4())}, headers=UA, timeout=TIMEOUT, getter=requests.get)
+        if r.status_code != 200:
+            return None
+        return {int(d["member_id"]): d for d in r.json().get("declarations", []) if d.get("member_id")}
+    except Exception:
+        return None
+
+
 def run_superset(site, key, ids, fields, reason, company, apply, pause=3):
     primary = int(fields.get("primary") or 0)
     remove = bool(fields.get("remove"))
@@ -288,15 +306,46 @@ def run_superset(site, key, ids, fields, reason, company, apply, pause=3):
     rows = _rows_q(site, company)
     if rows is None:
         return _fail(f"could not read /query?q={company}; UNKNOWN is not a pass, nothing sent")
-    missing = [i for i in ids + [primary] if i not in rows]
-    for i in ids + [primary]:
-        row = rows.get(i)
-        tag = "primary" if i == primary else "member "
-        if row:
-            print(f"  {tag} id={i}  {row.get('company_name')}  {row.get('job_count')} jobs  "
+
+    if remove:
+        # A withdrawal's whole point can be that the member row is already
+        # gone (merged away, trashed) - declared_superset_findings() itself
+        # tells a reviewer to withdraw exactly in that case, so a member that
+        # no longer lives under --verify-company must not refuse this. The
+        # typo guard instead becomes: is the id a currently declared member
+        # of this exact primary?
+        declared = _declared_members(site)
+        if declared is None:
+            return _fail("could not read /declared-supersets; UNKNOWN is not a pass, nothing sent")
+        for i in ids:
+            row = rows.get(i)
+            d = declared.get(i)
+            if row:
+                print(f"  member  id={i}  {row.get('company_name')}  {row.get('job_count')} jobs  "
+                      f"{row.get('layoff_date')}  {row.get('country')}  {row.get('source_type')}")
+            elif d and int(d.get("primary_id") or 0) == primary:
+                print(f"  member  id={i}  (not a live row; declared member of primary {primary}, "
+                      f"member_exists={d.get('member_exists')}, job_count={d.get('member_job_count')})")
+        if primary in rows:
+            row = rows[primary]
+            print(f"  primary id={primary}  {row.get('company_name')}  {row.get('job_count')} jobs  "
                   f"{row.get('layoff_date')}  {row.get('country')}  {row.get('source_type')}")
-    if missing:
-        return _fail(f"id(s) {missing} are not rows matching --verify-company {company!r}; refusing")
+        missing = [i for i in ids if i not in rows
+                   and not (declared.get(i) and int(declared[i].get("primary_id") or 0) == primary)]
+        if missing:
+            return _fail(f"id(s) {missing} are not rows matching --verify-company {company!r} "
+                         f"and are not currently declared members of primary {primary}; refusing")
+    else:
+        missing = [i for i in ids + [primary] if i not in rows]
+        for i in ids + [primary]:
+            row = rows.get(i)
+            tag = "primary" if i == primary else "member "
+            if row:
+                print(f"  {tag} id={i}  {row.get('company_name')}  {row.get('job_count')} jobs  "
+                      f"{row.get('layoff_date')}  {row.get('country')}  {row.get('source_type')}")
+        if missing:
+            return _fail(f"id(s) {missing} are not rows matching --verify-company {company!r}; refusing")
+
     before = _totals(site)
     print("  headline before: " + ("UNKNOWN (aggregate unread)" if before is None
           else f"worldwide {before[0]:,} jobs over {before[1]:,} entries"))
