@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.514
+ * Version:           2.20.515
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.514');
+define('ALT_VERSION', '2.20.515');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -749,7 +749,44 @@ function alt_indexnow_ping($force = false) {
     if (!$force && get_transient('alt_indexnow_sent')) return false;
     set_transient('alt_indexnow_sent', 1, DAY_IN_SECONDS);
     alt_indexnow_submit_urls(alt_indexnow_urls(), 'alt_indexnow_last');
+    alt_indexnow_submit_new_facet_urls();
     return true;
+}
+
+/**
+ * The country / state / industry pages and the industry-in-place pages (about
+ * 570 URLs) were only ever offered through the sitemaps. Bing sends most of
+ * this site's search clicks, and Bing takes IndexNow pushes. Each such URL is
+ * pushed ONCE (a stored hash set), at most 500 a day, so a new page is
+ * announced the first day it exists and nothing is ever sprayed twice.
+ */
+function alt_indexnow_new_facet_batch($limit = 500) {
+    $urls = array();
+    if (function_exists('alt_facet_sitemap_entries')) {
+        foreach (alt_facet_sitemap_entries() as $e) $urls[] = (string) $e['url'];
+    }
+    if (function_exists('alt_facet_combo_index')) {
+        foreach (alt_facet_combo_index() as $c) $urls[] = (string) $c['url'];
+    }
+    $seen = get_option('alt_indexnow_facets_seen', array());
+    if (!is_array($seen)) $seen = array();
+    $batch = array();
+    foreach (array_unique($urls) as $u) {
+        if ($u === '' || strpos($u, home_url('/')) !== 0) continue;
+        if (isset($seen[md5($u)])) continue;
+        $batch[] = $u;
+        if (count($batch) >= $limit) break;
+    }
+    return array($batch, $seen);
+}
+
+function alt_indexnow_submit_new_facet_urls() {
+    list($batch, $seen) = alt_indexnow_new_facet_batch();
+    if (!$batch) return 0;
+    alt_indexnow_submit_urls($batch, 'alt_indexnow_last_facets');
+    foreach ($batch as $u) $seen[md5($u)] = 1;
+    update_option('alt_indexnow_facets_seen', $seen, false);
+    return count($batch);
 }
 
 /** One non-blocking IndexNow submission; outcome recorded in $log_option. */
