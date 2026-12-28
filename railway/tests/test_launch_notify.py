@@ -40,6 +40,21 @@ class LaunchNotifyTests(unittest.TestCase):
         self.assertIn("data-alt-launch", PHP)
         self.assertNotIn("<script", PHP)
 
+    def test_block_is_hidden_until_the_app_says_the_launch_list_is_open(self):
+        self.assertRegex(PHP, r'<section class="alt-launch" hidden')
+        self.assertIn("/api/beta/status", PHP)
+        self.assertNotIn("<noscript", PHP)
+        # shown only on an explicit true; init (the submit handler) is wired only then
+        self.assertRegex(JS, r"j\.launch_open === true\) \{ box\.hidden = false; init\(box\)")
+        self.assertNotRegex(JS, r"forEach\.call\([^)]*\), init\)")
+
+    def test_every_failure_to_read_the_status_keeps_the_block_hidden(self):
+        # non-200, missing field, timeout and network error never reveal it
+        self.assertIn("r.ok ? r.json() : null", JS)
+        self.assertIn("setTimeout(function () { if (ctl) ctl.abort(); }, 4000)", JS)
+        self.assertRegex(JS, r"\.catch\(function \(\) \{ /\* stay hidden \*/ \}\)")
+        self.assertEqual(JS.count("box.hidden = false"), 1)
+
     def test_hub_renders_the_block_before_the_digest_form(self):
         self.assertLess(TEMPLATE.index("alt_launch_notify_block('tracker')"),
                         TEMPLATE.index("alt_digest_subscribe_form('layoff')"))

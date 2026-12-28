@@ -78,5 +78,18 @@
       });
     });
   }
-  Array.prototype.forEach.call(doc.querySelectorAll('[data-alt-launch]'), init);
+  // Fail closed: show the block only when the app says the launch list is open.
+  function reveal(box) {
+    var cfg;
+    try { cfg = JSON.parse(box.getAttribute('data-alt-launch')); } catch (e) { return; }
+    if (!cfg.statusEndpoint || !root.fetch) return;
+    var ctl = root.AbortController ? new root.AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+    fetch(cfg.statusEndpoint, { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.launch_open === true) { box.hidden = false; init(box); } })
+      .catch(function () { /* stay hidden */ })
+      .then(function () { clearTimeout(timer); });
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-alt-launch]'), reveal);
 })(window);

@@ -1,3 +1,4 @@
+.alt-launch[hidden]{display:none!important}
 .alt-launch{margin:28px 0;padding:22px;border-radius:20px;background:linear-gradient(135deg,#e9f1ec 0%,#f3ece0 100%);border:1px solid #dfe6dd;color:#26302b;box-sizing:border-box}
 .alt-launch *{box-sizing:border-box}
 .alt-launch h2{margin:0 0 6px;font-size:22px;line-height:1.25}

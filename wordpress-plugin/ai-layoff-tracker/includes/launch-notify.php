@@ -8,6 +8,11 @@
  * email. Nothing is stored by WordPress. Launch-only people are not digest
  * subscribers, so they never enter a digest.
  *
+ * FAIL CLOSED: the block is rendered hidden and the browser shows it only when
+ * GET /api/beta/status answers 200 with launch_open === true. A missing field,
+ * a timeout, a network error or any other status leaves it hidden, because a
+ * backend without the launch list stores the row but sends no confirmation.
+ *
  * The words live in alt_launch_notify_copy() so they can be swapped in one place.
  * Config rides a data- attribute, never an inline script (Autoptimize).
  * Turnstile loads on first focus, so the page carries no extra weight until a
@@ -38,6 +43,7 @@ function alt_launch_notify_block($placement = 'tracker') {
     wp_enqueue_script('alt-launch-notify', ALT_PLUGIN_URL . 'assets/launch-notify.js', array(), $ver, true);
     $cfg = array(
         'endpoint' => '/api/beta/waitlist',
+        'statusEndpoint' => '/api/beta/status',
         'siteKey'  => defined('ALT_ROO_TURNSTILE_SITE_KEY') ? ALT_ROO_TURNSTILE_SITE_KEY : '',
         'version'  => ALT_LAUNCH_CONSENT_VERSION,
         'placement' => sanitize_key($placement),
@@ -45,7 +51,7 @@ function alt_launch_notify_block($placement = 'tracker') {
     );
     ob_start();
     ?>
-    <section class="alt-launch" aria-labelledby="<?php echo esc_attr($id); ?>-h" data-alt-launch="<?php echo esc_attr(wp_json_encode($cfg)); ?>">
+    <section class="alt-launch" hidden aria-labelledby="<?php echo esc_attr($id); ?>-h" data-alt-launch="<?php echo esc_attr(wp_json_encode($cfg)); ?>">
         <h2 id="<?php echo esc_attr($id); ?>-h"><?php echo esc_html($c['heading']); ?></h2>
         <p class="alt-launch-lead"><?php echo esc_html($c['lead']); ?></p>
         <form class="alt-launch-form" novalidate>
@@ -60,7 +66,6 @@ function alt_launch_notify_block($placement = 'tracker') {
             <div class="alt-launch-ts"></div>
             <p class="alt-launch-status" role="status" aria-live="polite"></p>
         </form>
-        <noscript><p>Turn on JavaScript to leave your email here.</p></noscript>
     </section>
     <?php
     return ob_get_clean();
