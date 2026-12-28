@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "trashed-big-story-held",
+   "date": "2026-12-28",
+   "version": "2.20.522",
+   "type": "Fix",
+   "area": "data",
+   "text": "A big layoff story an editor trashed (10,000 jobs or more) that another outlet reports again with a different date is now held for review, uncounted, with the reason shown, instead of going live."
+  },
+  {
    "slug": "hub-no-duplicate-place-links",
    "date": "2026-12-28",
    "version": "2.20.521",

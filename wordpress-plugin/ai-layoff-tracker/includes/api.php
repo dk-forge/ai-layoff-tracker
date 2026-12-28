@@ -1455,6 +1455,9 @@ function alt_api_add($request) {
     if ($incoming_source !== 'warn' && function_exists('alt_trashed_event_match') && alt_trashed_event_match($company, $layoff_date, $job_count)) {
         return new WP_Error('alt_suppressed', 'An editor trashed this event (same company, headcount and week); the import must not re-create it.', array('status' => 409));
     }
+    if ($held_reason === '' && $incoming_source !== 'warn' && function_exists('alt_trashed_event_kind') && alt_trashed_event_kind($company, $layoff_date, $job_count) === 'far') {
+        $held_reason = 'Same company and headcount as an event an editor trashed, but a different date: possible re-report of a trashed story. Release only if the company really announced it again.';
+    }
     if ($held_reason === '' && $incoming_source !== 'warn' && ($match_id = alt_fuzzy_dupe_exists($company, $layoff_date, $job_count))) {
         global $wpdb;
         $existing_row = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM " . alt_db_table() . " WHERE post_id = %d", $match_id));

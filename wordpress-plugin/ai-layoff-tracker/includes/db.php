@@ -798,6 +798,10 @@ function alt_is_suppressed($hash) {
  * ALT_TRASHED_EVENT_DAYS of that date is refused. Editorial scale, capped.
  */
 if (!defined('ALT_TRASHED_EVENT_DAYS')) define('ALT_TRASHED_EVENT_DAYS', 7);
+// A re-report of a big story carries the outlet's own date, weeks off the first
+// one (Microsoft 60,000 came back 20 days later, 24 Dec). From this headcount a
+// same company key and same count outside the window is HELD for review.
+if (!defined('ALT_TRASHED_EVENT_ANY_DATE_FROM')) define('ALT_TRASHED_EVENT_ANY_DATE_FROM', 10000);
 function alt_trashed_events() {
     $v = get_option('alt_trashed_events');
     return is_array($v) ? $v : array();
@@ -811,16 +815,24 @@ function alt_record_trashed_event($company, $date, $count) {
     update_option('alt_trashed_events', array_slice($list, -500), false);
     return true;
 }
-function alt_trashed_event_match($company, $date, $count) {
+function alt_trashed_event_kind($company, $date, $count) {
     $count = (int) $count;
     $key = function_exists('alt_company_key') ? alt_company_key((string) $company) : '';
-    if ($key === '' || $count <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date)) return false;
+    if ($key === '' || $count <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date)) return '';
     $t = strtotime($date . ' 00:00:00 UTC');
+    $far = false;
     foreach (alt_trashed_events() as $e) {
         if ($e['k'] !== $key || (int) $e['n'] !== $count) continue;
-        if (abs($t - strtotime($e['d'] . ' 00:00:00 UTC')) <= ALT_TRASHED_EVENT_DAYS * DAY_IN_SECONDS) return true;
+        if (abs($t - strtotime($e['d'] . ' 00:00:00 UTC')) <= ALT_TRASHED_EVENT_DAYS * DAY_IN_SECONDS) return 'near';
+        if ($count >= ALT_TRASHED_EVENT_ANY_DATE_FROM) $far = true;
     }
-    return false;
+    return $far ? 'far' : '';
+}
+// 'near' = refused outright. 'far' (big count, date outside the window) is NOT
+// refused: the caller holds the row for review, because a company can announce
+// the same number again months later.
+function alt_trashed_event_match($company, $date, $count) {
+    return alt_trashed_event_kind($company, $date, $count) === 'near';
 }
 
 /**
