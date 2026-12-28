@@ -19,7 +19,6 @@ import collections
 import datetime as dt
 import json
 import re
-import urllib.request
 
 API = "https://asktherecruiter.com/blog/wp-json/layoffs/v1/query"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
@@ -84,13 +83,15 @@ def find_pairs(rows, min_total=500, year=None):
 
 
 def fetch_window(start, end, per_page=100):
+    """Read rows through the shared blog read budget, never a direct GET."""
+    import requests
+    import blog_read_cache as blog_reads
     rows, page = [], 1
     while True:
-        url = f"{API}?from={start}&to={end}&per_page={per_page}&page={page}"
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            doc = json.load(resp)
-            batch = doc.get("data") or doc.get("rows") or []
+        resp = blog_reads.get(API, params={"from": start, "to": end, "per_page": per_page, "page": page},
+                              headers={"User-Agent": UA}, timeout=60, getter=requests.get)
+        resp.raise_for_status()
+        batch = resp.json().get("data") or []
         if not batch:
             return rows
         rows += batch
