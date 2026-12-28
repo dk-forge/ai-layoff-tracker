@@ -1,5 +1,5 @@
 ---
-version: 2.20.535
+version: 2.20.536
 type: fix
 area: navigation
 date: 2026-12-28
