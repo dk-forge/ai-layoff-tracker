@@ -1,0 +1,122 @@
+/* THE 2027 LOOK, loaded only when option alt_look_2027 is 'on' or ?look=2027 is on the URL.
+   Values come from the home-v5 drawing. Light theme only: dark keeps today's palette,
+   so the token blocks sit behind the two light selectors below and every component
+   rule falls back to the existing token when a --look-* value is not defined.
+   Nothing here types a figure; the numbers on the page are the live ones. */
+
+@media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) body.alt-look-2027 {
+    /* home-v5 tokens (tokens-home-v5.css): cream page, ink text, five tints, mint small */
+    --alt-page: #FBF7F0;
+    --alt-surface: #ffffff;
+    --alt-surface-2: #F5EFE3;
+    --alt-paper: #FBF7F0;
+    --alt-cream: #FBF7F0;
+    --alt-cream-2: #FBF7F0;
+    --alt-ink: #1d1a16;
+    --alt-ink-2: #3a342c;
+    --alt-muted: #5a5248;
+    --alt-border: #e8dfcf;
+    --alt-grid: #e8dfcf;
+    --alt-line: #e8dfcf;
+    --alt-blue-tint: #DCEBFC;
+    --alt-tint: #DDF0E5;
+    --alt-red-tint: #FDE3DD;
+    --alt-accent: #2E7D5B;
+    --alt-shadow: 0 1px 2px rgba(29, 26, 22, 0.04), 0 10px 28px rgba(29, 26, 22, 0.07);
+    --look-butter: #FDF0C4;
+    --look-coral: #FDE3DD;
+    --look-sky: #DCEBFC;
+    --look-lilac: #ECE6FB;
+    --look-mint: #DDF0E5;
+    --look-radius: 22px;
+    --look-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+}
+html[data-theme="light"] body.alt-look-2027 {
+    /* home-v5 tokens (tokens-home-v5.css): cream page, ink text, five tints, mint small */
+    --alt-page: #FBF7F0;
+    --alt-surface: #ffffff;
+    --alt-surface-2: #F5EFE3;
+    --alt-paper: #FBF7F0;
+    --alt-cream: #FBF7F0;
+    --alt-cream-2: #FBF7F0;
+    --alt-ink: #1d1a16;
+    --alt-ink-2: #3a342c;
+    --alt-muted: #5a5248;
+    --alt-border: #e8dfcf;
+    --alt-grid: #e8dfcf;
+    --alt-line: #e8dfcf;
+    --alt-blue-tint: #DCEBFC;
+    --alt-tint: #DDF0E5;
+    --alt-red-tint: #FDE3DD;
+    --alt-accent: #2E7D5B;
+    --alt-shadow: 0 1px 2px rgba(29, 26, 22, 0.04), 0 10px 28px rgba(29, 26, 22, 0.07);
+    --look-butter: #FDF0C4;
+    --look-coral: #FDE3DD;
+    --look-sky: #DCEBFC;
+    --look-lilac: #ECE6FB;
+    --look-mint: #DDF0E5;
+    --look-radius: 22px;
+    --look-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body.alt-look-2027 { font-family: var(--look-sans); background: var(--alt-page); }
+body.alt-look-2027 .alt-wrap { font-family: var(--look-sans); font-size: 18px; line-height: 1.5; }
+/* the blog theme sets its page title serif with !important, so this needs it too */
+body.alt-look-2027 h1.wp-block-post-title {
+    font-family: var(--look-sans) !important;
+    font-weight: 800 !important;
+    font-size: clamp(36px, 4.6vw, 66px) !important;
+    letter-spacing: -0.02em;
+    line-height: 1.05 !important;
+    text-wrap: balance;
+}
+body.alt-look-2027 h1, body.alt-look-2027 h2 { text-wrap: balance; letter-spacing: -0.02em; font-weight: 800; }
+body.alt-look-2027 .alt-wrap p { text-wrap: pretty; }
+
+/* number cards: one tint each, large numbers, no left rule */
+body.alt-look-2027 .alt-stat-card {
+    border: 0;
+    border-radius: var(--look-radius, 12px);
+    padding: 18px 18px 16px;
+    background: var(--look-butter, var(--alt-surface));
+    box-shadow: none;
+    container-type: inline-size;
+}
+body.alt-look-2027 .alt-stat-card::before { display: none; }
+body.alt-look-2027 .alt-stat-card:nth-child(2) { background: var(--look-coral, var(--alt-surface)); }
+body.alt-look-2027 .alt-stat-card:nth-child(3) { background: var(--look-sky, var(--alt-surface)); }
+body.alt-look-2027 .alt-stat-card:nth-child(4) { background: var(--look-lilac, var(--alt-surface)); }
+body.alt-look-2027 .alt-stat-card:nth-child(n+5) { background: var(--alt-surface); border: 1px solid var(--alt-border); }
+body.alt-look-2027 .alt-stat-value,
+body.alt-look-2027 .alt-stat-card-ai .alt-stat-value,
+body.alt-look-2027 .alt-stat-card-ai.alt-fam-verified .alt-stat-value,
+body.alt-look-2027 .alt-stat-card-ai.alt-fam-announced .alt-stat-value {
+    /* sized to the card, not the screen: a ten-character figure must fit
+       the narrowest card, so the figure is about 13% of the card's own width */
+    font-size: clamp(22px, 13cqw, 56px);
+    font-weight: 900;
+    color: var(--alt-ink);
+}
+body.alt-look-2027 .alt-stat-label { font-size: 16px; color: var(--alt-ink-2); font-weight: 600; }
+
+/* panels and cards share one radius */
+body.alt-look-2027 .alt-chart-card,
+body.alt-look-2027 .alt-chart-box { border-radius: var(--look-radius, 12px); }
+
+/* the big figure: one butter card, ink number, the drawn weight */
+body.alt-look-2027 .alt-hero {
+    background: var(--look-butter, var(--alt-surface));
+    border: 0;
+    border-radius: var(--look-radius, 16px);
+    padding: 28px 28px 24px;
+    box-shadow: none;
+}
+body.alt-look-2027 .alt-hero-figure-value,
+body.alt-look-2027 .alt-hero-value {
+    color: var(--alt-ink);
+    font-size: clamp(40px, 5.6vw, 80px);
+    font-weight: 900;
+}
+body.alt-look-2027 .alt-hero p, body.alt-look-2027 .alt-hero-figure-sub { font-family: var(--look-sans); }

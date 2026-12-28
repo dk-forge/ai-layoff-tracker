@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "look-2027-switch",
+   "date": "2026-12-28",
+   "version": "2.20.527",
+   "type": "Change",
+   "area": "site",
+   "text": "A new look for the tracker pages is built behind a switch that is off, so visitors see no change yet: cream page, tinted number cards, a bolder title and one corner radius. It can be previewed privately by adding ?look=2027 to a tracker page address."
+  },
+  {
    "slug": "faq-year-month-links",
    "date": "2026-12-28",
    "version": "2.20.525",
