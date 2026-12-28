@@ -58,7 +58,9 @@
         var p = kv.split('=');
         if (/^utm_/.test(p[0])) utm[p[0]] = decodeURIComponent(p[1] || '').slice(0, 100);
       });
-      fetch(cfg.endpoint, {
+      launchIsOpen(cfg).then(function (open) {
+        if (!open) { box.hidden = true; return null; }
+        return fetch(cfg.endpoint, {
         method: 'POST', credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -67,7 +69,8 @@
           landing_path: (root.location.pathname || '').slice(0, 200),
           utm: utm, referrer: (doc.referrer || '').slice(0, 200)
         })
-      }).then(function (r) {
+      }); }).then(function (r) {
+        if (r === null) return;
         if (r.ok) { say(cfg.done, false); form.querySelector('.alt-launch-row').hidden = true; return; }
         say(MESSAGES[r.status] || 'We could not save that just now. Please try again later.', true);
         btn.disabled = false;
@@ -78,18 +81,22 @@
       });
     });
   }
-  // Fail closed: show the block only when the app says the launch list is open.
+  // Fail closed: true only when the app answers 200 with launch_open === true.
+  function launchIsOpen(cfg) {
+    if (!cfg.statusEndpoint || !root.fetch) return Promise.resolve(false);
+    var ctl = root.AbortController ? new root.AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+    return fetch(cfg.statusEndpoint, { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return !!(j && j.launch_open === true); })
+      .catch(function () { return false; })
+      .then(function (ok) { clearTimeout(timer); return ok; });
+  }
+  root.altLaunchIsOpen = launchIsOpen;
   function reveal(box) {
     var cfg;
     try { cfg = JSON.parse(box.getAttribute('data-alt-launch')); } catch (e) { return; }
-    if (!cfg.statusEndpoint || !root.fetch) return;
-    var ctl = root.AbortController ? new root.AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
-    fetch(cfg.statusEndpoint, { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.launch_open === true) { box.hidden = false; init(box); } })
-      .catch(function () { /* stay hidden */ })
-      .then(function () { clearTimeout(timer); });
+    launchIsOpen(cfg).then(function (ok) { if (ok) { box.hidden = false; init(box); } });
   }
   Array.prototype.forEach.call(doc.querySelectorAll('[data-alt-launch]'), reveal);
 })(window);

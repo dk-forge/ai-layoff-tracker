@@ -45,15 +45,20 @@ class LaunchNotifyTests(unittest.TestCase):
         self.assertIn("/api/beta/status", PHP)
         self.assertNotIn("<noscript", PHP)
         # shown only on an explicit true; init (the submit handler) is wired only then
-        self.assertRegex(JS, r"j\.launch_open === true\) \{ box\.hidden = false; init\(box\)")
+        self.assertRegex(JS, r"if \(ok\) \{ box\.hidden = false; init\(box\)")
         self.assertNotRegex(JS, r"forEach\.call\([^)]*\), init\)")
 
     def test_every_failure_to_read_the_status_keeps_the_block_hidden(self):
         # non-200, missing field, timeout and network error never reveal it
         self.assertIn("r.ok ? r.json() : null", JS)
         self.assertIn("setTimeout(function () { if (ctl) ctl.abort(); }, 4000)", JS)
-        self.assertRegex(JS, r"\.catch\(function \(\) \{ /\* stay hidden \*/ \}\)")
+        self.assertRegex(JS, r"\.catch\(function \(\) \{ return false; \}\)")
         self.assertEqual(JS.count("box.hidden = false"), 1)
+
+    def test_status_is_checked_again_right_before_the_post(self):
+        post = JS.index("fetch(cfg.endpoint")
+        self.assertLess(JS.index("launchIsOpen(cfg).then(function (open)"), post)
+        self.assertIn("if (!open) { box.hidden = true; return null; }", JS)
 
     def test_hub_renders_the_block_before_the_digest_form(self):
         self.assertLess(TEMPLATE.index("alt_launch_notify_block('tracker')"),
