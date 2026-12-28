@@ -1836,6 +1836,16 @@ $alt_hero_basis  = 'counted by filing date';
                 <?php echo esc_html(number_format(array_sum($alt_emp_counts))); ?> employers, A to Z</a></p>
                 <?php $alt_facets = function_exists('alt_facet_hub_links') ? alt_facet_hub_links() : array();
                 $alt_facet_heads = array('industry' => 'Layoffs by industry', 'country' => 'Layoffs by country', 'state' => 'Layoffs by US state');
+                // The count lists above already link every page they know of; this
+                // block only adds an indexable page those lists do not carry, so a
+                // reader and a crawler no longer get the same 110 links twice.
+                $alt_linked = array();
+                foreach ($alt_browse as $alt_f) { $alt_linked[$alt_f['url']] = true; }
+                foreach ($alt_facets as $alt_fd => $alt_fl_all) {
+                    $alt_facets[$alt_fd] = array_values(array_filter((array) $alt_fl_all, function ($alt_fl) use ($alt_linked) {
+                        return empty($alt_linked[$alt_fl['url']]);
+                    }));
+                }
                 foreach ($alt_facet_heads as $alt_fd => $alt_fh) :
                     if (empty($alt_facets[$alt_fd])) continue; ?>
                 <h4 class="alt-browse-heading alt-browse-top-h"><?php echo esc_html($alt_fh); ?></h4>
