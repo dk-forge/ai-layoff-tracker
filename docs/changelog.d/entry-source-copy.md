@@ -1,5 +1,5 @@
 ---
-version: 2.20.534
+version: 2.20.535
 type: fix
 area: copy
 date: 2026-12-28

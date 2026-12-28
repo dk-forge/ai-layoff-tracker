@@ -4,10 +4,18 @@
   {
    "slug": "entry-source-copy",
    "date": "2026-12-28",
-   "version": "2.20.534",
+   "version": "2.20.535",
    "type": "Fix",
    "area": "copy",
    "text": "The tracker home page now says every entry links to the document or report it came from, instead of every figure. Totals are counted from entries, so the promise is about the entries, which all carry a source link."
+  },
+  {
+   "slug": "phone-menu-open-state-2",
+   "date": "2026-12-28",
+   "version": "2.20.534",
+   "type": "Fix",
+   "area": "navigation",
+   "text": "The phone menu on the blog and the tracker pages now also hides the helper robot while it is open, has less empty space above the close button, shows the main buttons full width with centred text, and breaks the short descriptions evenly."
   },
   {
    "slug": "phone-menu-open-state",

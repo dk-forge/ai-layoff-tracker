@@ -551,7 +551,21 @@ function alt_nav_open_menu_css() {
         . '.wp-block-navigation__responsive-container.is-menu-open li.has-child>.wp-block-navigation-item__content'
         . '{height:auto !important;min-height:0 !important;border-radius:0 !important}'
         . '.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus:not(:focus-visible)'
-        . '{outline:0 !important}';
+        . '{outline:0 !important}'
+        // The Roo helper is a fixed button of its own (.alt-roo-btn), not the
+        // wrapper hidden above, so it kept drawing over the open menu.
+        . 'html.has-modal-open .alt-roo-btn{display:none !important}'
+        // Open menu: less dead space above the close button, the main buttons
+        // full width with centred text, and balanced two-line blurbs so one
+        // word never sits alone on a line. `html body` outranks the sheet
+        // that sets these with !important.
+        . 'html body .wp-block-navigation__responsive-container.is-menu-open{padding-top:12px !important}'
+        . 'html body .wp-block-navigation__responsive-container.is-menu-open .atr-nav-cta>a,'
+        . 'html body .wp-block-navigation__responsive-container.is-menu-open .atr-nav-pricing>a'
+        . '{display:flex !important;align-items:center;justify-content:center;gap:.4em;'
+        . 'width:100% !important;max-width:none !important;margin:0 !important;'
+        . 'flex:1 1 100% !important;box-sizing:border-box;text-align:center !important}'
+        . 'html body .wp-block-navigation__responsive-container.is-menu-open li.atr-nav-view>a{text-wrap:balance}';
 }
 
 if (!function_exists('alt_nav_header_layout_css')) {
