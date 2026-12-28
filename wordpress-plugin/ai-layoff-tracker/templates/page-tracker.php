@@ -1173,7 +1173,7 @@ $alt_hero_basis  = 'counted by notice date';
         <?php /* One methodology link out of this section, not two. It ended with
                  "How we check ourselves →" and then "See the full methodology →"
                  pointing at two different destinations for the same question. */ ?>
-        <p class="alt-why-quality">Every figure links to the document or report it came from: a filing, an employer statement, or a named source report. Every correction and merge is disclosed in the <a href="#alt-corrections">open log</a>. Nothing is quietly edited. <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">How we count &rarr;</a></p>
+        <p class="alt-why-quality">Every entry links to the document or report it came from: a filing, an employer statement, or a named source report. Every correction and merge is disclosed in the <a href="#alt-corrections">open log</a>. Nothing is quietly edited. <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">How we count &rarr;</a></p>
         </div>
     </section>
 
@@ -1876,7 +1876,7 @@ $alt_hero_basis  = 'counted by notice date';
     <div class="alt-journalist">
         <div class="alt-journalist-text">
             <strong>Built for journalists &amp; researchers</strong>
-            <p>Free to use with attribution to <strong>asktherecruiter.com</strong>. Every figure links to the source it came from: a filing, an employer statement, or a named source report. Query the full dataset live through our API, and reach the editors at <a href="<?php echo esc_url(home_url('/contact/')); ?>">our contact page</a>, where corrections get priority.</p>
+            <p>Free to use with attribution to <strong>asktherecruiter.com</strong>. Every entry links to the source it came from: a filing, an employer statement, or a named source report. Query the full dataset live through our API, and reach the editors at <a href="<?php echo esc_url(home_url('/contact/')); ?>">our contact page</a>, where corrections get priority.</p>
         </div>
         <code class="alt-journalist-api"><?php echo esc_html('GET ' . wp_make_link_relative($alt_api)); ?></code>
     </div>
