@@ -1,0 +1,15 @@
+.alt-launch[hidden]{display:none!important}
+.alt-launch{margin:28px 0;padding:22px;border-radius:20px;background:linear-gradient(135deg,#e9f1ec 0%,#f3ece0 100%);border:1px solid #dfe6dd;color:#26302b;box-sizing:border-box}
+.alt-launch *{box-sizing:border-box}
+.alt-launch h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+.alt-launch p.alt-launch-lead{margin:0 0 14px!important;font-size:16px!important;line-height:1.5!important;color:#48544d}
+.alt-launch-row{display:flex;gap:10px;flex-wrap:wrap}
+.alt-launch-row input[type=email]{flex:1 1 220px;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid #6f7f75;padding:0 14px;font-size:16px;background:#fff;color:#26302b}
+.alt-launch-btn{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#3f6b57;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.alt-launch-btn:disabled{opacity:.6;cursor:default}
+.alt-launch-consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.45;color:#3d4842;min-height:44px}
+.alt-launch-consent input{flex:none;margin-top:2px;width:20px;height:20px}
+.alt-launch-honey{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden}
+.alt-launch-status{margin:10px 0 0!important;font-size:15px!important;min-height:1.4em;color:#2f4d3f}
+.alt-launch-status.is-error{color:#9a2a1f}
+@media(max-width:560px){.alt-launch{padding:16px}.alt-launch-btn{width:100%}}

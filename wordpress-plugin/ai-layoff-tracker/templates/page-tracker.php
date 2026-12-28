@@ -711,6 +711,7 @@ $alt_hero_basis  = 'counted by filing date';
              field has always been called, so the code, the copy and the docs
              now give one name to one thing. */ ?>
     <p class="alt-board-def" id="alt-board-def">An entry is one layoff reported by one employer. Workers counts people.</p>
+    <?php if (function_exists('alt_launch_notify_block')) echo alt_launch_notify_block('tracker'); ?>
     <?php // Shared digest signup (one subscriber list for both trackers; see includes/subscribe.php).
           // Placed right after the first numbers (28 Dec 2026, Dk: sign-ups for launch news are
           // the one goal before launch); it used to sit 77% down the page.
