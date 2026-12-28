@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from mailbox_janitor import OK, REJECTED, UNKNOWN, _classify, sweep  # noqa: E402
+from mailbox_janitor import OK, REJECTED, UNKNOWN, _ESCALATE_CLASSES, _classify, sweep  # noqa: E402
 
 NOW = datetime.now(timezone.utc)
 
@@ -561,3 +561,12 @@ def test_a_found_escalation_is_never_confused_with_a_refused_login(monkeypatch):
 from _pytest_bridge import bind  # noqa: E402
 
 MailboxJanitorTests = bind(globals(), "MailboxJanitorTests")
+
+
+def test_sentry_statement_timeout_digest_is_known_mail_but_other_sentry_mail_still_escalates():
+    sentry = "Sentry <noreply@md.getsentry.com>"
+    assert _classify("ATR-SANDBOX-4F APIError: canceling statement due to statement timeout", sentry) \
+        == "sentry: known statement timeout"
+    assert _classify("ATR-SANDBOX-50 KeyError: 'plan'", sentry) == "other"
+    assert _classify("canceling statement due to statement timeout", "someone@example.com") == "other"
+    assert "sentry: known statement timeout" not in _ESCALATE_CLASSES

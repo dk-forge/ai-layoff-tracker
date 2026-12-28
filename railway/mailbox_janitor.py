@@ -74,6 +74,13 @@ _CLASSES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("railway: build failed", re.compile(r"build failed", re.I)),
     ("railway: deploy crashed", re.compile(r"deploy(ment)? crashed", re.I)),
     ("cpanel/system", re.compile(r"cpanel|lfd|exim|quota", re.I)),
+    # Known mail, not routine mail in general: Sentry digests for the sandbox
+    # database "canceling statement due to statement timeout". Fixed and live
+    # 20 Dec (Sentry has the issues; the quota ran out, so the digests repeat).
+    # Mail from Sentry about anything else still falls to "other" and still
+    # escalates, so the janitor goes red only for mail that needs a person.
+    ("sentry: known statement timeout",
+     re.compile(r"(?=.*sentry)(?=.*statement timeout)", re.I | re.S)),
 )
 
 #: Classes that ALWAYS deserve a human, decided from the measured traffic
