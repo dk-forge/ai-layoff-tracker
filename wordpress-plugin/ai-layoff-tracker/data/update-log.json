@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "faq-warn-and-month",
+   "date": "2026-12-28",
+   "version": "2.20.523",
+   "type": "Change",
+   "area": "site",
+   "text": "The tracker FAQ now says how many WARN notices are dated this year and how many verified job cuts the current month holds, each with its as-of date and basis, and uses \"cited AI as the cause\" in the yearly answer."
+  },
+  {
    "slug": "trashed-big-story-held",
    "date": "2026-12-28",
    "version": "2.20.522",
