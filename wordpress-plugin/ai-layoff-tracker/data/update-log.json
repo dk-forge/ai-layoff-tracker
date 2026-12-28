@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "phone-menu-open-state",
+   "date": "2026-12-28",
+   "version": "2.20.533",
+   "type": "Fix",
+   "area": "navigation",
+   "text": "The phone menu on the blog and both tracker pages now opens cleanly: the sign-up bar, the helper and the cookie notice no longer draw over it, and the black oval round the first heading is gone."
+  },
+  {
    "slug": "look-2027-round3",
    "date": "2026-12-28",
    "version": "2.20.532",

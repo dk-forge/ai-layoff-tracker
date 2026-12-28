@@ -530,6 +530,30 @@ function alt_nav_find($blocks, $url) {
  * into the live page and looking; reasoning did not catch it and no test
  * would have. Test any change here in a browser.
  */
+/**
+ * Phone menu, open state (Dk 28 Dec 2026: "the hamburger menu on the mobile
+ * site doesn't show up correctly"). Measured at 390px on /blog/, the AI Layoff
+ * Tracker and the Talent Intelligence Tracker pages:
+ *  1. The sticky header is a stacking context (z-index 30), so the open menu
+ *     (z-index 100000 inside it) still sat BELOW the fixed sign-up bar (999),
+ *     the Roo helper and the cookie banner, which drew across the menu.
+ *     WordPress puts `has-modal-open` on <html> while the menu is open.
+ *  2. WordPress focuses the first link on open. That link is a 44px pill, so
+ *     a black oval outline was drawn round the "AI Layoff Tracker" heading and
+ *     the heading sat in its top-left corner. Mouse and touch focus no longer
+ *     draw the ring; keyboard focus (:focus-visible) still does.
+ */
+function alt_nav_open_menu_css() {
+    return 'html.has-modal-open .alt-atr-bar,html.has-modal-open #alt-roo-wrap,'
+        . 'html.has-modal-open .alt-roo-wrap,html.has-modal-open #alt-roo,'
+        . 'html.has-modal-open .cmplz-cookiebanner,html.has-modal-open .cmplz-manage-consent'
+        . '{display:none !important}'
+        . '.wp-block-navigation__responsive-container.is-menu-open li.has-child>.wp-block-navigation-item__content'
+        . '{height:auto !important;min-height:0 !important;border-radius:0 !important}'
+        . '.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus:not(:focus-visible)'
+        . '{outline:0 !important}';
+}
+
 if (!function_exists('alt_nav_header_layout_css')) {
     function alt_nav_header_layout_css() {
         wp_register_style('alt-nav-header', false, array(), ALT_VERSION);
@@ -539,6 +563,7 @@ if (!function_exists('alt_nav_header_layout_css')) {
             . 'header.wp-block-template-part '
             . 'nav.wp-block-navigation.is-responsive.items-justified-center'
             . '{justify-content:flex-end !important;}}'
+            . alt_nav_open_menu_css()
             . alt_nav_dark_submenu_css()
         );
     }
