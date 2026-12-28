@@ -589,7 +589,7 @@ if (!is_array($alt_ps)) {
            four-clause disclaimer before anything quotable (2.20.32). */ ?>
   <p class="alt-muted">Figures update automatically from the tracker's database and are reproducible from the public API.</p>
 
-  <p class="alt-sb-disclaimer"><b>Every number on this page traces to a government filing or notice (such as an SEC filing or a state WARN notice), an employer statement, or a named news report. We do not estimate or model any figure.</b> That makes our totals a documented floor, deliberately smaller than announcement surveys: surveys count intentions, including multi-year plans and cuts with no public paper trail. We count what can be verified, on the day each cut takes effect.</p>
+  <p class="alt-sb-disclaimer"><b>Every number on this page traces to a government filing or notice (such as an SEC filing or a state WARN notice), an employer statement, or a named news report.</b> That makes our totals a documented floor, deliberately smaller than announcement surveys: surveys count intentions, including multi-year plans and cuts with no public paper trail. We count what can be verified, on the day each cut takes effect.</p>
   <p><a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">&larr; Back to the tracker</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">How every number is built</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data sources</a> · <a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact us</a></p>
 
   <h2 id="alt-press-basis">Before you quote a number: which basis</h2>

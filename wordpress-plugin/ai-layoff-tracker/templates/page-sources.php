@@ -72,7 +72,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
 <main class="alt-wrap alt-sources-page">
   <p class="alt-eyebrow">AskTheRecruiter · AI Layoff Tracker</p>
   <h1>Data Sources</h1>
-  <p class="alt-lead"><span class="alt-lead-text">Every number in the tracker traces back to one of the sources below. That means an official government filing, a legally required layoff notice, an EU restructuring record, an employer statement, or a named news report. We do not estimate or model any figure. Each row links to the raw source so you can check it yourself.</span></p>
+  <p class="alt-lead"><span class="alt-lead-text">Every number in the tracker traces back to one of the sources below. That means an official government filing, a legally required layoff notice, an EU restructuring record, an employer statement, or a named news report. Each row links to the raw source so you can check it yourself.</span></p>
   <?php /* This row said "Methodology" and went to #alt-metric-definitions on
        the DASHBOARD - the short summary - so the one page with a methodology
        in its own H1 was unreachable from the sibling row of the page next to
