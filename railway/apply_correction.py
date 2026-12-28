@@ -288,7 +288,14 @@ def run_superset(site, key, ids, fields, reason, company, apply, pause=3):
     rows = _rows_q(site, company)
     if rows is None:
         return _fail(f"could not read /query?q={company}; UNKNOWN is not a pass, nothing sent")
-    missing = [i for i in ids + [primary] if i not in rows]
+    # A withdrawal of a note whose member row was since removed is the one case where
+    # a member id is legitimately not visible: the server holds the declaration and
+    # judges it (it refuses an id with no declaration). A declaration still needs
+    # every row visible, and the primary must be visible either way.
+    gone = [i for i in ids if remove and i not in rows]
+    missing = [i for i in ids + [primary] if i not in rows and i not in gone]
+    for i in gone:
+        print(f"  member id={i}  (row no longer exists; withdrawing its stored note)")
     for i in ids + [primary]:
         row = rows.get(i)
         tag = "primary" if i == primary else "member "
