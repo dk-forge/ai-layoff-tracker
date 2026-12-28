@@ -1813,6 +1813,16 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
               f"with a denial or negation - source: {raw_entry.get('source_url')}")
     elif estimate is None and _count_describes_union_ballot(job_count, raw_text):
         held_reason = "union ballot: the selected number describes workers voting on union representation"
+    elif estimate is None:
+        # A headcount change, a petition or a plan older than the article is
+        # not a new layoff (railway/headcount_guard.py; 28 Dec 2026 check of
+        # Cisco, Intel, Google and SSA rows). Held for review, never counted.
+        from headcount_guard import count_is_not_a_cut
+        _not_cut = count_is_not_a_cut(job_count, raw_text, raw_entry.get("filing_date"))
+        if _not_cut:
+            held_reason = _not_cut
+            print(f"Extraction HELD for review: job_count {job_count} - {_not_cut} - "
+                  f"source: {raw_entry.get('source_url')}")
     # A disciplinary dismissal is not a layoff: row 183367 led a daily
     # edition with 1,562 police officers dismissed in an internal cleansing
     # drive (railway/disciplinary_guard.py).
