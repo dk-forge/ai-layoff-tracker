@@ -202,11 +202,6 @@
       "last": 1796644927,
       "subject": "CI RED: Weekly health digest (autonomy tripwire) \u2014 STALE backup_export: last reported 15.2d ago (expected <= 10d): collector may have stopped"
     },
-    "weekly-health-digest-autonomy-tripwire:main:df68b5ab0d57fc1a": {
-      "first": 1796040148,
-      "last": 1796040148,
-      "subject": "CI RED: Weekly health digest (autonomy tripwire) \u2014 STALE health_digest: last reported 14.0d ago (expected <= 10d): collector may have stopped"
-    },
     "weekly-health-digest-autonomy-tripwire:main:e0f2d67d3cb55446": {
       "first": 1797249764,
       "last": 1797249764,
@@ -218,6 +213,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-28T12:02:23+00:00",
+  "updated_at": "2026-12-28T12:02:26+00:00",
   "version": 1
 }
