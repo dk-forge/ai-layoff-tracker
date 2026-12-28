@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "source-list-copy",
+   "date": "2026-12-28",
+   "version": "2.20.536",
+   "type": "Fix",
+   "area": "copy",
+   "text": "The press page and the sources page now name every kind of source behind the figures (government filings and notices, EU restructuring records, employer statements and named news reports) instead of a shorter list, and say we do not estimate or model any figure."
+  },
+  {
    "slug": "phone-menu-open-state-2",
    "date": "2026-12-28",
    "version": "2.20.534",
