@@ -141,15 +141,18 @@ class WarnAccessTests(unittest.TestCase):
         output = io.StringIO()
         # The child normally exits after the CLI. Restore its module binding
         # here because this test calls the child entry point in-process.
-        with tempfile.TemporaryDirectory() as workdir, patch.object(site, "requests", requests):
+        with tempfile.TemporaryDirectory() as workdir, patch.object(site, "requests", requests), \
+                patch("time.sleep") as slept:
             with redirect_stdout(output):
                 result = main(["--data-dir", workdir, "--cache-dir", workdir, "AZ"])
             self.assertFalse((Path(workdir) / "az.csv").exists())
         self.assertEqual(result, 2)
         self.assertIn("GET returned HTTP 503", output.getvalue())
-        self.assertEqual(len(self.requests), 2)
+        # One robots fetch, then the register fetch and its three waited retries.
+        self.assertEqual(len(self.requests), 5)
         self.assertEqual(self.requests[0], ("GET", AZ_ROBOTS))
-        self.assertTrue(self.requests[1][1].startswith(f"{AZ}?"))
+        self.assertTrue(all(r[1].startswith(f"{AZ}?") for r in self.requests[1:]))
+        self.assertTrue(slept.called)
 
     def test_redirect_destination_is_checked_before_request(self):
         destination = "https://redirect.example"

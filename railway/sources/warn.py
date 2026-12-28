@@ -249,6 +249,28 @@ ALL_STATES = [
 ]
 
 
+def _probe_state_page(st):
+    """One robots-checked GET of the state's page, so a crashed scraper names
+    the HTTP status the site answered (CA and MO failed on `assert response.ok`
+    with no status in the log). Never raises; the body is not read."""
+    url = STATE_WARN_URL.get(st)
+    if not url:
+        return f"WARN {st} diagnostic: no page address on file"
+    try:
+        from sources.warn_access import WarnAccessError, WarnSession
+        with WarnSession() as session:
+            try:
+                session.check_robots(url)
+                reply = session.get(url, stream=True)
+                reply.close()
+                return (f"WARN {st} diagnostic: GET {url} answered HTTP {reply.status_code}; "
+                        f"the page loads, so the scraper broke on its content")
+            except WarnAccessError as exc:
+                return f"WARN {st} diagnostic: GET {url} failed: {exc}"
+    except Exception as exc:  # a diagnostic must never fail the sweep
+        return f"WARN {st} diagnostic: could not probe ({type(exc).__name__})"
+
+
 def _run_scraper(states, workdir):
     """Scrape each state as its own subprocess with a per-state timeout, so a
     single slow or broken state site can't kill the whole sweep."""
@@ -275,6 +297,7 @@ def _run_scraper(states, workdir):
                       f"no data for {st} this run (its module raised; the "
                       f"traceback is above). If this repeats, the state's site "
                       f"changed: fix or move {st} to a custom fetcher.")
+                print(_probe_state_page(st))
         except Exception as e:
             print(f"warn-scraper {st} error/timeout: {e}")
 
