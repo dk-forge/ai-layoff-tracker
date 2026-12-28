@@ -560,9 +560,6 @@ def test_a_found_escalation_is_never_confused_with_a_refused_login(monkeypatch):
 # collected as nothing at all and the file passes by never running.
 from _pytest_bridge import bind  # noqa: E402
 
-MailboxJanitorTests = bind(globals(), "MailboxJanitorTests")
-
-
 SENTRY = "Sentry <noreply@md.getsentry.com>"
 TIMEOUT = "ATR-SANDBOX-4F APIError: canceling statement due to statement timeout"
 
@@ -590,3 +587,7 @@ def test_a_production_tag_other_sentry_mail_or_a_spoofed_sender_stays_other():
     assert _classify("ATR-SANDBOX-50 KeyError: 'plan'", SENTRY) == "other"
     assert _classify(TIMEOUT, "someone@example.com") == "other"
     assert _classify(f"Sentry md.getsentry.com {TIMEOUT}", "someone@example.com") == "other"
+
+
+MailboxJanitorTests = bind(globals(), "MailboxJanitorTests")
+
