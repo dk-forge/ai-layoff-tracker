@@ -66,6 +66,12 @@ class NotACut(unittest.TestCase):
     def test_the_same_old_plan_text_in_its_own_year_is_not_held(self):
         self.assertIsNone(count_is_not_a_cut(7000, SSA, "2025-02-28"))
 
+    def test_an_unrelated_layoff_clause_cannot_hide_the_petition(self):
+        text = "Acme laid off 20 workers while 4,500 employees signed a petition demanding job protections."
+        self.assertIn("petition", count_is_not_a_cut(4500, text, "2026-07-23"))
+        row = finalize_extraction(_parsed(4500), _entry(text))
+        self.assertIn("petition", row["held_reason"])
+
     def test_real_layoffs_still_get_through(self):
         for name, (n, text) in REAL.items():
             self.assertIsNone(count_is_not_a_cut(n, text, "2026-11-19"), name)

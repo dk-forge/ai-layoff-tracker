@@ -47,11 +47,15 @@ def _article_year(article_date):
     return int(m.group(1)) if m else None
 
 
-def _same_sentence(text, start, end, clause):
-    """Cut the clause at sentence ends so a neighbouring sentence cannot colour the count."""
-    before = re.split(r"(?<=[.!?])\s", text[max(0, start - 90):start])[-1]
-    after = re.split(r"(?<=[.!?])\s", text[end:end + 90])[0]
-    return before + text[start:end] + after
+def _clause(text, start, end):
+    """The clause holding the count: cut at sentence ends first, then at conjunctions."""
+    lo = max(0, start - 90)
+    cut = [m.end() for m in re.finditer(r"[.!?]\s", text[lo:start])]
+    lo = lo + cut[-1] if cut else lo
+    tail = text[end:end + 90]
+    m = re.search(r"[.!?]\s", tail)
+    hi = end + (m.start() + 1 if m else len(tail))
+    return _clause_around(text[lo:hi], start - lo, end - lo, width=90)
 
 
 def count_is_not_a_cut(job_count, raw_text, article_date=None):
@@ -65,8 +69,7 @@ def count_is_not_a_cut(job_count, raw_text, article_date=None):
     seen = False
     for m in re.finditer(pattern, text):
         seen = True
-        clause = _clause_around(text, m.start(), m.end(), width=90)
-        clause = _same_sentence(text, m.start(), m.end(), clause)
+        clause = _clause(text, m.start(), m.end())
         window = text[max(0, m.start() - 160):m.end() + 120]
         if re.search(_PETITION, clause, re.I) and not re.search(_DISMISSED, clause, re.I):
             reason = "petition: the count is the number of people who signed"
