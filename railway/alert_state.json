@@ -197,11 +197,6 @@
       "last": 1797115699,
       "subject": "CI RED: SEO hub probe (read-only) \u2014 UNKNOWN: 7 page(s) could not be read"
     },
-    "weekly-health-digest-autonomy-tripwire:main:29a34609a3008b92": {
-      "first": 1794830557,
-      "last": 1794830557,
-      "subject": "CI RED: Weekly health digest (autonomy tripwire) \u2014 DATA INTEGRITY cross_alias_duplicate_rows: 5 event(s) counted more than once under different employer names, 7,050 jobs of excess"
-    },
     "weekly-health-digest-autonomy-tripwire:main:5710bf5ff5c00c01": {
       "first": 1796644927,
       "last": 1796644927,
@@ -228,6 +223,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-28T12:02:16+00:00",
+  "updated_at": "2026-12-28T12:02:20+00:00",
   "version": 1
 }
