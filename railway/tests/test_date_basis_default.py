@@ -366,7 +366,7 @@ class EveryTotalSaysWhichQuestionItAnswers(unittest.TestCase):
         foot = TPL_NC[TPL_NC.index("alt-sb-foot"):]
         foot = foot[:foot.index("</ul>")]
         self.assertIn(
-            "by filing date", foot,
+            "by notice date", foot,
             "the board footnote does not name the basis it counts on")
         self.assertIn(
             "the same basis as the headline figure above", foot,
@@ -423,7 +423,7 @@ class EveryTotalSaysWhichQuestionItAnswers(unittest.TestCase):
             "the same basis as the headline figure above", eff,
             "the board footnote claims it matches the headline on the basis "
             "the reader toggled AWAY from it")
-        self.assertIn("by filing date", note,
+        self.assertIn("by notice date", note,
                       "neither branch of the board footnote names the basis "
                       "the board actually counts on")
         nar = strip_js_comments(jsrun.extract("updateNarrative"))

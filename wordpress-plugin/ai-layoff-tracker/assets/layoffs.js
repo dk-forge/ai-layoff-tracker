@@ -979,7 +979,7 @@
     var BASIS_COPY = {
         notice: {
             // Goes straight into the hero label after the geography and period.
-            headline: 'counted by filing date',
+            headline: 'counted by notice date',
             // The (i) body on the Verified job cuts tile. Names ONE basis. It
             // used to name both ("Filed or reported, counted on the day each
             // cut takes effect"), which was wrong on whichever basis was live.
@@ -1022,8 +1022,8 @@
     */
     function boardBasisNote() {
         return DATE_BASIS === 'effective'
-            ? 'Every row counts verified entries by filing date, the day the cut was announced or filed. If the filing or announcement date is missing, we use the effective date. The headline figure above is set to count by effective date, so the two answer different questions and are not meant to match.'
-            : 'Every row counts verified entries by filing date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.' + laterNote();
+            ? 'Every row counts verified entries by notice date, the day the cut was announced or filed. If the filing or announcement date is missing, we use the effective date. The headline figure above is set to count by effective date, so the two answer different questions and are not meant to match.'
+            : 'Every row counts verified entries by notice date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.' + laterNote();
     }
     /*
       SAME BASIS, DIFFERENT WINDOW (2026-11-18). The headline counts the whole

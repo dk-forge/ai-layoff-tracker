@@ -778,7 +778,7 @@ class RenderedCells(unittest.TestCase):
             "the rendered footnote does not carry the containment sentence")
         self.assertIn("never added together", foot)
         self.assertIn(
-            "by filing date", foot,
+            "by notice date", foot,
             "the rendered footnote no longer names the basis the board counts "
             "on, which is the whole reason the board was moved onto it")
 

@@ -75,7 +75,7 @@ function alt_page_faq_content($file, $f, $base) {
         : '';
     $ai_rule = 'We count a layoff as AI-attributed only when the company, its filing or a named news report gives AI or automation as a reason.';
     $ai_limit = 'That records what the source said. It does not show that AI caused the cut, and we do not estimate cuts nobody attributed.';
-    $total_basis = 'Some views on this site count by filing date instead, which gives a different total for the same year.';
+    $total_basis = 'Some views on this site count by notice date instead, which gives a different total for the same year.';
     $total_fallback = 'The ' . $link('ai-layoff-tracker/', 'tracker') . ' page shows the current total for ' . $y . ', and the ' . $meth . ' page explains how it is counted.';
     $coverage = ($f['all'] > 0 && $f['countries'] > 0 && $f['start'] !== '')
         ? 'The dataset runs from ' . esc_html($f['start']) . ' to today and covers ' . $nf($f['countries'])

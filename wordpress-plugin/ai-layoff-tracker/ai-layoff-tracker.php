@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.531
+ * Version:           2.20.532
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.531');
+define('ALT_VERSION', '2.20.532');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -1005,7 +1005,7 @@ function alt_key_number_lines($ps) {
     // so they are linked, not restated without it.
     return array("As of $asof, the AI Layoff Tracker by AskTheRecruiter.com documents "
         . number_format((int) $sp['to_date']) . " verified job cuts that took effect in $year so far, "
-        . "counted by the date each cut takes effect (the tracker home page counts by filing date, "
+        . "counted by the date each cut takes effect (the tracker home page counts by notice date, "
         . "so its headline differs).");
 }
 
@@ -2664,12 +2664,12 @@ function alt_faq_items() {
         // hero, the cite line and the at-a-glance board carry theirs. Both
         // phrases are byte-identical to the ones the rest of the page writes
         // ("counted by effective date" is BASIS_COPY.effective.headline in
-        // layoffs.js; "counted by filing date" is $alt_hero_basis in
+        // layoffs.js; "counted by notice date" is $alt_hero_basis in
         // page-tracker.php), and "not meant to match" is the board footnote's
         // wording for the same situation. See alt_live_numbers() for why this
         // figure stayed on the effective basis and what the gap measured.
         array('How many layoffs have there been in ' . $n['y'] . ' so far?',
-            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by filing date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' verified job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.',
+            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by notice date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' verified job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.',
             array(array('ai-layoffs-' . $n['y'] . '/', 'The ' . $n['y'] . ' AI layoffs page &rarr;'),
                   array('ai-layoff-tracker/report/' . gmdate('Y-m') . '/', 'The ' . $n['month_label'] . ' layoffs report &rarr;'))),
         array('Where does the layoff data come from?',
