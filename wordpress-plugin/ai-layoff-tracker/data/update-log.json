@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "phone-menu-open-state-2",
+   "date": "2026-12-28",
+   "version": "2.20.534",
+   "type": "Fix",
+   "area": "navigation",
+   "text": "The phone menu on the blog and the tracker pages now also hides the helper robot while it is open, has less empty space above the close button, shows the main buttons full width with centred text, and breaks the short descriptions evenly."
+  },
+  {
    "slug": "phone-menu-open-state",
    "date": "2026-12-28",
    "version": "2.20.533",
