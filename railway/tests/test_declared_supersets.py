@@ -342,6 +342,22 @@ class ToolAction(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("178741", out)
 
+    def test_a_note_whose_member_row_is_gone_can_be_withdrawn(self):
+        seen = {}
+
+        def post(url, json=None, **kw):
+            seen.update(json)
+            return _Resp({"dry_run": False, "removed": [188754], "unchanged": [], "rejected": [], "jobs_moved": 0})
+        rc, out = self._run([188754], {"primary": 176911, "remove": True}, True, post)
+        self.assertEqual(rc, 0)
+        self.assertEqual(seen["remove"], "1")
+        self.assertIn("no longer exists", out)
+
+    def test_a_missing_member_is_still_refused_when_declaring_or_if_primary_is_gone(self):
+        boom = mock.Mock(side_effect=AssertionError("POSTed"))
+        self.assertEqual(self._run([188754], {"primary": 176911}, True, boom)[0], 1)
+        self.assertEqual(self._run([178740], {"primary": 999999, "remove": True}, True, boom)[0], 1)
+
     def test_verify_company_is_required_and_primary_cannot_be_a_member(self):
         boom = mock.Mock(side_effect=AssertionError("POSTed"))
         self.assertEqual(self._run([178740], {"primary": 176911}, True, boom, company="")[0], 1)
