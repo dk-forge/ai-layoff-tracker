@@ -1520,7 +1520,11 @@ $alt_hero_basis  = 'counted by filing date';
             <summary><?php echo esc_html($qa[0]); ?></summary>
             <div class="alt-method-body"><p><?php echo esc_html($qa[1]); ?><?php
                 if (isset($qa[2]) && is_array($qa[2])) {
-                    echo ' <a href="' . esc_url(home_url('/' . ltrim($qa[2][0], '/'))) . '">' . wp_kses($qa[2][1], array()) . '</a>';
+                    // One link is array(path, label); several are a list of those pairs.
+                    $faq_links = is_array($qa[2][0]) ? $qa[2] : array($qa[2]);
+                    foreach ($faq_links as $fl) {
+                        echo ' <a href="' . esc_url(home_url('/' . ltrim($fl[0], '/'))) . '">' . wp_kses($fl[1], array()) . '</a>';
+                    }
                 } ?></p></div>
         </details>
         <?php endforeach; ?>

@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.524
+ * Version:           2.20.525
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.524');
+define('ALT_VERSION', '2.20.525');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -2664,7 +2664,9 @@ function alt_faq_items() {
         // wording for the same situation. See alt_live_numbers() for why this
         // figure stayed on the effective basis and what the gap measured.
         array('How many layoffs have there been in ' . $n['y'] . ' so far?',
-            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by filing date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' verified job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.'),
+            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by filing date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' verified job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.',
+            array(array('ai-layoffs-' . $n['y'] . '/', 'The ' . $n['y'] . ' AI layoffs page &rarr;'),
+                  array('ai-layoff-tracker/report/' . gmdate('Y-m') . '/', 'The ' . $n['month_label'] . ' layoffs report &rarr;'))),
         array('Where does the layoff data come from?',
             'Four kinds of sources. SEC 8-K filings, searched ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . '. Official WARN notices from ' . alt_warn_states_phrase() . ', imported daily with no AI processing: ' . $f($n['warn_year']) . ' WARN notices dated ' . $n['y'] . ' so far, as of ' . $n['asof'] . ', each listed by state with its official source link in the US WARN registry. The European Restructuring Monitor, Eurofound\'s per-company database of announced restructuring across the EU27, Norway and historically the UK, which its national correspondents compile from media reports rather than from government filings (imported daily and credited to Eurofound; because these are announcement-stage figures, they feed the separately labeled "Announced" tier and never the verified totals). And worldwide press coverage in 65+ languages through the GDELT news index plus Google News, read across 45 national editions. The dataset spans ' . $n['start'] . ' to the present across ' . $f($n['countries']) . ' countries, ' . $f($n['all']) . ' entries in total.',
             array('ai-layoff-tracker/us-warn-registry/', 'See the US WARN registry &rarr;')),

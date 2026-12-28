@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "faq-year-month-links",
+   "date": "2026-12-28",
+   "version": "2.20.525",
+   "type": "Change",
+   "area": "site",
+   "text": "The answer to \"How many layoffs have there been this year\" now links to the year's AI layoffs page and to the current month's report, below the first screen."
+  },
+  {
    "slug": "signup-form-up",
    "date": "2026-12-28",
    "version": "2.20.524",
