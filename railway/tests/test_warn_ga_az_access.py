@@ -104,8 +104,16 @@ class WarnAccessTests(unittest.TestCase):
         self.assertIn("HTTP 403", output.getvalue())
         self.assertEqual(self.requests, [("GET", AZ_ROBOTS)])
 
+    def test_arizona_is_read_on_mondays_only(self):
+        with patch.object(warn, "_weekly_state_due", return_value=False), \
+                patch.object(warn.subprocess, "run") as run, redirect_stdout(io.StringIO()):
+            run.return_value.returncode = 0
+            warn._run_scraper(["AZ", "OH"], "/tmp/warn-fixture")
+        self.assertEqual([c.args[0][-1] for c in run.call_args_list], ["OH"])
+
     def test_generic_ga_and_az_use_guarded_subprocess(self):
-        with patch.object(warn.subprocess, "run") as run:
+        with patch.object(warn, "_weekly_state_due", return_value=True), \
+                patch.object(warn.subprocess, "run") as run:
             run.return_value.returncode = 0
             warn._run_scraper(["AZ", "GA", "OH"], "/tmp/warn-fixture")
         az_cmd, ga_cmd, oh_cmd = [call.args[0] for call in run.call_args_list]
@@ -115,7 +123,8 @@ class WarnAccessTests(unittest.TestCase):
 
     def test_generic_access_failure_reports_access_and_continues(self):
         output = io.StringIO()
-        with patch.object(warn.subprocess, "run") as run, redirect_stdout(output):
+        with patch.object(warn, "_weekly_state_due", return_value=True), \
+                patch.object(warn.subprocess, "run") as run, redirect_stdout(output):
             run.side_effect = [Mock(returncode=2), Mock(returncode=0)]
             warn._run_scraper(["AZ", "OH"], "/tmp/warn-fixture")
         self.assertIn("WARN AZ access failed", output.getvalue())

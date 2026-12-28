@@ -62,8 +62,10 @@ class WarnAccessError(RuntimeError):
 
 
 class WarnSession(requests.Session):
-    def __init__(self, sleep=None, clock=None):
+    def __init__(self, sleep=None, clock=None, gap=None, stop_at_first_429=False):
         super().__init__()
+        self.gap = MIN_REQUEST_GAP_SECONDS if gap is None else gap
+        self.stop_at_first_429 = stop_at_first_429
         self.robots = RobotsGate(user_agent=WARN_UA, parser_factory=_WarnRobotsParser)
         self._sleep = sleep or time.sleep
         self._clock = clock or time.monotonic
@@ -73,7 +75,7 @@ class WarnSession(requests.Session):
         """Keep MIN_REQUEST_GAP_SECONDS between hits on one host."""
         host = urlsplit(url).netloc
         now = self._clock()
-        wait = self._last_request.get(host, -1e9) + MIN_REQUEST_GAP_SECONDS - now
+        wait = self._last_request.get(host, -1e9) + self.gap - now
         if wait > 0:
             self._sleep(wait)
             now = self._clock()
@@ -97,6 +99,12 @@ class WarnSession(requests.Session):
             response = super().send(request, **kwargs)
             if response.status_code not in (429, 503) or attempt == RETRY_ATTEMPTS:
                 break
+            if self.stop_at_first_429 and response.status_code == 429:
+                asked = response.headers.get("Retry-After")
+                response.close()
+                raise WarnAccessError(
+                    f"{request.method} returned HTTP 429 (rate limited, "
+                    f"Retry-After {asked or 'not given'}); stopped without retrying")
             if response.status_code == 503 and "Wordfence" in response.text:
                 break
             wait = retry_after_seconds(response.headers.get("Retry-After"))

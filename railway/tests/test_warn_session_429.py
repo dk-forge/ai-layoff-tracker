@@ -51,6 +51,19 @@ class SessionWaits(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(7.0, self.sleeps)
 
+    def test_strict_session_stops_at_the_first_429_without_retrying(self):
+        self.sleeps = []
+        queue = [(429, {"Retry-After": "30"}), (200,)]
+        session = WarnSession(sleep=self.sleeps.append, gap=5.0, stop_at_first_429=True)
+        session.check_robots = lambda url: None
+        session.robots.pace = lambda url: None
+        with patch.object(requests.Session, "send",
+                          side_effect=lambda req, **kw: reply(req, *queue.pop(0))):
+            with self.assertRaisesRegex(WarnAccessError, "HTTP 429.*Retry-After 30.*without retrying"):
+                session.get(URL)
+        self.assertEqual(len(queue), 1)
+        self.assertEqual(self.sleeps, [])
+
     def test_gives_up_with_the_status_after_the_last_attempt(self):
         session = self.session([(429, {"Retry-After": "1"})] * (warn_access.RETRY_ATTEMPTS + 1))
         with self.assertRaisesRegex(WarnAccessError, "HTTP 429"):
