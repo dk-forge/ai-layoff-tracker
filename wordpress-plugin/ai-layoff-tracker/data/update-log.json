@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "look-2027-round2",
+   "date": "2026-12-28",
+   "version": "2.20.531",
+   "type": "Improvement",
+   "area": "site",
+   "text": "The layoff tracker page opens with the headline figure straight under the title, in a calmer layout: the status boxes become one quiet line, one black main button, the other links plain, and the title lines up with the content. Every source, correction and method link stays."
+  },
+  {
    "slug": "look-2027-contrast",
    "date": "2026-12-28",
    "version": "2.20.530",
