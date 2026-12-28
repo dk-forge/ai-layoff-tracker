@@ -35,6 +35,7 @@ import imaplib
 import os
 import re
 import ssl
+import time
 import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -190,18 +191,23 @@ _SENTRY_SUBJECT = re.compile(
 _SENTRY_TIMEOUT_FIXED = datetime(2026, 12, 21, tzinfo=timezone.utc)
 
 
-def _sentry_age_gate(label: str, msg) -> str:
+def _received_at(blob: bytes) -> datetime | None:
+    """When OUR server received the message (IMAP INTERNALDATE). Unlike the Date
+    header, which the sender writes, this is set by the receiving server, so a
+    backdated Date cannot make a newly delivered message look old."""
+    parsed = imaplib.Internaldate2tuple(bytes(blob))
+    if parsed is None:
+        return None
+    return datetime.fromtimestamp(time.mktime(parsed), tz=timezone.utc)
+
+
+def _sentry_age_gate(label: str, received: datetime | None) -> str:
+    """Known only if it was RECEIVED before the fix; no receipt time fails closed."""
     if label != _SENTRY_KNOWN:
         return label
-    try:
-        dt = email.utils.parsedate_to_datetime(str(msg.get("Date") or ""))
-    except (TypeError, ValueError):
+    if received is None:
         return _SENTRY_REGRESSION
-    if dt is None:
-        return _SENTRY_REGRESSION
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return _SENTRY_KNOWN if dt < _SENTRY_TIMEOUT_FIXED else _SENTRY_REGRESSION
+    return _SENTRY_KNOWN if received < _SENTRY_TIMEOUT_FIXED else _SENTRY_REGRESSION
 
 
 def _is_sentry_sender(sender: str) -> bool:
@@ -290,7 +296,7 @@ def sweep(host: str, user: str, password: str, retain_days: int,
             # three header fields this needs is one round trip per hundred
             # messages instead of one per message.
             CHUNK = 100
-            fields = "(FLAGS BODY.PEEK[HEADER.FIELDS (SUBJECT FROM DATE)])"
+            fields = "(FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT FROM DATE)])"
             for i in range(0, len(ids), CHUNK):
                 chunk = ids[i:i + CHUNK]
                 spec = b",".join(chunk).decode()
@@ -323,7 +329,7 @@ def sweep(host: str, user: str, password: str, retain_days: int,
                     msg = email.message_from_bytes(item[1])
                     subject = _decode_header(str(msg.get("Subject") or ""))
                     sender = _decode_header(str(msg.get("From") or ""))
-                    label = _sentry_age_gate(_classify(subject, sender), msg)
+                    label = _sentry_age_gate(_classify(subject, sender), _received_at(flags_blob))
                     classes[label] += 1
                     # A GitHub notification never escalates on its words: a PR
                     # title is free text ("restore unrefunded packs") and the

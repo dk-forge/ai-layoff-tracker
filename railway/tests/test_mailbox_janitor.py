@@ -45,6 +45,7 @@ class _Conn:
         self.tagged: set[bytes] = set()
         self.flags_after_literal = False
         self.expunged = False
+        self.received: dict[bytes, datetime] = {}
 
     def __enter__(self): return self
     def __exit__(self, *a): return False
@@ -71,6 +72,8 @@ class _Conn:
             if n in self.unreadable:
                 continue
             fl = b"FLAGS (\\Seen $AltEscalated)" if n in self.tagged else b"FLAGS (\\Seen)"
+            when = self.received.get(n, NOW)
+            fl += b' INTERNALDATE "' + when.strftime("%d-%b-%Y %H:%M:%S +0000").encode() + b'"'
             if self.flags_after_literal:
                 out.append((b"%s (BODY[HEADER] {%d}" % (n, len(self.map[n])), self.map[n]))
                 out.append(b" " + fl + b")")
@@ -575,11 +578,29 @@ def _msg_dated(date):
 def test_sandbox_statement_timeout_digest_from_sentry_is_known_but_only_before_the_fix():
     from mailbox_janitor import _sentry_age_gate
     assert _classify(TIMEOUT, SENTRY) == "sentry: known statement timeout"
-    old = _sentry_age_gate(_classify(TIMEOUT, SENTRY), _msg_dated("Mon, 15 Dec 2026 10:00:00 +0000"))
+    known = _classify(TIMEOUT, SENTRY)
+    old = _sentry_age_gate(known, datetime(2026, 12, 15, 10, tzinfo=timezone.utc))
     assert old == "sentry: known statement timeout" and old not in _ESCALATE_CLASSES
-    for date in ("Mon, 21 Dec 2026 00:00:00 +0000", "Sun, 27 Dec 2026 10:00:00 +0000", None):
-        late = _sentry_age_gate(_classify(TIMEOUT, SENTRY), _msg_dated(date))
+    for received in (datetime(2026, 12, 21, tzinfo=timezone.utc), datetime(2026, 12, 27, 10, tzinfo=timezone.utc), None):
+        late = _sentry_age_gate(known, received)
         assert late == "sentry: statement timeout after the fix" and late in _ESCALATE_CLASSES
+
+
+def test_a_backdated_date_header_cannot_hide_a_newly_received_sentry_digest(monkeypatch) -> None:
+    """Date is written by the sender; INTERNALDATE is the receiving server's own clock."""
+    backdated = _msg(TIMEOUT, SENTRY, 13)  # Date header says 13 days ago, before the fix
+    conn = _Conn([backdated])
+    _patch(conn, monkeypatch)
+    _s, f, _d = sweep("h", "u", "pw", retain_days=14, dry_run=True)
+    assert any("statement timeout" in k for k in f["escalate"]), f["escalate"]
+
+
+def test_a_digest_the_server_received_before_the_fix_stays_known(monkeypatch) -> None:
+    conn = _Conn([_msg(TIMEOUT, SENTRY, 13)])
+    conn.received[b"1"] = datetime(2026, 12, 15, 10, tzinfo=timezone.utc)
+    _patch(conn, monkeypatch)
+    _s, f, _d = sweep("h", "u", "pw", retain_days=14, dry_run=True)
+    assert not f["escalate"], f["escalate"]
 
 
 def test_a_production_tag_other_sentry_mail_or_a_spoofed_sender_stays_other():
