@@ -63,6 +63,10 @@ class Look2027(unittest.TestCase):
                            "--look-sky", "--look-lilac", "--look-mint"):
                 self.assertGreaterEqual(contrast(t[ink], t[ground]), 4.5, ink + " on " + ground)
 
+    def test_figures_are_sized_to_their_card_so_a_seven_digit_total_is_not_clipped(self):
+        self.assertIn("container-type: inline-size", CSS)
+        self.assertRegex(CSS, r"font-size:\s*clamp\(\d+px,\s*\d+cqw,")
+
     def test_no_figure_is_typed_into_the_look(self):
         self.assertNotRegex(CSS + PHP, r"\b\d{1,3},\d{3}\b")
 

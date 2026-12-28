@@ -79,9 +79,10 @@ body.alt-look-2027 .alt-wrap p { text-wrap: pretty; }
 body.alt-look-2027 .alt-stat-card {
     border: 0;
     border-radius: var(--look-radius, 12px);
-    padding: 22px 22px 18px;
+    padding: 18px 18px 16px;
     background: var(--look-butter, var(--alt-surface));
     box-shadow: none;
+    container-type: inline-size;
 }
 body.alt-look-2027 .alt-stat-card::before { display: none; }
 body.alt-look-2027 .alt-stat-card:nth-child(2) { background: var(--look-coral, var(--alt-surface)); }
@@ -92,7 +93,9 @@ body.alt-look-2027 .alt-stat-value,
 body.alt-look-2027 .alt-stat-card-ai .alt-stat-value,
 body.alt-look-2027 .alt-stat-card-ai.alt-fam-verified .alt-stat-value,
 body.alt-look-2027 .alt-stat-card-ai.alt-fam-announced .alt-stat-value {
-    font-size: clamp(36px, 4.6vw, 56px);
+    /* sized to the card, not the screen: a ten-character total (22,170,269) must fit
+       the narrowest card, so the figure is about 13% of the card's own width */
+    font-size: clamp(22px, 13cqw, 56px);
     font-weight: 900;
     color: var(--alt-ink);
 }
