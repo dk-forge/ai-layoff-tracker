@@ -71,7 +71,15 @@
         })
       }); }).then(function (r) {
         if (r === null) return;
-        if (r.ok) { say(cfg.done, false); form.querySelector('.alt-launch-row').hidden = true; return; }
+        if (r.ok) {
+          // Honest answer: only an explicit confirmation_sent === true says "check your inbox".
+          return r.json().catch(function () { return null; }).then(function (j) {
+            if (j && j.confirmation_sent === true) { say(cfg.done, false); form.querySelector('.alt-launch-row').hidden = true; return; }
+            say("That didn't work, please try again.", true);
+            btn.disabled = false;
+            if (root.turnstile) { try { root.turnstile.reset(widget); } catch (e) { /* ignore */ } token = ''; }
+          });
+        }
         say(MESSAGES[r.status] || 'We could not save that just now. Please try again later.', true);
         btn.disabled = false;
         if (root.turnstile) { try { root.turnstile.reset(widget); } catch (e) { /* ignore */ } token = ''; }

@@ -55,6 +55,12 @@ class LaunchNotifyTests(unittest.TestCase):
         self.assertRegex(JS, r"\.catch\(function \(\) \{ return false; \}\)")
         self.assertEqual(JS.count("box.hidden = false"), 1)
 
+    def test_check_your_inbox_only_on_an_explicit_confirmation_sent_true(self):
+        self.assertIn("j.confirmation_sent === true", JS)
+        self.assertIn("That didn't work, please try again.", JS)
+        # the success message is reached from exactly one place
+        self.assertEqual(JS.count("say(cfg.done, false)"), 1)
+
     def test_status_is_checked_again_right_before_the_post(self):
         post = JS.index("fetch(cfg.endpoint")
         self.assertLess(JS.index("launchIsOpen(cfg).then(function (open)"), post)
