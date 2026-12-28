@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.524
+ * Version:           2.20.525
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.524');
+define('ALT_VERSION', '2.20.525');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -388,6 +388,11 @@ if (is_readable($alt_resume_click)) {
 $alt_roo_feedback = ALT_PLUGIN_DIR . 'includes/roo-feedback.php';
 if (is_readable($alt_roo_feedback)) {
     require_once $alt_roo_feedback;
+}
+// The "tell me when you open" block: one email, one tick, posts to the app waitlist. GUARDED.
+$alt_launch_notify = ALT_PLUGIN_DIR . 'includes/launch-notify.php';
+if (is_readable($alt_launch_notify)) {
+    require_once $alt_launch_notify;
 }
 // The header CTA's UTM source on tracker pages (todo#1881 item 2). GUARDED.
 $alt_header_cta_utm = ALT_PLUGIN_DIR . 'includes/header-cta-utm.php';
