@@ -565,7 +565,13 @@ function alt_nav_open_menu_css() {
         . '{display:flex !important;align-items:center;justify-content:center;gap:.4em;'
         . 'width:100% !important;max-width:none !important;margin:0 !important;'
         . 'flex:1 1 100% !important;box-sizing:border-box;text-align:center !important}'
-        . 'html body .wp-block-navigation__responsive-container.is-menu-open li.atr-nav-view>a{text-wrap:balance}';
+        . 'html body .wp-block-navigation__responsive-container.is-menu-open li.atr-nav-view>a{text-wrap:balance}'
+        // Legal wording (Dk 28 Dec 2026, no over-promising): totals are
+        // calculated, only each entry has a source. The old line lives in the
+        // site's Global Styles CSS in the database; this later, stronger rule
+        // wins until that copy is edited in the Site Editor.
+        . 'html body li.atr-nav-layoff .atr-nav-view .wp-block-navigation-item__label:after'
+        . '{content:"Free daily-updated count of job cuts tied to AI, every entry sourced" !important}';
 }
 
 if (!function_exists('alt_nav_header_layout_css')) {
