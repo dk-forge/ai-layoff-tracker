@@ -41,6 +41,13 @@ class HubFacetLinks(unittest.TestCase):
         for dim in ("industry", "country", "state"):
             self.assertIn("'%s' =>" % dim, TEMPLATE.split("alt_facet_hub_links()", 1)[1][:600])
 
+    def test_the_facet_block_only_adds_pages_the_count_lists_do_not_link(self):
+        # The count lists above it already link every page they know of; repeating
+        # them doubled 110 links on the hub. A page they miss must still be linked.
+        block = TEMPLATE.split("alt_facet_hub_links()", 1)[1].split("</section>", 1)[0]
+        self.assertIn("$alt_linked[$alt_f['url']] = true", block)
+        self.assertIn("empty($alt_linked[$alt_fl['url']])", block)
+
 
 if __name__ == "__main__":
     unittest.main()
