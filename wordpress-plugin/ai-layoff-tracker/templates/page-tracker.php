@@ -711,6 +711,10 @@ $alt_hero_basis  = 'counted by filing date';
              field has always been called, so the code, the copy and the docs
              now give one name to one thing. */ ?>
     <p class="alt-board-def" id="alt-board-def">An entry is one layoff reported by one employer. Workers counts people.</p>
+    <?php // Shared digest signup (one subscriber list for both trackers; see includes/subscribe.php).
+          // Placed right after the first numbers (28 Dec 2026, Dk: sign-ups for launch news are
+          // the one goal before launch); it used to sit 77% down the page.
+    if (function_exists('alt_digest_subscribe_form')) echo alt_digest_subscribe_form('layoff'); ?>
     <?php
     // The WARN coverage claim comes from alt_warn_states_phrase(), the one
     // helper that owns it. It used to be count(alt_state_warn_urls()) rendered
@@ -1872,9 +1876,6 @@ $alt_hero_basis  = 'counted by filing date';
         </div>
         <code class="alt-journalist-api"><?php echo esc_html('GET ' . wp_make_link_relative($alt_api)); ?></code>
     </div>
-
-    <?php // Shared digest signup (one subscriber list for both trackers; see includes/subscribe.php).
-    if (function_exists('alt_digest_subscribe_form')) echo alt_digest_subscribe_form('layoff'); ?>
 
     <footer class="alt-provenance" aria-label="Tracker provenance">
         <span>Tracker release <b>v<?php echo esc_html(ALT_VERSION); ?></b></span>
