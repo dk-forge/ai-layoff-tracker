@@ -1,5 +1,8 @@
 """Robots and response checks for the Georgia and Arizona WARN collectors."""
 
+import email.utils
+import time
+from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
 import requests
@@ -11,6 +14,32 @@ except ModuleNotFoundError:
 
 
 WARN_UA = f"{PUBLISHER_UA} Mozilla/5.0"
+
+#: Gap between two requests to one host when its robots.txt declares no
+#: Crawl-delay. Arizona answered HTTP 429 on every daily run (2026-12-24 to
+#: 2026-12-27) with no declared delay, so nothing slowed the scraper down.
+MIN_REQUEST_GAP_SECONDS = 1.0
+#: A 429 or 503 that carries Retry-After is waited out, not treated as a block.
+#: Without the header the wait starts at 5 s and doubles. The cap keeps one
+#: state from holding the job past its per-state timeout.
+MAX_RETRY_AFTER_SECONDS = 60.0
+RETRY_ATTEMPTS = 3
+DEFAULT_RETRY_SECONDS = 5.0
+
+
+def retry_after_seconds(value, now=None):
+    """Seconds named by a Retry-After header (delta or HTTP date), or None."""
+    if not value:
+        return None
+    value = str(value).strip()
+    if value.isdigit():
+        return min(float(value), MAX_RETRY_AFTER_SECONDS)
+    try:
+        when = email.utils.parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    seconds = when.timestamp() - (time.time() if now is None else now)
+    return min(max(seconds, 0.0), MAX_RETRY_AFTER_SECONDS)
 
 
 class _WarnRobotsParser(RobotFileParser):
@@ -33,9 +62,22 @@ class WarnAccessError(RuntimeError):
 
 
 class WarnSession(requests.Session):
-    def __init__(self):
+    def __init__(self, sleep=time.sleep, clock=time.monotonic):
         super().__init__()
         self.robots = RobotsGate(user_agent=WARN_UA, parser_factory=_WarnRobotsParser)
+        self._sleep = sleep
+        self._clock = clock
+        self._last_request = {}
+
+    def _space_requests(self, url):
+        """Keep MIN_REQUEST_GAP_SECONDS between hits on one host."""
+        host = urlsplit(url).netloc
+        now = self._clock()
+        wait = self._last_request.get(host, -1e9) + MIN_REQUEST_GAP_SECONDS - now
+        if wait > 0:
+            self._sleep(wait)
+            now = self._clock()
+        self._last_request[host] = now
 
     def check_robots(self, url):
         verdict, note = self.robots.verdict(url)
@@ -47,10 +89,23 @@ class WarnSession(requests.Session):
         # Session.send also handles each redirect via this method, so the
         # upstream scrapers cannot follow an unchecked result or detail link.
         self.check_robots(request.url)
-        self.robots.pace(request.url)
         request.headers["User-Agent"] = WARN_UA
         kwargs["timeout"] = kwargs.get("timeout") or 40
-        response = super().send(request, **kwargs)
+        for attempt in range(RETRY_ATTEMPTS + 1):
+            self.robots.pace(request.url)
+            self._space_requests(request.url)
+            response = super().send(request, **kwargs)
+            if response.status_code not in (429, 503) or attempt == RETRY_ATTEMPTS:
+                break
+            if response.status_code == 503 and "Wordfence" in response.text:
+                break
+            wait = retry_after_seconds(response.headers.get("Retry-After"))
+            if wait is None:
+                wait = min(DEFAULT_RETRY_SECONDS * 2 ** attempt, MAX_RETRY_AFTER_SECONDS)
+            response.close()
+            print(f"WARN {urlsplit(request.url).netloc} answered HTTP {response.status_code}; "
+                  f"waiting {wait:.0f}s before attempt {attempt + 2} of {RETRY_ATTEMPTS + 1}")
+            self._sleep(wait)
         # requests calls send() once per redirect hop with allow_redirects=False,
         # and each next hop passes through the robots check above, so a 3xx is
         # returned to it. Anything else at 300 or above is a failure.
