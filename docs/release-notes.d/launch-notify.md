@@ -1,5 +1,5 @@
 ---
-version: 2.20.526
+version: 2.20.528
 type: change
 area: site
 date: 2026-12-28
