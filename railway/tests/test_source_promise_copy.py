@@ -75,6 +75,15 @@ def _offences(pattern):
 
 class TheCopyDoesNotOverPromise(unittest.TestCase):
 
+    def test_source_lists_name_every_source_type_in_the_data(self):
+        # The data holds filings, notices, EU restructuring records, employer statements and news
+        # reports (checked against /aggregate source_types on 2026-12-28). A shorter list over-promises.
+        press = (PLUGIN / "templates" / "page-press.php").read_text()
+        sources = (PLUGIN / "templates" / "page-sources.php").read_text()
+        self.assertNotIn("traces to an SEC filing, a state WARN notice, or a named news report", press)
+        self.assertIn("an employer statement", press)
+        self.assertIn("an EU restructuring record, an employer statement, or a named news report", sources)
+
     def test_the_source_link_promise_is_about_entries_not_every_figure(self):
         # Totals and counts are derived, so only an entry can promise a link. On 2026-12-28 all 75,677
         # published entries carried a source URL; keep the promise at that level.
