@@ -2518,7 +2518,7 @@ function alt_country_flag($country) {
 
 function alt_live_numbers() {
     $n = get_transient('alt_faq_numbers');
-    if (!is_array($n)) {
+    if (!is_array($n) || !isset($n['warn_year'])) {
         global $wpdb;
         $t = alt_db_table();
         $y = (int) gmdate('Y');
@@ -2611,6 +2611,19 @@ function alt_live_numbers() {
         // row, while the sentence quoting it is about WARN notices). Both went
         // out inside FAQPage JSON-LD. One helper owns these two numbers now.
         $cov = alt_coverage_counts();
+        // Two more facts for the FAQ, same cache, same effective-date window as
+        // the year figure above: WARN notices dated this year, and this
+        // calendar month so far. A partial month is said to be partial by the
+        // "as of" date in the sentence that quotes it.
+        $warn_year = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM $t WHERE source_type = 'warn' AND superset_of = 0
+               AND announced = 0 AND YEAR(layoff_date) = %d AND layoff_date <= %s",
+            $y, gmdate('Y-m-d')));
+        $month = $wpdb->get_row($wpdb->prepare(
+            "SELECT COUNT(*) entries, COALESCE(SUM(job_count),0) jobs
+             FROM $t WHERE superset_of = 0 AND announced = 0
+               AND YEAR(layoff_date) = %d AND MONTH(layoff_date) = %d AND layoff_date <= %s",
+            $y, (int) gmdate('n'), gmdate('Y-m-d')));
         $n = array(
             'y'         => $y,
             'entries'   => $row ? (int) $row->entries : 0,
@@ -2622,6 +2635,11 @@ function alt_live_numbers() {
             'jobs_filed'    => $row_filed ? (int) $row_filed->jobs : 0,
             'ai_jobs_filed' => $row_filed ? (int) $row_filed->ai_jobs : 0,
             'all'       => $all ? (int) $all->entries : 0,
+            'warn_year'    => $warn_year,
+            'month_entries' => $month ? (int) $month->entries : 0,
+            'month_jobs'    => $month ? (int) $month->jobs : 0,
+            'month_label'   => gmdate('F Y'),
+            'asof'          => gmdate('j F Y'),
             'countries' => (int) $cov['countries'],
             'states'    => (int) $cov['states'],
             // The dataset actually reaches back to 2002; every surface used to
@@ -2651,9 +2669,10 @@ function alt_faq_items() {
         // wording for the same situation. See alt_live_numbers() for why this
         // figure stayed on the effective basis and what the gap measured.
         array('How many layoffs have there been in ' . $n['y'] . ' so far?',
-            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies explicitly blamed AI for ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by filing date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified.'),
+            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by filing date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' verified job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.'),
         array('Where does the layoff data come from?',
-            'Four kinds of sources. SEC 8-K filings, searched ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . '. Official WARN notices from ' . alt_warn_states_phrase() . ', imported daily with no AI processing. The European Restructuring Monitor, Eurofound\'s per-company database of announced restructuring across the EU27, Norway and historically the UK, which its national correspondents compile from media reports rather than from government filings (imported daily and credited to Eurofound; because these are announcement-stage figures, they feed the separately labeled "Announced" tier and never the verified totals). And worldwide press coverage in 65+ languages through the GDELT news index plus Google News, read across 45 national editions. The dataset spans ' . $n['start'] . ' to the present across ' . $f($n['countries']) . ' countries, ' . $f($n['all']) . ' entries in total.'),
+            'Four kinds of sources. SEC 8-K filings, searched ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . '. Official WARN notices from ' . alt_warn_states_phrase() . ', imported daily with no AI processing: ' . $f($n['warn_year']) . ' WARN notices dated ' . $n['y'] . ' so far, as of ' . $n['asof'] . ', each listed by state with its official source link in the US WARN registry. The European Restructuring Monitor, Eurofound\'s per-company database of announced restructuring across the EU27, Norway and historically the UK, which its national correspondents compile from media reports rather than from government filings (imported daily and credited to Eurofound; because these are announcement-stage figures, they feed the separately labeled "Announced" tier and never the verified totals). And worldwide press coverage in 65+ languages through the GDELT news index plus Google News, read across 45 national editions. The dataset spans ' . $n['start'] . ' to the present across ' . $f($n['countries']) . ' countries, ' . $f($n['all']) . ' entries in total.',
+            array('ai-layoff-tracker/us-warn-registry/', 'See the US WARN registry &rarr;')),
         array('What sources do you use?',
             'Official government filings and legally required notices first: every SEC 8-K/6-K filing and official WARN mass-layoff notices from ' . alt_warn_states_phrase() . ' (each a live link on our Data Sources page). For the EU we read Eurofound\'s European Restructuring Monitor, an EU agency database compiled by national correspondents from media reports rather than from the confidential notifications employers file with labour authorities. Worldwide, we add named news coverage in 65+ languages. The GDELT news index is read against an editorially maintained trusted-outlet allowlist. The Google News editions carry no allowlist, so the outlet is whichever publication Google News named, and the entry cites that report. Nothing is estimated; every number links back to one of these. The Data Sources page lists each one, with links to check the raw source yourself.',
             array('ai-layoff-tracker/sources/', 'See the full Data Sources page &rarr;')),
