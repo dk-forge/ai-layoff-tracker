@@ -563,10 +563,30 @@ from _pytest_bridge import bind  # noqa: E402
 MailboxJanitorTests = bind(globals(), "MailboxJanitorTests")
 
 
-def test_sentry_statement_timeout_digest_is_known_mail_but_other_sentry_mail_still_escalates():
-    sentry = "Sentry <noreply@md.getsentry.com>"
-    assert _classify("ATR-SANDBOX-4F APIError: canceling statement due to statement timeout", sentry) \
-        == "sentry: known statement timeout"
-    assert _classify("ATR-SANDBOX-50 KeyError: 'plan'", sentry) == "other"
-    assert _classify("canceling statement due to statement timeout", "someone@example.com") == "other"
-    assert "sentry: known statement timeout" not in _ESCALATE_CLASSES
+SENTRY = "Sentry <noreply@md.getsentry.com>"
+TIMEOUT = "ATR-SANDBOX-4F APIError: canceling statement due to statement timeout"
+
+
+def _msg_dated(date):
+    import email.message
+    m = email.message.Message()
+    if date:
+        m["Date"] = date
+    return m
+
+
+def test_sandbox_statement_timeout_digest_from_sentry_is_known_but_only_before_the_fix():
+    from mailbox_janitor import _sentry_age_gate
+    assert _classify(TIMEOUT, SENTRY) == "sentry: known statement timeout"
+    old = _sentry_age_gate(_classify(TIMEOUT, SENTRY), _msg_dated("Mon, 15 Dec 2026 10:00:00 +0000"))
+    assert old == "sentry: known statement timeout" and old not in _ESCALATE_CLASSES
+    for date in ("Mon, 21 Dec 2026 00:00:00 +0000", "Sun, 27 Dec 2026 10:00:00 +0000", None):
+        late = _sentry_age_gate(_classify(TIMEOUT, SENTRY), _msg_dated(date))
+        assert late == "sentry: statement timeout after the fix" and late in _ESCALATE_CLASSES
+
+
+def test_a_production_tag_other_sentry_mail_or_a_spoofed_sender_stays_other():
+    assert _classify("ATR-PRODUCTION-4F APIError: canceling statement due to statement timeout", SENTRY) == "other"
+    assert _classify("ATR-SANDBOX-50 KeyError: 'plan'", SENTRY) == "other"
+    assert _classify(TIMEOUT, "someone@example.com") == "other"
+    assert _classify(f"Sentry md.getsentry.com {TIMEOUT}", "someone@example.com") == "other"

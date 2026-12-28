@@ -42,6 +42,8 @@ from datetime import datetime, timedelta, timezone
 ABSENT, OK, REJECTED, UNKNOWN = "ABSENT", "OK", "REJECTED", "UNKNOWN"
 
 _GITHUB_NOTIFICATION = "github: notification"
+_SENTRY_KNOWN = "sentry: known statement timeout"
+_SENTRY_REGRESSION = "sentry: statement timeout after the fix"
 
 #: Classes of routine notification. Order matters: first match wins.
 _CLASSES: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -74,13 +76,6 @@ _CLASSES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("railway: build failed", re.compile(r"build failed", re.I)),
     ("railway: deploy crashed", re.compile(r"deploy(ment)? crashed", re.I)),
     ("cpanel/system", re.compile(r"cpanel|lfd|exim|quota", re.I)),
-    # Known mail, not routine mail in general: Sentry digests for the sandbox
-    # database "canceling statement due to statement timeout". Fixed and live
-    # 20 Dec (Sentry has the issues; the quota ran out, so the digests repeat).
-    # Mail from Sentry about anything else still falls to "other" and still
-    # escalates, so the janitor goes red only for mail that needs a person.
-    ("sentry: known statement timeout",
-     re.compile(r"(?=.*sentry)(?=.*statement timeout)", re.I | re.S)),
 )
 
 #: Classes that ALWAYS deserve a human, decided from the measured traffic
@@ -101,6 +96,7 @@ _ESCALATE_CLASSES: frozenset[str] = frozenset({
     "railway: deploy crashed",   # a service is down; nothing else watches this
     "cpanel/system",             # disk, quota, security on the host itself
     "other",                     # unclassified means a shape we have not seen
+    _SENTRY_REGRESSION,          # the fixed timeout is back: nothing else may be quiet about it
 })
 
 #: Words alarming enough to escalate whatever class they arrive in. Kept
@@ -180,7 +176,37 @@ def _decode_header(raw: str) -> str:
         return raw
 
 
+#: Known mail, not routine mail in general: Sentry digests for the SANDBOX
+#: database "canceling statement due to statement timeout". Fixed and live on
+#: 20 Dec; Sentry has the issues, and its quota ran out so the digests repeat.
+#: Anchored three ways so nothing else rides along: the real Sentry sender
+#: (never a name in the subject), the sandbox project tag at the START of the
+#: subject (a production tag stays "other"), and the dated cutoff below.
+_SENTRY_SENDER = re.compile(r"@md\.getsentry\.com", re.I)
+_SENTRY_SUBJECT = re.compile(
+    r"^\s*(?:re:\s*|fwd?:\s*)*ATR-SANDBOX-[A-Z0-9]+\b.*canceling statement due to statement timeout", re.I)
+#: A digest dated on or after this instant (or with no date) is by the
+#: argument above a REGRESSION and escalates like any unclassified mail.
+_SENTRY_TIMEOUT_FIXED = datetime(2026, 12, 21, tzinfo=timezone.utc)
+
+
+def _sentry_age_gate(label: str, msg) -> str:
+    if label != _SENTRY_KNOWN:
+        return label
+    try:
+        dt = email.utils.parsedate_to_datetime(str(msg.get("Date") or ""))
+    except (TypeError, ValueError):
+        return _SENTRY_REGRESSION
+    if dt is None:
+        return _SENTRY_REGRESSION
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return _SENTRY_KNOWN if dt < _SENTRY_TIMEOUT_FIXED else _SENTRY_REGRESSION
+
+
 def _classify(subject: str, sender: str) -> str:
+    if _SENTRY_SENDER.search(sender) and _SENTRY_SUBJECT.search(subject):
+        return _SENTRY_KNOWN
     blob = f"{subject} {sender}"
     for label, pat in _CLASSES:
         if pat.search(blob):
@@ -285,7 +311,7 @@ def sweep(host: str, user: str, password: str, retain_days: int,
                     msg = email.message_from_bytes(item[1])
                     subject = _decode_header(str(msg.get("Subject") or ""))
                     sender = _decode_header(str(msg.get("From") or ""))
-                    label = _classify(subject, sender)
+                    label = _sentry_age_gate(_classify(subject, sender), msg)
                     classes[label] += 1
                     # A GitHub notification never escalates on its words: a PR
                     # title is free text ("restore unrefunded packs") and the
