@@ -6,6 +6,11 @@ from sources.warn import GUARDED_ACCESS_EXIT, STATE_WARN_URL
 from sources.warn_access import WarnAccessError, WarnSession
 
 
+#: Arizona answered HTTP 429 on every daily run, so it gets one slow request
+#: every few seconds, once a week, and the first 429 ends the attempt.
+AZ_REQUEST_GAP_SECONDS = 5.0
+
+
 def run_scraper(state, args, session):
     from warn.cli import main
 
@@ -26,7 +31,8 @@ def run_scraper(state, args, session):
 
 def main(args):
     state = args[-1]
-    with WarnSession() as session:
+    slow = AZ_REQUEST_GAP_SECONDS if state == "AZ" else None
+    with WarnSession(gap=slow, stop_at_first_429=state == "AZ") as session:
         try:
             session.check_robots(STATE_WARN_URL[state])
             run_scraper(state, args, session)

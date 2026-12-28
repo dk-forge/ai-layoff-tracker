@@ -20,6 +20,21 @@ from pathlib import Path
 
 GUARDED_STATES = frozenset({"GA", "AZ"})
 GUARDED_ACCESS_EXIT = 2
+#: Arizona rate-limits a daily scraper (HTTP 429 every run 2026-12-24 to 28),
+#: so it is read once a week. WARN_WEEKLY_ALWAYS=1 forces it, for a manual run.
+WEEKLY_STATES = frozenset({"AZ"})
+
+
+def weekly_states_skipped_today():
+    """States this run deliberately does not scrape, so monitoring does not
+    judge them as failed scrapes."""
+    return frozenset() if _weekly_state_due() else WEEKLY_STATES
+
+
+def _weekly_state_due():
+    import datetime
+    return (os.environ.get("WARN_WEEKLY_ALWAYS") == "1"
+            or datetime.datetime.now(datetime.timezone.utc).weekday() == 0)
 
 # Official WARN program page per state — the fallback link when a notice has
 # no per-row detail URL of its own.
@@ -275,6 +290,9 @@ def _run_scraper(states, workdir):
     """Scrape each state as its own subprocess with a per-state timeout, so a
     single slow or broken state site can't kill the whole sweep."""
     for st in states:
+        if st in WEEKLY_STATES and not _weekly_state_due():
+            print(f"WARN {st} is checked once a week (Mondays, UTC); skipped today.")
+            continue
         cmd = ["warn-scraper"]
         if st in GUARDED_STATES:
             guarded = Path(__file__).resolve().parents[1] / "warn_guarded_scraper.py"
