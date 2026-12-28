@@ -614,6 +614,10 @@ def main():
         print("ERROR: WARN_PURGE requires WARN_STATES=all (purge is global; a "
               "state-scoped reload would wipe the other states)")
         sys.exit(1)
+    if purge:
+        # A purge deletes every state's rows, so every state must be re-read,
+        # including the weekly ones, or their stored notices vanish.
+        os.environ["WARN_WEEKLY_ALWAYS"] = "1"
     report_source_health("warn_us", "running", 0, f"WARN import in progress: {scope}")
     # The US seams may already have been scraped from a US address (see
     # warn_relay.py: the VPS this job posts from is refused by a third of the
@@ -714,6 +718,8 @@ def main():
         # uncovered states, which is how a real breakage gets ignored.
         _NOT_GENERIC_TIER = {"HI", "AR", "WY", "NH", "OK"}
         _expected_g = [s for s in _expected_g if s.upper() not in _NOT_GENERIC_TIER]
+        from sources.warn import weekly_states_skipped_today
+        _expected_g = [s for s in _expected_g if s.upper() not in weekly_states_skipped_today()]
         _floors_g = dict(_baselines.get("generic", {}))
         _floors_g.update(_parse_generic_baselines(os.environ.get("WARN_GENERIC_BASELINE")))
         if not _floors_g:

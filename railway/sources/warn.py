@@ -25,6 +25,12 @@ GUARDED_ACCESS_EXIT = 2
 WEEKLY_STATES = frozenset({"AZ"})
 
 
+def weekly_states_skipped_today():
+    """States this run deliberately does not scrape, so monitoring does not
+    judge them as failed scrapes."""
+    return frozenset() if _weekly_state_due() else WEEKLY_STATES
+
+
 def _weekly_state_due():
     import datetime
     return (os.environ.get("WARN_WEEKLY_ALWAYS") == "1"

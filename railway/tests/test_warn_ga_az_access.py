@@ -111,6 +111,12 @@ class WarnAccessTests(unittest.TestCase):
             warn._run_scraper(["AZ", "OH"], "/tmp/warn-fixture")
         self.assertEqual([c.args[0][-1] for c in run.call_args_list], ["OH"])
 
+    def test_monitoring_does_not_expect_a_state_skipped_today(self):
+        with patch.object(warn, "_weekly_state_due", return_value=False):
+            self.assertEqual(warn.weekly_states_skipped_today(), frozenset({"AZ"}))
+        with patch.object(warn, "_weekly_state_due", return_value=True):
+            self.assertEqual(warn.weekly_states_skipped_today(), frozenset())
+
     def test_generic_ga_and_az_use_guarded_subprocess(self):
         with patch.object(warn, "_weekly_state_due", return_value=True), \
                 patch.object(warn.subprocess, "run") as run:
