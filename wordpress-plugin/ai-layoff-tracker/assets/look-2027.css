@@ -132,7 +132,8 @@ body.alt-look-2027 h1.wp-block-post-title {
 }
 body.alt-look-2027 .alt-wrap.alt-dashboard { display: flex; flex-direction: column; }
 body.alt-look-2027 .alt-wrap.alt-dashboard > * { min-width: 0; }
-body.alt-look-2027 .alt-wrap.alt-dashboard > .alt-theme { order: -6; align-self: flex-end; margin: 0 0 8px; }
+/* the header's own theme button already sets the page theme, so the page's second switch goes */
+body.alt-look-2027 .alt-wrap.alt-dashboard > .alt-theme { display: none; }
 body.alt-look-2027 .alt-wrap.alt-dashboard > .alt-hero { order: -5; margin-top: 0; }
 body.alt-look-2027 .alt-wrap.alt-dashboard > .alt-datastrip-top { order: -4; }
 

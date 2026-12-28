@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "look-2027-round3",
+   "date": "2026-12-28",
+   "version": "2.20.532",
+   "type": "Improvement",
+   "area": "site",
+   "text": "The headline figure on the layoff tracker is now labelled \"counted by notice date\" (the day the notice or filing is dated), and the page's own light and dark switch is gone because the button in the site header already sets the theme."
+  },
+  {
    "slug": "look-2027-round2",
    "date": "2026-12-28",
    "version": "2.20.531",

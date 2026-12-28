@@ -81,6 +81,9 @@ class Look2027(unittest.TestCase):
         self.assertIn(".alt-hero-actions .alt-btn:not(.alt-btn-primary)", CSS)
         self.assertRegex(CSS, r"h1\.wp-block-post-title \{[^}]*margin-left: auto !important;")
 
+    def test_round_three_drops_the_page_theme_switch_because_the_header_has_one(self):
+        self.assertIn(".alt-wrap.alt-dashboard > .alt-theme { display: none; }", CSS)
+
     def test_round_two_hides_no_source_or_method_link(self):
         # the ribbon (sources, corrections) and the byline stay visible; only the robot
         # drawing and the repeated "resting until" line are hidden

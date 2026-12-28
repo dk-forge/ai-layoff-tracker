@@ -132,7 +132,7 @@ $alt_hero_geo    = 'worldwide';
   introduce. The wording is byte-identical to BASIS_COPY.notice.headline in
   layoffs.js and pinned by railway/tests/test_date_basis_default.py.
 */
-$alt_hero_basis  = 'counted by filing date';
+$alt_hero_basis  = 'counted by notice date';
 ?>
 <div class="alt-wrap alt-tracker-wrap alt-dashboard">
 
@@ -601,7 +601,7 @@ $alt_hero_basis  = 'counted by filing date';
             // The class is how renderBasisCopy() finds this line again: a
             // reader who switches the basis after load gets this one sentence
             // rewritten in place, with no board refetch. See there.
-            . '<li class="alt-sb-foot-basis">Every row counts verified entries by filing date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.'
+            . '<li class="alt-sb-foot-basis">Every row counts verified entries by notice date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.'
             // SAME BASIS, DIFFERENT WINDOW (2026-11-18): the headline's verified
             // total minus this board's own YTD cell, both by FILING date (never
             // the aggregate's to_date_*, which is cut on the effective date).
