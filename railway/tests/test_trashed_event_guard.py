@@ -17,12 +17,12 @@ def _fn(src, name):
 
 
 HARNESS = r"""
-define('DAY_IN_SECONDS', 86400); define('ALT_TRASHED_EVENT_DAYS', 7);
+define('DAY_IN_SECONDS', 86400); define('ALT_TRASHED_EVENT_DAYS', 7); define('ALT_TRASHED_EVENT_ANY_DATE_FROM', 10000);
 $GLOBALS['opt'] = [];
 function get_option($k) { return $GLOBALS['opt'][$k] ?? false; }
 function update_option($k, $v, $a = null) { $GLOBALS['opt'][$k] = $v; }
 function alt_company_key($n) { return strtolower(preg_replace('/[^a-z0-9]/i', '', preg_replace('/\b(ag|inc|corp)\b/i', '', $n))); }
-""" + "".join(_fn(DB, n) for n in ("alt_trashed_events", "alt_record_trashed_event", "alt_trashed_event_match"))
+""" + "".join(_fn(DB, n) for n in ("alt_trashed_events", "alt_record_trashed_event", "alt_trashed_event_kind", "alt_trashed_event_match"))
 
 
 def _php(body):
@@ -42,9 +42,22 @@ class TrashedEventGuard(unittest.TestCase):
         r = _php("alt_record_trashed_event('Volkswagen AG', '2026-09-03', 50000);"
                  "echo json_encode([alt_trashed_event_match('Volkswagen', '2026-09-05', 25000),"
                  "alt_trashed_event_match('Audi', '2026-09-05', 50000),"
-                 "alt_trashed_event_match('Volkswagen', '2026-09-20', 50000),"
                  "alt_trashed_event_match('Volkswagen', '', 50000)]);")
-        self.assertEqual(r, [False, False, False, False])
+        self.assertEqual(r, [False, False, False])
+
+    def test_big_story_far_date_is_held_not_refused_and_small_is_allowed(self):
+        r = _php("alt_record_trashed_event('Acme', '2026-09-03', 5000);"
+                 "alt_record_trashed_event('Microsoft', '2026-11-16', 60000);"
+                 "echo json_encode([alt_trashed_event_kind('Acme', '2026-09-30', 5000),"
+                 "alt_trashed_event_kind('Microsoft', '2026-10-27', 60000),"
+                 "alt_trashed_event_match('Microsoft', '2026-10-27', 60000),"
+                 "alt_trashed_event_kind('Microsoft', '2026-11-18', 60000),"
+                 "alt_trashed_event_kind('Microsoft', '2026-10-27', 59000)]);")
+        self.assertEqual(r, ["", "far", False, "near", ""])
+
+    def test_add_holds_a_far_dated_big_match_with_a_reason(self):
+        self.assertIn("alt_trashed_event_kind($company, $layoff_date, $job_count) === 'far'", API)
+        self.assertIn("possible re-report of a trashed story", API)
 
     def test_unusable_rows_are_not_recorded_and_the_list_is_capped(self):
         r = _php("$a = alt_record_trashed_event('', '2026-09-03', 5); $b = alt_record_trashed_event('X', 'bad', 5);"
