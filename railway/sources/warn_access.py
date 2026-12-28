@@ -62,11 +62,11 @@ class WarnAccessError(RuntimeError):
 
 
 class WarnSession(requests.Session):
-    def __init__(self, sleep=time.sleep, clock=time.monotonic):
+    def __init__(self, sleep=None, clock=None):
         super().__init__()
         self.robots = RobotsGate(user_agent=WARN_UA, parser_factory=_WarnRobotsParser)
-        self._sleep = sleep
-        self._clock = clock
+        self._sleep = sleep or time.sleep
+        self._clock = clock or time.monotonic
         self._last_request = {}
 
     def _space_requests(self, url):
