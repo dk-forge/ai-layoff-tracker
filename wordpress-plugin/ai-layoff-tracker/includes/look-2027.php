@@ -1,12 +1,11 @@
 <?php
 /**
- * The 2027 look for the tracker pages, OFF until the owner approves it.
+ * The 2027 look for the tracker pages. Approved by the owner on 28 Dec 2026, so it is ON by default.
  *
- * One switch: the option `alt_look_2027` set to 'on' puts class `alt-look-2027`
- * on <body> and loads assets/look-2027.css. Until then nothing changes for a
- * visitor. A private preview is available at any tracker URL with ?look=2027,
- * which is how the owner approves it before the option is turned on; the preview
- * changes only presentation, reads no data and sets nothing.
+ * One switch, and it is the rollback: set the option `alt_look_2027` to 'off' and every
+ * tracker page returns to today's design at once (?look=2027 still previews it). Otherwise
+ * class `alt-look-2027` goes on <body> and assets/look-2027.css loads. The look changes
+ * presentation only, reads no data and sets nothing.
  *
  * Colours, type and radii come from the home-v5 drawing
  * (/design/look-review-2026-12-28/home-v5/tokens-home-v5.css). Numbers are never
@@ -28,7 +27,7 @@ function alt_look_2027_is_tracker_page() {
 
 function alt_look_2027_on() {
     if (!alt_look_2027_is_tracker_page()) return false;
-    if (get_option('alt_look_2027', 'off') === 'on') return true;
+    if (get_option('alt_look_2027', 'on') !== 'off') return true;
     return isset($_GET['look']) && $_GET['look'] === '2027'; // phpcs:ignore WordPress.Security.NonceVerification
 }
 

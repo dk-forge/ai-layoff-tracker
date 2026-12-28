@@ -29,8 +29,8 @@ def first_block_tokens():
 
 
 class Look2027(unittest.TestCase):
-    def test_it_is_off_unless_the_option_or_the_preview_asks(self):
-        self.assertIn("get_option('alt_look_2027', 'off') === 'on'", PHP)
+    def test_it_is_on_unless_the_option_is_off(self):
+        self.assertIn("get_option('alt_look_2027', 'on') !== 'off'", PHP)
         self.assertIn("$_GET['look'] === '2027'", PHP)
         self.assertIn("!alt_look_2027_on()", PHP)  # the stylesheet is skipped when off
 
