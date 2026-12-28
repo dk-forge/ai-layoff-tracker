@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const ALT_LAUNCH_CONSENT_VERSION = 'launch-2026-12-28';
+const ALT_LAUNCH_CONSENT_VERSION = 'launch-2026-12';
 
 function alt_launch_notify_copy() {
     return array(

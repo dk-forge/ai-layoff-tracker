@@ -25,7 +25,7 @@ class LaunchNotifyTests(unittest.TestCase):
 
     def test_posts_to_the_app_waitlist_with_the_launch_consent_version(self):
         self.assertIn("/api/beta/waitlist", PHP)
-        self.assertIn("launch-2026-12-28", PHP)
+        self.assertIn("launch-2026-12", PHP)
         for field in ("turnstile_token", "consent_version", "landing_path", "utm", "referrer", "website"):
             self.assertIn(field, JS)
 
