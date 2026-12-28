@@ -182,7 +182,7 @@ def _decode_header(raw: str) -> str:
 #: Anchored three ways so nothing else rides along: the real Sentry sender
 #: (never a name in the subject), the sandbox project tag at the START of the
 #: subject (a production tag stays "other"), and the dated cutoff below.
-_SENTRY_SENDER = re.compile(r"@md\.getsentry\.com", re.I)
+_SENTRY_SENDER_DOMAIN = "md.getsentry.com"
 _SENTRY_SUBJECT = re.compile(
     r"^\s*(?:re:\s*|fwd?:\s*)*ATR-SANDBOX-[A-Z0-9]+\b.*canceling statement due to statement timeout", re.I)
 #: A digest dated on or after this instant (or with no date) is by the
@@ -204,8 +204,20 @@ def _sentry_age_gate(label: str, msg) -> str:
     return _SENTRY_KNOWN if dt < _SENTRY_TIMEOUT_FIXED else _SENTRY_REGRESSION
 
 
+def _is_sentry_sender(sender: str) -> bool:
+    """The From header must hold exactly ONE address, and its domain must be
+    exactly the Sentry one: no display-name text, no look-alike suffix, no
+    second address. Anything malformed fails closed (not Sentry)."""
+    addrs = email.utils.getaddresses([sender or ""])
+    if len(addrs) != 1:
+        return False
+    addr = addrs[0][1].strip().lower()
+    local, at, domain = addr.rpartition("@")
+    return bool(local) and at == "@" and domain == _SENTRY_SENDER_DOMAIN
+
+
 def _classify(subject: str, sender: str) -> str:
-    if _SENTRY_SENDER.search(sender) and _SENTRY_SUBJECT.search(subject):
+    if _is_sentry_sender(sender) and _SENTRY_SUBJECT.search(subject):
         return _SENTRY_KNOWN
     blob = f"{subject} {sender}"
     for label, pat in _CLASSES:

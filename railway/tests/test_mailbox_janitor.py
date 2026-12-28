@@ -587,6 +587,13 @@ def test_a_production_tag_other_sentry_mail_or_a_spoofed_sender_stays_other():
     assert _classify("ATR-SANDBOX-50 KeyError: 'plan'", SENTRY) == "other"
     assert _classify(TIMEOUT, "someone@example.com") == "other"
     assert _classify(f"Sentry md.getsentry.com {TIMEOUT}", "someone@example.com") == "other"
+    for bad in ("Sentry <notice@md.getsentry.com.example.org>",
+                "noreply@md.getsentry.com <attacker@example.com>",
+                "\"@md.getsentry.com\" <attacker@example.com>",
+                "Sentry <noreply@md.getsentry.com>, Other <x@example.com>",
+                "Sentry <noreply@evilmd.getsentry.com>",
+                "Sentry <@md.getsentry.com>", "", "md.getsentry.com"):
+        assert _classify(TIMEOUT, bad) == "other", bad
 
 
 MailboxJanitorTests = bind(globals(), "MailboxJanitorTests")
