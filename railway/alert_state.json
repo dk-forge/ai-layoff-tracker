@@ -72,6 +72,11 @@
       "last": 1798437997,
       "subject": "CI RED: Adjudicate one row (two referees) \u2014 UNKNOWN: no evidence could be read. Nothing applied. Spec: /opt/actions-runners/ai-layoff-tracker/_work/ai-layoff-tracker/ai-layoff-trac"
     },
+    "apply-a-signed-off-correction:main:681472305e208d19": {
+      "first": 1798449384,
+      "last": 1798449384,
+      "subject": "CI RED: Apply a signed-off correction \u2014 refused, nothing written: [{'id': 134165, 'reason': 'company keys differ (\"jbs souderton\" vs \"jbs\"); pass allow_key_mismatch=1 only if that "
+    },
     "attach-a-correction-to-a-published-edition:main:e089ad5c38213c8f": {
       "first": 1796727082,
       "last": 1796727082,
@@ -243,6 +248,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-28T08:32:45+00:00",
+  "updated_at": "2026-12-28T09:16:24+00:00",
   "version": 1
 }
