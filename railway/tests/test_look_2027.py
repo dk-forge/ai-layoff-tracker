@@ -73,6 +73,21 @@ class Look2027(unittest.TestCase):
         self.assertIn("container-type: inline-size", CSS)
         self.assertRegex(CSS, r"font-size:\s*clamp\(\d+px,\s*\d+cqw,")
 
+    def test_round_two_puts_the_figure_first_and_keeps_one_black_button(self):
+        self.assertRegex(CSS, r"\.alt-hero \{ order: -5;")
+        self.assertRegex(CSS, r"\.alt-datastrip-top \{ order: -4;")
+        self.assertIn(".alt-hero-cta-m { display: none !important; }", CSS)
+        self.assertIn("background: var(--alt-ink);", CSS)
+        self.assertIn(".alt-hero-actions .alt-btn:not(.alt-btn-primary)", CSS)
+        self.assertRegex(CSS, r"h1\.wp-block-post-title \{[^}]*margin-left: auto !important;")
+
+    def test_round_two_hides_no_source_or_method_link(self):
+        # the ribbon (sources, corrections) and the byline stay visible; only the robot
+        # drawing and the repeated "resting until" line are hidden
+        self.assertNotRegex(CSS, r"alt-ribbon[^{]*\{[^}]*display:\s*none")
+        self.assertNotRegex(CSS, r"alt-fine-say[^{]*\{[^}]*display:\s*none")
+        self.assertIn(".alt-roo-wrap", CSS)
+
     def test_no_figure_is_typed_into_the_look(self):
         self.assertNotRegex(CSS + PHP, r"\b\d{1,3},\d{3}\b")
 
