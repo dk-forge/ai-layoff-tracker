@@ -2,6 +2,16 @@
   "editions": [
     {
       "date": "2026-12-27",
+      "kind": "weekly",
+      "path": "2026/12/2026-12-27-weekly.html",
+      "sections": [
+        "layoff"
+      ],
+      "slug": "2026-12-27-weekly",
+      "subject": "\ud83d\udcc9 11,094 verified job cuts \u00b7 Endava leads \u00b7 Dec 21-27"
+    },
+    {
+      "date": "2026-12-27",
       "kind": "daily",
       "path": "2026/12/2026-12-27-daily.html",
       "sections": [
