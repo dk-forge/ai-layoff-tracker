@@ -33,9 +33,25 @@ $alt_cad     = function_exists('alt_ingest_cadence_phrase') ? alt_ingest_cadence
 $alt_cad_sp  = $alt_cad ? ' ' . $alt_cad : '';          // leading space form
 $alt_cad_c   = $alt_cad ? ', ' . $alt_cad : '';         // leading comma form
 $alt_ed_days = function_exists('alt_ingest_rotation_days') ? alt_ingest_rotation_days('news_editions') : 0;
-$alt_state_urls = function_exists('alt_state_warn_urls') ? alt_state_warn_urls() : array();
+// The URL map includes historical sources. Only advertise scheduled feeds
+// that the jurisdiction inventory has not marked unavailable.
+$alt_links = function_exists('alt_state_warn_urls') ? alt_state_warn_urls() : array();
+$alt_inventory = function_exists('alt_us_registry_data') ? alt_us_registry_data() : null;
+$alt_state_urls = $alt_cadences = array();
+foreach ($alt_inventory['rows'] ?? array() as $alt_row) {
+    $alt_code = $alt_row['code'];
+    if (!isset($alt_links[$alt_code]) || !empty($alt_row['unavailable'])) continue;
+    $alt_schedule = alt_us_registry_cadence($alt_row);
+    if ($alt_schedule === '') continue;
+    $alt_state_urls[$alt_code] = $alt_links[$alt_code];
+    $alt_cadences[$alt_code] = $alt_schedule;
+}
 ksort($alt_state_urls);
-// States not yet in the automated WARN feed, in plain English, the gap is
+$alt_dc = isset($alt_state_urls['DC']);
+$alt_count = count($alt_state_urls) - (int) $alt_dc;
+$alt_dc_label = $alt_dc ? ' + DC' : '';
+$alt_scope = $alt_state_urls ? $alt_count . ' states' . $alt_dc_label : 'coverage unavailable';
+// States with gaps in automated WARN coverage. Each limitation is
 // disclosed, not hidden. Each row: [state, reason, status, source URL].
 // Two honest buckets: (A) publishes public data we haven't wired an importer
 // for yet, and (B) no usable public register at all (confidential or unposted),
@@ -44,7 +60,7 @@ ksort($alt_state_urls);
 // attach the official BLS unemployment rate (a separate context metric) below.
 $alt_gap_states = array(
     // (A) Publishes, but not fully countable
-    array('Oklahoma', 'The Employment Security Commission publishes WARN notices only through a JavaScript portal that renders no list a reader or an importer can parse. A routine coverage review in August 2026 checked eight routes and found no machine-readable surface anywhere. The portal page carries no table markup, offers no spreadsheet, CSV or PDF download, and exposes no documented feed or API. The state open-data catalogue holds no WARN dataset, and the state\'s own workforce page links to the portal instead of publishing a list. Crawling is expressly permitted, so this is a technical absence and not a refusal. The notices themselves do carry affected-employee counts, so the data would be usable the day it is published in a readable form. We estimate 30 to 60 notices a year are missed this way. Oklahoma cuts still reach the tracker through SEC filings and named news.', 'Portal only, no readable feed', 'https://www.employoklahoma.gov/Participants/s/warnnotices', 'OK'),
+    array('Oklahoma', 'We check the state portal, but its public feed omits affected employee counts. We cannot count those notices without a headcount.', 'No public headcounts', 'https://www.employoklahoma.gov/Participants/s/warnnotices', 'OK'),
     array('West Virginia', 'WorkForce WV is imported and its cumulative summary PDFs are fully parsed. But the newest summary the state has published stops at 3 January 2025. Everything since then is posted as an individual notice letter. Most of those are image-only scans with no machine-readable text, so the affected-employee count exists only as pixels. We read every letter that has a text layer. We skip the scans rather than guess at a number, so West Virginia notices from 2025 onward are currently under-counted. Those cuts still reach the tracker through SEC filings and named news.', 'Publishes notices, most recent ones are image scans', 'https://workforcewv.org/job-seeker/layoffs-downsizing/warn-listing/', 'WV'),
     // (B) No usable public register
     array('Arkansas', 'Treats WARN filings as confidential employer records. The Division of Workforce Services receives them but is barred from releasing company-level data under the Arkansas FOIA exemption, so there is no public list to import. Arkansas cuts still reach the tracker when a company files with the SEC or a named outlet reports them.', 'Confidential by law', 'https://dws.arkansas.gov/', 'AR'),
@@ -91,10 +107,10 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
         <td><a href="https://efts.sec.gov/LATEST/search-index?q=%22reduction%20in%20force%22&forms=8-K" target="_blank" rel="noopener">Full-text search &#8599;</a></td>
       </tr>
       <tr>
-        <td><b>State WARN notices</b></td><td><?php echo (count($alt_state_urls) - (isset($alt_state_urls['DC']) ? 1 : 0)); ?> US state registries + DC that we read</td>
-        <td>Official mass-layoff notices employers must file with the state. Imported daily, no AI processing. Full list below.</td>
+        <td><b>State WARN notices</b></td><td><?php echo esc_html($alt_state_urls ? $alt_count . ' US state registries' . $alt_dc_label : $alt_scope); ?></td>
+        <td>Official mass-layoff notices employers must file with the state. See the collection schedules below.</td>
         <td>Verified</td>
-        <td><a href="#alt-state-warn">See all <?php echo count($alt_state_urls); ?> &darr;</a></td>
+        <td><a href="#alt-state-warn">See registry list &darr;</a></td>
       </tr>
       <tr>
         <td><b>Minnesota per-company WARN letters</b></td><td>Minnesota</td>
@@ -104,7 +120,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
       </tr>
       <tr>
         <td><b>Hawaii WARN notices (OCR)</b></td><td>Hawaii</td>
-        <td>Hawaii posts each notice as a scanned image PDF. So we read the scan with OCR, character recognition software, to recover the affected-employee count the state gives in the letter. We use only a clearly stated count. A notice without one, or with a redacted total, is left out, never estimated. Every row links its source PDF. <b>Not collected since 27 December 2026:</b> the reading step found no notices, so Hawaii is not covered until it is fixed. Earlier Hawaii rows stay.</td>
+        <td>Hawaii publishes scanned notices. We stopped automated collection because the scan reader could not reliably extract notices. Previously collected records remain in the tracker.</td>
         <td>Not collected</td>
         <td><a href="https://labor.hawaii.gov/wdc/real-time-warn-updates/" target="_blank" rel="noopener">HI WDC WARN notices &#8599;</a></td>
       </tr>
@@ -266,9 +282,9 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
   </table></div>
   <p class="alt-muted"><b>Verified</b> means a filing or a named report is behind it. That is the headline number. <b>Announced</b> means a company plan reported at the announcement stage, before it takes effect. We keep it in a separate tier and never mix it into the verified total.</p>
 
-  <h2 id="alt-state-warn">US state WARN registries we read (<?php echo (count($alt_state_urls) - (isset($alt_state_urls['DC']) ? 1 : 0)); ?> states + DC)</h2>
+  <h2 id="alt-state-warn">US state WARN registries we read (<?php echo esc_html($alt_scope); ?>)</h2>
   <p class="alt-muted alt-credit-warn-scraper">US WARN notices are collected with <a href="https://github.com/biglocalnews/warn-scraper" rel="noopener">warn-scraper</a>, open-source software by Big Local News at Stanford University, used under the Apache License 2.0.</p>
-  <p>The federal WARN Act requires large employers to file advance notice of mass layoffs with their state's dislocated-worker unit. We import those official notices daily from every state that publishes usable per-notice data. Each link is the state's own official WARN page, the exact source our importer reads.</p>
+  <p>The federal WARN Act requires large employers to file advance notice of mass layoffs with their state's dislocated-worker unit. Each link below leads to an official registry we check for notices.</p>
   <p class="alt-muted"><b>All 56 jurisdictions in one table:</b> the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/us-warn-registry/')); ?>"><?php echo esc_html(function_exists('alt_page_link_label') ? alt_page_link_label('page-us-registry.php', 'US WARN Registry by Jurisdiction') : 'US WARN Registry by Jurisdiction'); ?></a> covers every state, DC and the five inhabited territories. Each row shows the official source, the collection method, the last successful collection, the freshness verdict and the historical range. It also says where there is no public register at all. Every cell is derived from the collectors and the ledgers.</p>
   <?php /*
      TWO COUNTS OF ONE THING, AND NEITHER OF THEM SAID WHICH IT WAS.
@@ -290,32 +306,32 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
      recomputed, for the same reason.
   */
   $alt_filed_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_phrase() : '';
-  if ($alt_filed_phrase) : ?>
-  <p class="alt-muted"><b>Two counts, and they answer different questions.</b> The <?php echo (count($alt_state_urls) - (isset($alt_state_urls['DC']) ? 1 : 0)); ?> states and DC above are the registries we <em>read</em>, every day. Elsewhere on the tracker you will see <b><?php echo esc_html($alt_filed_phrase); ?></b>: that is the narrower count of jurisdictions whose notices are actually <em>in</em> the database so far. A registry we read that has not yet published a notice we could count appears in the first number and not the second.</p>
+  if ($alt_filed_phrase && $alt_state_urls) : ?>
+  <p class="alt-muted"><b>Two counts, and they answer different questions.</b> The heading counts scheduled sources with usable feeds. The tracker reports <b><?php echo esc_html($alt_filed_phrase); ?></b> with notices on file. Historical records can remain after collection stops, and a scheduled source may have no countable notices yet.</p>
   <?php endif; ?>
   <?php if ($alt_state_urls) : ?>
   <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table alt-warn-table">
-    <thead><tr><th>State</th><th>Official WARN registry (direct link)</th><th>We re-import</th></tr></thead>
+    <thead><tr><th>State</th><th>Official WARN registry (direct link)</th><th>Check schedule</th></tr></thead>
     <tbody>
     <?php foreach ($alt_state_urls as $alt_code => $alt_url) :
         $alt_name = isset($alt_state_names[$alt_code]) ? $alt_state_names[$alt_code] : $alt_code; ?>
       <tr>
         <td><?php echo esc_html($alt_name); ?> <span class="alt-muted">(<?php echo esc_html($alt_code); ?>)</span></td>
         <td><a href="<?php echo esc_url($alt_url); ?>" target="_blank" rel="noopener"><?php echo esc_html(preg_replace('#^https?://(www\.)?#', '', rtrim($alt_url, '/'))); ?> &#8599;</a></td>
-        <td class="alt-warn-cadence">Daily · 11am ET</td>
+        <td class="alt-warn-cadence"><?php echo esc_html($alt_cadences[$alt_code]); ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>
   </table></div>
-  <p class="alt-muted">Each state publishes on its own schedule: some daily, some weekly, some quarterly. We re-import every state <b>daily at 11am ET</b>, so a state's newest posted notices appear here within a day. Where a state offers a page for each notice, the entry links straight to it. Otherwise the link goes to the state's official WARN list or data file.</p>
+  <p class="alt-muted">The schedule shows when we check for notices. Each state decides when to publish them.</p>
   <?php else : ?>
-  <p class="alt-muted">The state WARN registry list is being generated and will appear on the next update.</p>
+  <p class="alt-muted">The state WARN registry list is unavailable.</p>
   <?php endif; ?>
 
-  <h2 id="alt-src-gaps">States not yet in the automated WARN feed, and why</h2>
+  <h2 id="alt-src-gaps">Gaps in state WARN coverage</h2>
   <p>All 50 states already appear in the tracker through SEC filings and news. The gap is only in state WARN <em>notices</em>. Each state below links to where it publishes (or an explanation of why it doesn't), in plain terms:</p>
   <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table alt-gap-table">
-    <thead><tr><th>State</th><th>Why it isn't in the WARN feed yet</th><th>Status</th><th>Where it publishes</th><th>Official unemployment (BLS)</th></tr></thead>
+    <thead><tr><th>State</th><th>What limits coverage</th><th>Status</th><th>Where it publishes</th><th>Official unemployment (BLS)</th></tr></thead>
     <tbody>
     <?php foreach ($alt_gap_states as $alt_g) :
         $alt_gs = isset($alt_g[3]) ? $alt_g[3] : '';

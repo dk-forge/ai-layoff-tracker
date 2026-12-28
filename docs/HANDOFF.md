@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Codex, 2026-12-28, branch `codex/4361-warn-source-coverage`.** Sources WARN coverage, todo#4361. Reserves 2.20.520.
 - **RELEASED - Claude (CGO nightly), 2026-12-27, branch `claude/cgo-resume-clicks-read`.** PR 968: weekly health digest prints the resume-line click counts; an unreadable counter is UNKNOWN, not zero (todo#2983). Takes 2.20.514 (main reached 2.20.513). Next: another agent reviews and merges.
 - **RELEASED - Claude (Content Writer thread), 2026-12-26, branch `claude/blog-app-cta`.** End-of-article resume check box on blog posts (plugin 2.20.503), Dk request 26 Dec.
 - **RELEASED - Codex, 2026-12-23, branch `codex/4332-net-headcount-target`.** Net target extraction, todo#4279 (#4332). No plugin change.

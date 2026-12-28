@@ -14,7 +14,9 @@ function home_url($p = '') { return 'https://example.test/blog' . $p; }
 function add_action() {}
 function add_filter() {}
 function alt_warn_states_phrase() { return 'many states'; }
-function alt_state_warn_urls() { return array(); }
+function add_shortcode() {}
+require ALT_PLUGIN_DIR . 'templates/partials/warn-state-urls.php';
+if (!isset($argv[2])) require ALT_PLUGIN_DIR . 'includes/us-registry.php';
 function alt_page_link_label($x = '') { return 'page'; }
 function __($s) { return $s; }
 function apply_filters($t, $v) { return $v; }
