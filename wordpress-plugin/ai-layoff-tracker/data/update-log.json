@@ -4,10 +4,18 @@
   {
    "slug": "launch-notify",
    "date": "2026-12-28",
-   "version": "2.20.525",
+   "version": "2.20.526",
    "type": "Change",
    "area": "site",
    "text": "A new sign-up box, \"Want to know when Ask The Recruiter opens?\", sits under the first numbers on the tracker page: one email address and one tick, sent to the Ask The Recruiter waitlist. It does not subscribe anyone to a digest."
+  },
+  {
+   "slug": "faq-year-month-links",
+   "date": "2026-12-28",
+   "version": "2.20.525",
+   "type": "Change",
+   "area": "site",
+   "text": "The answer to \"How many layoffs have there been this year\" now links to the year's AI layoffs page and to the current month's report, below the first screen."
   },
   {
    "slug": "signup-form-up",
