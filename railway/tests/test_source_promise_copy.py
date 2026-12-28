@@ -75,6 +75,13 @@ def _offences(pattern):
 
 class TheCopyDoesNotOverPromise(unittest.TestCase):
 
+    def test_the_source_link_promise_is_about_entries_not_every_figure(self):
+        # Totals and counts are derived, so only an entry can promise a link. On 2026-12-28 all 75,677
+        # published entries carried a source URL; keep the promise at that level.
+        page = (PLUGIN / "templates" / "page-tracker.php").read_text()
+        self.assertNotIn("Every figure links to", page)
+        self.assertIn("Every entry links to the document or report it came from", page)
+
     def test_no_blanket_primary_source_promise(self):
         bad = _offences(BLANKET)
         self.assertEqual(bad, [], (
