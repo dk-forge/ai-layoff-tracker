@@ -10,6 +10,14 @@
    "text": "The press page and the sources page now name every kind of source behind the figures (government filings and notices, EU restructuring records, employer statements and named news reports) instead of a shorter list, and the absolute \"nothing is estimated\" sentence is gone from both."
   },
   {
+   "slug": "nav-layoff-line-wording",
+   "date": "2026-12-28",
+   "version": "2.20.536",
+   "type": "Fix",
+   "area": "navigation",
+   "text": "The menu line under the AI Layoff Tracker now says \"every entry sourced\" instead of \"every number sourced\", because totals are calculated and each entry carries the source."
+  },
+  {
    "slug": "entry-source-copy",
    "date": "2026-12-28",
    "version": "2.20.535",
