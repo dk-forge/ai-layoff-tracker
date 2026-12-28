@@ -142,7 +142,7 @@ class WarnAccessTests(unittest.TestCase):
         # The child normally exits after the CLI. Restore its module binding
         # here because this test calls the child entry point in-process.
         with tempfile.TemporaryDirectory() as workdir, patch.object(site, "requests", requests), \
-                patch("sources.warn_access.time.sleep") as slept:
+                patch("time.sleep") as slept:
             with redirect_stdout(output):
                 result = main(["--data-dir", workdir, "--cache-dir", workdir, "AZ"])
             self.assertFalse((Path(workdir) / "az.csv").exists())
