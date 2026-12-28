@@ -39,6 +39,15 @@ class WarnTotalPairs(unittest.TestCase):
                 row(2, "Acme", 900, "warn", "2026-03-10")]
         self.assertEqual(find_pairs(rows), [])
 
+    def test_a_december_total_matches_a_notice_effective_in_january(self):
+        rows = [row(1, "Acme", 2000, "news", "2026-12-20"),
+                row(2, "Acme", 900, "warn", "2027-01-15", notice="2026-12-22")]
+        self.assertEqual(find_pairs(rows, year=2026)[0]["warn_ids"], [2])
+
+    def test_only_totals_of_the_requested_year_are_judged(self):
+        rows = [row(1, "Acme", 2000, "news", "2027-01-05"), row(2, "Acme", 900, "warn", "2027-01-15")]
+        self.assertEqual(find_pairs(rows, year=2026), [])
+
     def test_the_rows_are_never_changed(self):
         rows = [row(1, "Acme", 2000, "news", "2026-03-01"), row(2, "Acme", 900, "warn", "2026-03-10")]
         before = [dict(r) for r in rows]

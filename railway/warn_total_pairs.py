@@ -43,8 +43,12 @@ def _day(value):
         return None
 
 
-def find_pairs(rows, min_total=500):
-    """Return candidate pairs, largest possible overlap first."""
+def find_pairs(rows, min_total=500, year=None):
+    """Return candidate pairs, largest possible overlap first.
+
+    `year` keeps only totals dated in that year; the WARN rows may come from the
+    wider window around it, so a notice filed in December and effective in January
+    still matches a December total."""
     warn = collections.defaultdict(list)
     totals = []
     for row in rows:
@@ -53,7 +57,8 @@ def find_pairs(rows, min_total=500):
         if row.get("source_type") == "warn":
             warn[company_word(row.get("company_name"))].append(row)
         elif int(row.get("job_count") or 0) >= min_total:
-            totals.append(row)
+            if year is None or str(row.get("layoff_date") or "")[:4] == str(year):
+                totals.append(row)
     pairs = []
     for total in totals:
         effective, announced = _day(total.get("layoff_date")), _day(total.get("announcement_date"))
@@ -78,10 +83,10 @@ def find_pairs(rows, min_total=500):
     return sorted(pairs, key=lambda p: -p["max_overlap"])
 
 
-def fetch_year(year, per_page=100):
+def fetch_window(start, end, per_page=100):
     rows, page = [], 1
     while True:
-        url = f"{API}?from={year}-01-01&to={year}-12-31&per_page={per_page}&page={page}"
+        url = f"{API}?from={start}&to={end}&per_page={per_page}&page={page}"
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=60) as resp:
             doc = json.load(resp)
@@ -97,10 +102,14 @@ def main():
     ap.add_argument("--year", type=int, default=dt.date.today().year)
     ap.add_argument("--min-total", type=int, default=500)
     args = ap.parse_args()
-    pairs = find_pairs(fetch_year(args.year), args.min_total)
+    # WARN notices can take effect up to 120 days away from a total, so read the year
+    # plus that margin on both sides, and judge only totals dated in the year.
+    start = dt.date(args.year, 1, 1) - dt.timedelta(days=EFFECTIVE_BEFORE_DAYS + NOTICE_WINDOW_DAYS)
+    end = dt.date(args.year, 12, 31) + dt.timedelta(days=EFFECTIVE_AFTER_DAYS)
+    pairs = find_pairs(fetch_window(start.isoformat(), end.isoformat()), args.min_total, args.year)
     print(f"{len(pairs)} candidate pairs, upper bound {sum(p['max_overlap'] for p in pairs):,} jobs "
           f"(for review, not a finding)")
-    for p in pairs[:40]:
+    for p in pairs:
         print(f"  total {p['total_id']} {p['company']} {p['total_jobs']:,} jobs <- "
               f"{len(p['warn_ids'])} WARN rows {p['warn_jobs']:,} jobs")
     return 0
