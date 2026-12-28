@@ -29,6 +29,12 @@ def first_block_tokens():
 
 
 class Look2027(unittest.TestCase):
+    def test_the_shared_tint_and_accent_tokens_are_not_overridden(self):
+        # Links, tags and stars sit on these; the drawn values failed WCAG AA there on the live page.
+        names = first_block_tokens()
+        for name in ("--alt-blue-tint", "--alt-tint", "--alt-red-tint", "--alt-accent"):
+            self.assertNotIn(name, names)
+
     def test_it_is_on_unless_the_option_is_off(self):
         self.assertIn("get_option('alt_look_2027', 'on') !== 'off'", PHP)
         self.assertIn("$_GET['look'] === '2027'", PHP)
