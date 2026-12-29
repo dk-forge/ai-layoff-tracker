@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-look-switch",
+   "date": "2026-12-29",
+   "version": "2.20.556",
+   "type": "New",
+   "area": "blog",
+   "text": "The new blog look can now be switched off and on without wp-admin, by running the \"Blog look switch\" workflow. Off brings back the old look and the old front page headline."
+  },
+  {
    "slug": "blog-front-headline",
    "date": "2026-12-29",
    "version": "2.20.554",

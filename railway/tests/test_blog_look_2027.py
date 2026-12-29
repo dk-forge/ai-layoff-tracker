@@ -54,5 +54,30 @@ class BlogLook2027(unittest.TestCase):
         self.assertNotIn("href", PHP.split("function alt_blog_look_2027_front_copy()")[1].split("function alt_blog_look_2027_front_copy_filter")[0])  # link untouched
 
 
+    def test_flag_file_is_a_second_way_off_and_outside_the_plugin_folder(self):
+        wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()
+        self.assertIn("uploads/alt-switches/blog-look-off", PHP)
+        self.assertIn("uploads/alt-switches/blog-look-off", wf)
+        self.assertIn("if (alt_blog_look_2027_flag_off()) return false;", PHP)
+        self.assertNotIn("plugins/ai-layoff-tracker/blog-look-off", wf)  # the deploy mirrors with --delete
+        self.assertIn("workflow_dispatch", wf)
+        self.assertNotIn("${{ inputs.state }}", wf.split("run: |")[1])  # input only reaches the shell through env
+
+
+    def test_flag_flip_flushes_page_caches_and_the_check_rejects_failed_fetches(self):
+        wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()
+        self.assertIn("alt_blog_look_2027_flush_on_flip", PHP)
+        self.assertIn("wp_cache_clear_cache", PHP)
+        self.assertIn("curl -s --fail", wf)
+        self.assertNotIn("|| true)\"", wf.split("Check the live blog front page")[1])
+        self.assertIn("wp-site-blocks", wf)
+        self.assertIn("cb=$RANDOM", wf)
+
+    def test_purge_step_checkout_holds_every_module_reader_freshness_imports(self):
+        wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()
+        for f in ("reader_freshness", "blog_read_cache", "authenticated_blog_reads"):
+            self.assertIn(f"railway/{f}.py", wf)
+
+
 if __name__ == "__main__":
     unittest.main()
