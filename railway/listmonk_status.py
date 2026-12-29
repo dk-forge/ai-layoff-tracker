@@ -15,13 +15,18 @@ import os
 import sys
 import urllib.request
 
+try:
+    import blog_read_cache as blog_reads
+except ModuleNotFoundError:  # pragma: no cover - imported as railway.<module>
+    from railway import blog_read_cache as blog_reads
+
 UA = "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"
 SCOPE = "listmonk-sync"
 
 
 def fetch(site, path, key):
     req = urllib.request.Request(site.rstrip("/") + path, headers={"X-Layoff-API-Key": key, "User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with blog_reads.urlopen(req, timeout=30) as resp:
         return json.load(resp)
 
 

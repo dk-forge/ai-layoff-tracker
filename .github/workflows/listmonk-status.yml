@@ -9,7 +9,7 @@ on:
     - cron: '17 */6 * * *'
 
 permissions:
-  contents: read
+  contents: write   # commit the alarm claim to railway/alert_state.json before the send
 
 jobs:
   status:
@@ -17,9 +17,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Identify the committer
+        run: |
+          git config user.name  'ai-layoff-tracker-bot'
+          git config user.email 'bot@users.noreply.github.com'
       - run: pip install --require-hashes -r $GITHUB_WORKSPACE/railway/requirements-min.lock
       - name: Read the Listmonk sync state
         working-directory: railway
@@ -29,4 +35,5 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OPS_MAIL_FROM: ${{ vars.OPS_MAIL_FROM }}
           OPS_MAIL_TO: ${{ vars.OPS_MAIL_TO }}
+          ALERT_STATE_COMMIT: '1'
         run: python listmonk_status.py
