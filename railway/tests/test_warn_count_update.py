@@ -76,6 +76,12 @@ class CountUpdate(unittest.TestCase):
             kept, updates, _ = wcu.plan_count_updates([entry], fetcher(134421))
             self.assertEqual((len(kept), updates), (1, []))
 
+    def test_a_row_corrected_by_hand_stays_pinned(self):
+        pinned = lambda company, state: [dict(row(134421), edited=1)]
+        kept, updates, notes = wcu.plan_count_updates([entry_from(188607)], pinned)
+        self.assertEqual((len(kept), updates), (1, []))
+        self.assertTrue(any("stays pinned" in n for n in notes))
+
     def test_a_sharp_change_is_logged_and_not_applied(self):
         kept, updates, notes = wcu.plan_count_updates([entry_from(188607, job_count=300)], fetcher(134421))
         self.assertEqual((len(kept), updates), (1, []))

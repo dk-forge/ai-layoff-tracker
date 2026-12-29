@@ -609,13 +609,24 @@ def _drop_rolling_repeats(entries):
     headers = {"User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"}
 
     def fetch(company, state):
-        resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
-                              params={"company": company, "state": state or "", "per_page": 100},
-                              headers=headers, timeout=30, getter=requests.get)
-        if resp.status_code != 200:
-            raise OSError(f"HTTP {resp.status_code}")
-        payload = resp.json()
-        return (payload.get("data") if isinstance(payload, dict) else payload) or []
+        rows, page = [], 1
+        while True:
+            resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
+                                  params={"company": company, "state": state or "", "per_page": 100, "page": page},
+                                  headers=headers, timeout=30, getter=requests.get)
+            if resp.status_code != 200:
+                raise OSError(f"HTTP {resp.status_code}")
+            payload = resp.json()
+            if not isinstance(payload, dict):
+                return list(payload or [])
+            rows += payload.get("data") or []
+            total = int(payload.get("total") or len(rows))
+            if len(rows) >= total:
+                return rows
+            page += 1
+            if page > 10:
+                # a truncated population is not the whole population: the caller keeps the entry
+                raise OSError("more than 1000 stored rows for this company")
 
     kept, dropped = rolling_notice_guard.drop_rolling_repeats(
         entries, _dt.datetime.now(_dt.timezone.utc).date(), fetch)
@@ -643,13 +654,24 @@ def _apply_count_updates(entries):
     headers = {"User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"}
 
     def fetch(company, state):
-        resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
-                              params={"company": company, "state": state or "", "per_page": 100},
-                              headers=headers, timeout=30, getter=requests.get)
-        if resp.status_code != 200:
-            raise OSError(f"HTTP {resp.status_code}")
-        payload = resp.json()
-        return (payload.get("data") if isinstance(payload, dict) else payload) or []
+        rows, page = [], 1
+        while True:
+            resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
+                                  params={"company": company, "state": state or "", "per_page": 100, "page": page},
+                                  headers=headers, timeout=30, getter=requests.get)
+            if resp.status_code != 200:
+                raise OSError(f"HTTP {resp.status_code}")
+            payload = resp.json()
+            if not isinstance(payload, dict):
+                return list(payload or [])
+            rows += payload.get("data") or []
+            total = int(payload.get("total") or len(rows))
+            if len(rows) >= total:
+                return rows
+            page += 1
+            if page > 10:
+                # a truncated population is not the whole population: the caller keeps the entry
+                raise OSError("more than 1000 stored rows for this company")
 
     try:
         kept, updates, notes = warn_count_update.plan_count_updates(entries, fetch)

@@ -13,6 +13,8 @@ Scope is deliberately narrow:
   * nothing changes when the site or date is missing, when the incoming batch holds two
     entries for the same site (Freight Handlers has five Lakeland sites), when more than one
     stored row matches, or when the count moves by more than half: those are logged only;
+  * a row an editor (or an earlier automatic update) has touched is pinned: a later change is logged for
+    a person, never applied;
   * the old count, effective date and source go into the correction log through /edit, so every
     change can be undone, and the effective date is never touched.
 Mode WARN_COUNT_UPDATE: "dry" (default, log only, nothing changes), "on", "off".
@@ -116,6 +118,10 @@ def plan_count_updates(entries, fetch_rows):
             kept.append(entry)
             continue
         row = stored[0]
+        if row.get("edited"):
+            notes.append(f"count update: row {row.get('id')} was corrected by hand (or updated before) and stays pinned, unchanged: {label}")
+            kept.append(entry)
+            continue
         old, new = int(row.get("job_count") or 0), int(entry.get("job_count") or 0)
         if old == new:
             notes.append(f"count update: already stored with this count (row {row.get('id')}), skipped: {label}")
