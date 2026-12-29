@@ -33,7 +33,8 @@ class BlogLook2027(unittest.TestCase):
 
     def test_it_changes_no_content(self):
         self.assertIsNone(re.search(r"(?<![\w-])content:", CSS))
-        self.assertNotIn("display: none", CSS)  # nothing is hidden
+        hidden = [l for l in CSS.splitlines() if "display: none" in l and ":empty" not in l]
+        self.assertEqual(hidden, [])  # nothing is hidden except an empty list
 
     def test_header_hooks_of_the_dashboard_bar_are_not_redefined(self):
         for hook in ("atr-nav-phone-only", "atr-has-community", "data-alt-phone-menu"):
