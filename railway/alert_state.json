@@ -177,17 +177,12 @@
       "last": 1797115699,
       "subject": "CI RED: SEO hub probe (read-only) \u2014 UNKNOWN: 7 page(s) could not be read"
     },
-    "vps:offline:asktherecruiter-sandbox": {
-      "first": 1798474396,
-      "last": 1798474396,
-      "subject": "VPS runner offline: asktherecruiter-sandbox"
-    },
     "zz-exposure-probe-temporary-branch-only:claude-exposure-probe-tmp:e209e89eb82e6f01": {
       "first": 1791240775,
       "last": 1791240775,
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-29T17:50:24+00:00",
+  "updated_at": "2026-12-29T18:14:58+00:00",
   "version": 1
 }
