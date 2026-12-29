@@ -44,7 +44,7 @@ jobs:
             --also https://asktherecruiter.com/blog/company-layoffs/ \
             --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
             --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
-            --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
+            --sitemap-pattern '/(company-layoffs|layoffs?(-[a-z-]+)?)-sitemap[0-9]*\.xml' \
             --parts 8 --discover page-list.json
       - uses: actions/upload-artifact@v4
         with:
@@ -62,7 +62,7 @@ jobs:
   parts:
     needs: discover
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -87,7 +87,7 @@ jobs:
             --also https://asktherecruiter.com/blog/company-layoffs/ \
             --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
             --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
-            --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
+            --sitemap-pattern '/(company-layoffs|layoffs?(-[a-z-]+)?)-sitemap[0-9]*\.xml' \
             --manifest page-list.json --part ${{ matrix.part }}/8 --delay 1.0 --json part-${{ matrix.part }}.json
       - uses: actions/upload-artifact@v4
         with:
@@ -138,7 +138,7 @@ jobs:
               --scope https://asktherecruiter.com/blog/industry-layoffs/ \
               --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
               --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
-              --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
+              --sitemap-pattern '/(company-layoffs|layoffs?(-[a-z-]+)?)-sitemap[0-9]*\.xml' \
               --manifest page-list.json --parts-dir parts \
               --json finish_line_status.json --summary "$GITHUB_STEP_SUMMARY" > finish_line.md; then
             echo "status=PASS" >> "$GITHUB_OUTPUT"
