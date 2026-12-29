@@ -1,5 +1,5 @@
 ---
-version: 2.20.546
+version: 2.20.547
 type: improvement
 area: sources
 date: 2026-12-29
