@@ -60,7 +60,7 @@ class CountUpdate(unittest.TestCase):
     def test_the_effective_date_is_never_changed_and_the_old_values_are_logged(self):
         _, updates, _ = wcu.plan_count_updates([entry_from(188607)], fetcher(134421))
         reason = wcu.update_reason(updates[0], "2026-12-30")
-        for text in ("117 -> 118", "effective 2026-07-14 unchanged", "virginiaworks.gov", "undo: edit job_count back to 117"):
+        for text in ("117 -> 118", "effective 2026-07-14 unchanged", "virginiaworks.gov", "undo: edit job_count back to 117", "excerpt was reworded", "AND the excerpt's count back to 117"):
             self.assertIn(text, reason)
 
     def test_other_states_are_never_touched(self):

@@ -155,4 +155,5 @@ def plan_count_updates(entries, fetch_rows):
 def update_reason(update, today):
     return (f"WARN count update in place: {update['old_count']} -> {update['new_count']} jobs, "
             f"effective {update['old_effective']} unchanged, source {update['source_url']}, read {today}; "
-            f"undo: edit job_count back to {update['old_count']}")
+            f"the excerpt was reworded to match; "
+            f"undo: edit job_count back to {update['old_count']} AND the excerpt's count back to {update['old_count']}")
