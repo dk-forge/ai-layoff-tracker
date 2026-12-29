@@ -43,7 +43,9 @@ class JurisdictionTableMatchesCollectors(unittest.TestCase):
         # this guards against truncated a whole list) reads far fewer.
         self.assertGreaterEqual(len(codes), 40, codes)
         self.assertEqual(codes, sorted(set(codes)))
-        for known in ("CA", "TX", "NY", "WA", "AL"):
+        # CA is not on this list since 2026-12-29: its state site refuses our
+        # collector (marked not collected in source_state.json, todo#4361).
+        for known in ("TX", "NY", "WA", "AL"):
             self.assertIn(known, codes)
 
     def test_thresholds_are_derived_not_typed(self):

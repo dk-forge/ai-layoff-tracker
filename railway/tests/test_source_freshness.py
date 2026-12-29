@@ -656,7 +656,10 @@ class TheInventoryIsBuiltFromWhatShouldExist(unittest.TestCase):
         without anybody remembering to add it here."""
         collectors = self.SI.warn_collectors()
         self.assertIn("KS", collectors)
-        self.assertIn("CA", collectors)
+        # CA left the generic sweep on 2026-12-29 (its site refuses our
+        # collector, marked not collected in source_state.json, todo#4361).
+        self.assertNotIn("CA", collectors)
+        self.assertIn("TX", collectors)
         self.assertIn("HI", collectors)
 
     def test_a_jurisdiction_with_no_collector_is_named(self):
