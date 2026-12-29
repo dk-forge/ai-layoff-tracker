@@ -266,12 +266,19 @@ function alt_listmonk_ok($code) {
  */
 function alt_listmonk_find_id($email, array $cfg, &$code = 0) {
     $want = strtolower(trim((string) $email));
-    list($code, $data) = alt_listmonk_call('GET', '/api/subscribers?per_page=50&search=' . rawurlencode($want), null, $cfg);
-    if (!alt_listmonk_ok($code)) return 0;
-    $results = $data['data']['results'] ?? array();
-    if (!is_array($results)) return 0;
-    foreach ($results as $r) {
-        if (is_array($r) && strtolower(trim((string) ($r['email'] ?? ''))) === $want) return (int) ($r['id'] ?? 0);
+    // Listmonk matches search as a case-insensitive pattern, so escape it.
+    $pattern = rawurlencode(preg_quote($want, '/'));
+    $perPage = 50;
+    for ($page = 1; $page <= 40; $page++) {
+        list($code, $data) = alt_listmonk_call('GET', '/api/subscribers?per_page=' . $perPage . '&page=' . $page . '&search=' . $pattern, null, $cfg);
+        if (!alt_listmonk_ok($code)) return 0;
+        $results = $data['data']['results'] ?? array();
+        if (!is_array($results) || !$results) return 0;
+        foreach ($results as $r) {
+            if (is_array($r) && strtolower(trim((string) ($r['email'] ?? ''))) === $want) return (int) ($r['id'] ?? 0);
+        }
+        $total = (int) ($data['data']['total'] ?? 0);
+        if ($page * $perPage >= $total) return 0;
     }
     return 0;
 }
