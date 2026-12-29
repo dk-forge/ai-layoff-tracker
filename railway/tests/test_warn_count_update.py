@@ -1,0 +1,104 @@
+"""A state list that changes a count in place updates the stored row; nothing else does.
+
+Rows in the fixture are verbatim copies of live rows read on 29 Dec 2026 (Host International
+Orlando 92/117/122, Freight Handlers Lakeland, Virginia notices with a count nudged by 1 to 5).
+"""
+import copy
+import json
+import os
+import unittest
+
+import warn_count_update as wcu
+
+FIX = json.load(open(os.path.join(os.path.dirname(__file__), "fixtures", "warn_count_update_live_rows.json")))
+
+
+def row(i):
+    return copy.deepcopy(FIX[str(i)])
+
+
+def entry_from(i, **changes):
+    e = row(i)
+    e.pop("id", None)
+    e.update(changes)
+    return e
+
+
+def fetcher(*ids):
+    return lambda company, state: [row(i) for i in ids]
+
+
+class CountUpdate(unittest.TestCase):
+
+    def test_host_international_count_change_updates_the_one_stored_row(self):
+        # Stored: only the 117 row. The Florida list now says 122 for the same site and effective date.
+        kept, updates, notes = wcu.plan_count_updates([entry_from(189302)], fetcher(179083))
+        self.assertEqual(kept, [])
+        self.assertEqual([(u["id"], u["old_count"], u["new_count"]) for u in updates], [(179083, 117, 122)])
+
+    def test_host_with_three_stored_rows_changes_nothing_and_says_so(self):
+        kept, updates, notes = wcu.plan_count_updates([entry_from(189302)], fetcher(136261, 179083, 189302))
+        self.assertEqual((len(kept), updates), (1, []))
+        self.assertTrue(any("3 stored rows match" in n for n in notes))
+
+    def test_freight_handlers_five_sites_are_never_merged(self):
+        batch = [entry_from(133986), entry_from(133985, job_count=38), entry_from(133986, job_count=38)]
+        kept, updates, notes = wcu.plan_count_updates(batch, fetcher(133985, 133986))
+        self.assertEqual((len(kept), updates), (3, []))
+        self.assertTrue(any("several entries for the same site" in n for n in notes))
+
+    def test_a_single_freight_handlers_entry_with_two_stored_rows_changes_nothing(self):
+        kept, updates, notes = wcu.plan_count_updates([entry_from(133986, job_count=39)], fetcher(133985, 133986))
+        self.assertEqual((len(kept), updates), (1, []))
+
+    def test_virginia_pairs_update_in_place(self):
+        for newer, older in ((188607, 134421), (188606, 134280), (188610, 134969)):
+            kept, updates, _ = wcu.plan_count_updates([entry_from(newer)], fetcher(older))
+            self.assertEqual(kept, [], newer)
+            self.assertEqual((updates[0]["id"], updates[0]["new_count"]), (older, row(newer)["job_count"]), newer)
+
+    def test_the_effective_date_is_never_changed_and_the_old_values_are_logged(self):
+        _, updates, _ = wcu.plan_count_updates([entry_from(188607)], fetcher(134421))
+        reason = wcu.update_reason(updates[0], "2026-12-30")
+        for text in ("117 -> 118", "effective 2026-07-14 unchanged", "virginiaworks.gov", "undo: edit job_count back to 117"):
+            self.assertIn(text, reason)
+
+    def test_other_states_are_never_touched(self):
+        ca = entry_from(188607, state="CA", source_url="https://edd.ca.gov/warn.xlsx")
+        stored = lambda c, s: [dict(row(134421), state="CA", source_url="https://edd.ca.gov/warn.xlsx")]
+        kept, updates, notes = wcu.plan_count_updates([ca], stored)
+        self.assertEqual((len(kept), updates, notes), (1, [], []))
+
+    def test_a_different_site_or_notice_date_is_a_different_notice(self):
+        other_site = entry_from(188607, excerpt=row(188607)["excerpt"].replace("Henrico", "Norfolk"))
+        other_notice = entry_from(188607, announcement_date="2026-06-01")
+        for entry in (other_site, other_notice):
+            kept, updates, _ = wcu.plan_count_updates([entry], fetcher(134421))
+            self.assertEqual((len(kept), updates), (1, []))
+
+    def test_a_sharp_change_is_logged_and_not_applied(self):
+        kept, updates, notes = wcu.plan_count_updates([entry_from(188607, job_count=300)], fetcher(134421))
+        self.assertEqual((len(kept), updates), (1, []))
+        self.assertTrue(any("sharp change" in n for n in notes))
+
+    def test_missing_site_or_dates_change_nothing(self):
+        no_site = entry_from(188607, excerpt="Layoff at Hilex Poly Co. LLC. 118 employees affected.")
+        no_dates = entry_from(188607, announcement_date="", layoff_date="")
+        for entry in (no_site, no_dates):
+            kept, updates, notes = wcu.plan_count_updates([entry], fetcher(134421))
+            self.assertEqual((len(kept), updates), (1, []))
+            self.assertTrue(notes)
+
+    def test_the_same_count_is_already_stored_and_skipped(self):
+        kept, updates, notes = wcu.plan_count_updates([entry_from(134421)], fetcher(134421))
+        self.assertEqual((kept, updates), ([], []))
+
+    def test_a_failed_read_keeps_the_entry(self):
+        def boom(company, state):
+            raise OSError("down")
+        kept, updates, notes = wcu.plan_count_updates([entry_from(188607)], boom)
+        self.assertEqual((len(kept), updates), (1, []))
+
+
+if __name__ == "__main__":
+    unittest.main()
