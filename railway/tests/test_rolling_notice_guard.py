@@ -87,9 +87,10 @@ class RollingNoticeGuard(unittest.TestCase):
             kept, dropped = guard.drop_rolling_repeats([repeat], day, lambda c, s: stored)
             self.assertEqual((kept, len(dropped)), ([], 1), day)
 
-    def test_copies_older_than_the_evidence_window_do_not_count(self):
-        stored = [stored_haynes("2026-09-01"), stored_haynes("2026-09-15"), stored_haynes("2026-10-01")]  # all older than 60 days
-        kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: stored)
+    def test_copies_older_than_the_evidence_window_do_not_count_for_other_sources(self):
+        other = dict(source_url="https://example.gov/warn")
+        stored = [notice(layoff_date=d, **other) for d in ("2026-09-01", "2026-09-15", "2026-10-01")]  # all older than 60 days
+        kept, dropped = guard.drop_rolling_repeats([notice(**other)], TODAY, lambda c, s: stored)
         self.assertEqual((len(kept), dropped), (1, []))
 
     def test_a_notice_never_seen_before_is_kept(self):
