@@ -1,4 +1,4 @@
-"""The blog look is off by default, light-only, scoped to blog pages and readable."""
+"""The blog look is switchable (on by default, option off = old look), light-only, scoped to blog pages and readable."""
 import re
 import unittest
 from pathlib import Path
@@ -11,8 +11,8 @@ MAIN = (PLUGIN / "ai-layoff-tracker.php").read_text()
 
 
 class BlogLook2027(unittest.TestCase):
-    def test_it_is_off_unless_the_option_is_on(self):
-        self.assertIn("get_option('alt_blog_look_2027', 'off') === 'on'", PHP)
+    def test_it_is_on_unless_the_option_is_off(self):
+        self.assertIn("get_option('alt_blog_look_2027', 'on') !== 'off'", PHP)
         self.assertIn("$_GET['bloglook'] === '2027'", PHP)
         self.assertIn("if (!alt_blog_look_2027_on()) return;", PHP)  # no stylesheet when off
 
