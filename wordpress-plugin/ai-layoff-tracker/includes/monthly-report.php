@@ -59,7 +59,7 @@ function alt_mr_pitch(array $f) {
     $out = array();
     $out[] = 'AI Layoff Tracker monthly report, ' . $label . '.';
     $lead = 'The AI Layoff Tracker by AskTheRecruiter.com documented ' . $nf($v)
-        . ' verified job cuts worldwide in ' . $label;
+        . ' documented job cuts worldwide in ' . $label;
     if (!empty($f['entries'])) $lead .= ', across ' . $nf($f['entries']) . ' separate entries';
     $out[] = $lead . '.';
     $pv = (int) ($f['prior_verified_jobs'] ?? 0);

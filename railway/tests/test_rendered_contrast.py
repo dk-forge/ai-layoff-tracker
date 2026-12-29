@@ -77,7 +77,7 @@ FIXTURE = """<!doctype html>
   <h3>How it is trending</h3>
   <h3 class="alt-browse-heading">By country</h3>
   <p class="alt-hero-thesis">Every entry links to the filing, notice or report it came from.</p>
-  <p class="alt-chart-note">Figures are verified job cuts on the filing basis.</p>
+  <p class="alt-chart-note">Figures are documented job cuts on the filing basis.</p>
   <p class="alt-why-quality">Counts parse the first number in the filing only.</p>
   <p>A plain paragraph with <b>a bold lead in</b> and a sentence after it.</p>
 </div></div></div></main></div>

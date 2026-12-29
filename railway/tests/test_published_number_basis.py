@@ -5,7 +5,7 @@ caught by a check. Three of the four sat inches from the number they
 contradicted.
 
     1. THE IN-PROGRESS MONTH. The trend point for August summed the whole
-       month, 35,362 verified cuts, under a caption reading "4 of 31 days so
+       month, 35,362 documented cuts, under a caption reading "4 of 31 days so
        far" and beside a This-month card publishing 21,776. Only 21,776 had
        taken effect; the other 13,586 were on WARN notices filed for effective
        dates later in August. The 2.19.263 fix labelled the point partial and
@@ -19,7 +19,7 @@ contradicted.
        two totals, one wording.
 
     3. THE US-STATE CARD. It reconciled a US-only chart against the WORLDWIDE
-       verified total, so every non-US cut was charged to a US data-quality
+       documented total, so every non-US cut was charged to a US data-quality
        gap: 193,896 printed as missing where the honest figure was about
        89,848, and on the all-time view 2,383,032 against about 1,285,383.
 
@@ -130,7 +130,7 @@ class TheInProgressMonthPlotsWhatItsCaptionClaims(unittest.TestCase):
         self.assertIn("{:,}".format(later), note,
                       "the note must name the part not yet in effect: %r" % note)
         self.assertEqual(charted + later, PARTIAL_ROW["verified_jobs"],
-                         "the two figures in the note must sum to the month's verified total")
+                         "the two figures in the note must sum to the month's documented total")
 
     def test_the_not_charted_caveat_counts_the_rest_of_this_month(self):
         """The card printed 'N future-dated jobs are not charted' while 13,586
@@ -219,20 +219,20 @@ class TheStateCardReconcilesAgainstTheUnitedStates(unittest.TestCase):
 
     def test_the_denominator_is_the_us_verified_total(self):
         note = self._note(json.dumps({
-            "headline": self.US_VERIFIED, "of": "verified US cuts", "outside": "",
+            "headline": self.US_VERIFIED, "of": "documented US cuts", "outside": "",
         }))
         world = self.TOTALS["jobs"] - self.TOTALS["announced_jobs"]
         self.assertIn("{:,}".format(self.US_VERIFIED), note,
                       "the US state card must reconcile against the US total: %r" % note)
         self.assertNotIn(
             "{:,}".format(world), note,
-            "the US state card must not reconcile against the worldwide verified total "
+            "the US state card must not reconcile against the worldwide documented total "
             "(%s): %r" % ("{:,}".format(world), note),
         )
 
     def test_the_remainder_never_exceeds_the_us_total(self):
         note = self._note(json.dumps({
-            "headline": self.US_VERIFIED, "of": "verified US cuts", "outside": "",
+            "headline": self.US_VERIFIED, "of": "documented US cuts", "outside": "",
         }))
         drawn = sum(r[1] for r in self.STATE_ROWS)
         # Only the coverage sentence is US-scoped; the announced-tier sentence
@@ -245,7 +245,7 @@ class TheStateCardReconcilesAgainstTheUnitedStates(unittest.TestCase):
             self.assertLessEqual(
                 n, self.US_VERIFIED,
                 "no figure in the US state card's coverage sentence may exceed the US "
-                "verified total: %r" % cover,
+                "documented total: %r" % cover,
             )
 
     def test_the_caller_hands_the_state_card_its_own_scope(self):
@@ -316,7 +316,7 @@ if (typeof reasonsBasisNote !== 'function') { var reasonsBasisNote = function ()
             % json.dumps(self.REASONS), optional=["reasonsBasisNote"],
         )
         self.assertTrue(note, "the reasons card must state its basis like every other card")
-        self.assertIn("verified", note.lower())
+        self.assertIn("documented", note.lower())
         self.assertIn("not a breakdown of the total", note.lower(),
                       "a doughnut asserts a partition; these tags overlap, so it must say so")
 

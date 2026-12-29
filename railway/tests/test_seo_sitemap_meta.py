@@ -52,7 +52,7 @@ def _report_fns():
 @unittest.skipUnless(shutil.which("php"), "UNKNOWN, NOT RUN: php not installed")
 class Descriptions(unittest.TestCase):
     def test_long_description_capped_at_word(self):
-        long = "Verified job cuts recorded in September 2026: totals by company, industry, " \
+        long = "Documented job cuts recorded in September 2026: totals by company, industry, " \
                "country and US state, plus the layoffs employers themselves attributed to AI. " \
                "Every figure links to the filing."
         out = _php(_meta() + "echo alt_seo_cap_description(%r);" % long)

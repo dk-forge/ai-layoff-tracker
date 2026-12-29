@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.542
+ * Version:           2.20.543
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.542');
+define('ALT_VERSION', '2.20.543');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -461,7 +461,7 @@ function alt_dataset_jsonld() {
         'dateModified' => alt_data_date_modified(),
         '@context' => 'https://schema.org', '@type' => 'Dataset',
         'name' => 'AI Layoff Tracker', 'alternateName' => 'AskTheRecruiter AI Layoff Tracker',
-        'description' => 'A continuously updated, source-linked database of verified job cuts worldwide, flagging cuts the tracker links to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records.',
+        'description' => 'A continuously updated, source-linked database of documented job cuts worldwide, flagging cuts the tracker links to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records.',
         'url' => home_url('/ai-layoff-tracker/'),
         'keywords' => array('layoffs', 'AI layoffs', 'job cuts', 'tech layoffs', 'WARN notices', 'workforce reduction', 'AI job losses', 'layoff tracker', '2026 layoffs'),
         'license' => 'https://creativecommons.org/licenses/by/4.0/', 'isAccessibleForFree' => true,
@@ -471,7 +471,7 @@ function alt_dataset_jsonld() {
         'temporalCoverage' => (function_exists('alt_live_numbers') ? alt_live_numbers()['start'] : '2015') . '-01-01/' . $now,
         'measurementTechnique' => 'The tracker checks SEC EDGAR filings, official state WARN notices and EU restructuring records. It also uses reporting from reviewed news outlets.',
         'variableMeasured' => array(
-            array('@type' => 'PropertyValue', 'name' => 'Verified job cuts', 'description' => 'Layoffs with a filing, an employer statement, or a named source report behind each figure.'),
+            array('@type' => 'PropertyValue', 'name' => 'Documented job cuts', 'description' => 'Layoffs with a filing, an employer statement, or a named source report behind each figure.'),
             array('@type' => 'PropertyValue', 'name' => 'AI-attributed job cuts', 'description' => 'The tracker classifies cuts in the strict count only when the employer cites AI or automation as a cause. A report may paraphrase the employer, so the wording is not necessarily a direct employer quote. A reporter’s own interpretation belongs only in the broad count.'),
             array('@type' => 'PropertyValue', 'name' => 'Announced job cuts', 'description' => 'Company plans at announcement stage, in a separate labeled tier.'),
         ),
@@ -856,7 +856,7 @@ function alt_llms_txt_content() {
     $tk = home_url('/ai-layoff-tracker/');
     $out = '';
     $out .= "# AI Layoff Tracker (AskTheRecruiter.com)\n\n";
-    $out .= "> A continuously updated, source-linked database of verified job cuts worldwide, flagging cuts the tracker links to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records. License: CC BY 4.0. Attribute to \"the AI Layoff Tracker by AskTheRecruiter.com\".\n\n";
+    $out .= "> A continuously updated, source-linked database of documented job cuts worldwide, flagging cuts the tracker links to AI or automation. Sources include SEC filings, state WARN notices, employer statements and news reports. Some news links lead to Google News index records. License: CC BY 4.0. Attribute to \"the AI Layoff Tracker by AskTheRecruiter.com\".\n\n";
     $out .= "## Key pages\n";
     $out .= "- Live tracker: $tk\n";
     $out .= "- Monthly / quarterly / yearly reports: {$tk}report/\n";
@@ -943,7 +943,7 @@ function alt_serve_llms_txt() {
         if ($full) {
             echo "\n## Checking a figure\n";
             echo "Cite the reporting period and whether the count uses filing or effective dates. "
-               . "Keep announced plans separate from verified job cuts.\n";
+               . "Keep announced plans separate from documented job cuts.\n";
             echo "Corrections: " . home_url('/ai-layoff-tracker/corrections/') . "\n";
         }
         exit;
@@ -1004,7 +1004,7 @@ function alt_key_number_lines($ps) {
     // headlines a filing-date total: both need the press page's explanation,
     // so they are linked, not restated without it.
     return array("As of $asof, the AI Layoff Tracker by AskTheRecruiter.com documents "
-        . number_format((int) $sp['to_date']) . " verified job cuts that took effect in $year so far, "
+        . number_format((int) $sp['to_date']) . " documented job cuts that took effect in $year so far, "
         . "counted by the date each cut takes effect (the tracker home page counts by notice date, "
         . "so its headline differs).");
 }
@@ -2194,7 +2194,7 @@ function alt_seo_head() {
 
     $page_url = $alt_tracker_url;
     $title = alt_tracker_title_text();
-    $desc  = 'Verified layoffs worldwide from SEC filings, state WARN notices and news reports, with source links. Filter by employer, location, industry or period and see which cuts employers attribute to AI.';
+    $desc  = 'Documented layoffs worldwide from SEC filings, state WARN notices and news reports, with source links. Filter by employer, location, industry or period and see which cuts employers attribute to AI.';
 
     $schema = array(
         '@context'            => 'https://schema.org',
@@ -2524,7 +2524,7 @@ function alt_live_numbers() {
         $y = (int) gmdate('Y');
         // The copy built from this row says "verified ... so far": announced-tier
         // rows are excluded (the FAQ itself promises they are never mixed into
-        // verified totals), and future-dated effective dates (WARN files ahead)
+        // documented totals), and future-dated effective dates (WARN files ahead)
         // don't count toward "so far". Keeps this answer consistent with the
         // press page's documented-floor figure for the same window.
         //
@@ -2535,7 +2535,7 @@ function alt_live_numbers() {
         // (date_basis=notice) since 2.20.4, so these are two answers to two
         // different questions sitting inches apart. Measured live on
         // 2026-08-12, before this comment existed: this query published
-        // 479,410 verified job cuts for 2026 inside FAQPage JSON-LD while the
+        // 479,410 documented job cuts for 2026 inside FAQPage JSON-LD while the
         // cite line a few pixels below published 445,869 for the same year and
         // the same geography. 33,541 apart, 7.5 percent, both worded "so far
         // in 2026 ... worldwide", and the structured-data one is the one a
@@ -2657,7 +2657,7 @@ function alt_faq_items() {
     $f = function ($v) { return number_format((float) $v); };
     return array(
         array('What is the AI Layoff Tracker?',
-            'A free, continuously updated layoff tracker covering verified job cuts worldwide across all industries and causes. It flags which layoffs companies explicitly attribute to AI or automation. Every entry links to the source it came from: a SEC 8-K filing, a US state WARN notice, or a named news outlet with the exact quote. A filing and a WARN notice are primary sources; a news report is not, and it is labelled as a source report rather than dressed up as one.'),
+            'A free, continuously updated layoff tracker covering documented job cuts worldwide across all industries and causes. It flags which layoffs companies explicitly attribute to AI or automation. Every entry links to the source it came from: a SEC 8-K filing, a US state WARN notice, or a named news outlet with the exact quote. A filing and a WARN notice are primary sources; a news report is not, and it is labelled as a source report rather than dressed up as one.'),
         // The basis wording here is not decoration. This answer is the one that
         // ships as FAQPage JSON-LD, and a search engine quotes it with none of
         // the page around it, so it has to carry its own basis the way the
@@ -2669,17 +2669,17 @@ function alt_faq_items() {
         // wording for the same situation. See alt_live_numbers() for why this
         // figure stayed on the effective basis and what the gap measured.
         array('How many layoffs have there been in ' . $n['y'] . ' so far?',
-            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' verified layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by notice date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' verified job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.',
+            'So far in ' . $n['y'] . ' the tracker holds ' . $f($n['entries']) . ' documented layoff entries totaling ' . $f($n['jobs']) . ' job cuts worldwide, counted by effective date: the day each cut takes effect, with anything dated later than today left out. Companies cited AI as the cause of ' . $f($n['ai_jobs']) . ' of those cuts. The totals on the tracker page itself are counted by notice date by default, which is a different question and a different number for the same year, so the two are not meant to match; the date basis switch on the page moves between them. Totals update daily as new filings and reports are verified. In ' . $n['month_label'] . ' the tracker holds ' . $f($n['month_jobs']) . ' documented job cuts across ' . $f($n['month_entries']) . ' entries as of ' . $n['asof'] . ', counted by effective date.',
             array(array('ai-layoffs-' . $n['y'] . '/', 'The ' . $n['y'] . ' AI layoffs page &rarr;'),
                   array('ai-layoff-tracker/report/' . gmdate('Y-m') . '/', 'The ' . $n['month_label'] . ' layoffs report &rarr;'))),
         array('Where does the layoff data come from?',
-            'Four kinds of sources. SEC 8-K filings, searched ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . '. Official WARN notices from ' . alt_warn_states_phrase() . ', imported daily with no AI processing: ' . $f($n['warn_year']) . ' WARN notices dated ' . $n['y'] . ' so far, as of ' . $n['asof'] . ', each listed by state with its official source link in the US WARN registry. The European Restructuring Monitor, Eurofound\'s per-company database of announced restructuring across the EU27, Norway and historically the UK, which its national correspondents compile from media reports rather than from government filings (imported daily and credited to Eurofound; because these are announcement-stage figures, they feed the separately labeled "Announced" tier and never the verified totals). And worldwide press coverage in 65+ languages through the GDELT news index plus Google News, read across 45 national editions. The dataset spans ' . $n['start'] . ' to the present across ' . $f($n['countries']) . ' countries, ' . $f($n['all']) . ' entries in total.',
+            'Four kinds of sources. SEC 8-K filings, searched ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . '. Official WARN notices from ' . alt_warn_states_phrase() . ', imported daily with no AI processing: ' . $f($n['warn_year']) . ' WARN notices dated ' . $n['y'] . ' so far, as of ' . $n['asof'] . ', each listed by state with its official source link in the US WARN registry. The European Restructuring Monitor, Eurofound\'s per-company database of announced restructuring across the EU27, Norway and historically the UK, which its national correspondents compile from media reports rather than from government filings (imported daily and credited to Eurofound; because these are announcement-stage figures, they feed the separately labeled "Announced" tier and never the documented totals). And worldwide press coverage in 65+ languages through the GDELT news index plus Google News, read across 45 national editions. The dataset spans ' . $n['start'] . ' to the present across ' . $f($n['countries']) . ' countries, ' . $f($n['all']) . ' entries in total.',
             array('ai-layoff-tracker/us-warn-registry/', 'See the US WARN registry &rarr;')),
         array('What sources do you use?',
             'Official government filings and legally required notices first: every SEC 8-K/6-K filing and official WARN mass-layoff notices from ' . alt_warn_states_phrase() . ' (each a live link on our Data Sources page). For the EU we read Eurofound\'s European Restructuring Monitor, an EU agency database compiled by national correspondents from media reports rather than from the confidential notifications employers file with labour authorities. Worldwide, we add named news coverage in 65+ languages. The GDELT news index is read against an editorially maintained trusted-outlet allowlist. The Google News editions carry no allowlist, so the outlet is whichever publication Google News named, and the entry cites that report. Nothing is estimated; every number links back to one of these. The Data Sources page lists each one, with links to check the raw source yourself.',
             array('ai-layoff-tracker/sources/', 'See the full Data Sources page &rarr;')),
         array('How is this different from other layoff trackers?',
-            'Announcement surveys count corporate intentions on the day of the announcement. This job layoff tracker counts what has a verifiable document or quoted primary source behind it, so it is a documented floor rather than an estimate. Announcement-stage cuts are also tracked, but in a separately labeled tier that is never mixed into the verified totals.'),
+            'Announcement surveys count corporate intentions on the day of the announcement. This job layoff tracker counts what has a verifiable document or quoted primary source behind it, so it is a documented floor rather than an estimate. Announcement-stage cuts are also tracked, but in a separately labeled tier that is never mixed into the documented totals.'),
         array('Why is our number different from other layoff trackers?',
             'Three reasons, and all of them point toward a number you can check. First, we require a document behind every row, so a cut with no filing and no named report never enters the total. Second, we are deliberately conservative and land within about 10 percent of independent WARN trackers, so our figure is a floor you can trust rather than a high estimate. Third, we never inflate a total by counting a company-wide headcount on every state filing: when one notice lists a nationwide figure, we count only the jobs in that state, so one layoff is never summed several times. A tracker reporting several times higher is usually doing exactly that.'),
         array('What if a source only says "up to" a number?',
@@ -2692,7 +2692,7 @@ function alt_faq_items() {
         array('How often is the tracker updated?',
             'Continuously. News and SEC filings are collected ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . (alt_ingest_times_label() ? ' (' . alt_ingest_times_label() . ')' : '') . '; official WARN notices and Eurofound ERM records import daily; and the daily summary, stats, charts and table read live data on every page load. The Tracker Health page shows every collector\'s latest run in real time.'),
         array('What is the difference between "verified" and "announced" job cuts?',
-            'Verified cuts have a filing or independently reported source behind them: a WARN notice, an SEC filing, or a named outlet\'s report of cuts taking place. Announced cuts are company plans reported at announcement stage, tracked in their own labeled tier and never mixed into the verified totals, because announced plans can shrink, stretch over years, or partially happen through attrition.'),
+            'Documented cuts have a filing or independently reported source behind them: a WARN notice, an SEC filing, or a named outlet\'s report of cuts taking place. Announced cuts are company plans reported at announcement stage, tracked in their own labeled tier and never mixed into the documented totals, because announced plans can shrink, stretch over years, or partially happen through attrition.'),
         array('How do I report an error?',
             'Use the contact page and corrections get priority. Every entry links to the source it came from, so you can check any number against the document or report behind it.'),
     );

@@ -127,7 +127,7 @@ function alt_api_by_location_compute(WP_REST_Request $r) {
         'period' => $period,
         'from'   => $from,
         'to'     => $to,
-        'basis'  => 'verified cuts (announced excluded), each event counted once; '
+        'basis'  => 'documented cuts (announced excluded), each event counted once; '
                   . ($view === 'country' ? 'country = where the jobs are (job location), the headline basis' : 'US state = where the jobs are'),
         'rows'   => $out,
     );

@@ -2,7 +2,7 @@
 
 THE DEFECT THIS EXISTS FOR, shipped 2026-08-19 in 2.20.103.
 
-    AI Layoff Tracker: 16,842 verified cuts this week
+    AI Layoff Tracker: 16,842 documented cuts this week
 
 Metric first, inside the character budget, composed from the same query as the
 body, and wrong in the way that matters most. A reader who never opens it takes
@@ -23,7 +23,7 @@ titled the AI Layoff Tracker.
 
 THE FIX IS STRUCTURAL. Every subject now leads with the SITE:
 
-    Aug 10-16: 16,842 verified job cuts
+    Aug 10-16: 16,842 documented job cuts
 
 There is no tracker brand for a count to attach to, so the line cannot be read
 as an AI figure at all.
@@ -147,7 +147,7 @@ class TheSubjectNeverImpliesAnAiFigureWeDidNotMeasure(unittest.TestCase):
     def test_a_zero_ai_week_does_not_advertise_five_figures_of_ai_cuts(self):
         """The live week of 10 to 16 August 2026, which is what shipped."""
         subject = self._check(0)
-        self.assertIn("16,842 verified job cuts", subject)
+        self.assertIn("16,842 documented job cuts", subject)
 
     def test_a_non_zero_ai_week_is_held_to_the_same_rule(self):
         self._check(900)
@@ -160,10 +160,10 @@ class TheSubjectNeverImpliesAnAiFigureWeDidNotMeasure(unittest.TestCase):
     def test_the_unit_is_on_the_figure_and_is_not_the_talent_tracker_s(self):
         """"signals" is the talent tracker's unit and deliberately means
         something weaker: a published indication, mostly unverified. Calling
-        verified cuts "signals" would give away the differentiator, and it is
+        documented cuts "signals" would give away the differentiator, and it is
         the signals-versus-jobs confusion arriving in the subject line."""
         section = compose(fixture())
-        self.assertEqual(section["metric"], "16,842 verified job cuts")
+        self.assertEqual(section["metric"], "16,842 documented job cuts")
         self.assertNotIn("signal", section["metric"].lower())
 
     def test_the_layoff_section_names_no_tracker_in_its_fragment(self):
@@ -189,11 +189,11 @@ class TheRuleHoldsForEveryShapeTheRelayCanBuild(unittest.TestCase):
 
     def test_no_shape_puts_a_tracker_brand_beside_a_count(self):
         shapes = (
-            [("16,842 verified job cuts", False)],
+            [("16,842 documented job cuts", False)],
             [("1,376 hiring signals", False)],
             [("2 new posts", True)],
-            [("16,842 verified job cuts", False), ("1,376 hiring signals", False)],
-            [("16,842 verified job cuts", False), ("1,376 hiring signals", False),
+            [("16,842 documented job cuts", False), ("1,376 hiring signals", False)],
+            [("16,842 documented job cuts", False), ("1,376 hiring signals", False),
              ("2 new posts", True)],
         )
         for shape in shapes:
@@ -204,9 +204,9 @@ class TheRuleHoldsForEveryShapeTheRelayCanBuild(unittest.TestCase):
                 self.assertTrue(subject.endswith(" · Aug 10-16"), subject)
 
     def test_the_blog_count_never_displaces_a_tracker_metric(self):
-        subject = self._subject([("16,842 verified job cuts", False),
+        subject = self._subject([("16,842 documented job cuts", False),
                                  ("2 new posts", True)])
-        self.assertIn("16,842 verified job cuts", subject)
+        self.assertIn("16,842 documented job cuts", subject)
         self.assertNotIn("new posts", subject)
 
     def test_the_blog_count_is_used_when_it_is_all_there_is(self):
@@ -216,7 +216,7 @@ class TheRuleHoldsForEveryShapeTheRelayCanBuild(unittest.TestCase):
     def test_a_subject_is_never_cut_mid_figure(self):
         """One metric rather than a truncated two. A subject cut mid-figure
         publishes a wrong number in the line most people only ever see."""
-        subject = self._subject([("1,234,567,890 verified job cuts " + "x" * 40, False),
+        subject = self._subject([("1,234,567,890 documented job cuts " + "x" * 40, False),
                                  ("1,376 hiring signals", False)])
         self.assertLessEqual(len(subject), 100)
         self.assertNotIn("1,376", subject,
@@ -229,9 +229,9 @@ class TheRuleHoldsForEveryShapeTheRelayCanBuild(unittest.TestCase):
     def test_the_daily_keeps_the_shape_and_swaps_the_period(self):
         """The three editions have to read as one series, so the daily differs
         only in its period token. A day is not a week and is not numbered."""
-        subject = self._subject([("1,101 verified job cuts", False)], freq="daily")
+        subject = self._subject([("1,101 documented job cuts", False)], freq="daily")
         self.assertEqual(
-            subject, "1,101 verified job cuts · Aug 16")
+            subject, "1,101 documented job cuts · Aug 16")
         self.assertNotIn("Week", subject)
 
 
@@ -260,7 +260,7 @@ class ThePreviewAddsAndNeverRepeats(unittest.TestCase):
             ("layoff", "<p>x</p>", "AI Layoff Tracker\nsomething 2026\n",
              "0 cuts attributed to AI, 10,132 in the United States, "
              "across 73 companies.",
-             ("16,842 verified job cuts", False)),
+             ("16,842 documented job cuts", False)),
             ("talent", "<p>x</p>", "Talent Intelligence Tracker\nsomething 2026\n",
              "411 of 1,376 verified against a primary document, "
              "from 288 companies.",

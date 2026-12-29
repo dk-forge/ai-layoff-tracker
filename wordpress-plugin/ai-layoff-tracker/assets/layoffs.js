@@ -980,7 +980,7 @@
         notice: {
             // Goes straight into the hero label after the geography and period.
             headline: 'counted by notice date',
-            // The (i) body on the Verified job cuts tile. Names ONE basis. It
+            // The (i) body on the Documented job cuts tile. Names ONE basis. It
             // used to name both ("Filed or reported, counted on the day each
             // cut takes effect"), which was wrong on whichever basis was live.
             tile: 'Counted on the day each cut was filed or announced. If the filing or announcement date is missing, we use the effective date. This is the basis layoffs are reported on elsewhere, so this figure can be set beside a national estimate for the same month. It is not the same measurement: we count only cuts with a public filing or named report behind them. Every row behind it links to its source.',
@@ -1022,14 +1022,14 @@
     */
     function boardBasisNote() {
         return DATE_BASIS === 'effective'
-            ? 'Every row counts verified entries by notice date, the day the cut was announced or filed. If the filing or announcement date is missing, we use the effective date. The headline figure above is set to count by effective date, so the two answer different questions and are not meant to match.'
-            : 'Every row counts verified entries by notice date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.' + laterNote();
+            ? 'Every row counts documented entries by notice date, the day the cut was announced or filed. If the filing or announcement date is missing, we use the effective date. The headline figure above is set to count by effective date, so the two answer different questions and are not meant to match.'
+            : 'Every row counts documented entries by notice date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.' + laterNote();
     }
     /*
       SAME BASIS, DIFFERENT WINDOW (2026-11-18). The headline counts the whole
       calendar year and the YTD column stops at today, both by FILING date, so
       the headline read 959,944 over a 941,076 column with nothing saying why.
-      The gap is the headline's verified total minus the board's own YTD cell:
+      The gap is the headline's documented total minus the board's own YTD cell:
       two numbers counted on the same basis, never the aggregate's to_date_*
       (that is cut on the EFFECTIVE date, Codex on PR #691). Only on the view
       where both count the same scope: the world tab, the current year, no
@@ -1234,7 +1234,7 @@
     /* ------------------------------------------------------------------ */
     /* BY LOCATION TABLE (2.20.273, owner-approved 2026-10-19)             */
     /* ------------------------------------------------------------------ */
-    // Rows come from /by-location (verified cuts, events counted once,
+    // Rows come from /by-location (documented cuts, events counted once,
     // country = job location). Config is read off the card's data- attributes
     // because Autoptimize can sweep an inline global into a late bundle.
     // View, period, sort and "show all" are kept in LOC and mirrored into the
@@ -1323,7 +1323,7 @@
             more.textContent = LOC.all ? 'Show top ' + top : 'Show all ' + fmt(rows.length) + ' places';
         }
         var st = document.getElementById('alt-loc-status');
-        if (st) st.textContent = rows.length ? '' : 'No verified cuts with a named place in this period.';
+        if (st) st.textContent = rows.length ? '' : 'No documented cuts with a named place in this period.';
     }
     function loadLocations() {
         var card = document.getElementById('alt-loc-card');
@@ -1565,7 +1565,7 @@
         // wearing the tile's name. Chip so it is visible and removable.
         { id: 'alt-f-ai-broad', label: '', kind: 'bool', on: 'AI-linked, broad only', color: 'gold' },
         { id: 'alt-f-announced', label: '', kind: 'bool', on: 'Announced only', color: 'gold' },
-        { id: 'alt-f-verified-only', label: '', kind: 'bool', on: 'Verified only, not announced', color: 'gold' }
+        { id: 'alt-f-verified-only', label: '', kind: 'bool', on: 'Documented only, not announced', color: 'gold' }
     ];
 
     /* ------------------------------------------------------------------ */
@@ -1899,7 +1899,7 @@
         if (readControl('alt-f-ai')) parts.push('AI-attributed rows only');
         if (readControl('alt-f-ai-broad')) parts.push('AI-linked broad rows only');
         if (readControl('alt-f-announced')) parts.push('announced only');
-        else if (readControl('alt-f-verified-only')) parts.push('verified only, not announced');
+        else if (readControl('alt-f-verified-only')) parts.push('documented only, not announced');
         return parts;
     }
 
@@ -1912,7 +1912,7 @@
       THE HERO'S BASIS, IN THE LABEL ITSELF.
 
       The hero is the figure a journalist compares against a national estimate
-      inside ten seconds, and it read "verified job cuts, 2026": no geography,
+      inside ten seconds, and it read "documented job cuts, 2026": no geography,
       and a bare year that does not say whether the window is what has happened
       or what is on file. Those are two numbers 33,939 apart on 2026-08-04.
 
@@ -2035,7 +2035,7 @@
         /*
           THE CITE LINE SAYS WHAT ITS NUMBER IS, and it is not the headline.
 
-          It read "N verified job cuts recorded for 2026 so far". Three totals
+          It read "N documented job cuts recorded for 2026 so far". Three totals
           on this page can be live at once and all three read as the same
           claim: the hero (the whole selected window), the at-a-glance board's
           YTD column (its own fixed period, region tabs only) and this line
@@ -2077,7 +2077,7 @@
         setText('alt-stat-ai-sub', when);
         // A share is only meaningful against a denominator that still contains
         // non-AI rows. Once the view is filtered to AI-attributed rows the
-        // denominator IS the numerator, so this read "100% of verified cuts
+        // denominator IS the numerator, so this read "100% of documented cuts
         // were blamed on AI by the employer", which is circular and, screenshot
         // out of context, plainly false. Say what the filter did instead.
         var _cp = (typeof currentParams === 'function') ? currentParams() : {};
@@ -2089,7 +2089,7 @@
             // "blamed on AI by the employer" was a verdict. The rubric is that
             // the EMPLOYER named AI, in words we hold; we report the stated
             // reason and do not assert the cause on anyone's behalf.
-            : (shareV ? shareV + ' of verified cuts name AI as a reason, in the employer\'s words' : ''));
+            : (shareV ? shareV + ' of documented cuts name AI as a reason, in the employer\'s words' : ''));
         // The broad card is the wider-lens AI measure. Location-basis fills
         // first so the card never sits empty.
         setText('alt-stat-ai-broad', fmt(t.ai_broad_jobs || 0));
@@ -2104,11 +2104,11 @@
         var aiAnnJ = aiAnnouncedJobs(t);
         setText('alt-stat-ai-announced', fmt(aiAnnJ));
         setText('alt-stat-ai-announced-sub', whenAnnounced);
-        // Strict AI total = verified + announced (these DO add up; the broad
+        // Strict AI total = documented + announced (these DO add up; the broad
         // card is a separate, looser measure and deliberately does not).
         var aiTotal = aiJ + aiAnnJ;
         setText('alt-stat-ai-total', fmt(aiTotal));
-        setText('alt-stat-ai-total-sub', fmt(aiJ) + ' verified + ' + fmt(aiAnnJ) + ' announced');
+        setText('alt-stat-ai-total-sub', fmt(aiJ) + ' documented + ' + fmt(aiAnnJ) + ' announced');
 
         setText('alt-stat-companies', fmt(t.companies));
         setText('alt-stat-industries', fmt(t.industries));
@@ -2388,7 +2388,7 @@
             barBasisNote(barTotals, industryRows, 'industry', selectedList('alt-f-industry').length > 0));
         // The state card is scoped to the United States (see barBasisNote):
         // its bars can only ever cover US cuts, so it reconciles against the
-        // US verified total, not the worldwide one.
+        // US documented total, not the worldwide one.
         var usVerified = countryVerifiedTotal(agg, 'United States');
         var worldVerified = ((barTotals && barTotals.jobs) || 0) - ((barTotals && barTotals.announced_jobs) || 0);
         var stateScope = {
@@ -2396,9 +2396,9 @@
             // United States row in this view there is no honest denominator,
             // and the worldwide one is the defect this scope exists to close.
             headline: (usVerified == null) ? 0 : usVerified,
-            of: 'verified US cuts',
+            of: 'documented US cuts',
             outside: (usVerified != null && worldVerified > usVerified)
-                ? 'The ' + fmt(worldVerified - usVerified) + ' verified cuts outside the United States are not in these bars and are not counted below.'
+                ? 'The ' + fmt(worldVerified - usVerified) + ' documented cuts outside the United States are not in these bars and are not counted below.'
                 : ''
         };
         setBarBasisNote('alt-bars-states-basis',
@@ -2463,11 +2463,11 @@
                 txt = 'No industry is recorded in this view, so there is no rate to show.';
             } else if (!cleared) {
                 txt = 'None of the ' + fmt(considered) + ' industr' + (considered === 1 ? 'y' : 'ies')
-                    + ' in this view has both 1,000 or more verified cuts and any cut the employer attributed to AI, so there is no rate to show. The floor is there so a share is never computed on a base too small to carry one.';
+                    + ' in this view has both 1,000 or more documented cuts and any cut the employer attributed to AI, so there is no rate to show. The floor is there so a share is never computed on a base too small to carry one.';
             } else {
                 txt = fmt(cleared) + ' of the ' + fmt(considered) + ' industr'
                     + (considered === 1 ? 'y' : 'ies') + ' in this view '
-                    + (cleared === 1 ? 'has' : 'have') + ' 1,000 or more verified cuts and at least one cut the employer attributed to AI, so '
+                    + (cleared === 1 ? 'has' : 'have') + ' 1,000 or more documented cuts and at least one cut the employer attributed to AI, so '
                     + (cleared === 1 ? 'one bar is' : fmt(cleared) + ' bars are') + ' shown. The floor is there so a share is never computed on a base too small to carry one.';
             }
             intensityNote.textContent = txt;
@@ -2497,7 +2497,7 @@
             var small = rke < 100;
             if (rolesCard) rolesCard.classList.toggle('alt-small-sample', small);
             rolesSub.innerHTML = (small ? '<span class="alt-sample-warn">⚠ Small sample, illustrative only.</span> ' : '')
-                + 'Each bar is verified job cuts for that team, the same basis as the Verified job cuts tile; the <span class="alt-ai-key"></span> orange part'
+                + 'Each bar is documented job cuts for that team, the same basis as the Documented job cuts tile; the <span class="alt-ai-key"></span> orange part'
                 + ' and 🤖 number are the AI-attributed share. Built from only the <b>' + fmt(rke)
                 + ' of ' + fmt((agg.totals && agg.totals.entries) || 0) + '</b> entries whose source named which teams were cut'
                 + '; a non-representative sample of where cuts land, <b>not</b> a breakdown of the total. Tap a role to filter the page.';
@@ -2738,7 +2738,7 @@
       Matching the basis was necessary and not sufficient. Even on one basis
       the bars do not sum to the headline, for reasons a reader cannot see:
       records with no value in that dimension are not on the chart at all
-      (in the 2026 view, 27,964 verified cuts sit on records with no country
+      (in the 2026 view, 27,964 documented cuts sit on records with no country
       recorded), and the card draws at most BARLIST_LIMIT rows.
 
       So rather than hand-waving at the gap, this states it: how much the bars
@@ -2755,7 +2755,7 @@
 
       AND THE ONE CASE WHERE THE DENOMINATOR IS NOT THE HEADLINE. Industry,
       country and data source are global dimensions: every counted row can
-      carry one, so the worldwide verified total is the right denominator and
+      carry one, so the worldwide documented total is the right denominator and
       the remainder really is "records with no value here". US STATE is not
       like that. Its universe is the United States, so measuring the state
       bars against the worldwide total charged every non-US cut to a US
@@ -2766,7 +2766,7 @@
     */
     function barBasisNote(totals, rows, noun, dimensionFiltered, scope) {
         if (!totals || !rows) return '';
-        var txt = 'Bars are verified job cuts, the same basis as the Verified job cuts tile.';
+        var txt = 'Bars are documented job cuts, the same basis as the Documented job cuts tile.';
         var ann = totals.announced_jobs || 0;
         if (ann > 0) {
             txt += ' The ' + fmt(ann) + ' announced job cuts in this view are a separate tier and are not in these bars.';
@@ -2777,12 +2777,12 @@
         }
         var shown = rows.slice(0, BARLIST_LIMIT);
         // A scoped card reconciles against ITS OWN universe, and says which.
-        // Scope shape: { headline: n, of: 'verified US cuts', outside: '...' }.
+        // Scope shape: { headline: n, of: 'documented US cuts', outside: '...' }.
         // A scope whose headline could not be established (no United States row
         // in this view) drops the coverage sentence rather than reconciling
         // against a denominator that is not the card's population.
         var headline = scope ? (scope.headline || 0) : ((totals.jobs || 0) - ann);
-        var ofPhrase = scope ? scope.of : 'verified cuts';
+        var ofPhrase = scope ? scope.of : 'documented cuts';
         if (scope && scope.outside) txt += ' ' + scope.outside;
         if (headline <= 0 || !shown.length) return txt;
         var drawn = shown.reduce(function (sum, e) { return sum + (e[1] || 0); }, 0);
@@ -2806,7 +2806,7 @@
     // that no total contains. It says exactly that instead of printing a
     // subtraction that would be false.
     function reasonsBasisNote() {
-        var txt = 'Slices are verified job cuts, the same basis as the Verified job cuts tile.';
+        var txt = 'Slices are documented job cuts, the same basis as the Documented job cuts tile.';
         txt += ' Reason tags overlap, so they are not a breakdown of the total.'
             + ' One entry can carry several tags, and an entry whose source states no reason carries none.'
             + ' The slices are not meant to sum to the headline.';
@@ -2815,7 +2815,7 @@
         return txt;
     }
 
-    // The verified total for one country in this view, from the same
+    // The documented total for one country in this view, from the same
     // top_countries block the country card draws. Null when the view has no
     // row for it, which is the signal to print no coverage sentence at all.
     function countryVerifiedTotal(agg, name) {
@@ -3009,7 +3009,7 @@
 
       WHY THIS IS NOT COSMETIC. A month bucket is a bucket of EFFECTIVE dates,
       and WARN notices are filed with effective dates weeks ahead by law. On
-      2026-08-04 the August bucket held 35,362 verified cuts of which 21,776
+      2026-08-04 the August bucket held 35,362 documented cuts of which 21,776
       had taken effect. The chart drew 35,362 under a caption reading "4 of 31
       days so far", while the This-month card on the same screen published
       21,776. Labelling the point partial and dashing it, which is what
@@ -3092,7 +3092,7 @@
       stop the current month itself rendering as a FINISHED one, and that is
       the more expensive mistake, because the reader cannot see it.
 
-      On 4 August 2026 the bucket for August held 16,546 verified cuts: four
+      On 4 August 2026 the bucket for August held 16,546 documented cuts: four
       days of a month whose completed neighbours averaged about 58,000. Drawn
       as an ordinary point on an ordinary line, that is a plunge of roughly
       70%, and three charts published it at once. The trend line dived. The
@@ -3114,7 +3114,7 @@
             shares one "Aug" label between two years, so suffixing the axis
             there would libel last year's completed August), and
         (b) DRAWN DASHED, the same dash this page already uses for "not the
-            verified floor", with a visible marker on the point, and
+            documented floor", with a visible marker on the point, and
         (c) NAMED under the chart in a sentence that gives the elapsed days.
 
       Styling alone was not judged enough. A dashed final segment is legible
@@ -3184,7 +3184,7 @@
                 Names what the final point counts, and drops the filed-later
                 clause: the comparison it invites is with last year's finished
                 August, not with the rest of this one.
-        'share' (AI share of verified cuts) - a percentage. Quoting a job
+        'share' (AI share of documented cuts) - a percentage. Quoting a job
                 count under a percent line was always a category error; what
                 a reader needs is the size of the base the share is computed
                 on, and that it is not a projection.
@@ -3197,7 +3197,7 @@
         if (mode === 'share') {
             var base = (info.charted != null)
                 ? ' The share for this month is computed on the ' + fmt(info.charted)
-                    + ' verified job cuts whose effective date has arrived, not on a whole month.'
+                    + ' documented job cuts whose effective date has arrived, not on a whole month.'
                 : '';
             return opened + base + ' The point is dashed for that reason, and it is not a projection'
                 + ' of the full month.';
@@ -3205,7 +3205,7 @@
         if (mode === 'year') {
             var counts = (info.charted != null)
                 ? ' The final point for this year counts the ' + fmt(info.charted)
-                    + ' verified job cuts whose effective date has arrived.'
+                    + ' documented job cuts whose effective date has arrived.'
                 : '';
             return opened + counts + ' It is dashed because a part month is not comparable with the'
                 + ' completed month beside it, and it is not a projection of the full month.';
@@ -3213,7 +3213,7 @@
         var txt = opened;
         if (info.charted != null) {
             txt += ' This point counts the ' + fmt(info.charted)
-                + ' verified job cuts whose effective date has arrived.';
+                + ' documented job cuts whose effective date has arrived.';
         }
         if (info.later) {
             txt += ' A further ' + fmt(info.later) + ' are on notices already filed for effective dates later in '
@@ -3390,7 +3390,7 @@
             options.plugins.tooltip.callbacks = { label: function (ctx) { return (ctx.dataset.label || '') + ': ' + fmt(ctx.parsed.y); } };
             var logOn = applyLogIfSpread(datasets, options);
             labelWithTotals(datasets);
-            if (range) range.textContent = 'comparing ' + cmp.values.join(' · ') + ' · verified cuts' + (logOn ? ' · log scale so small series stay visible' : '');
+            if (range) range.textContent = 'comparing ' + cmp.values.join(' · ') + ' · documented cuts' + (logOn ? ' · log scale so small series stay visible' : '');
             mountChart('alt-chart-weekly', { type: 'line', data: { labels: labels, datasets: datasets }, options: options });
         }).catch(function () { /* combined view already rendered as fallback */ });
     }
@@ -3417,7 +3417,7 @@
         if (!series || !series.length) { clearChart('alt-chart-weekly'); return; }
         // A Chart.js legend does not wrap or truncate: it draws its labels
         // centred and lets them run off the canvas. At 375px this card's plot
-        // is ~177px, and "Announced plans (not yet in the verified floor)"
+        // is ~177px, and "Announced plans (not yet in the documented floor)"
         // rendered as "ounced plans (not yet in the verifie". Shorter labels
         // only where that happens; the full wording stays everywhere else,
         // because the distinction it draws is the point of the second line.
@@ -3446,14 +3446,14 @@
         // The in-progress month, if the charted window reaches it.
         var partial = partialMonthAt(series.map(function (s) { return s.month; }), series);
         setPartialNote('alt-trend-partial', partial);
-        var datasets = [{ label: 'Verified job cuts', data: verified, borderColor: SEQ_BLUE, backgroundColor: SEQ_BLUE_FILL, borderWidth: 2, pointRadius: dots, pointHitRadius: 12, fill: true, tension: 0.3 }];
+        var datasets = [{ label: 'Documented job cuts', data: verified, borderColor: SEQ_BLUE, backgroundColor: SEQ_BLUE_FILL, borderWidth: 2, pointRadius: dots, pointHitRadius: 12, fill: true, tension: 0.3 }];
         if (announced.some(function (v) { return v > 0; })) {
-            // UN-stacked: the blue filled area is the verified floor (the number
+            // UN-stacked: the blue filled area is the documented floor (the number
             // we stand behind); announced plans are a separate DASHED line, not
             // piled on top — they are forward-looking signal that hasn't landed
             // in the floor yet. Keeping them apart avoids reading the amber edge
             // as part of the verified count.
-            datasets.push({ label: narrow ? 'Announced plans' : 'Announced plans (not yet in the verified floor)', data: announced, borderColor: ALT_AMBER, backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 4], pointRadius: dots, pointHitRadius: 12, fill: false, tension: 0.3 });
+            datasets.push({ label: narrow ? 'Announced plans' : 'Announced plans (not yet in the documented floor)', data: announced, borderColor: ALT_AMBER, backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 4], pointRadius: dots, pointHitRadius: 12, fill: false, tension: 0.3 });
             options.plugins.legend = { display: true, position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } };
         }
         // Optional macro-context overlay: jobless claims as muted bars on a
@@ -3698,7 +3698,7 @@
         var gaps = keys.filter(function (k) { return !by[k]; }).length;
         var firstRow = by[keys[0]], lastRow = by[keys[n - 1]];
         var startLabel = monthLabel(keys[0]), endLabel = monthLabel(keys[n - 1]);
-        var describe = 'Verified job cuts by month, ' + startLabel + ' to ' + endLabel + '. '
+        var describe = 'Documented job cuts by month, ' + startLabel + ' to ' + endLabel + '. '
             + (firstRow ? fmt(verified(firstRow)) + ' in ' + startLabel + '. ' : '')
             + (lastRow ? fmt(verified(lastRow)) + ' in ' + endLabel + '. ' : '')
             + (gaps ? gaps + ' of these ' + n + ' months have no recorded entry and are not drawn.' : '');
@@ -3757,7 +3757,7 @@
                   words, at no cost to the drawing.
                 */
                 + (peakRow ? 'Tallest month: ' + monthLabel(peakRow.month) + ', at '
-                    + fmt(verified(peakRow)) + ' verified cuts, against a scale that starts at zero.' : ''))
+                    + fmt(verified(peakRow)) + ' documented cuts, against a scale that starts at zero.' : ''))
             + '</p>';
         box.hidden = false;
     }
@@ -3838,7 +3838,7 @@
         }).catch(function () {});
     }
 
-    // Monthly AI share of verified cuts, as a percent line.
+    // Monthly AI share of documented cuts, as a percent line.
     // Year-over-year: this selection's verified line vs the same filters one
     // year earlier (dashed grey). Shown when exactly one year is in scope.
     var YOY_SEQ = 0;
@@ -5435,7 +5435,7 @@
         }).join('');
         // tabindex + label: it scrolls, so it must be reachable by keyboard.
         box.innerHTML = '<div class="alt-map-fallback" tabindex="0" role="region" aria-label="Map figures as a table"><table class="alt-table">'
-            + '<caption>Verified job cuts by ' + (scope === 'us' ? 'US state' : 'country') + ', top ' + pts.length + '</caption>'
+            + '<caption>Documented job cuts by ' + (scope === 'us' ? 'US state' : 'country') + ', top ' + pts.length + '</caption>'
             + '<thead><tr><th scope="col">' + (scope === 'us' ? 'State' : 'Country') + '</th><th scope="col">Verified jobs</th><th scope="col">AI-attributed</th></tr></thead>'
             + '<tbody>' + rows + '</tbody></table></div>';
     }
@@ -5782,7 +5782,7 @@
 
     // THE SIGNAL BOARD (evolves the narrative strip; same container, same
     // aggregate plumbing, same click-to-filter machinery, Copy as post kept).
-    // Rows: Workers / Verified layoffs / Explicitly AI-attributed / Largest
+    // Rows: Workers / Documented layoffs / Explicitly AI-attributed / Largest
     // entry. Columns: Today / This week / the current month / the last
     // completed month / the last completed quarter / YTD, the middle three
     // named by the period they cover. Heat is scaled WITHIN each row; every
@@ -5968,11 +5968,11 @@
             }
             // "At a glance" is the <summary> of the disclosure this board lives
             // in now, so repeating it inside the panel said it twice.
-            el.innerHTML = '<div class="alt-narrative-head"><span>Verified layoffs ' + tab.label + ' · ' + b(today) + '</span>' +
+            el.innerHTML = '<div class="alt-narrative-head"><span>Documented layoffs ' + tab.label + ' · ' + b(today) + '</span>' +
                 '<button type="button" class="alt-btn alt-btn-sm alt-narrative-copy" title="Copy a post-sized version of this summary (fits in one X/Twitter post)">Copy as post</button></div>' +
-                '<div class="alt-sb" role="table" aria-label="Verified layoffs by period">' + head +
+                '<div class="alt-sb" role="table" aria-label="Documented layoffs by period">' + head +
                 numRow('alt-sb-r-workers', 'Workers', 'jobs') +
-                numRow('alt-sb-r-events', 'Verified layoffs', 'entries') +
+                numRow('alt-sb-r-events', 'Documented layoffs', 'entries') +
                 // THE TWO AI ROWS, AND WHY THE SECOND LABEL CARRIES A CLAUSE.
                 // The strict measure is the tightest of the four AI figures we
                 // hold, and read alone it invites "is that really all?". The

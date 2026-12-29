@@ -280,7 +280,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
       </tr>
     </tbody>
   </table></div>
-  <p class="alt-muted"><b>Verified</b> means a filing or a named report is behind it. That is the headline number. <b>Announced</b> means a company plan reported at the announcement stage, before it takes effect. We keep it in a separate tier and never mix it into the verified total.</p>
+  <p class="alt-muted"><b>Verified</b> means a filing or a named report is behind it. That is the headline number. <b>Announced</b> means a company plan reported at the announcement stage, before it takes effect. We keep it in a separate tier and never mix it into the documented total.</p>
 
   <h2 id="alt-state-warn">US state WARN registries we read (<?php echo esc_html($alt_scope); ?>)</h2>
   <p class="alt-muted alt-credit-warn-scraper">US WARN notices are collected with <a href="https://github.com/biglocalnews/warn-scraper" rel="noopener">warn-scraper</a>, open-source software by Big Local News at Stanford University, used under the Apache License 2.0.</p>
@@ -405,7 +405,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
       <tr>
         <td><a href="https://digitaleconomy.stanford.edu/project/indicators/canaries-dashboard/" rel="noopener nofollow" target="_blank">Stanford Digital Economy Lab: Canaries Dashboard</a></td>
         <td>Employment levels in AI-exposed occupations since November 2022, from ADP payroll records: about 25,000 firms and 730+ occupations, updated monthly, United States only.</td>
-        <td>They measure <b>employment change</b> across occupations. We count <b>individual announced job cuts</b> an employer attributed to AI. Theirs is payroll data read from the top down; ours is individually verified cuts counted from the bottom up. They state plainly that their result is correlation, not causation.</td>
+        <td>They measure <b>employment change</b> across occupations. We count <b>individual announced job cuts</b> an employer attributed to AI. Theirs is payroll data read from the top down; ours is individually documented cuts counted from the bottom up. They state plainly that their result is correlation, not causation.</td>
       </tr>
       <tr>
         <td><a href="https://www.hiringlab.org/" rel="noopener nofollow" target="_blank">Indeed Hiring Lab</a></td>

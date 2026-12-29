@@ -129,7 +129,7 @@ if (!is_array($alt_sb_groups)) {
 
     // Query helpers (columns are fixed literals, not user input).
     $alt_stats = function ($from, $to, $cty) use ($wpdb, $alt_t) {
-        // v = verified job cuts; aiv = strict AI (employer's own words); aib = the
+        // v = documented job cuts; aiv = strict AI (employer's own words); aib = the
         // broad AI-linked measure (matches the ai_broad_jobs aggregate exactly:
         // ai_explicit OR ai_causation='ai_linked'). Both AI measures share the
         // verified-tier (announced=0) denominator so their percentages compare.
@@ -185,7 +185,7 @@ if (!is_array($alt_sb_groups)) {
         // sentence itself, so a paste keeps both tiers. The tier sentence
         // lives once, in the disclaimer above the soundbite library.
         $tier = $ann > 0 ? ' Including announced cuts, ' . number_format($v + $ann) . '.' : '';
-        if ($v) $items[] = array('label' => 'Headline', 'text' => 'The AI Layoff Tracker verified ' . number_format($v) . ' job cuts worldwide in ' . $when . '. Employers themselves blamed AI for ' . $pct . '% of them; counting every cut with any AI link, the share reaches ' . $pctb . '%.' . $tier, 'link' => $alt_lk($periodarg), 'linklabel' => 'See the rows behind this number');
+        if ($v) $items[] = array('label' => 'Headline', 'text' => 'The AI Layoff Tracker documented ' . number_format($v) . ' job cuts worldwide in ' . $when . '. Employers themselves blamed AI for ' . $pct . '% of them; counting every cut with any AI link, the share reaches ' . $pctb . '%.' . $tier, 'link' => $alt_lk($periodarg), 'linklabel' => 'See the rows behind this number');
         $ind = $alt_top('industry', $from, $to, '');
         if ($ind && $ind->k) $items[] = array('label' => 'Top industry', 'text' => $ind->k . ' was the hardest-hit industry in ' . $when . ', with ' . number_format((int) $ind->j) . ' recorded job cuts.', 'link' => $alt_lk(array_merge($periodarg, array('industry' => $ind->k))), 'linklabel' => 'See the ' . $ind->k . ' rows');
         $ctry = $alt_top('country', $from, $to, '');
@@ -361,7 +361,7 @@ if (!is_array($alt_ps)) {
             : 'No employer has named AI as a cause in this window yet. That is normal for a short window: filings record a cut\'s size, date and location first, and the company\'s stated reason often arrives later.';
         // The second tier, stated where the total is (owner decision
         // 2026-08-14): the announced-inclusive figure beside the verified
-        // primary, labeled with the one shared sentence. The verified figure
+        // primary, labeled with the one shared sentence. The documented figure
         // still leads the statement and stays the quotable headline.
         $annclause = $a > 0
             ? sprintf(' Including announced cuts, the figure is %s. %s', $alt_pn($v + $a),
@@ -610,7 +610,7 @@ if (!is_array($alt_ps)) {
   <p>We date every cut on this page by the day it <b>takes effect</b>, and WARN notices are filed weeks ahead by law. So <?php echo (int) $alt_sp['year']; ?> has two correct totals on that basis, and they are not in conflict. Quote the one that matches your sentence, and say which. The tracker home page counts on a <a href="#alt-press-which-date">different date basis again</a>, and that figure is named below too.</p>
   <div class="alt-health-table-wrap">
   <table class="alt-basis-table">
-    <thead><tr><th>Counting period</th><th>Verified job cuts</th><th>What it counts, and where we publish it</th></tr></thead>
+    <thead><tr><th>Counting period</th><th>Documented job cuts</th><th>What it counts, and where we publish it</th></tr></thead>
     <tbody>
       <tr><th>Taken effect, as of <?php echo esc_html($alt_sp['as_of']); ?> <span class="alt-muted">(the figure for a &ldquo;so far&rdquo; sentence)</span></th>
           <td><b><?php echo number_format($alt_sp['to_date']); ?></b></td>
@@ -625,7 +625,7 @@ if (!is_array($alt_ps)) {
   </table>
   </div>
   <p class="alt-press-split"><?php echo esc_html(function_exists('alt_period_split_sentence') ? alt_period_split_sentence($alt_sp['to_date'], $alt_sp['calendar'], $alt_sp['as_of'], (string) $alt_sp['year']) : ''); ?></p>
-  <p class="alt-muted">Both figures come from the same query. Only the end date changes, so you can reproduce either one from the public API. For the first row, use <code>aggregate?from=<?php echo (int) $alt_sp['year']; ?>-01-01&amp;to=<?php echo esc_html($alt_press_today); ?></code>. For the third row, use <code>to=<?php echo (int) $alt_sp['year']; ?>-12-31</code>. Verified job cuts are <code>jobs</code> minus <code>announced_jobs</code>. Every date on this page is <?php echo esc_html($alt_press_tz); ?>, including the cut-off for today, so the whole page shares one dateline.</p>
+  <p class="alt-muted">Both figures come from the same query. Only the end date changes, so you can reproduce either one from the public API. For the first row, use <code>aggregate?from=<?php echo (int) $alt_sp['year']; ?>-01-01&amp;to=<?php echo esc_html($alt_press_today); ?></code>. For the third row, use <code>to=<?php echo (int) $alt_sp['year']; ?>-12-31</code>. Documented job cuts are <code>jobs</code> minus <code>announced_jobs</code>. Every date on this page is <?php echo esc_html($alt_press_tz); ?>, including the cut-off for today, so the whole page shares one dateline.</p>
 
   <?php /* WHICH DATE, the third block, and the one this page was missing.
            The two rows above reconcile two PERIODS on one basis. They do not
@@ -831,7 +831,7 @@ if (!is_array($alt_ps)) {
   <?php if ($alt_sb_groups) : ?>
   <h2 id="alt-soundbites">Soundbite library</h2>
   <p>One-line versions of the same numbers, grouped by period and by region. Copy, cite, done. Attribute to "the AI Layoff Tracker by AskTheRecruiter.com." Each links to the chart or rows behind it.</p>
-  <p class="alt-sb-disclaimer"><b>Two AI measures, always labeled.</b> <b>Verified</b> means the employer named AI in its own words, quote on file. The <b>broad measure</b> adds looser AI-linked cases, such as an AI pivot underway or press AI-framing. It is never smaller than the verified measure.<?php if ((int) $alt_ps['tiers']['t3'] === 0) : ?> Right now the two are equal at the verified stage: every AI-linked case on record for <?php echo (int) $alt_ps['tiers']['year']; ?> sits in the announced stage. That is why the paired percentages below match.<?php endif; ?> The two are never merged. Pick the standard your story needs. <b>Two stages, always labeled too.</b> The verified figure leads every soundbite. <?php echo esc_html(function_exists('alt_announced_tier_sentence') ? alt_announced_tier_sentence() : ''); ?> A figure that says including announced adds that tier.</p>
+  <p class="alt-sb-disclaimer"><b>Two AI measures, always labeled.</b> <b>Documented</b> means the employer named AI in its own words, quote on file. The <b>broad measure</b> adds looser AI-linked cases, such as an AI pivot underway or press AI-framing. It is never smaller than the documented measure.<?php if ((int) $alt_ps['tiers']['t3'] === 0) : ?> Right now the two are equal at the documented stage: every AI-linked case on record for <?php echo (int) $alt_ps['tiers']['year']; ?> sits in the announced stage. That is why the paired percentages below match.<?php endif; ?> The two are never merged. Pick the standard your story needs. <b>Two stages, always labeled too.</b> The documented figure leads every soundbite. <?php echo esc_html(function_exists('alt_announced_tier_sentence') ? alt_announced_tier_sentence() : ''); ?> A figure that says including announced adds that tier.</p>
     <?php foreach ($alt_sb_groups as $alt_g) : ?>
   <h3 id="<?php echo esc_attr($alt_g['id']); ?>" class="alt-sb-grouptitle"><?php echo esc_html($alt_g['title']); ?></h3>
   <div class="alt-soundbites">
@@ -858,7 +858,7 @@ if (!is_array($alt_ps)) {
       <tr>
         <td><b>Tier 1</b><br><small>AI named as the cause</small></td>
         <td>The employer states AI or automation is <b>the</b> reason for the cut, with the exact quote on file.</td>
-        <td rowspan="2" class="alt-tier-map">Together these are the <b>&#34;AI cuts, verified (specific)&#34;</b> box on the tracker, and the AI figure we headline. Each also has an announced-stage counterpart in <b>&#34;AI cuts, announced&#34;</b>.</td>
+        <td rowspan="2" class="alt-tier-map">Together these are the <b>&#34;AI cuts, documented (specific)&#34;</b> box on the tracker, and the AI figure we headline. Each also has an announced-stage counterpart in <b>&#34;AI cuts, announced&#34;</b>.</td>
         <td><b><?php echo number_format($alt_ps['tiers']['t1']); ?></b></td>
         <td rowspan="2"><a href="<?php echo esc_url(add_query_arg(array('years' => $alt_ps['tiers']['year'], 'ai' => '1', 'date_basis' => 'effective'), home_url('/ai-layoff-tracker/'))); ?>" target="_blank" rel="noopener">Tiers 1 + 2 &rarr;</a><br><small class="alt-muted">One view: the employer's own words. The per-tier split is in the table.</small></td>
       </tr>
@@ -885,8 +885,8 @@ if (!is_array($alt_ps)) {
     $alt_box = (int) ($alt_ps['tiers']['box'] ?? 0);
     $alt_resid = $alt_box - $alt_t12;
     ?>
-    <?php if ($alt_box > 0 && $alt_resid > 0) : ?>Tier 1 and Tier 2 add to <?php echo number_format($alt_t12); ?> of the tracker's verified AI box of <?php echo number_format($alt_box); ?>. The <?php echo number_format($alt_resid); ?>-job difference is rows where the employer named AI as context rather than as a stated cause. Those rows count in the box and in no tier here.<?php elseif ($alt_box > 0 && $alt_resid === 0) : ?>Tier 1 and Tier 2 add to <?php echo number_format($alt_t12); ?>, which is the tracker's verified AI box exactly.<?php else : ?>The tier columns count the stored cause on each row. The tracker's verified AI box counts every row where the employer named AI, so it is the wider of the two.<?php endif; ?> Tier 3 is reported on its own and is never folded into either figure above. Nothing is double counted and nothing is invented for this table.</p>
-  <p class="alt-muted">Counts are <b>verified-tier</b> jobs (announced-stage plans excluded) for rows where the employer's stated reason is on record. The tier columns count the stored cause on each row; the tracker's AI box counts every row where the employer named AI, which is the wider of the two. Our headline AI figure is <b>Tiers 1 and 2 only</b>: the employer's own words. Investment in AI, a future automation projection, or AI used to pick who goes does not qualify by itself. If you want the wider lens, cite Tier 3 explicitly and say so.</p>
+    <?php if ($alt_box > 0 && $alt_resid > 0) : ?>Tier 1 and Tier 2 add to <?php echo number_format($alt_t12); ?> of the tracker's documented AI box of <?php echo number_format($alt_box); ?>. The <?php echo number_format($alt_resid); ?>-job difference is rows where the employer named AI as context rather than as a stated cause. Those rows count in the box and in no tier here.<?php elseif ($alt_box > 0 && $alt_resid === 0) : ?>Tier 1 and Tier 2 add to <?php echo number_format($alt_t12); ?>, which is the tracker's documented AI box exactly.<?php else : ?>The tier columns count the stored cause on each row. The tracker's documented AI box counts every row where the employer named AI, so it is the wider of the two.<?php endif; ?> Tier 3 is reported on its own and is never folded into either figure above. Nothing is double counted and nothing is invented for this table.</p>
+  <p class="alt-muted">Counts are <b>documented</b> jobs (announced-stage plans excluded) for rows where the employer's stated reason is on record. The tier columns count the stored cause on each row; the tracker's AI box counts every row where the employer named AI, which is the wider of the two. Our headline AI figure is <b>Tiers 1 and 2 only</b>: the employer's own words. Investment in AI, a future automation projection, or AI used to pick who goes does not qualify by itself. If you want the wider lens, cite Tier 3 explicitly and say so.</p>
 
   <?php
   // LATEST MONTHLY REPORT. The period is recorded by the daily
@@ -936,7 +936,7 @@ if (!is_array($alt_ps)) {
        goes in a citation. */ ?>
   <?php if ($alt_lu) : ?><p class="alt-muted"><b>Data last updated:</b> <?php echo esc_html($alt_lu); ?>, the moment the underlying database last changed (a new filing/notice/report was added), not the time you loaded this page. <?php if (!empty($alt_ps['generated'])) : ?>That is a different stamp from <b>Generated <?php echo esc_html($alt_ps['generated']); ?></b> higher up the page, which is when these figures were assembled. <?php endif; ?> In a citation, use the date you accessed the tracker.</p><?php endif; ?>
   <div class="alt-health-table-wrap"><table class="alt-press-table">
-    <thead><tr><th>Year</th><th class="num">Layoff entries recorded</th><th class="num">Job cuts recorded<br><small>verified and announced</small></th><th class="num">AI-attributed (strict)</th></tr></thead>
+    <thead><tr><th>Year</th><th class="num">Layoff entries recorded</th><th class="num">Job cuts recorded<br><small>documented and announced</small></th><th class="num">AI-attributed (strict)</th></tr></thead>
     <tbody>
     <?php foreach ($alt_press_years as $alt_yr) : ?>
       <tr><td><b><?php echo (int) $alt_yr['y']; ?></b></td><td class="num"><?php echo number_format((int) $alt_yr['entries']); ?></td><td class="num"><?php echo number_format((int) $alt_yr['jobs']); ?></td><td class="num"><?php echo number_format((int) $alt_yr['ai_jobs']); ?></td></tr>
@@ -959,7 +959,7 @@ if (!is_array($alt_ps)) {
   <p>Filtered or full CSV and JSON exports are on the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">tracker page</a>. The public REST API serves the same data live: <code>GET /blog/wp-json/layoffs/v1/query</code> and <code>GET /blog/wp-json/layoffs/v1/aggregate</code>. Company pages with stable, linkable URLs live under <code>/company-layoffs/</code>, so a reporter can cite one company's full source-linked history at a permanent address.</p>
 
   <h2 id="alt-boilerplate">About the tracker</h2>
-  <p><b>Boilerplate:</b> AskTheRecruiter is the open, evidence-based intelligence platform helping workers understand the changing job market and improve their chances of getting hired. Its <b>AI Layoff Tracker</b> is a continuously updated, source-linked database of verified job cuts worldwide, purpose-built to flag which layoffs companies themselves attribute to AI or automation. Sources include official filings, employer statements and news reports.</p>
+  <p><b>Boilerplate:</b> AskTheRecruiter is the open, evidence-based intelligence platform helping workers understand the changing job market and improve their chances of getting hired. Its <b>AI Layoff Tracker</b> is a continuously updated, source-linked database of documented job cuts worldwide, purpose-built to flag which layoffs companies themselves attribute to AI or automation. Sources include official filings, employer statements and news reports.</p>
   <p>Live editorial tracking began in January 2026. The database also carries historical records back to 2002 in Europe and 2015 in the US. Those older rows come from official WARN filings, SEC disclosures and the EU's restructuring monitor, so year-over-year comparisons are possible.</p>
 
   <h3 id="alt-why-cite">How to cite a layoff count</h3>
@@ -968,7 +968,7 @@ if (!is_array($alt_ps)) {
     <tbody>
       <tr><td><b>Source</b></td><td>Open the linked filing, employer statement or news report. If a link leads to a news index, check the original report before quoting a figure.</td></tr>
       <tr><td><b>Date</b></td><td>State the period and date basis. A notice filed in December for cuts in January falls in different years by filing date and effective date.</td></tr>
-      <tr><td><b>Status</b></td><td>Say whether the total includes announced plans alongside verified cuts. Check for overlapping company announcements and local notices before adding figures.</td></tr>
+      <tr><td><b>Status</b></td><td>Say whether the total includes announced plans alongside documented cuts. Check for overlapping company announcements and local notices before adding figures.</td></tr>
       <tr><td><b>AI attribution</b></td><td>Use the specific measure when reporting cuts the employer attributed to AI or automation. The broader AI-linked measure can also include a connection reported by the press.</td></tr>
       <tr><td><b>Coverage</b></td><td>Coverage varies by country and year. Check the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">source list</a> before comparing regions. A missing record does not establish that no layoffs occurred.</td></tr>
     </tbody>

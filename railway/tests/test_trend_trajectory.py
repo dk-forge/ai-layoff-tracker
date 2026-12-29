@@ -191,7 +191,7 @@ class NarrowCardTests(unittest.TestCase):
         self.assertIn("o.scales.y.ticks.callback = fmtAxis;", JS)
 
     def test_the_long_legend_labels_are_shortened_only_on_a_narrow_card(self):
-        self.assertIn("narrow ? 'Announced plans' : 'Announced plans (not yet in the verified floor)'", JS)
+        self.assertIn("narrow ? 'Announced plans' : 'Announced plans (not yet in the documented floor)'", JS)
         self.assertIn("narrow ? cl.label : cl.label + ' (context)'", JS)
 
     def test_the_claims_axis_title_is_dropped_on_a_narrow_card(self):

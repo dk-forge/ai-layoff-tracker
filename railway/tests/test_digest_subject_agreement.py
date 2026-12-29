@@ -178,7 +178,7 @@ class TheTwoSendersComposeTheSameSubject(unittest.TestCase):
                 # single-metric form and the no-metric fallback are all driven
                 # on both sides rather than only the last of the three.
                 parts = [{"metric": m, "minor": mi}
-                         for m, mi in (("16,842 verified job cuts", False),
+                         for m, mi in (("16,842 documented job cuts", False),
                                        ("1,376 hiring signals", False),
                                        ("2 new posts", True))][:len(headings)]
                 php = php_subject(freq, to, headings, FALLBACK, frm=frm,

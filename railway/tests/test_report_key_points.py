@@ -64,7 +64,7 @@ class KeyPoints(unittest.TestCase):
         text = " ".join(c["points"])
         self.assertNotIn("0 countries", text)
         self.assertNotIn("Largest single cut", text)
-        self.assertIn("No verified cut", text)
+        self.assertIn("No documented cut", text)
 
     def test_template_places_the_block_after_the_export_card(self):
         card_end = TEMPLATE.index("</article>")

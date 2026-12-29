@@ -1,7 +1,7 @@
-"""The region bars are ALL verified cuts, not the AI-attributed figure above them.
+"""The region bars are ALL documented cuts, not the AI-attributed figure above them.
 
 The 2026-11-08 weekly printed the region rows (summing to 134,595, the week's
-verified total) directly under "AI-attributed: 61,700 this week", with no
+documented total) directly under "AI-attributed: 61,700 this week", with no
 label of their own in the HTML, so a reader took the bars for an AI split.
 The text part already said "By region:". The HTML now says what the bars count.
 """
@@ -20,8 +20,8 @@ class RegionLabel(unittest.TestCase):
         ai = html.index("AI-attributed:")
         rows = html.index("North America", ai)
         between = re.sub(r"<[^>]+>", " ", html[ai:rows])
-        self.assertIn("Verified job cuts by region", between)
+        self.assertIn("Documented job cuts by region", between)
 
     def test_text_names_what_the_region_rows_count(self):
         out = compose(base_fixture())
-        self.assertIn("Verified job cuts by region:", out["text"])
+        self.assertIn("Documented job cuts by region:", out["text"])

@@ -97,7 +97,7 @@ JS_ALL_JOBS_BASIS = "function ge(t){return(t||[]).map(function(t){return[t[0],t[
 # The sentence renderReasons() writes into the card. It lives in the SCRIPT, not
 # in the server-rendered body, which is why the disclosure scan reads both.
 JS_CARD_NOTE = (
-    '"Slices are verified job cuts, the same basis as the Verified job cuts tile.'
+    '"Slices are documented job cuts, the same basis as the Documented job cuts tile.'
     ' Reason tags overlap and are not a breakdown of the total: one event can carry'
     ' several tags, an event whose source states no reason carries none, and the'
     ' slices are not meant to sum to the headline."')
@@ -125,7 +125,7 @@ HOME_HTML = (
     '<span class="alt-stat-value" id="alt-stat-countries">44</span>'
     '<span class="alt-stat-value" id="alt-stat-states">47</span>'
     '<span class="alt-stat-value" id="alt-stat-ai">42,253</span>'
-    '<span class="alt-stat-label">AI cuts, verified (specific)</span>'
+    '<span class="alt-stat-label">AI cuts, documented (specific)</span>'
     '<span class="alt-stat-value" id="alt-stat-ai-announced">59,425</span>'
     '<span class="alt-stat-label">AI cuts, announced (planned)</span>'
     '<span class="alt-stat-value" id="alt-stat-all">956,769</span>'
@@ -155,7 +155,7 @@ FAQ_USING_THE_PHRASE = ('<details class="alt-faq-item"><summary>How is this '
                         'publish a documented floor.</p></details>')
 
 
-def home_html(hero="484,468", label="verified job cuts, 2026 YTD", extra=""):
+def home_html(hero="484,468", label="documented job cuts, 2026 YTD", extra=""):
     # BOOT_SCRIPT is prepended rather than templated into HOME_HTML: it is JSON,
     # its braces are not format placeholders, and str.format eats them.
     return BOOT_SCRIPT + HOME_HTML.format(
@@ -196,7 +196,7 @@ def press_stamp(params=None, to_date=0, calendar=0, home_basis="notice",
 
 
 def press_html(total="484,468", split="", stamp=None, extra=""):
-    return (f"<p>The AI Layoff Tracker verified {total} job cuts worldwide in "
+    return (f"<p>The AI Layoff Tracker documented {total} job cuts worldwide in "
             f"2026 so far.</p>{split}{extra}"
             + (press_stamp() if stamp is None else stamp))
 
@@ -578,29 +578,29 @@ class BasisTest(unittest.TestCase):
         return pf.BasisDisclosureInvariant().run(_ctx(fetch))
 
     def test_fails_when_the_hero_does_not_state_its_geography(self):
-        # THE LIVE DEFECT: "verified job cuts, 2026 YTD" names unit and period
+        # THE LIVE DEFECT: "documented job cuts, 2026 YTD" names unit and period
         # but not geography, so a reader cannot tell whether it is comparable to
         # a national estimate.
-        r = self._run("verified job cuts, 2026 YTD")
+        r = self._run("documented job cuts, 2026 YTD")
         self.assertEqual(r.state, di.FAIL)
         self.assertIn("geography", r.detail)
 
     def test_fails_when_the_hero_states_no_period(self):
-        r = self._run("verified job cuts worldwide")
+        r = self._run("documented job cuts worldwide")
         self.assertEqual(r.state, di.FAIL)
         self.assertIn("period", r.detail)
 
     def test_passes_when_unit_period_and_geography_are_all_stated(self):
-        self.assertEqual(self._run("verified job cuts worldwide, 2026 YTD").state,
+        self.assertEqual(self._run("documented job cuts worldwide, 2026 YTD").state,
                          di.PASS)
 
     def test_the_shipped_hero_wording_states_all_three(self):
-        # THE LIVE DEFECT and its fix. The hero read "verified job cuts, 2026":
+        # THE LIVE DEFECT and its fix. The hero read "documented job cuts, 2026":
         # no geography, and a bare year that does not say whether the window is
         # what has happened or what is on file.
-        self.assertEqual(self._run("verified job cuts, 2026").state, di.FAIL)
+        self.assertEqual(self._run("documented job cuts, 2026").state, di.FAIL)
         self.assertEqual(
-            self._run("verified job cuts worldwide, calendar year 2026").state,
+            self._run("documented job cuts worldwide, calendar year 2026").state,
             di.PASS)
 
     def test_the_label_is_read_whole_when_it_contains_nested_spans(self):
@@ -609,7 +609,7 @@ class BasisTest(unittest.TestCase):
         # truncates at the first inner </span> and the check reports a missing
         # period that is printed on the page — a false FAIL manufactured by the
         # reader, not by the page.
-        nested = ('verified job cuts <span id="alt-hero-total-geo">worldwide</span>'
+        nested = ('documented job cuts <span id="alt-hero-total-geo">worldwide</span>'
                   ', <span id="alt-hero-total-period">calendar year 2026</span>')
         self.assertEqual(self._run(nested).state, di.PASS)
 
@@ -618,15 +618,15 @@ class BasisTest(unittest.TestCase):
         # 2026 window holds notices filed for dates still ahead. "2026" alone
         # leaves a reader unable to tell two figures 33,939 apart from each other,
         # which is exactly the confusion the press page had to reconcile.
-        r = self._run("verified job cuts worldwide, 2026")
+        r = self._run("documented job cuts worldwide, 2026")
         self.assertEqual(r.state, di.FAIL)
         self.assertIn("period", r.detail)
 
     def test_two_ai_figures_sharing_one_label_fail(self):
         clash = HOME_HTML.format(
-            hero="484,468", label="verified job cuts worldwide, 2026 YTD",
+            hero="484,468", label="documented job cuts worldwide, 2026 YTD",
             extra=OPEN_EXPLAINER).replace(
-            "AI-linked, broad (wider lens)", "AI cuts, verified (specific)")
+            "AI-linked, broad (wider lens)", "AI cuts, documented (specific)")
         r = pf.BasisDisclosureInvariant().run(
             _ctx(_router({"ai-layoff-tracker/": clash})))
         self.assertEqual(r.state, di.FAIL)

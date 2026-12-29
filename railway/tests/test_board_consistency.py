@@ -34,7 +34,7 @@ def page(tiles, table_total=4827, table_rows=25):
             '<div class="alt-sb-row alt-sb-r-jobs" role="row"><a class="alt-sb-cell" '
             'data-from="2026-10-18" data-to="2026-10-18"><b>999</b></a></div>'
             '<div class="alt-sb-row alt-sb-r-events" role="row">'
-            '<span class="alt-sb-label">Verified layoffs</span>' + cells + "</div></html>")
+            '<span class="alt-sb-label">Documented layoffs</span>' + cells + "</div></html>")
 
 
 class Live:
@@ -107,7 +107,7 @@ def real_page(tiles, dated_zero=True):
             data = f' data-from="{f}" data-to="{t}" data-date-basis="notice"' if dated_zero else ""
             cells += f'<span class="alt-sb-cell alt-sb-zero" role="cell"{data}>0</span>'
     return ('<html><div class="alt-sb-row alt-sb-r-events" role="row">'
-            '<span class="alt-sb-label" role="rowheader">Verified layoffs</span>' + cells + "</div></html>")
+            '<span class="alt-sb-label" role="rowheader">Documented layoffs</span>' + cells + "</div></html>")
 
 
 class LiveReadsOnce(Clocked):

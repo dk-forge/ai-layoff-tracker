@@ -238,7 +238,7 @@ class FacetCountsBlockTests(unittest.TestCase):
     THIS USED TO BE PINNED AS "the tuple is exactly three wide", which is a
     proxy for the real property and blocked a legitimate change for the wrong
     reason. 2.19.263 had to carry a second, VERIFIED-basis pair alongside the
-    all-jobs pair (the dashboard's bars were drawn on verified + announced
+    all-jobs pair (the dashboard's bars were drawn on documented + announced
     beside a verified-only headline, about 70% over). Those went to [4] and
     [5] and index [3] was left as an explicit null, which is exactly what the
     guard existed to protect.

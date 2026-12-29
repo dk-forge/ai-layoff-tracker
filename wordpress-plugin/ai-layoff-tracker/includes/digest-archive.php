@@ -188,7 +188,7 @@ function alt_edition_url($freq, $slug) {
  * "Aug 10-16, 2026" / "Aug 19, 2026". The edition's title, from the shared
  * helpers, and it OPENS WITH THE SAME STRING THE SUBJECT LINE OPENS WITH.
  *
- * A subscriber reads "Aug 10-16: 16,842 verified job cuts" in the inbox and
+ * A subscriber reads "Aug 10-16: 16,842 documented job cuts" in the inbox and
  * follows a link here. If the page called the same edition something else, the
  * two surfaces would read as two things that happen to be about one week. So
  * the subject's period token is a literal PREFIX of this title, and

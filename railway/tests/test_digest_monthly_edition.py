@@ -3,7 +3,7 @@ in" brief.
 
 WHAT THIS TIER IS. Daily and weekly editions already existed. The monthly one
 covers the current month MONTH TO DATE and adds one block the others do not: the
-Indeed Hiring Lab "jobs in" backdrop, so a reader sees our verified cuts (jobs
+Indeed Hiring Lab "jobs in" backdrop, so a reader sees our documented cuts (jobs
 out) beside the level of US hiring demand (jobs in). Everything else in the
 section is the same composer over a month-to-date window.
 

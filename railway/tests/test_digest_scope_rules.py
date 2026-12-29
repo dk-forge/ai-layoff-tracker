@@ -42,7 +42,7 @@ The redesign named four things a figure has to state: the timeframe, the tier
 (verified or announced), the date basis, and the geography. Three of them
 reached the headline. The delivered email of 2026-08-16 read:
 
-    Verified job cuts
+    Documented job cuts
     13,658
     August 10-17, 2026, counted by the date the cuts take effect.
 
@@ -51,7 +51,7 @@ it. The country table further down said "counted where the jobs were rather
 than where the employer is based", but that qualifier belonged to the table,
 and a reader who lifts the 13,658 carries none of it.
 
-Measured before the fix, on the live week: 13,658 verified job cuts, of which
+Measured before the fix, on the live week: 13,658 documented job cuts, of which
 8,989 sit on entries carrying a country and 4,669 do not. The composer sends
 no `country` parameter, so alt_db_where applies no country clause at all. The
 figure is worldwide, and it is worldwide in a way that includes entries whose
@@ -120,7 +120,7 @@ def layoff_fixture(**over):
             },
             "leaders": [
                 # NO PLACE AT ALL, which is the live shape of a news-path row:
-                # around a third of verified job cuts sit on entries with no
+                # around a third of documented job cuts sit on entries with no
                 # country recorded. The row says so rather than showing a gap.
                 {"company_name": "Applied Aerospace", "job_count": 4320,
                  "layoff_date": "2026-08-12", "ai_explicit": False,
@@ -246,7 +246,7 @@ def compose(fixture):
 # with, in either body part. In HTML it is marked; in text it is the lede
 # shape, a count wearing its noun at the start of the line.
 SCOPE_P = re.compile(r"<p data-alt=\"scope\">(.*?)</p>", re.S)
-LEDE = re.compile(r"^[\d,]+ (?:verified job cuts|new hiring signals"
+LEDE = re.compile(r"^[\d,]+ (?:documented job cuts|new hiring signals"
                   r"|hiring signals), (.*)$")
 
 # The word that answers "where". One token, checked in both parts, so a
@@ -309,7 +309,7 @@ class NoHeadlineFigureLeavesItsGeographyToBeInferred(unittest.TestCase):
         scopes = both
         self.assertEqual(len(both), 1, f"expected exactly one: {scopes!r}")
         line = both[0]
-        self.assertIn("verified job cuts", line)
+        self.assertIn("documented job cuts", line)
         self.assertIn("2026", line)
         self.assertIn("counted where the jobs were", line)
         self.assertIn("date the cuts take effect", line)
@@ -381,7 +381,7 @@ class NoHeadlineFigureLeavesItsGeographyToBeInferred(unittest.TestCase):
         self.assertEqual(len(said), 1,
                          f"the unplaced share is stated {len(said)} times in "
                          f"the period block: {said!r}")
-        self.assertRegex(said[0], r"^[\d,]+ of the [\d,]+ verified job cuts sits? on")
+        self.assertRegex(said[0], r"^[\d,]+ of the [\d,]+ documented job cuts sits? on")
         self.assertNotIn("worldwide including entries with no country recorded",
                          text, "the heavy clause is back")
 
@@ -399,7 +399,7 @@ class NoHeadlineFigureLeavesItsGeographyToBeInferred(unittest.TestCase):
                          "every verified cut in this window carries a "
                          "country and the email still told the reader some "
                          "of them do not")
-        self.assertIn("Every verified cut in this window carries a country",
+        self.assertIn("Every documented cut in this window carries a country",
                       period)
         self.assertNotIn("No country recorded", period,
                          "a residual row with nothing in it was printed")
@@ -461,7 +461,7 @@ class EveryFigureNamesItsWindow(unittest.TestCase):
 
     def test_the_basis_and_the_tier_travel_with_the_headline(self):
         lede = self.text.splitlines()[1]
-        self.assertIn("verified job cuts", lede)
+        self.assertIn("documented job cuts", lede)
         self.assertIn("August 9-16", lede)
         # Owner feedback 2026-10-12: the date basis is stated ONCE, in the footnote.
         self.assertEqual(self.text.count("by the date the cuts take effect."), 2)  # footnote + YTD scope
@@ -482,7 +482,7 @@ class NoFixedProseAroundVariableData(unittest.TestCase):
         """The send that started this: the countries added up, and the email
         said they did not."""
         fixture = layoff_fixture()
-        # One country, holding every verified job cut in the window.
+        # One country, holding every documented job cut in the window.
         verified = (fixture["layoff"]["totals"]["jobs"]
                     - fixture["layoff"]["totals"]["announced_jobs"])
         fixture["layoff"]["top_countries"] = [
@@ -531,7 +531,7 @@ class NoFixedProseAroundVariableData(unittest.TestCase):
         notes = text.split("\nData notes\n")[1].split("\nAbout this snapshot")[0]
         # Top FIVE industries since 2026-10-06 (redesign stage 2), so the
         # printed lines cover more and less sits below.
-        self.assertIn("These lines cover 10,519 of the 13,710 verified job cuts",
+        self.assertIn("These lines cover 10,519 of the 13,710 documented job cuts",
                       notes)
         self.assertIn("2,124 more sit below the lines shown", notes)
         self.assertIn("1,067 are on entries with no industry recorded", notes)
@@ -561,7 +561,7 @@ class NoFixedProseAroundVariableData(unittest.TestCase):
 
     def test_the_verified_column_is_what_the_series_prints(self):
         """This was "1 job is not 1 jobs", and the singular it guarded is gone
-        with the per-item unit: the caption names "verified job cuts" once and
+        with the per-item unit: the caption names "documented job cuts" once and
         the items are bare formatted numbers, so no item can disagree with a
         noun. The half of that test that still bites is the tier: the endpoint
         returns 2,501 on the announced-inclusive column for this row and 1 on
@@ -696,7 +696,7 @@ class TheVerifiedTierIsNeverMixed(unittest.TestCase):
 
     def test_the_headline_is_the_verified_tier_and_says_so(self):
         text = compose(layoff_fixture())["text"]
-        self.assertIn("13,710 verified job cuts", text)
+        self.assertIn("13,710 documented job cuts", text)
         self.assertNotIn("16,726 verified", text)
 
     def test_the_announced_tier_is_stated_rather_than_dropped(self):
@@ -801,7 +801,7 @@ class AFigureCarriesItsOwnSourcing(unittest.TestCase):
         line = [l for l in compose(layoff_fixture())["text"].splitlines()
                 if l.startswith("Where these came from")][0]
         self.assertIn("August 9-16", line)
-        self.assertIn("verified only", line)
+        self.assertIn("documented only", line)
         self.assertNotIn("above", line,
                          "the shortfall clause still points at a figure that "
                          "is no longer above this line")
@@ -979,7 +979,7 @@ class TheBiggestCutsTableDeclaresItsTier(unittest.TestCase):
         text = compose(layoff_fixture())["text"]
         # Singular, for the same reason as the entry-page claim above.
         self.assertIn("1 of these 2 is an announcement, marked below, and sits "
-                      "outside the verified figure above", text)
+                      "outside the documented figure above", text)
 
     def test_a_table_with_no_announced_row_says_verified_only(self):
         """Fixed prose again: "verified and announced together" was false on
@@ -989,13 +989,13 @@ class TheBiggestCutsTableDeclaresItsTier(unittest.TestCase):
             leader["announced"] = False
         block = (compose(fixture)["text"].split("Biggest cuts")[1]
                  .split("\nWhere the jobs were")[0])
-        self.assertIn("verified only, ranked by job count", block)
+        self.assertIn("documented only, ranked by job count", block)
         self.assertNotIn("announcements, marked below", block)
 
     def test_a_payload_without_the_field_reports_unknown_not_none(self):
         """An /aggregate served by a plugin build older than the one that
         added the column returns leaders with no tier. Absence of a signal is
-        not a pass, and "verified only" over an announced row would be a worse
+        not a pass, and "documented only" over an announced row would be a worse
         lie than the mixed caption this replaced."""
         fixture = layoff_fixture()
         for leader in fixture["layoff"]["leaders"]:
@@ -1003,8 +1003,8 @@ class TheBiggestCutsTableDeclaresItsTier(unittest.TestCase):
         block = (compose(fixture)["text"].split("Biggest cuts")[1]
                  .split("\nWhere the jobs were")[0])
         self.assertIn("This list can include announcements, which sit outside "
-                      "the verified figure above", block)
-        self.assertNotIn("verified only", block)
+                      "the documented figure above", block)
+        self.assertNotIn("documented only", block)
 
     def test_the_basis_caveat_about_the_tracker_page_is_gone(self):
         """It said the page counts on a different basis and would show a
@@ -1223,7 +1223,7 @@ class TheSectionComposesItsOwnInboxSnippet(unittest.TestCase):
         It required the snippet to repeat the headline figure, its tier and its
         window, because the subject at the time carried no figure at all. The
         subject now leads with a figure and its unit
-        (`Aug 10-16: 16,842 verified job cuts`), and
+        (`Aug 10-16: 16,842 documented job cuts`), and
         the brand prefix costs about twenty characters the From name already
         supplies, so Gmail on mobile truncates near 45 and the tail of the
         subject is what a phone drops.
@@ -1548,7 +1548,7 @@ class TheDominantEventIsSurfacedUpTop(unittest.TestCase):
     headline figures, keyed on the data and not hard-coded to any company:
     either the largest entry is >=40% of the worldwide total that contains it,
     or a single verified entry is essentially all of the week's AI-attributed
-    verified cuts. Tiers are never mixed: a share is only ever entry over a
+    documented cuts. Tiers are never mixed: a share is only ever entry over a
     total that contains the entry.
     """
 
@@ -1568,7 +1568,7 @@ class TheDominantEventIsSurfacedUpTop(unittest.TestCase):
         self.assertTrue(line, "a >40% entry was not surfaced up top")
         self.assertIn("Applied Aerospace", line[0])
         self.assertIn("9,000", line[0])
-        self.assertIn("66% of the 13,710 verified job cuts worldwide", line[0])
+        self.assertIn("66% of the 13,710 documented job cuts worldwide", line[0])
         # It names its own window, like every figure-bearing line in the section.
         self.assertRegex(line[0], YEAR)
 
@@ -1603,7 +1603,7 @@ class TheDominantEventIsSurfacedUpTop(unittest.TestCase):
     def test_the_share_never_mixes_tiers(self):
         """An ANNOUNCED entry sits outside the verified headline, so its share is
         taken against the announced-inclusive total and the sentence says so.
-        Comparing it to the verified figure would be the tier-mixing this file
+        Comparing it to the documented figure would be the tier-mixing this file
         exists to prevent."""
         fixture = layoff_fixture()
         fixture["layoff"]["leaders"][0]["announced"] = True
@@ -1612,8 +1612,8 @@ class TheDominantEventIsSurfacedUpTop(unittest.TestCase):
                 if l.startswith("One entry dominated")][0]
         self.assertIn("announced job cuts", line)
         self.assertIn("once announced estimates are included", line)
-        self.assertNotIn("of the 13,710 verified job cuts worldwide", line,
-                         "an announced entry was compared to the verified total")
+        self.assertNotIn("of the 13,710 documented job cuts worldwide", line,
+                         "an announced entry was compared to the documented total")
 
     def test_the_interpretation_sentence_follows_a_concentrated_week(self):
         fixture = layoff_fixture()
@@ -1625,8 +1625,8 @@ class TheDominantEventIsSurfacedUpTop(unittest.TestCase):
 
 @unittest.skipIf(PHP is None, "php is not on PATH. UNKNOWN, not a pass.")
 class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
-    """THE 2026-09-11 DAILY led with "Amazon's 30,000 verified job cuts were
-    94% of the 32,077 verified job cuts worldwide", where that row is one
+    """THE 2026-09-11 DAILY led with "Amazon's 30,000 documented job cuts were
+    94% of the 32,077 documented job cuts worldwide", where that row is one
     bronze news report, still provisional, with no country. "Verified" is a
     tier name and a reader takes it as "confirmed". 2.20.186 answered with a
     footnote: the headline kept the row and a clause gave the figure without
@@ -1669,11 +1669,11 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
         text = self._dominant(verification_level="bronze")
         lead = self._lead(text)
         # 18,390 verified minus the 9,000 row, from the same rows.
-        self.assertIn("Worldwide, verified job cuts totalled 9,390.", lead)
+        self.assertIn("Worldwide, documented job cuts totalled 9,390.", lead)
         self.assertNotIn("18,390", lead)
         pair = self._pair(text)
         self.assertEqual(2, len(pair))
-        self.assertIn("  Worldwide: 9,390 verified job cuts", pair)
+        self.assertIn("  Worldwide: 9,390 documented job cuts", pair)
         self.assertNotIn("18,390", " ".join(pair))
         # The old shape is gone: no dominant sentence over a total the lead
         # no longer prints, and no footnote asking the reader to subtract.
@@ -1719,7 +1719,7 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
                             for r in out["requests"]),
                         "the digest did not re-read the window without the row")
         # The subject metric is the confirmed figure, never the one with the row.
-        self.assertEqual("9,390 verified job cuts", out["metric"])
+        self.assertEqual("9,390 documented job cuts", out["metric"])
         text = out["text"]
         self.assertNotIn("18,390", text)
         # The row is not inside the region block under any label.
@@ -1735,14 +1735,14 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
         # No country: the row was never in the United States figure.
         text = self._dominant(verification_level="bronze")
         self.assertIn("the tracker recorded 7,862 US job cuts", self._lead(text))
-        self.assertIn("  United States: 7,862 verified job cuts", self._pair(text))
+        self.assertIn("  United States: 7,862 documented job cuts", self._pair(text))
         # A United States row: the figure is the country total minus the row.
         fixture = self._coherent(verification_level="bronze",
                                  country="United States", state="CA")
         fixture["layoff"]["top_countries"][1] = _tuple("United States", 12000, 12000)
         text = compose(fixture)["text"]
         self.assertIn("the tracker recorded 3,000 US job cuts", self._lead(text))
-        self.assertIn("  United States: 3,000 verified job cuts", self._pair(text))
+        self.assertIn("  United States: 3,000 documented job cuts", self._pair(text))
         self.assertNotIn("12,000", self._lead(text))
 
     def test_the_ai_block_excludes_it_too_and_says_why(self):
@@ -1756,8 +1756,8 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
         block = text.split("AI-attributed cuts")[1].split("Source quality")[0]
         self.assertIn("500 this period", block)
         self.assertIn("We reviewed 73 entries dated August 9-16, 2026, 9,390 "
-                      "verified job cuts between them.", block)
-        self.assertIn("named AI as a reason on 1 entry, covering 500 verified "
+                      "documented job cuts between them.", block)
+        self.assertIn("named AI as a reason on 1 entry, covering 500 documented "
                       "job cuts.", block)
         self.assertIn(self.SENTENCE, block)
         self.assertNotIn("9,500", block)
@@ -1792,12 +1792,12 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
         for row in (dict(), dict(verification_level="silver"),
                     dict(review_status="provisional", report_count=2)):
             text = self._dominant(**row)
-            self.assertIn("Worldwide, verified job cuts totalled 18,390.",
+            self.assertIn("Worldwide, documented job cuts totalled 18,390.",
                           self._lead(text))
-            self.assertIn("  Worldwide: 18,390 verified job cuts", self._pair(text))
+            self.assertIn("  Worldwide: 18,390 documented job cuts", self._pair(text))
             line = [l for l in text.splitlines() if l.startswith("One entry dominated")]
             self.assertTrue(line, "a confirmed dominant entry lost its line")
-            self.assertIn("49% of the 18,390 verified job cuts worldwide", line[0])
+            self.assertIn("49% of the 18,390 documented job cuts worldwide", line[0])
             self.assertNotIn("One report we have not independently confirmed", text)
             self.assertNotIn("one outlet reporting, no document yet", text)
             self.assertIn("We reviewed 74 entries", text)
@@ -1808,8 +1808,8 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
         fixture = layoff_fixture()
         fixture["layoff"]["leaders"][0]["verification_level"] = "bronze"
         text = compose(fixture)["text"]
-        self.assertIn("Worldwide, verified job cuts totalled 13,710.", self._lead(text))
-        self.assertIn("  Worldwide: 13,710 verified job cuts", self._pair(text))
+        self.assertIn("Worldwide, documented job cuts totalled 13,710.", self._lead(text))
+        self.assertIn("  Worldwide: 13,710 documented job cuts", self._pair(text))
         self.assertNotIn("One entry dominated", text)
         self.assertNotIn("One report we have not independently confirmed", text)
         self.assertIn("We reviewed 74 entries", text)
@@ -1822,21 +1822,21 @@ class ASingleUnconfirmedReportIsNamedAsProvisional(unittest.TestCase):
                     dict(review_status="provisional", report_count=0)):
             text = self._dominant(**row)
             self.assertIn(self.SENTENCE, text)
-            self.assertIn("Worldwide, verified job cuts totalled 9,390.", self._lead(text))
+            self.assertIn("Worldwide, documented job cuts totalled 9,390.", self._lead(text))
 
     def test_an_announced_single_report_subtracts_nothing_and_is_still_named(self):
-        """An announced row was never inside the verified figures, so there is
+        """An announced row was never inside the documented figures, so there is
         nothing to take out of them; the paragraph still names it and the
         dominant line over the announced-inclusive total does not print."""
         text = self._dominant(verification_level="bronze", announced=True)
-        self.assertIn("Worldwide, verified job cuts totalled 18,390.", self._lead(text))
+        self.assertIn("Worldwide, documented job cuts totalled 18,390.", self._lead(text))
         self.assertIn(self.SENTENCE, text)
         self.assertNotIn("One entry dominated", text)
         self.assertIn("We reviewed 74 entries", text)
 
     def test_the_year_to_date_share_names_the_verified_denominator(self):
         text = compose(layoff_fixture())["text"]
-        self.assertIn("of the year's verified total.", text)
+        self.assertIn("of the year's documented total.", text)
         self.assertNotIn("of the year's total.", text)
 
 
