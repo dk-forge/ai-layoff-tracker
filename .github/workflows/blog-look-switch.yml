@@ -1,0 +1,82 @@
+name: Blog look switch
+
+# Quick way back for the new blog look, without wp-admin (owner ask 2026-12-29).
+#   state=off  puts an empty flag file on the host; the plugin then renders every blog page
+#              exactly as before the look (no body class, no stylesheet, old front headline).
+#   state=on   removes the flag file again.
+# The flag lives at wp-content/uploads/alt-switches/blog-look-off, OUTSIDE the plugin folder:
+# deploy-plugin.yml mirrors the plugin with --delete and would remove a file kept inside it.
+# Uses the same FTPS secrets as the deploy. After the change it fetches the live blog front page
+# (browser User-Agent, no cache buster) and fails if the answer does not flip within about 3 minutes.
+# Rollback of this workflow is to run it again with the other state.
+
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: 'off = old blog look, on = new blog look'
+        type: choice
+        options: ['off', 'on']
+        required: true
+
+concurrency:
+  group: blog-look-switch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  switch:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 10
+    env:
+      FTPS_VERIFY: ${{ vars.ALT_FTPS_VERIFY == 'true' && 'yes' || 'no' }}
+      STATE: ${{ inputs.state }}
+    steps:
+      - name: Install lftp if missing
+        run: |
+          if command -v lftp >/dev/null 2>&1; then
+            echo "lftp already present"
+          else
+            timeout 120 sudo apt-get install -y -qq lftp
+          fi
+
+      - name: Set the flag file
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.CHEMICLOUD_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.CHEMICLOUD_PASSWORD_FTP }}
+          REMOTE_DIR: ${{ vars.WP_PLUGIN_REMOTE_DIR || 'wp-content/plugins/ai-layoff-tracker' }}
+        run: |
+          set -euo pipefail
+          for var in FTP_HOST FTP_USER FTP_PASSWORD; do
+            if [ -z "${!var}" ]; then echo "::error::Repo secret $var is not set."; exit 1; fi
+          done
+          WP_ROOT="$(dirname "$(dirname "$(dirname "$REMOTE_DIR")")")"
+          FLAG_DIR="$WP_ROOT/wp-content/uploads/alt-switches"
+          : > blog-look-off
+          COMMON="set cmd:fail-exit true; set ssl:verify-certificate $FTPS_VERIFY; set ssl:ca-file /etc/ssl/certs/ca-certificates.crt; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 1; set net:timeout 15; open -u \"$FTP_USER\",\"$FTP_PASSWORD\" \"$FTP_HOST\";"
+          # Guard: this is the WordPress root (same check the deploy makes).
+          timeout 60 lftp -c "$COMMON cls -1 \"$WP_ROOT/wp-config.php\";"
+          if [ "$STATE" = "off" ]; then
+            timeout 60 lftp -c "$COMMON mkdir -p \"$FLAG_DIR\"; put blog-look-off -o \"$FLAG_DIR/blog-look-off\"; cls -1 \"$FLAG_DIR/blog-look-off\";"
+            echo "Flag file written: the blog look is switched OFF."
+          else
+            timeout 60 lftp -c "$COMMON rm -f \"$FLAG_DIR/blog-look-off\";"
+            echo "Flag file removed: the blog look is switched ON (unless option alt_blog_look_2027 is 'off')."
+          fi
+
+      - name: Check the live blog front page
+        run: |
+          set -u
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+          for i in $(seq 1 18); do
+            BODY="$(curl -s -A "$UA" https://asktherecruiter.com/blog/ || true)"
+            if printf '%s' "$BODY" | grep -q 'alt-blog-look'; then HAS=on; else HAS=off; fi
+            echo "attempt $i: live page shows the look $HAS (wanted $STATE)"
+            if [ "$HAS" = "$STATE" ]; then echo "Confirmed live."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The live page did not flip to $STATE within 3 minutes. A page cache may still hold the old HTML: purge it, then run the check again."
+          exit 1
