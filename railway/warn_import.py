@@ -185,6 +185,27 @@ BASELINE_LEDGER = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 ROLLING_WINDOW_STATES = frozenset({"AZ", "DE", "ME", "VT"})
 
 
+#: The two states Dk ruled "not collected" on 29 Dec 2026 (card answer, todo#4361):
+#: neither lets our collector read its list. Exactly these two, and only while the
+#: source ledger still records them UNAVAILABLE. Any other state going dark stays
+#: red; if the ledger ever stops saying UNAVAILABLE for one, it is judged again.
+NOT_COLLECTED_STATES = ("CA", "MO")
+NOT_COLLECTED_NOTE = "not collected since 29 December 2026"
+
+
+def not_collected_states(ledger=None):
+    """The subset of NOT_COLLECTED_STATES that the committed ledger marks UNAVAILABLE."""
+    ledger = ledger if ledger is not None else source_freshness.load_ledger(
+        source_freshness.SOURCE_STATE_LEDGER)
+    held = set(source_freshness.unavailable(ledger))
+    return [st for st in NOT_COLLECTED_STATES if f"warn:{st}" in held]
+
+
+def with_not_collected_note(detail, states):
+    """Append the visible status text for states that are not collected."""
+    return f"{detail}; {', '.join(states)} {NOT_COLLECTED_NOTE}" if states else detail
+
+
 def load_state_baselines(path=BASELINE_LEDGER):
     """Committed per-tier, per-state high-water marks: {tier: {STATE: count}}.
 
@@ -835,6 +856,8 @@ def main():
         _expected_g = [s for s in _expected_g if s.upper() not in _NOT_GENERIC_TIER]
         from sources.warn import weekly_states_skipped_today
         _expected_g = [s for s in _expected_g if s.upper() not in weekly_states_skipped_today()]
+        # Not collected by decision (CA, MO): their old floors must not read as drift.
+        _expected_g = [s for s in _expected_g if s.upper() not in not_collected_states()]
         _floors_g = dict(_baselines.get("generic", {}))
         _floors_g.update(_parse_generic_baselines(os.environ.get("WARN_GENERIC_BASELINE")))
         if not _floors_g:
@@ -1214,14 +1237,18 @@ def main():
                          f"(freshness, own-cadence): " + ", ".join(_dark))
     if _problems:
         report_source_health("warn_us", "degraded", len(entries),
-                             f"{scope}: {upserted} upserted, but " + "; ".join(_problems))
+                             with_not_collected_note(
+                                 f"{scope}: {upserted} upserted, but " + "; ".join(_problems),
+                                 not_collected_states()))
     else:
         _fresh_note = (f", {len(_unknown_fresh)} state(s) UNKNOWN (too little "
                        f"history to judge)" if _unknown_fresh else "")
         report_source_health("warn_us", "ok", len(entries),
-                             f"{scope}: {upserted} upserted from {len(entries)} "
-                             f"notices, every state also publishing NEW "
-                             f"notices on its own cadence{_fresh_note}")
+                             with_not_collected_note(
+                                 f"{scope}: {upserted} upserted from {len(entries)} "
+                                 f"notices, every state also publishing NEW "
+                                 f"notices on its own cadence{_fresh_note}",
+                                 not_collected_states()))
 
 
 if __name__ == "__main__":
