@@ -1,0 +1,44 @@
+"""The blog look is off by default, light-only, scoped to blog pages and readable."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PLUGIN = ROOT / "wordpress-plugin/ai-layoff-tracker"
+CSS = (PLUGIN / "assets/blog-look-2027.css").read_text()
+PHP = (PLUGIN / "includes/blog-look-2027.php").read_text()
+MAIN = (PLUGIN / "ai-layoff-tracker.php").read_text()
+
+
+class BlogLook2027(unittest.TestCase):
+    def test_it_is_off_unless_the_option_is_on(self):
+        self.assertIn("get_option('alt_blog_look_2027', 'off') === 'on'", PHP)
+        self.assertIn("$_GET['bloglook'] === '2027'", PHP)
+        self.assertIn("if (!alt_blog_look_2027_on()) return;", PHP)  # no stylesheet when off
+
+    def test_only_blog_pages_get_it(self):
+        self.assertIn("is_singular('post')", PHP)
+        self.assertNotIn("alt_look_2027_is_tracker_page", PHP)
+
+    def test_the_include_is_guarded(self):
+        self.assertRegex(MAIN, r"is_readable\(\$alt_blog_look_2027\)")
+
+    def test_every_rule_is_behind_a_light_selector(self):
+        # the stylesheet is the same rules twice: light by media query, light by explicit theme
+        for line in CSS.splitlines():
+            m = re.match(r"^(html[^{]*)\{", line)
+            if m:
+                self.assertTrue('data-theme="dark"' in m.group(1) or 'data-theme="light"' in m.group(1), line[:80])
+        self.assertNotIn("prefers-color-scheme: dark", CSS)
+
+    def test_it_changes_no_content(self):
+        self.assertIsNone(re.search(r"(?<![\w-])content:", CSS))
+        self.assertNotIn("display: none", CSS)  # nothing is hidden
+
+    def test_header_hooks_of_the_dashboard_bar_are_not_redefined(self):
+        for hook in ("atr-nav-phone-only", "atr-has-community", "data-alt-phone-menu"):
+            self.assertNotIn(hook, CSS)
+
+
+if __name__ == "__main__":
+    unittest.main()
