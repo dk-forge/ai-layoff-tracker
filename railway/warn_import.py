@@ -696,7 +696,8 @@ def _apply_count_updates(entries):
             resp = requests.post(f"{wp}/wp-json/layoffs/v1/edit", timeout=45,
                                  headers={"X-Layoff-API-Key": key, **headers},
                                  json={"reason": warn_count_update.update_reason(u, today),
-                                       "edits": [{"id": u["id"], "fields": {"job_count": u["new_count"]}}]})
+                                       "edits": [{"id": u["id"], "fields": {"job_count": u["new_count"],
+                                                                         "excerpt": u["new_excerpt"]}}]})
             body = resp.json() if resp.status_code == 200 else {}
             if resp.status_code != 200 or u["id"] not in (body.get("edited") or []):
                 raise OSError(f"HTTP {resp.status_code}")

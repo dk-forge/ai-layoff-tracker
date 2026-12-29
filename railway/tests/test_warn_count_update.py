@@ -76,11 +76,19 @@ class CountUpdate(unittest.TestCase):
             kept, updates, _ = wcu.plan_count_updates([entry], fetcher(134421))
             self.assertEqual((len(kept), updates), (1, []))
 
-    def test_a_row_corrected_by_hand_stays_pinned(self):
-        pinned = lambda company, state: [dict(row(134421), edited=1)]
-        kept, updates, notes = wcu.plan_count_updates([entry_from(188607)], pinned)
-        self.assertEqual((len(kept), updates), (1, []))
-        self.assertTrue(any("stays pinned" in n for n in notes))
+    def test_a_row_corrected_by_hand_stays_pinned_and_the_new_count_is_held_back(self):
+        # 117 -> 118 was applied (edited=1); the list now says 119. It must not become a second row.
+        pinned = lambda company, state: [dict(row(134421), edited=1, job_count=118)]
+        kept, updates, notes = wcu.plan_count_updates([entry_from(188607, job_count=119)], pinned)
+        self.assertEqual((kept, updates), ([], []))
+        self.assertTrue(any("PENDING FOR A PERSON" in n for n in notes))
+
+    def test_the_excerpt_follows_the_amended_count(self):
+        _, updates, _ = wcu.plan_count_updates([entry_from(188607)], fetcher(134421))
+        self.assertIn("118 employees affected, effective 2026-07-14", updates[0]["new_excerpt"])
+        self.assertNotIn("117", updates[0]["new_excerpt"])
+        self.assertEqual(wcu.amended_excerpt("1,245 employees affected", 1245, 1255), "1,255 employees affected")
+        self.assertIsNone(wcu.amended_excerpt("no count here", 117, 118))
 
     def test_an_updated_row_with_the_current_count_is_skipped_not_inserted_again(self):
         # Day 2 after an automatic update: the stored row is now edited=1 and carries the new count.
@@ -164,3 +172,48 @@ class StoredRowsRead(unittest.TestCase):
         page = [{"id": i} for i in range(100)]
         with self.assertRaises(OSError):
             self._fetch_with_pages([page] * 12, 5000)
+
+
+class EditPayload(unittest.TestCase):
+    """In "on" mode the /edit call carries the count AND the excerpt, and a failed call keeps the entry."""
+
+    def _run(self, ok):
+        import warn_import
+        sent = []
+
+        class Resp:
+            def __init__(self, status, body):
+                self.status_code, self._body = status, body
+
+            def json(self):
+                return self._body
+
+        def fake_post(url, json=None, headers=None, timeout=None):
+            sent.append((url, json))
+            return Resp(200, {"edited": [json["edits"][0]["id"]]}) if ok else Resp(500, {})
+
+        def fake_plan(entries, fetch):
+            _, updates, notes = wcu.plan_count_updates(entries, fetcher(134421))
+            return [], updates, notes
+
+        saved = (warn_import.requests.post, wcu.plan_count_updates, dict(os.environ))
+        warn_import.requests.post, wcu.plan_count_updates = fake_post, fake_plan
+        os.environ.update({"WP_SITE_URL": "https://example.invalid/blog", "WP_API_KEY": "k", "WARN_COUNT_UPDATE": "on"})
+        try:
+            return warn_import._apply_count_updates([entry_from(188607)]), sent
+        finally:
+            warn_import.requests.post, wcu.plan_count_updates = saved[0], saved[1]
+            os.environ.clear()
+            os.environ.update(saved[2])
+
+    def test_the_edit_carries_count_and_excerpt_and_drops_the_entry(self):
+        out, sent = self._run(True)
+        self.assertEqual(out, [])
+        fields = sent[0][1]["edits"][0]["fields"]
+        self.assertEqual(fields["job_count"], 118)
+        self.assertIn("118 employees affected", fields["excerpt"])
+        self.assertEqual(set(fields), {"job_count", "excerpt"})
+
+    def test_a_failed_edit_keeps_the_entry(self):
+        out, sent = self._run(False)
+        self.assertEqual(len(out), 1)

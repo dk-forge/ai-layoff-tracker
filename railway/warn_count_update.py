@@ -40,6 +40,16 @@ def _date(value):
     return str(value or "")[:10]
 
 
+def amended_excerpt(excerpt, old, new):
+    """The stored excerpt with its count replaced ("117 employees affected" -> "118 ..."), or None."""
+    text = str(excerpt or "")
+    for shown_old, shown_new in ((str(old), str(new)), (f"{old:,}", f"{new:,}")):
+        pattern = rf"(?<![\d,]){re.escape(shown_old)}( employees affected)"
+        if re.search(pattern, text):
+            return re.sub(pattern, lambda m: shown_new + m.group(1), text, count=1)
+    return None
+
+
 def known_source(row):
     url = str(row.get("source_url") or "").lower()
     return any(host in url for host in KNOWN_UPDATE_IN_PLACE_HOSTS)
@@ -123,14 +133,20 @@ def plan_count_updates(entries, fetch_rows):
             notes.append(f"count update: already stored with this count (row {row.get('id')}), skipped: {label}")
             continue
         if row.get("edited"):
-            notes.append(f"count update: row {row.get('id')} was corrected by hand (or updated before) and stays pinned, unchanged: {label}")
-            kept.append(entry)
+            # Not kept: its hash carries the new count, so it would be inserted beside the pinned row.
+            notes.append(f"count update: PENDING FOR A PERSON, row {row.get('id')} was corrected by hand (or updated "
+                         f"before) and stays pinned at {old}; the list now says {new}, entry held back: {label}")
             continue
         if old <= 0 or abs(new - old) / old > SHARP_CHANGE:
             notes.append(f"count update: sharp change {old} -> {new}, needs a person, unchanged: {label}; row {row.get('id')}")
             kept.append(entry)
             continue
-        updates.append({"id": row.get("id"), "old_count": old, "new_count": new,
+        excerpt = amended_excerpt(row.get("excerpt"), old, new)
+        if excerpt is None:
+            notes.append(f"count update: the excerpt of row {row.get('id')} does not show {old} employees, unchanged: {label}")
+            kept.append(entry)
+            continue
+        updates.append({"id": row.get("id"), "old_count": old, "new_count": new, "new_excerpt": excerpt,
                         "old_effective": _date(row.get("layoff_date")),
                         "source_url": entry.get("source_url"), "entry": entry, "label": label})
     return kept, updates, notes
