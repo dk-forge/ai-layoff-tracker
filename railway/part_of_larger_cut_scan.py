@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 try:
     import duplicate_shape_scan as dss
@@ -39,8 +40,10 @@ _SUFFIX = re.compile(r"\b(inc|corp|corporation|co|ltd|llc|plc|group|holdings?|"
 
 
 def name_key(name):
-    text = re.sub(r"\([^)]*\)", " ", str(name or "").lower())
-    text = _SUFFIX.sub(" ", re.sub(r"[^a-z0-9 ]", " ", text))
+    text = unicodedata.normalize("NFKC", str(name or "")).casefold()
+    text = re.sub(r"\([^)]*\)", " ", text)
+    # keep letters and digits of every script; drop punctuation only
+    text = _SUFFIX.sub(" ", re.sub(r"[^\w ]|_", " ", text))
     return " ".join(text.split())
 
 

@@ -28,7 +28,11 @@ BASIS = {
 
 
 def _t(s):
-    return dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    """Timezone-aware ISO time only. A naive time is malformed, not guessed."""
+    when = dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    if when.tzinfo is None:
+        raise ValueError(f"timestamp without timezone: {s!r}")
+    return when
 
 
 def decide(name, observed, published):

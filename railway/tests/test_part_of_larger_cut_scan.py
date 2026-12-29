@@ -45,6 +45,19 @@ class PartOfLargerCut(unittest.TestCase):
                        {"small": 7, "big": 8, "verdict": "separate"}], fh)
         self.assertEqual(p.load_judged(path), {("5", "6"), ("7", "8")})
 
+    def test_non_latin_and_accented_names_keep_their_identity(self):
+        self.assertEqual(p.name_key("株式会社トヨタ"), "株式会社トヨタ")
+        self.assertEqual(p.name_key("شركة النور"), "شركة النور")
+        self.assertEqual(p.name_key("Société Générale"), "société générale")
+        a = row(1, "株式会社トヨタ", 7000, "2026-12-01")
+        b = row(2, "株式会社トヨタ", 4000, "2026-12-02")
+        self.assertEqual(len(p.scan([a, b], judged=set())), 1)
+
+    def test_different_non_latin_employers_are_not_matched(self):
+        a = row(1, "株式会社トヨタ", 7000, "2026-12-01")
+        b = row(2, "株式会社ホンダ", 4000, "2026-12-02")
+        self.assertEqual(p.scan([a, b], judged=set()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

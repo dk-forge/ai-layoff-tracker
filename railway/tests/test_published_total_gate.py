@@ -34,6 +34,12 @@ class Gate(unittest.TestCase):
         self.assertEqual([r[0] for r in rep if r[1].startswith("us_all")], ["HOLD"])
         self.assertNotIn("us_all_time", out)
 
+    def test_naive_timestamp_is_held_not_a_crash(self):
+        pub = {"us_all_time": s(100, "2026-12-28T00:00:00Z")}
+        self.assertEqual(g.decide("us_all_time", s(100, "2026-12-29"), pub)[0], "HOLD")
+        self.assertEqual(g.decide("us_all_time", s(100, "2026-12-29T00:00:00Z"),
+                                  s(100, "2026-12-28"))[0], "HOLD")
+
 
 if __name__ == "__main__":
     unittest.main()
