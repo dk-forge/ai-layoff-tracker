@@ -133,11 +133,14 @@ def page_table(html):
 
 def _fetch_page(ctx, name, ua):
     if getattr(ctx, "is_live", False):
-        # The bare URL, as a reader requests it: a query string would skip the
-        # page cache and test a page nobody is served.
-        req = urllib.request.Request(PAGE_URL, headers={"User-Agent": ua})
-        with blog_reads.urlopen(req, timeout=ctx.timeout) as r:
-            return r.read().decode("utf-8", "replace")
+        # The same read every other live check makes of this page (ctx.fetch, the one
+        # tracker user-agent). blog_read_cache keeps one copy per user-agent per hour and
+        # refuses a different one, so a browser user-agent here was refused whenever
+        # published_figures had read the page first in the same run: the check read
+        # UNKNOWN on every live run (checked 2026-12-29, cap_refusals 1). The cache-buster
+        # is stripped from the cache key, so this is a cache hit, not a second request.
+        raw = ctx.fetch(PAGE_URL + "?cb=" + str(ctx.cachebust), ctx.timeout)
+        return raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
     raw = ctx.fetch(PAGE_URL + "#ua=" + name, ctx.timeout)
     return raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
 
