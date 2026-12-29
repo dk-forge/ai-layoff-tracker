@@ -609,13 +609,24 @@ def _drop_rolling_repeats(entries):
     headers = {"User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"}
 
     def fetch(company, state):
-        resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
-                              params={"company": company, "state": state or "", "per_page": 100},
-                              headers=headers, timeout=30, getter=requests.get)
-        if resp.status_code != 200:
-            raise OSError(f"HTTP {resp.status_code}")
-        payload = resp.json()
-        return (payload.get("data") if isinstance(payload, dict) else payload) or []
+        rows, page = [], 1
+        while True:
+            resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
+                                  params={"company": company, "state": state or "", "per_page": 100, "page": page},
+                                  headers=headers, timeout=30, getter=requests.get)
+            if resp.status_code != 200:
+                raise OSError(f"HTTP {resp.status_code}")
+            payload = resp.json()
+            if not isinstance(payload, dict):
+                return list(payload or [])
+            rows += payload.get("data") or []
+            total = int(payload.get("total") or len(rows))
+            if len(rows) >= total:
+                return rows
+            page += 1
+            if page > 10:
+                # a truncated population is not the whole population: the caller keeps the entry
+                raise OSError("more than 1000 stored rows for this company")
 
     kept, dropped = rolling_notice_guard.drop_rolling_repeats(
         entries, _dt.datetime.now(_dt.timezone.utc).date(), fetch)
@@ -625,6 +636,79 @@ def _drop_rolling_repeats(entries):
     if dropped:
         print(f"WARN rolling repeats skipped: {len(dropped)}")
     return kept
+
+
+def _apply_count_updates(entries):
+    global FAILED_BATCHES
+    """Update a stored row's count in place for the sources that change it on their list.
+
+    WARN_COUNT_UPDATE: "dry" (default) only logs what it would do and returns the entries
+    unchanged; "on" calls /edit for each update and drops the entry (also when the edit is not confirmed: retried next run); "off" skips. Never raises.
+    """
+    import datetime as _dt
+    import warn_count_update
+    mode = (os.environ.get("WARN_COUNT_UPDATE") or "dry").strip().lower()
+    wp = (os.environ.get("WP_SITE_URL") or "").rstrip("/")
+    key = os.environ.get("WP_API_KEY")
+    if mode == "off" or not wp:
+        return entries
+    headers = {"User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"}
+
+    def fetch(company, state):
+        rows, page = [], 1
+        while True:
+            resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
+                                  params={"company": company, "state": state or "", "per_page": 100, "page": page},
+                                  headers=headers, timeout=30, getter=requests.get)
+            if resp.status_code != 200:
+                raise OSError(f"HTTP {resp.status_code}")
+            payload = resp.json()
+            if not isinstance(payload, dict):
+                return list(payload or [])
+            rows += payload.get("data") or []
+            total = int(payload.get("total") or len(rows))
+            if len(rows) >= total:
+                return rows
+            page += 1
+            if page > 10:
+                # a truncated population is not the whole population: the caller keeps the entry
+                raise OSError("more than 1000 stored rows for this company")
+
+    try:
+        kept, updates, notes = warn_count_update.plan_count_updates(entries, fetch)
+    except Exception as exc:  # noqa: BLE001 - never block the import
+        print(f"count update: skipped ({type(exc).__name__})")
+        return entries
+    for line in notes:
+        print(line)
+    today = _dt.datetime.now(_dt.timezone.utc).date().isoformat()
+    for u in updates:
+        print(f"count update ({mode}): row {u['id']} {u['old_count']} -> {u['new_count']}: {u['label']}")
+    if mode != "on":
+        if updates or notes:
+            print(f"count update: dry run, {len(updates)} update(s) planned, nothing changed")
+        return entries
+    if not key:
+        print("count update: WP_API_KEY not set, nothing changed")
+        return entries
+    out = list(kept)
+    for u in updates:
+        try:
+            resp = requests.post(f"{wp}/wp-json/layoffs/v1/edit", timeout=45,
+                                 headers={"X-Layoff-API-Key": key, **headers},
+                                 json={"reason": warn_count_update.update_reason(u, today),
+                                       "edits": [{"id": u["id"], "fields": {"job_count": u["new_count"],
+                                                                         "excerpt": u["new_excerpt"]}}]})
+            body = resp.json() if resp.status_code == 200 else {}
+            if resp.status_code != 200 or u["id"] not in (body.get("edited") or []):
+                raise OSError(f"HTTP {resp.status_code}")
+        except Exception as exc:  # noqa: BLE001 - keep the entry: the old behaviour, never a lost notice
+            # Not forwarded to the bulk insert: the edit may have committed before the reply was lost,
+            # and the amended count's hash would then be inserted beside the edited row. The list still
+            # shows the notice tomorrow; a committed edit is then seen as "already stored", a lost one retried.
+            print(f"count update: row {u['id']} edit not confirmed ({type(exc).__name__}); entry held for the next run")
+            FAILED_BATCHES += 1  # a count correction that did not land is a failed write: the run must show red
+    return out
 
 
 def main():
@@ -1101,6 +1185,7 @@ def main():
             sys.exit(1)
 
     entries = _drop_rolling_repeats(entries)
+    entries = _apply_count_updates(entries)
     upserted = post_bulk(entries)
     print(f"WARN import done: {upserted} upserted from {len(entries)} notices")
 
