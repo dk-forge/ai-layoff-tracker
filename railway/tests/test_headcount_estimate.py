@@ -86,6 +86,13 @@ class QualifiedShare(unittest.TestCase):
                 "reduce staff by 20%, according to a Bloomberg report.")
         self.assertIsNone(he.workforce_percent(text, "Walt Disney Co."))
 
+    def test_a_cost_target_does_not_hide_a_whole_workforce_share(self):
+        self.assertEqual(he.workforce_percent("Acme will cut 10% of its workforce to meet cost targets.", "Acme")[0], 10.0)
+
+    def test_a_later_whole_company_share_is_found_after_a_qualified_one(self):
+        text = "Managers were asked to reduce staff by 20%. Acme will reduce staff by 10%."
+        self.assertEqual(he.workforce_percent(text, "Acme")[0], 10.0)
+
     def test_a_whole_company_share_still_reads(self):
         self.assertEqual(he.workforce_percent("Acme will cut 10% of its workforce.", "Acme")[0], 10.0)
 

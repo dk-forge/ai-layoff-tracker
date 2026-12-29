@@ -105,6 +105,10 @@ class NotACut(unittest.TestCase):
             row = finalize_extraction(_parsed(count), _entry(text))
             self.assertTrue(row and row.get("held_reason"), (count, text[:40]))
 
+    def test_the_same_number_as_total_staff_and_as_layoffs_is_not_held(self):
+        text = "Acme employs 500 people. Acme laid off 500 employees today."
+        self.assertIsNone(count_is_not_a_cut(500, text, "2026-11-19"))
+
     def test_real_layoffs_still_get_through(self):
         for name, (n, text) in REAL.items():
             self.assertIsNone(count_is_not_a_cut(n, text, "2026-11-19"), name)

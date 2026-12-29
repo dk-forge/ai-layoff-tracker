@@ -77,8 +77,7 @@ def _rxs(company):
 # (28 Nov 2026: Disney, "leadership was asked to reduce staff by 20%", stored as 20% x 234,000).
 _QUALIFIED_SUBJECT = re.compile(
     r"\b(?:leadership|leaders|managers|executives|teams|divisions|units|departments|some\s+areas|"
-    r"some\s+teams|some\s+managers)\b[^.]{0,60}\b(?:asked|told|instructed|tasked|target\w*|aim\w*|to\s+find)\b"
-    r"|\b(?:cost|savings)\s+targets?\b|\b\d{1,2}\s?%\s+(?:in\s+)?(?:cost\s+)?savings", re.I)
+    r"some\s+teams|some\s+managers)\b[^.]{0,60}\b(?:asked|told|instructed|tasked|target\w*|aim\w*|to\s+find)\b", re.I)
 
 
 def workforce_percent(text, company=None):
@@ -89,8 +88,7 @@ def workforce_percent(text, company=None):
     its/our/the company's/the are read as the owner."""
     text = str(text or "")
     for rx in _rxs(company):
-        m = rx.search(text)
-        if m:
+        for m in rx.finditer(text):
             pct = float(m.group(1))
             if 0 < pct < 100:
                 start = max(text.rfind(".", 0, m.start()) + 1, 0)

@@ -98,7 +98,8 @@ def count_is_not_a_cut(job_count, raw_text, article_date=None):
             reason = "headcount change: the count is a change in total staff, not a layoff"
         elif re.search(_PAUSED, clause, re.I) and not re.search(_DISMISSED, clause, re.I):
             reason = "paused plan: the text says the cuts are shelved or on hold"
-        elif re.search(_TOTAL_STAFF_VERB + "(?:" + pattern + ")" + _PEOPLE, window, re.I):
+        elif (re.search(_TOTAL_STAFF_VERB + r"$", text[max(0, m.start() - 60):m.start()], re.I)
+              and re.match(_PEOPLE, text[m.end():m.end() + 30], re.I)):
             reason = "total staff: the count is how many people the company employs, not how many were cut"
         elif year and re.search(_OLD_PLAN, clause, re.I):
             years = [int(y) for y in _YEAR.findall(window)]
