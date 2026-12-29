@@ -24,7 +24,7 @@ NODE = shutil.which("node")
 FAR = 4102444800
 
 
-def _run(storage, has_header=True):
+def _run(storage, has_header=True, phone=None):
     """A tiny fake of the real header: a buttons group holding the CTA link, plus an inline login CTA elsewhere."""
     harness = textwrap.dedent("""
         const store = %s;
@@ -50,6 +50,7 @@ def _run(storage, has_header=True):
         const pricing = mk('li'); pricing.textContent = 'Pricing'; pricing.parentNode = nav; nav.children.push(pricing);
         const navCta = mk('li'); navCta.cls = 'atr-nav-cta'; navCta.textContent = 'Tailor'; navCta.parentNode = nav; nav.children.push(navCta);
         const inline = mk('a'); inline.attrs.href='https://asktherecruiter.com/?login=1'; inline.textContent='Log in';
+        if (%s !== null) global.window = { matchMedia: () => ({ matches: %s, addEventListener(){} }) };
         global.document = { createElement: mk,
           querySelector:(s)=> %s && s==='header.atr-header' ? header : null };
         %s
@@ -63,7 +64,7 @@ def _run(storage, has_header=True):
           community: header.children.filter(c=>c.attrs['data-alt-community-link']).map(c=>c.attrs.href),
           ctaLast: header.children[header.children.length-1]===group,
           ctaText: cta.textContent, inline: inline.textContent + '|' + inline.attrs.href }));
-    """) % (json.dumps(storage), "true" if has_header else "false", SCRIPT, "(function(){})();")
+    """) % (json.dumps(storage), "null" if phone is None else "true", "true" if phone else "false", "true" if has_header else "false", SCRIPT, "(function(){})();")
     out = subprocess.run([NODE, "-e", harness], capture_output=True, text=True, check=True).stdout
     return json.loads(out.strip().splitlines()[-1])
 
@@ -117,6 +118,12 @@ class DashboardLink(unittest.TestCase):
         self.assertEqual(_run(member)["phoneMenu"], ["Pricing", jobs, comm, "Tailor"])
         self.assertEqual(_run({"atr_community_member": "1"})["phoneMenu"], ["Pricing", jobs, "Tailor"])
 
+    def test_signed_in_on_a_phone_the_button_is_short_so_it_fits_beside_dashboard(self):
+        self.assertEqual(_run(_session(expires_at=FAR), phone=True)["ctaText"], "Tailor")
+        self.assertEqual(_run(_session(expires_at=FAR), phone=False)["ctaText"], "Tailor my resume")
+        self.assertIn("(max-width:1100px)", SCRIPT)
+        self.assertEqual(_run({}, phone=True)["ctaText"], "Start free")
+
     def test_a_page_without_the_header_is_left_alone(self):
         self.assertEqual(_run(_session(expires_at=FAR), has_header=False)["added"], [])
         self.assertEqual(_run({}, has_header=False)["signin"], [])
@@ -139,6 +146,11 @@ class Wiring(unittest.TestCase):
         phone = css.split("@media (max-width: 600px){")[-1].split("}\n@media")[0]
         self.assertIn(".atr-header [data-alt-jobs-link] { display: none !important; }", phone)
         self.assertIn(".atr-header [data-alt-community-link] { display: none !important; }", phone)
+
+    def test_a_members_bar_may_wrap_where_it_does_not_fit_one_row(self):
+        css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
+        self.assertIn("atr-has-community", SCRIPT)
+        self.assertRegex(css, r"max-width: 1240px\)\{\s*\.atr-header\.atr-has-community \{ flex-wrap: wrap !important;")
 
     def test_phone_menu_items_are_hidden_above_600px_where_the_bar_shows_them(self):
         css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
