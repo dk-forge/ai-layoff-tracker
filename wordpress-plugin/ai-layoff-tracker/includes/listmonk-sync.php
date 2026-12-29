@@ -257,13 +257,30 @@ function alt_listmonk_ok($code) {
     return $code >= 200 && $code < 300;
 }
 
-/** Listmonk subscriber id for an address, or 0 when there is none. */
+/**
+ * Listmonk subscriber id for an address, or 0 when there is none.
+ * Uses the "search" parameter: a non-empty "query" needs the extra
+ * subscribers:sql_query permission and answers 403 without it. Search also
+ * matches parts of names and addresses, so only an exact (case-insensitive)
+ * email match counts.
+ */
 function alt_listmonk_find_id($email, array $cfg, &$code = 0) {
-    $q = "subscribers.email = '" . str_replace("'", "''", strtolower($email)) . "'";
-    list($code, $data) = alt_listmonk_call('GET', '/api/subscribers?per_page=1&query=' . rawurlencode($q), null, $cfg);
-    if (!alt_listmonk_ok($code)) return 0;
-    $r = $data['data']['results'][0]['id'] ?? 0;
-    return (int) $r;
+    $want = strtolower(trim((string) $email));
+    // Listmonk matches search as a case-insensitive pattern, so escape it.
+    $pattern = rawurlencode(preg_quote($want, '/'));
+    $perPage = 50;
+    for ($page = 1; $page <= 40; $page++) {
+        list($code, $data) = alt_listmonk_call('GET', '/api/subscribers?per_page=' . $perPage . '&page=' . $page . '&search=' . $pattern, null, $cfg);
+        if (!alt_listmonk_ok($code)) return 0;
+        $results = $data['data']['results'] ?? array();
+        if (!is_array($results) || !$results) return 0;
+        foreach ($results as $r) {
+            if (is_array($r) && strtolower(trim((string) ($r['email'] ?? ''))) === $want) return (int) ($r['id'] ?? 0);
+        }
+        $total = (int) ($data['data']['total'] ?? 0);
+        if ($page * $perPage >= $total) return 0;
+    }
+    return 0;
 }
 
 /**

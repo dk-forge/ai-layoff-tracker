@@ -28,10 +28,25 @@ function wp_remote_request($url, $args) {
     if ($args['method'] === 'GET') {
         parse_str($query, $q);
         $results = array();
-        foreach ($GLOBALS['__lm_existing'] as $e => $id) {
-            if (strpos($q['query'], "'" . $e . "'") !== false) $results[] = array('id' => $id);
+        if (isset($q['query']) && $q['query'] !== '') return array('code' => 403, 'body' => 'Permission denied: subscribers:sql_query');
+        // Listmonk 5.x matches search as a case-insensitive regex on name or email
+        $needle = strtolower($q['search'] ?? '');
+        $filler = array();
+        if (stripslashes($needle) === 'pagemany@example.com') {
+            for ($i = 60; $i >= 1; $i--) $filler[] = array('id' => 5000 + $i, 'email' => 'f' . $i . 'pagemany@example.com');
         }
-        return array('code' => 200, 'body' => json_encode(array('data' => array('results' => $results))));
+        foreach ($filler as $f) $results[] = $f;
+        foreach ($GLOBALS['__lm_existing'] as $e => $id) {
+            if ($needle !== '' && @preg_match('~' . str_replace('~', '\\~', $needle) . '~i', $e)) $results[] = array('id' => $id, 'email' => $e);
+        }
+        // a near match that must never be taken for the address
+        if ($needle !== '') $results[] = array('id' => 999999, 'email' => 'x' . $needle);
+        $per = max(1, (int) ($q['per_page'] ?? 20));
+        $page = max(1, (int) ($q['page'] ?? 1));
+        $total = count($results);
+        $results = array_slice($results, ($page - 1) * $per, $per);
+        return array('code' => 200, 'body' => json_encode(array('data' => array(
+            'results' => $results, 'total' => $total, 'per_page' => $per, 'page' => $page))));
     }
     return array('code' => 200, 'body' => '{}');
 }
@@ -181,5 +196,16 @@ unsub_as('q2@example.com');
 $GLOBALS['__lm_fail'] = false;
 $out['two_queued'] = count(get_option('alt_listmonk_unlink_retry', array()));
 $out['lock_released'] = !array_key_exists('alt_listmonk_unlink_lock', $GLOBALS['__options']);
+
+// 11. Lookup edge cases: plus-addressed contact (regex metacharacter) and an
+// address that sits beyond the first page of search matches.
+foreach (array('plus+tag@example.com' => 301, 'pagemany@example.com' => 302) as $e => $id) {
+    $GLOBALS['__lm_existing'][$e] = $id;
+    $cfg = alt_listmonk_config();
+    $found = alt_listmonk_find_id($e, $cfg, $code);
+    $out['find_' . $e] = array($found, $code);
+}
+$cfg = alt_listmonk_config();
+$out['find_absent'] = array(alt_listmonk_find_id('nobody@example.com', $cfg, $code), $code);
 
 echo json_encode($out), "\n";
