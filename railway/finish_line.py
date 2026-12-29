@@ -347,13 +347,20 @@ def fetch_xml(url: str, timeout: int = 30) -> tuple[int, str]:
     return status, body
 
 
+def _has_root(body: str, *roots: str) -> bool:
+    """True when the body really is a sitemap document (an XML root element we
+    expect), not a 200 challenge or maintenance page that merely has a body."""
+    head = re.sub(r"<\?xml[^>]*\?>|<!--.*?-->", "", body or "", flags=re.S).lstrip()
+    return any(re.match(rf"<(?:[A-Za-z0-9_]+:)?{r}[\s>]", head) for r in roots)
+
+
 def sitemap_urls(index_url: str, get=fetch_xml, pattern: str = r"sitemap") -> tuple[list[str], list[str]]:
     """(urls, failed): every page URL in the sitemaps an index lists (index of
     sitemaps, or a plain urlset), sorted and deduplicated, and the sitemap
     URLs that could not be read. A failure is never a smaller inventory: the
     caller must treat any failed sitemap as UNKNOWN coverage."""
     status, body = get(index_url)
-    if status != 200 or not body:
+    if status != 200 or not _has_root(body, "sitemapindex", "urlset"):
         return [], [index_url]
     locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", body)
     urls: set[str] = set()
@@ -361,7 +368,7 @@ def sitemap_urls(index_url: str, get=fetch_xml, pattern: str = r"sitemap") -> tu
     for loc in locs:
         if loc.endswith(".xml") and re.search(pattern, loc):
             st, sub = get(loc)
-            if st == 200 and sub:
+            if st == 200 and _has_root(sub, "urlset", "sitemapindex"):
                 urls.update(u for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sub) if not u.endswith(".xml"))
             else:
                 failed.append(loc)

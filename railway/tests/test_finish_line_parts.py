@@ -81,19 +81,46 @@ class Discovery(unittest.TestCase):
         return lambda u: pages.get(u, (404, ""))
 
     def test_reads_child_sitemaps_from_xml_bodies(self):
-        pages = {self.INDEX: (200, "<loc>https://x/a-sitemap.xml</loc>"),
-                 "https://x/a-sitemap.xml": (200, "<loc>https://x/1/</loc><loc>https://x/2/</loc>")}
+        pages = {self.INDEX: (200, "<sitemapindex><loc>https://x/a-sitemap.xml</loc></sitemapindex>"),
+                 "https://x/a-sitemap.xml": (200, "<urlset><loc>https://x/1/</loc><loc>https://x/2/</loc></urlset>")}
         urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="a-sitemap")
         self.assertEqual(urls, ["https://x/1/", "https://x/2/"])
         self.assertEqual(failed, [])
 
     def test_an_empty_xml_body_is_a_failure_not_an_empty_inventory(self):
-        pages = {self.INDEX: (200, "<loc>https://x/a-sitemap.xml</loc><loc>https://x/b-sitemap.xml</loc>"),
-                 "https://x/a-sitemap.xml": (200, "<loc>https://x/1/</loc>"),
+        pages = {self.INDEX: (200, "<?xml version=\"1.0\"?><sitemapindex><loc>https://x/a-sitemap.xml</loc><loc>https://x/b-sitemap.xml</loc></sitemapindex>"),
+                 "https://x/a-sitemap.xml": (200, "<urlset><loc>https://x/1/</loc></urlset>"),
                  "https://x/b-sitemap.xml": (200, "")}
         urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="sitemap")
         self.assertEqual(urls, ["https://x/1/"])
         self.assertEqual(failed, ["https://x/b-sitemap.xml"])
+
+    def test_a_200_html_challenge_child_is_a_failure(self):
+        pages = {self.INDEX: (200, "<sitemapindex><loc>https://x/a-sitemap.xml</loc><loc>https://x/b-sitemap.xml</loc></sitemapindex>"),
+                 "https://x/a-sitemap.xml": (200, "<urlset><loc>https://x/1/</loc></urlset>"),
+                 "https://x/b-sitemap.xml": (200, "<html><title>Temporarily unavailable</title><body>try later <loc>https://x/not-a-url/</loc></body></html>")}
+        urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="sitemap")
+        self.assertEqual(urls, ["https://x/1/"])
+        self.assertEqual(failed, ["https://x/b-sitemap.xml"])
+
+    def test_a_200_html_index_is_a_failure(self):
+        pages = {self.INDEX: (200, "<html><title>Checking your browser</title></html>")}
+        urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages))
+        self.assertEqual((urls, failed), ([], [self.INDEX]))
+
+    def test_a_valid_empty_urlset_is_not_a_failure(self):
+        pages = {self.INDEX: (200, "<sitemapindex><loc>https://x/a-sitemap.xml</loc></sitemapindex>"),
+                 "https://x/a-sitemap.xml": (200, '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>')}
+        urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="sitemap")
+        self.assertEqual((urls, failed), ([], []))
+
+    def test_mixed_valid_and_html_children_make_discovery_refuse_a_manifest(self):
+        # --discover requires failed == [] and urls, so one bad child is UNKNOWN, not a smaller inventory.
+        pages = {self.INDEX: (200, "<sitemapindex><loc>https://x/a-sitemap.xml</loc><loc>https://x/b-sitemap.xml</loc></sitemapindex>"),
+                 "https://x/a-sitemap.xml": (200, "<urlset><loc>https://x/1/</loc></urlset>"),
+                 "https://x/b-sitemap.xml": (200, "<html>maintenance</html>")}
+        urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="sitemap")
+        self.assertTrue(urls and failed)
 
     def test_a_failed_sitemap_makes_the_merged_claim_unknown(self):
         parts = [fl.read_part(URLS, i, 2, 0, get=_get(), discovery_failed=["https://x/b-sitemap.xml"]) for i in range(2)]
