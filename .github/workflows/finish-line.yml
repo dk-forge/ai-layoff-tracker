@@ -25,7 +25,43 @@ permissions:
   contents: read
 
 jobs:
+  # The sitemap list (~14,000 pages) is read in 8 parts at once, each under the
+  # hourly read limit per URL, so "every page returns 200" can be answered for
+  # every listed page instead of staying UNKNOWN at the 1500 page cap. A part
+  # that fails to report leaves the merged claim UNKNOWN (finish_line.merge_parts).
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read one part of the sitemap list
+        working-directory: railway
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python3 finish_line.py --name "AI Layoff Tracker" \
+            --base https://asktherecruiter.com/blog/ai-layoff-tracker/ \
+            --also https://asktherecruiter.com/blog/company-layoffs/ \
+            --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
+            --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
+            --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
+            --part ${{ matrix.part }}/8 --delay 0.4 --json part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finish-line-part-${{ matrix.part }}
+          path: railway/part-${{ matrix.part }}.json
+          retention-days: 7
+
   finish-line:
+    needs: parts
+    if: ${{ always() }}
     # GitHub-hosted, like style-standard: reads only the public site and needs
     # the google-chrome that ubuntu-latest ships. Public repo, free minutes.
     runs-on: ubuntu-latest
@@ -35,6 +71,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # a part that never uploaded is reported as missing, not a crash
+        with:
+          pattern: finish-line-part-*
+          path: railway/parts
+          merge-multiple: true
 
       # No pip install: finish_line.py and cdp.py are stdlib only.
       - name: Check the finish line
@@ -52,6 +95,9 @@ jobs:
               --scope https://asktherecruiter.com/blog/state-layoffs/ \
               --scope https://asktherecruiter.com/blog/industry-layoffs/ \
               --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
+              --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
+              --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
+              --parts-dir parts \
               --json finish_line_status.json --summary "$GITHUB_STEP_SUMMARY" > finish_line.md; then
             echo "status=PASS" >> "$GITHUB_OUTPUT"
           else
