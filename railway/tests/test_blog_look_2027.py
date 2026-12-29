@@ -48,7 +48,7 @@ class BlogLook2027(unittest.TestCase):
 
     def test_front_headline_swap_is_exact_and_goes_back_with_the_switch(self):
         self.assertIn("'Resume drafts adapted to every job.' => 'Tailor your resume for the job you want.'", PHP)
-        self.assertIn("'>Adapt my resume</a>' => '>Check my resume</a>'", PHP)
+        self.assertNotIn("Check my resume", PHP)  # button stays until /check-my-match is live
         self.assertIn("(is_front_page() || is_home()) || !alt_blog_look_2027_on()", PHP)
         self.assertIn("core/heading", PHP)
         self.assertNotIn("href", PHP.split("function alt_blog_look_2027_front_copy()")[1].split("function alt_blog_look_2027_front_copy_filter")[0])  # link untouched
