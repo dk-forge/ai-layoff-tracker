@@ -23,12 +23,20 @@
   /* Community: only for an approved member, and only while signed in. The app sets this yes/no
      after asking the server and clears it at sign-out; unknown or missing means hidden. */
   var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e3){}
+  if(member)hdr.className+=' atr-has-community';
   if(member)link('https://community.asktherecruiter.com/','Community',['data-alt-community-link','1'],';border:1px solid currentColor;border-radius:8px;padding:4px 10px');
   /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Log in in the same slot.
      Same words as the app: "Log in" and "Start free" (coordinator call 2026-12-25). Only the label of the
      main button changes, and only when signed out; its link is untouched. */
   link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Log in',['data-alt-dashboard-link',signedIn?'1':'signin']);
   if(!signedIn&&cta)cta.textContent='Start free';
+  /* Signed in on a phone the long label "Tailor my resume" pushed the button off the screen next to
+     Dashboard (checked at 375 and 320 px), so up to 1100px it reads "Tailor"; wider screens keep the full label. */
+  if(signedIn&&cta&&typeof window!=='undefined'&&window.matchMedia){
+    var full=cta.textContent,mq=window.matchMedia('(max-width:1100px)');
+    var fit=function(){cta.textContent=mq.matches?'Tailor':full;};
+    fit();if(mq.addEventListener)mq.addEventListener('change',fit);
+  }
   /* Phones: the bar has no room for Jobs or Community, so the same two links go into the menu list
      (hidden above 600px in blog-legacy-css.php, where the bar already shows them). Same rules as above:
      Jobs for everyone, Community only for a signed-in member. */

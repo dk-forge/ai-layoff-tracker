@@ -322,6 +322,11 @@ ul.wp-block-post-template > li {
 @media (min-width: 601px){
 .atr-header .atr-nav-phone-only { display: none !important; }
 }
+/* A member's bar has three extra items (Jobs, Community, Dashboard) and does not fit one row between 601 and 1240px
+   (checked live: the button ended 54 to 170px past the edge), so the row may wrap there. */
+@media (min-width: 601px) and (max-width: 1240px){
+.atr-header.atr-has-community { flex-wrap: wrap !important; row-gap: 8px !important; }
+}
 @media (max-width: 360px){
 .atr-header .atr-theme-toggle { display: none !important; }
 }
