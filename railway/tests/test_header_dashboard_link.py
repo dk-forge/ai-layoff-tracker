@@ -134,6 +134,12 @@ class Wiring(unittest.TestCase):
         self.assertIn("is_admin()", body)
         self.assertIsNone(re.search(r"is_(page|singular|single|front_page|home|category|archive)\(|has_shortcode|get_the_ID|\$post", body))
 
+    def test_on_phones_the_bar_hides_both_links_because_the_menu_lists_them(self):
+        css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
+        phone = css.split("@media (max-width: 600px){")[-1].split("}\n@media")[0]
+        self.assertIn(".atr-header [data-alt-jobs-link] { display: none !important; }", phone)
+        self.assertIn(".atr-header [data-alt-community-link] { display: none !important; }", phone)
+
     def test_phone_menu_items_are_hidden_above_600px_where_the_bar_shows_them(self):
         css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
         self.assertRegex(css, r"@media \(min-width: 601px\)\{\s*\.atr-header \.atr-nav-phone-only \{ display: none !important; \}")

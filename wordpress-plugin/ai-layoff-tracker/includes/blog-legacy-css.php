@@ -313,6 +313,7 @@ ul.wp-block-post-template > li {
 .atr-header { flex-wrap: nowrap !important; gap: 8px !important; padding-left: 12px !important; padding-right: 12px !important; }
 .atr-header > a:first-child > span { display: none !important; }
 .atr-header [data-alt-jobs-link] { display: none !important; }
+.atr-header [data-alt-community-link] { display: none !important; }
 .atr-header [data-alt-dashboard-link] { margin-right: 0 !important; }
 .atr-header .wp-block-buttons { display: flex !important; margin: 0 !important; }
 .atr-header .wp-block-button { display: block !important; }
