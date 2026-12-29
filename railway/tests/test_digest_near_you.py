@@ -53,6 +53,10 @@ $two = alt_near_you_scopes(json_encode(array('place' => array('value' => 'gn:nyc
 $mp = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(array('company' => $s['name'] . ' Co', 'job_count' => 7, 'd' => '2026-12-23')); }));
 $out['multi_text'] = $mp ? $mp['text'] : null;
 $out['multi_none'] = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(); }));
+$ef = alt_near_you_section(array('scope' => array('name' => 'New York'), 'rows' => array(
+    array('company' => 'Acme', 'job_count' => 40, 'eff' => '2027-01-05', 'ann' => '2026-09-24', 'd' => '2026-09-24'),
+    array('company' => 'Beta', 'job_count' => 0, 'eff' => '2027-01-05', 'ann' => '', 'd' => '2027-01-05'))));
+$out['eff_text'] = $ef['text'];
 $pr = alt_near_you_prompt('https://x.test/prefs/abc');
 $out['prompt'] = $pr; $out['prompt_none'] = alt_near_you_prompt('');
 echo json_encode($out);
@@ -101,6 +105,12 @@ class NearYou(unittest.TestCase):
         self.assertIn("Near you: New York", t)
         self.assertIn("Near you: Germany", t)
         self.assertLess(t.index("Near you: New York"), t.index("Near you: Germany"))
+
+    def test_effective_date_leads_with_a_label_and_announcement_is_extra(self):
+        t = self.r["eff_text"]
+        self.assertIn("- Acme, 40 jobs, takes effect 5 Jan 2027, announced 24 Sep 2026", t)
+        self.assertIn("- Beta, takes effect 5 Jan 2027\n", t + "\n")
+        self.assertNotIn("Beta, takes effect 5 Jan 2027, announced", t)
 
     def test_two_places_without_rows_still_mean_no_section(self):
         self.assertIsNone(self.r["multi_none"])

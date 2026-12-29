@@ -24,7 +24,7 @@ API = "https://asktherecruiter.com/blog/wp-json/layoffs/v1/query"
 UA = "Mozilla/5.0 (X11; Linux x86_64) near-you-preview"
 
 READERS = {
-    "sf-bay-daily": {"cadence": "daily", "places": [("gn:sf", "San Francisco Bay Area")]},
+    "sf-bay-daily": {"cadence": "daily", "places": [("gn:sf", "San Francisco Bay Area (shown as California)")]},
     "new-york-daily": {"cadence": "daily", "places": [("gn:nyc", "New York")]},
     "multi-place-weekly": {"cadence": "weekly", "places": [("gn:nyc", "New York"), ("DE", "Germany")]},
 }
@@ -57,7 +57,8 @@ def fetch_rows(scope: dict, start: str, end: str) -> list[dict]:
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)["data"]
     return [{"company": d["company_name"], "job_count": d["job_count"],
-             "d": d.get("announcement_date") or d["layoff_date"], "url": d.get("source_url") or ""} for d in data]
+             "d": d.get("announcement_date") or d["layoff_date"],
+             "eff": d.get("layoff_date") or "", "ann": d.get("announcement_date") or "", "url": d.get("source_url") or ""} for d in data]
 
 
 def render(reader: dict, start: str, end: str) -> dict:

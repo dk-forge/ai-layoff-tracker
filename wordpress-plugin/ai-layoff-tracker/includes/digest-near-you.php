@@ -99,8 +99,17 @@ function alt_near_you_section(array $pick = null) {
     foreach ($pick['rows'] as $r) {
         $bits = array((string) $r['company']);
         if ((int) ($r['job_count'] ?? 0) > 0) $bits[] = number_format((int) $r['job_count']) . ' jobs';
-        $ts = !empty($r['d']) ? strtotime((string) $r['d'] . ' 00:00:00 UTC') : false;
-        if ($ts) $bits[] = gmdate('j M Y', $ts);
+        // Rows are chosen by the date the cuts take effect, so that date leads and is labelled;
+        // the announcement date is extra. Rows without an effective date keep the single 'd' date.
+        $eff = !empty($r['eff']) ? strtotime((string) $r['eff'] . ' 00:00:00 UTC') : false;
+        $ann = !empty($r['ann']) ? strtotime((string) $r['ann'] . ' 00:00:00 UTC') : false;
+        if ($eff) {
+            $bits[] = 'takes effect ' . gmdate('j M Y', $eff);
+            if ($ann && $ann !== $eff) $bits[] = 'announced ' . gmdate('j M Y', $ann);
+        } else {
+            $ts = !empty($r['d']) ? strtotime((string) $r['d'] . ' 00:00:00 UTC') : false;
+            if ($ts) $bits[] = gmdate('j M Y', $ts);
+        }
         $line = implode(', ', $bits);
         $url = (string) ($r['url'] ?? '');
         $html .= '<li>' . ($url !== '' ? '<a href="' . esc_url($url) . '">' . esc_html($line) . '</a>' : esc_html($line)) . '</li>';
@@ -119,7 +128,7 @@ function alt_near_you_rows($scope, $from, $to) {
     $val = $scope['level'] === 'state' ? $scope['state'] : $scope['country'];
     if ($val === '') return array();
     $rows = $wpdb->get_results($wpdb->prepare(
-        "SELECT id, company, job_count, COALESCE(announcement_date, layoff_date) d, source_url FROM $t
+        "SELECT id, company, job_count, COALESCE(announcement_date, layoff_date) d, layoff_date eff, announcement_date ann, source_url FROM $t
           WHERE superset_of = 0 AND $col = %s
             AND (updated_at BETWEEN %s AND %s OR COALESCE(announcement_date, layoff_date) BETWEEN %s AND %s)
           ORDER BY job_count DESC, id DESC LIMIT 5",
