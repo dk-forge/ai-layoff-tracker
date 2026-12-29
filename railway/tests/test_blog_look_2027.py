@@ -33,7 +33,8 @@ class BlogLook2027(unittest.TestCase):
 
     def test_it_changes_no_content(self):
         self.assertIsNone(re.search(r"(?<![\w-])content:", CSS))
-        hidden = [l for l in CSS.splitlines() if "display: none" in l and ":empty" not in l]
+        hidden = [l for l in CSS.splitlines()
+                  if "display: none" in l and ":empty" not in l and ".atr-nav-newsletter" not in l]  # only the new menu item gives way
         self.assertEqual(hidden, [])  # nothing is hidden except an empty list
 
     def test_nothing_traps_the_fixed_phone_menu(self):
@@ -72,6 +73,16 @@ class BlogLook2027(unittest.TestCase):
         self.assertNotIn("|| true)\"", wf.split("Check the live blog front page")[1])
         self.assertIn("wp-site-blocks", wf)
         self.assertIn("cb=$RANDOM", wf)
+
+    def test_menu_newsletter_item_runs_after_the_header_script_and_only_scrolls_to_the_footer(self):
+        js = (ROOT / "wordpress-plugin/ai-layoff-tracker/assets/blog-newsletter-link.js").read_text()
+        self.assertIn("data-alt-newsletter-link", js)
+        self.assertIn("#atr-newsletter", js)
+        for banned in ("fetch(", "XMLHttpRequest", "localStorage", "data-alt-phone-menu", "data-alt-jobs-link"):
+            self.assertNotIn(banned, js)
+        self.assertIn("array('alt-header-dashboard-link')", PHP)
+        self.assertIn("if (!alt_blog_look_2027_on()) return;", PHP.split("newsletter_link_enqueue")[1])
+        self.assertIn('id="atr-newsletter"', (ROOT / "wordpress-plugin/ai-layoff-tracker/includes/site-footer.php").read_text())
 
     def test_purge_step_checkout_holds_every_module_reader_freshness_imports(self):
         wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()

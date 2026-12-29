@@ -32,7 +32,10 @@
         if (form.classList.contains('atr-ft-slim')) return;
         form.classList.add('atr-ft-slim');
         function open() { form.classList.add('is-open'); }
-        form.addEventListener('focusin', open);
+        form.addEventListener('focusin', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.tit-signup-submit')) return;
+          open();
+        });
         form.addEventListener('input', open);
         form.addEventListener('click', function (e) {
           var t = e.target;

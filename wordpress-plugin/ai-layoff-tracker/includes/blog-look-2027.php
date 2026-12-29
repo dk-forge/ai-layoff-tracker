@@ -92,3 +92,15 @@ function alt_blog_look_2027_front_copy_filter($content, $block) {
     return str_replace(array_keys($copy), array_values($copy), $content);
 }
 add_filter('render_block', 'alt_blog_look_2027_front_copy_filter', 10, 2);
+
+/**
+ * "Newsletter" item in the blog's top menu (owner 2026-12-29). Blog pages only, and only while the look
+ * is on, so the off switch removes it too. Runs after header-dashboard-link.js (when that is registered)
+ * so the phone menu keeps Jobs and Community before it. The jump target is the footer's #atr-newsletter.
+ */
+function alt_blog_look_2027_newsletter_link_enqueue() {
+    if (!alt_blog_look_2027_on()) return;
+    $deps = wp_script_is('alt-header-dashboard-link', 'registered') ? array('alt-header-dashboard-link') : array();
+    wp_enqueue_script('alt-blog-newsletter-link', ALT_PLUGIN_URL . 'assets/blog-newsletter-link.js', $deps, ALT_VERSION, true);
+}
+add_action('wp_enqueue_scripts', 'alt_blog_look_2027_newsletter_link_enqueue', 41);

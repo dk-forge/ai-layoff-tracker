@@ -202,3 +202,10 @@ html[data-theme="light"] body.alt-blog-look .atr-ft-inner a.atr-ft-cta { backgro
 @media (max-width: 600px) {
   html[data-theme="light"] body.alt-blog-look .wp-block-post-featured-image img { border-radius: 20px; }
 }
+
+/* Top-menu "Newsletter" item (assets/blog-newsletter-link.js). A signed-in bar has Jobs, Dashboard and the
+   button as well and ran 14px past the edge at about 1100px with it, so between 601 and 1240px the item gives way
+   for signed-in readers (the footer newsletter is always there). Signed out it fits at every width. */
+@media (min-width: 601px) and (max-width: 1240px){
+  .atr-header:has([data-alt-dashboard-link="1"]) .atr-nav-newsletter{ display: none !important; }
+}

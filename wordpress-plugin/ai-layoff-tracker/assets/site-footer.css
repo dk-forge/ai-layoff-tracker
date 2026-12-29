@@ -145,3 +145,25 @@
   .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>.tit-signup-submit{grid-column:2;grid-row:2;width:auto!important;padding-left:28px!important;padding-right:28px!important}
   .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>.tit-signup-result{grid-column:1/-1;grid-row:3}
 }
+
+/* PHONE: bring the footer well under one screen (owner 2026-12-29, second round).
+   Link groups in two columns (an opened group spans both), no duplicate newsletter
+   intro line, brand and copyright on one row, tighter legal links. No link or
+   wording is removed except the one intro line that the widget's own line repeats. */
+@media (max-width:767px){
+  .atr-ft-cols{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .atr-ft-group:has(.atr-ft-toggle:checked){grid-column:1/-1}
+  .atr-ft-head{min-height:40px}
+  .atr-ft-inner .atr-ft-side>p:first-of-type{display:none!important}
+  .atr-ft-inner .atr-ft-side>h2.atr-ft-side-h{margin:0 0 8px!important}
+  .atr-ft-side{margin-top:0;padding-top:12px}
+  .atr-ft-inner .tit-signup{padding:12px 14px 14px!important}
+  .atr-ft-inner .tit-signup-heading h2{font-size:1.05rem!important}
+  .atr-ft-bottom{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:6px}
+  .atr-ft-bottom .atr-ft-legal-nav,.atr-ft-bottom>nav{grid-column:1/-1;grid-row:2}
+  .atr-ft-brand{grid-column:1;grid-row:1}
+  .atr-ft-copy{grid-column:2;grid-row:1}
+  .atr-ft-legal{gap:0 12px}
+  .atr-ft-legal a{min-height:30px;display:inline-flex;align-items:center}
+  .atr-ft-side>p:last-child .atr-ft-link{min-height:36px}
+}
