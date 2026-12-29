@@ -73,6 +73,14 @@ def _rxs(company):
     return rxs
 
 
+# A share only some managers or teams were asked to find is not a share of the whole workforce
+# (28 Nov 2026: Disney, "leadership was asked to reduce staff by 20%", stored as 20% x 234,000).
+_QUALIFIED_SUBJECT = re.compile(
+    r"\b(?:leadership|leaders|managers|executives|teams|divisions|units|departments|some\s+areas|"
+    r"some\s+teams|some\s+managers)\b[^.]{0,60}\b(?:asked|told|instructed|tasked|target\w*|aim\w*|to\s+find)\b"
+    r"|\b(?:cost|savings)\s+targets?\b|\b\d{1,2}\s?%\s+(?:in\s+)?(?:cost\s+)?savings", re.I)
+
+
 def workforce_percent(text, company=None):
     """(percent, matched sentence text) for a workforce share, else None.
 
@@ -87,7 +95,10 @@ def workforce_percent(text, company=None):
             if 0 < pct < 100:
                 start = max(text.rfind(".", 0, m.start()) + 1, 0)
                 end = text.find(".", m.end())
-                return pct, text[start:end + 1 if end != -1 else len(text)].strip()
+                sentence = text[start:end + 1 if end != -1 else len(text)].strip()
+                if _QUALIFIED_SUBJECT.search(sentence):
+                    continue
+                return pct, sentence
     return None
 
 

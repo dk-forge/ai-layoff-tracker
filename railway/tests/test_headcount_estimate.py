@@ -80,6 +80,16 @@ class Percent(unittest.TestCase):
         self.assertIsNone(he.cik_from_url("https://example.com/x"))
 
 
+class QualifiedShare(unittest.TestCase):
+    def test_a_share_only_some_managers_were_asked_to_find_is_not_a_workforce_share(self):
+        text = ("Walt Disney Co. (DIS) plans to cut thousands of jobs, as its leadership was asked to "
+                "reduce staff by 20%, according to a Bloomberg report.")
+        self.assertIsNone(he.workforce_percent(text, "Walt Disney Co."))
+
+    def test_a_whole_company_share_still_reads(self):
+        self.assertEqual(he.workforce_percent("Acme will cut 10% of its workforce.", "Acme")[0], 10.0)
+
+
 class Estimate(unittest.TestCase):
     def test_estimate_is_pct_times_employees_with_label_formula_source(self):
         est = he.estimate_for_filing({"source_type": "8K", "source_url": URL},

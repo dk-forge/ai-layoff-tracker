@@ -26,7 +26,17 @@ GOOGLE_EN = "More than 4,500 Google employees signed a petition to Sundar Pichai
 SSA = ("Under the DOGE initiative, the SSA had planned a reduction in its workforce starting in early "
        "2025. It had planned to lay off around 12% of its workforce, roughly 7,000 employees.")
 
+WELLS = "Wells Fargo announces more layoffs as workforce shrinks by over 10,000 The latest cuts come as financial firms reduce jobs despite stronger earnings."
+RITE_AID = ("At this point, Rite Aid operates 1,277 stores and three distribution centers in 15 states and employs "
+            "about 24,500 people. Stores will remain open and operating, but plans are to liquidate all locations unless a buyer comes forward.")
+APPLE = ("Earlier this month, we reported on Apple's shelved plan to replace 5,000 AppleCare advisers with AI agents. "
+         "The technology is already live on the phone line. The job cuts are paused.")
+ROCKSTAR_URL = "https://www.lostiempos.com/actualidad/opinion/20261127/columna/gta-sacrificio-dignidad-despojo-soberania"
+ROCKSTAR_VOTE = "Más de mil 600 empleados de Rockstar Games votan para formar un sindicato antes del estreno de GTA 6."
+
 REAL = {
+    "total_and_cut": (500, "Acme, which employs about 5,000 people, laid off 500 of them on Tuesday."),
+    "paused_hiring": (400, "Acme paused hiring in March and is now cutting 400 jobs, the company said."),
     "lucid": (1500, "Lucid Motors is laying off 18% of its workforce, or around 1,500 employees, just four months after the EV maker cut 12% of its staff."),
     "gm": (1140, "GM will permanently lay off 1,140 employees at Factory Zero in Detroit effective Jan. 5, 2026."),
     "epic": (1000, "Epic Games has announced that it is laying off 1,000 employees."),
@@ -71,6 +81,29 @@ class NotACut(unittest.TestCase):
         self.assertIn("petition", count_is_not_a_cut(4500, text, "2026-07-23"))
         row = finalize_extraction(_parsed(4500), _entry(text))
         self.assertIn("petition", row["held_reason"])
+
+    def test_a_workforce_that_shrinks_by_n_is_a_headcount_change(self):
+        self.assertIn("headcount", count_is_not_a_cut(10000, WELLS, "2026-11-22"))
+
+    def test_total_employees_are_not_the_number_cut(self):
+        self.assertIn("total staff", count_is_not_a_cut(24500, RITE_AID, "2025-05-05"))
+
+    def test_a_shelved_or_paused_plan_is_not_a_layoff(self):
+        self.assertIn("paused plan", count_is_not_a_cut(5000, APPLE, "2026-10-23"))
+
+    def test_an_opinion_or_column_page_is_held_not_counted(self):
+        from headcount_guard import source_is_opinion
+        self.assertTrue(source_is_opinion(ROCKSTAR_URL))
+        self.assertFalse(source_is_opinion("https://www.reuters.com/business/acme-cuts-jobs-2026-11-19/"))
+        entry = dict(_entry("Acme will lay off 1,600 employees, the company said."), source_url=ROCKSTAR_URL)
+        row = finalize_extraction(_parsed(1600), entry)
+        self.assertIsNotNone(row)
+        self.assertIn("opinion", row["held_reason"])
+
+    def test_the_seven_rows_found_on_29_dec_are_held(self):
+        for count, text in ((8000, CISCO), (7300, INTEL), (10000, WELLS), (24500, RITE_AID), (5000, APPLE)):
+            row = finalize_extraction(_parsed(count), _entry(text))
+            self.assertTrue(row and row.get("held_reason"), (count, text[:40]))
 
     def test_real_layoffs_still_get_through(self):
         for name, (n, text) in REAL.items():
