@@ -27,11 +27,57 @@ class RollingNoticeGuard(unittest.TestCase):
         self.assertEqual(len(dropped), 1)
 
 
-    def test_two_sites_filed_together_are_not_mistaken_for_a_daily_repeat(self):
-        norfolk = notice(company_name="Acme Corp", layoff_date="2026-12-29")
-        stored = [notice(company_name="Acme Corp", layoff_date="2026-12-28")]
+    def test_one_stored_copy_is_not_enough_for_a_source_not_known_to_redate(self):
+        # NY lists real notices under two effective dates (Mezz57th, 7 and 23 Dec 2026).
+        ny = dict(source_url="https://dol.ny.gov/warn-dashboard", company_name="Mezz57th, LLC", state="NY", job_count=71,
+                  announcement_date="2026-09-08")
+        stored = [notice(layoff_date="2026-12-07", **ny)]
+        kept, dropped = guard.drop_rolling_repeats([notice(**ny)], TODAY, lambda c, s: stored)
+        self.assertEqual((len(kept), dropped), (1, []))
+
+    def test_an_uncertain_repeat_is_logged_not_silent(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            guard.drop_rolling_repeats([notice(source_url="https://dol.ny.gov/warn-dashboard")], TODAY,
+                                       lambda c, s: [notice(layoff_date="2026-12-07", source_url="https://dol.ny.gov/warn-dashboard")])
+        self.assertIn("possible repeat KEPT", buf.getvalue())
+
+    def test_the_first_repeat_is_dropped_once_one_copy_is_stored(self):
+        # 29 Dec 2026: only the keeper (182889) was stored after the clean-up and the
+        # guard, which then waited for three copies, let one more Haynes row through.
+        stored = [stored_haynes("2026-10-31")]
+        kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: stored)
+        self.assertEqual((kept, len(dropped)), ([], 1))
+
+    def test_a_second_site_of_the_same_company_is_a_separate_layoff(self):
+        norfolk = notice(excerpt="Layoff at Haynes Furniture Company Inc. in Norfolk VA. 83 employees affected.")
+        stored = [notice(layoff_date="2026-12-28",
+                         excerpt="Layoff at Haynes Furniture Company Inc. in Virginia Beach VA. 83 employees affected.")]
         kept, dropped = guard.drop_rolling_repeats([norfolk], TODAY, lambda c, s: stored)
         self.assertEqual((len(kept), dropped), (1, []))
+
+    def test_the_real_haynes_rows_189299_and_182889_are_a_repeat(self):
+        # Verbatim excerpts of the two live rows (29 Dec 2026): the older one stored a shorter site name.
+        old = notice(layoff_date="2026-10-31",
+                     excerpt="Layoff at Haynes Furniture Company Inc. in Virginia VA. 83 employees affected, effective 2026-10-31. Filed under the VA WARN Act.")
+        new = notice(excerpt="Layoff at Haynes Furniture Company Inc. in Virginia Beach VA. 83 employees affected, effective 2026-12-29. Filed under the VA WARN Act.")
+        kept, dropped = guard.drop_rolling_repeats([new], TODAY, lambda c, s: [old])
+        self.assertEqual((kept, len(dropped)), ([], 1))
+
+    def test_the_first_copy_still_counts_after_60_days_for_a_known_redating_source(self):
+        # Keeper 182889 is dated 2026-10-31: day 61 is 31 Dec 2026, and the notice is still re-dated daily.
+        stored = [stored_haynes("2026-10-31")]
+        for offset in range(0, 120):
+            day = datetime.date(2026, 12, 29) + datetime.timedelta(days=offset)
+            kept, dropped = guard.drop_rolling_repeats([notice(layoff_date=day.isoformat())], day, lambda c, s: stored)
+            self.assertEqual((kept, len(dropped)), ([], 1), day)
+
+    def test_the_same_site_under_another_date_is_a_repeat(self):
+        text = "Layoff at Haynes Furniture Company Inc. in Virginia Beach VA. 83 employees affected."
+        stored = [notice(layoff_date="2026-12-28", excerpt=text)]
+        kept, dropped = guard.drop_rolling_repeats([notice(excerpt=text)], TODAY, lambda c, s: stored)
+        self.assertEqual((kept, len(dropped)), ([], 1))
 
     def test_the_proof_outlives_the_suppression_across_weeks_of_daily_runs(self):
         stored = [stored_haynes("2026-12-26"), stored_haynes("2026-12-27"), stored_haynes("2026-12-28")]
@@ -41,9 +87,10 @@ class RollingNoticeGuard(unittest.TestCase):
             kept, dropped = guard.drop_rolling_repeats([repeat], day, lambda c, s: stored)
             self.assertEqual((kept, len(dropped)), ([], 1), day)
 
-    def test_copies_older_than_the_evidence_window_do_not_count(self):
-        stored = [stored_haynes("2026-09-01"), stored_haynes("2026-09-15"), stored_haynes("2026-10-01")]
-        kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: stored)
+    def test_copies_older_than_the_evidence_window_do_not_count_for_other_sources(self):
+        other = dict(source_url="https://example.gov/warn")
+        stored = [notice(layoff_date=d, **other) for d in ("2026-09-01", "2026-09-15", "2026-10-01")]  # all older than 60 days
+        kept, dropped = guard.drop_rolling_repeats([notice(**other)], TODAY, lambda c, s: stored)
         self.assertEqual((len(kept), dropped), (1, []))
 
     def test_a_notice_never_seen_before_is_kept(self):
