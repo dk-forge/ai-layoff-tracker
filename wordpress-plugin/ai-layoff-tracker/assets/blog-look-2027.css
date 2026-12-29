@@ -28,7 +28,7 @@ html:not([data-theme="dark"]) body.alt-blog-look .wp-site-blocks, html:not([data
 
 /* header: same bar, homepage type and the one ink pill button */
 html:not([data-theme="dark"]) body.alt-blog-look header.atr-header { font-family: var(--bl-sans); }
-html:not([data-theme="dark"]) body.alt-blog-look .wp-block-template-part:has(> header.atr-header) { background: rgba(251,247,240,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 0 !important; box-shadow: none !important; }
+html:not([data-theme="dark"]) body.alt-blog-look .wp-block-template-part:has(> header.atr-header) { background: rgba(251,247,240,.97); border-bottom: 0 !important; box-shadow: none !important; }
 html:not([data-theme="dark"]) body.alt-blog-look header.atr-header > a:first-child > span { font-family: var(--bl-sans) !important; font-weight: 500 !important; color: var(--bl-ink); }
 html:not([data-theme="dark"]) body.alt-blog-look header.atr-header .wp-block-navigation-item__content,
 html:not([data-theme="dark"]) body.alt-blog-look header.atr-header [data-alt-jobs-link], html:not([data-theme="dark"]) body.alt-blog-look header.atr-header [data-alt-dashboard-link], html:not([data-theme="dark"]) body.alt-blog-look header.atr-header [data-alt-login-link] { font-family: var(--bl-sans); font-weight: 600; color: var(--bl-muted); }
@@ -124,7 +124,7 @@ html[data-theme="light"] body.alt-blog-look .wp-site-blocks, html[data-theme="li
 
 /* header: same bar, homepage type and the one ink pill button */
 html[data-theme="light"] body.alt-blog-look header.atr-header { font-family: var(--bl-sans); }
-html[data-theme="light"] body.alt-blog-look .wp-block-template-part:has(> header.atr-header) { background: rgba(251,247,240,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 0 !important; box-shadow: none !important; }
+html[data-theme="light"] body.alt-blog-look .wp-block-template-part:has(> header.atr-header) { background: rgba(251,247,240,.97); border-bottom: 0 !important; box-shadow: none !important; }
 html[data-theme="light"] body.alt-blog-look header.atr-header > a:first-child > span { font-family: var(--bl-sans) !important; font-weight: 500 !important; color: var(--bl-ink); }
 html[data-theme="light"] body.alt-blog-look header.atr-header .wp-block-navigation-item__content,
 html[data-theme="light"] body.alt-blog-look header.atr-header [data-alt-jobs-link], html[data-theme="light"] body.alt-blog-look header.atr-header [data-alt-dashboard-link], html[data-theme="light"] body.alt-blog-look header.atr-header [data-alt-login-link] { font-family: var(--bl-sans); font-weight: 600; color: var(--bl-muted); }

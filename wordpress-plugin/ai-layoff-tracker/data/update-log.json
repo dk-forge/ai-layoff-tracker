@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-look-menu-fix",
+   "date": "2026-12-29",
+   "version": "2.20.552",
+   "type": "Fix",
+   "area": "blog",
+   "text": "On phones the opened menu in the new blog look is full screen again, as before. A blur effect on the header had cut it off."
+  },
+  {
    "slug": "blog-look-2027-on",
    "date": "2026-12-29",
    "version": "2.20.551",
