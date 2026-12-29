@@ -25,15 +25,47 @@ permissions:
   contents: read
 
 jobs:
+  # The sitemap list is discovered ONCE, here, and written to one immutable page
+  # list (URLs + digest). Every part reads exactly that list and the final merge
+  # uses it too, so no second discovery can drift (finish_line.load_manifest).
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Discover the page list once
+        working-directory: railway
+        run: |
+          python3 finish_line.py --name "AI Layoff Tracker" \
+            --base https://asktherecruiter.com/blog/ai-layoff-tracker/ \
+            --also https://asktherecruiter.com/blog/company-layoffs/ \
+            --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
+            --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
+            --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
+            --parts 8 --discover page-list.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finish-line-page-list
+          path: railway/page-list.json
+          retention-days: 7
+
   # The sitemap list (~14,000 pages) is read in 8 parts at once, each under the
   # hourly read limit per URL, so "every page returns 200" can be answered for
   # every listed page instead of staying UNKNOWN at the 1500 page cap. A part
   # that fails to report leaves the merged claim UNKNOWN (finish_line.merge_parts).
+  # Two parts at a time at 1.0 s between reads keeps the combined rate near
+  # 1.5 requests a second, below the old single crawl (about 4 a second), so the
+  # host-wide read limit is respected without a cap workaround.
   parts:
+    needs: discover
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         part: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
@@ -41,6 +73,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: finish-line-page-list
+          path: railway
       - name: Read one part of the sitemap list
         working-directory: railway
         env:
@@ -52,7 +88,7 @@ jobs:
             --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
             --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
             --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
-            --part ${{ matrix.part }}/8 --delay 0.4 --json part-${{ matrix.part }}.json
+            --manifest page-list.json --part ${{ matrix.part }}/8 --delay 1.0 --json part-${{ matrix.part }}.json
       - uses: actions/upload-artifact@v4
         with:
           name: finish-line-part-${{ matrix.part }}
@@ -60,7 +96,7 @@ jobs:
           retention-days: 7
 
   finish-line:
-    needs: parts
+    needs: [discover, parts]
     if: ${{ always() }}
     # GitHub-hosted, like style-standard: reads only the public site and needs
     # the google-chrome that ubuntu-latest ships. Public repo, free minutes.
@@ -78,6 +114,12 @@ jobs:
           pattern: finish-line-part-*
           path: railway/parts
           merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # a missing page list makes the claim UNKNOWN, never a crash
+        with:
+          name: finish-line-page-list
+          path: railway
 
       # No pip install: finish_line.py and cdp.py are stdlib only.
       - name: Check the finish line
@@ -97,7 +139,7 @@ jobs:
               --fresh-url https://asktherecruiter.com/blog/wp-json/layoffs/v1/status --fresh-key last_updated \
               --sitemap-index https://asktherecruiter.com/blog/sitemap_index.xml \
               --sitemap-pattern '/(layoffs-sitemap[0-9]*|company-layoffs-sitemap)\.xml' \
-              --parts-dir parts \
+              --manifest page-list.json --parts-dir parts \
               --json finish_line_status.json --summary "$GITHUB_STEP_SUMMARY" > finish_line.md; then
             echo "status=PASS" >> "$GITHUB_OUTPUT"
           else

@@ -374,8 +374,36 @@ def part_of(url: str, parts: int) -> int:
     return int(hashlib.sha1(url.encode("utf-8")).hexdigest(), 16) % parts
 
 
+def manifest_digest(urls: list[str], parts: int) -> str:
+    """Identity of one page inventory: the sorted URLs and the part count. Two
+    inventories of equal size but different members never share a digest."""
+    h = hashlib.sha256(f"{parts}\n".encode("utf-8"))
+    for u in sorted(set(urls)):
+        h.update(u.encode("utf-8") + b"\n")
+    return h.hexdigest()
+
+
+def build_manifest(urls: list[str], parts: int) -> dict:
+    urls = sorted(set(urls))
+    return {"urls": urls, "parts": parts, "digest": manifest_digest(urls, parts)}
+
+
+def load_manifest(path: str) -> dict:
+    """The one immutable inventory every part and the merge work from. Raises
+    ValueError when it is missing, unreadable or does not match its own digest."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = json.load(f)
+        urls, parts, digest = m["urls"], int(m["parts"]), m["digest"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise ValueError(f"manifest unreadable: {type(e).__name__}") from e
+    if not urls or parts < 1 or manifest_digest(urls, parts) != digest:
+        raise ValueError("manifest digest does not match its URL list")
+    return {"urls": sorted(set(urls)), "parts": parts, "digest": digest}
+
+
 def read_part(urls: list[str], index: int, parts: int, delay: float, get=fetch, max_links: int = 200,
-              discovery_failed: list | None = None) -> dict:
+              discovery_failed: list | None = None, digest: str | None = None) -> dict:
     """Read this part's URLs: status of each page, and the internal links on
     them that are not sitemap pages (checked here, capped; the cap is reported)."""
     mine = [u for u in urls if part_of(u, parts) == index]
@@ -395,20 +423,36 @@ def read_part(urls: list[str], index: int, parts: int, delay: float, get=fetch, 
     for v, src in list(linked_from.items())[:max_links]:
         link_status[v], _ = get(v)
         time.sleep(delay)
-    return {"index": index, "parts": parts, "listed_total": len(urls), "assigned": len(mine),
+    return {"index": index, "parts": parts, "digest": digest, "listed_total": len(urls), "assigned": len(mine),
             "statuses": statuses, "link_status": link_status,
             "links_unchecked": max(0, len(linked_from) - max_links),
             "discovery_failed": list(discovery_failed or []),
             "linked_from": {v: linked_from[v] for v in link_status}}
 
 
-def merge_parts(part_files: list[dict]) -> dict:
+def merge_parts(part_files: list[dict], manifest: dict | None = None) -> dict:
     """Join part results into the crawl fields `verdict` reads. Coverage is
-    claimed only when all parts are present and every assigned URL was read."""
+    claimed only when all parts are present and every assigned URL was read.
+    With a manifest, a part counts only if it was read from that exact
+    inventory (same digest) and holds exactly the URLs assigned to it; any other
+    part is `invalid_parts` and the claim stays UNKNOWN. No re-discovery here."""
+    invalid_parts: list[int] = []
+    if manifest is not None:
+        good = []
+        for p in part_files:
+            expected = {u for u in manifest["urls"] if part_of(u, manifest["parts"]) == p.get("index")}
+            if (p.get("digest") == manifest["digest"] and p.get("parts") == manifest["parts"]
+                    and set(p.get("statuses", {})) == expected):
+                good.append(p)
+            else:
+                invalid_parts.append(p.get("index", -1))
+        part_files = good
     if not part_files:
-        return {"bad_pages": [], "bad_links": [], "not_checked": [], "pages_read": 0, "pages_listed": 0,
-                "missing_parts": ["all"], "links_unchecked": 0, "complete": False}
-    parts = max((p["parts"] for p in part_files), default=0)
+        return {"bad_pages": [], "bad_links": [], "not_checked": [], "pages_read": 0,
+                "pages_listed": len(manifest["urls"]) if manifest else 0,
+                "missing_parts": ["all"], "invalid_parts": sorted(invalid_parts), "links_unchecked": 0,
+                "complete": False}
+    parts = manifest["parts"] if manifest else max((p["parts"] for p in part_files), default=0)
     present = sorted({p["index"] for p in part_files})
     missing_parts = [i for i in range(parts) if i not in present]
     statuses: dict[str, int] = {}
@@ -426,17 +470,17 @@ def merge_parts(part_files: list[dict]) -> dict:
                        if st != NOT_CHECKED and st != 200 and not cloudflare_challenge(u, st))
     bad_links = [(u, st, linked_from[u]) for u, st in sorted(link_status.items())
                  if st != NOT_CHECKED and (st >= 400 or st == 0) and not cloudflare_challenge(u, st)]
-    listed = max((p["listed_total"] for p in part_files), default=0)
+    listed = len(manifest["urls"]) if manifest else max((p["listed_total"] for p in part_files), default=0)
     discovery_failed = sorted({u for p in part_files for u in p.get("discovery_failed", [])})
     # Complete only when every listed page was REALLY read: a refused read is in
     # `statuses` but is not a read.
     really_read = sum(1 for st in statuses.values() if st != NOT_CHECKED)
-    complete = (not missing_parts and not discovery_failed and listed > 0
+    complete = (not missing_parts and not invalid_parts and not discovery_failed and listed > 0
                 and len(statuses) == listed and really_read == listed)
     return {"discovery_failed": discovery_failed, "bad_pages": bad_pages, "bad_links": bad_links, "not_checked": not_checked,
             "pages_read": sum(1 for st in statuses.values() if st != NOT_CHECKED),
             "pages_listed": listed, "missing_parts": missing_parts,
-            "links_unchecked": unchecked_links, "complete": complete}
+            "invalid_parts": sorted(invalid_parts), "links_unchecked": unchecked_links, "complete": complete}
 
 
 def browser_checks(urls: list[str], settle: float = 2.0):
@@ -476,6 +520,10 @@ def verdict(r: dict) -> list[str]:
         m = r["merged"]
         if m["missing_parts"]:
             why.append(f"parts {m['missing_parts']} did not report (UNKNOWN, so not a pass)")
+        if m.get("invalid_parts"):
+            why.append(f"parts {m['invalid_parts']} were not read from the shared page list (digest or page set differs; UNKNOWN)")
+        if m.get("manifest_error"):
+            why.append(f"the shared page list is unusable: {m['manifest_error']} (UNKNOWN)")
         if m.get("discovery_failed"):
             why.append(f"{len(m['discovery_failed'])} sitemap(s) could not be read, so the page list is incomplete (UNKNOWN)")
         if not m["complete"]:
@@ -541,18 +589,34 @@ def main(argv=None) -> int:
     ap.add_argument("--summary")
     ap.add_argument("--sitemap-index", help="sitemap index URL: read the sitemap list in parts (with --part or --parts-dir)")
     ap.add_argument("--sitemap-pattern", default=r"sitemap", help="regex a child sitemap URL must match")
+    ap.add_argument("--discover", help="write the one immutable page list (URLs + digest) to this file and stop; needs --sitemap-index and --parts")
+    ap.add_argument("--parts", type=int, help="part count recorded in the page list (with --discover)")
+    ap.add_argument("--manifest", help="page list file written by --discover: --part and --parts-dir read exactly this list, never re-discover")
     ap.add_argument("--part", help="I/N: read only part I (0-based) of N of the sitemap list and write --json, nothing else")
     ap.add_argument("--parts-dir", help="directory of part JSON files to merge instead of crawling in this run")
     a = ap.parse_args(argv)
     today = dt.datetime.now(dt.timezone.utc).date()
+    if a.discover:
+        found, failed = sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern)
+        if not found or failed:
+            print(f"sitemap discovery incomplete ({len(failed)} failed, {len(found)} found): UNKNOWN", file=sys.stderr)
+            return 2
+        man = build_manifest(found + [a.base] + a.also, a.parts or 1)
+        with open(a.discover, "w", encoding="utf-8") as f:
+            json.dump(man, f)
+        print(f"page list: {len(man['urls'])} URLs, {man['parts']} parts, digest {man['digest'][:12]}")
+        return 0
     if a.part:
         i, n = (int(x) for x in a.part.split("/"))
-        found, failed = sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern)
-        if not found:
-            print("sitemap list could not be read: UNKNOWN", file=sys.stderr)
+        try:
+            man = load_manifest(a.manifest)
+        except (ValueError, TypeError) as e:
+            print(f"page list unusable: {e}: UNKNOWN", file=sys.stderr)
             return 2
-        urls = sorted(set(found + [a.base] + a.also))
-        res = read_part(urls, i, n, a.delay, discovery_failed=failed)
+        if n != man["parts"]:
+            print("part count differs from the page list: UNKNOWN", file=sys.stderr)
+            return 2
+        res = read_part(man["urls"], i, n, a.delay, digest=man["digest"])
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump(res, f)
         print(f"part {i}/{n}: {res['assigned']} of {res['listed_total']} pages read")
@@ -560,9 +624,20 @@ def main(argv=None) -> int:
     merged = None
     if a.parts_dir:
         import glob
-        merged = merge_parts([json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(a.parts_dir + "/*.json"))])
-        found, _failed = sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern)
-        listed = sorted(set(found + [a.base] + a.also))
+        files = []
+        for f in sorted(glob.glob(a.parts_dir + "/*.json")):
+            try:
+                files.append(json.load(open(f, encoding="utf-8")))
+            except (OSError, ValueError):
+                files.append({"index": -1})
+        try:
+            man = load_manifest(a.manifest)
+            merged = merge_parts(files, man)
+            listed = man["urls"]
+        except (ValueError, TypeError) as e:
+            merged = merge_parts([])
+            merged["manifest_error"] = str(e)[:120]
+            listed = sorted({a.base, *a.also})
         pages = {u: "" for u in listed}
         bad_pages, bad_links, not_checked = merged["bad_pages"], merged["bad_links"], merged["not_checked"]
         truncated = not merged["complete"]
@@ -580,7 +655,7 @@ def main(argv=None) -> int:
          "cta_missing": [], "unsourced": {}, "numbers_total": 0, "browser_pages": len(sample),
          "pages_ok": len(ok_pages)}
     if merged:
-        r["merged"] = {k: merged[k] for k in ("pages_read", "pages_listed", "missing_parts", "links_unchecked", "complete", "discovery_failed")}
+        r["merged"] = {k: merged[k] for k in ("pages_read", "pages_listed", "missing_parts", "invalid_parts", "links_unchecked", "complete", "discovery_failed", "manifest_error") if k in merged}
     try:
         r["cta_missing"], r["unsourced"], r["numbers_total"] = browser_checks(sample)
     except Exception as e:  # noqa: BLE001 - CDPUnavailable or a crashed Chrome: UNKNOWN, reported

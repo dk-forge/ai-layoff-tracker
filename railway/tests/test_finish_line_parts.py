@@ -106,3 +106,77 @@ class Discovery(unittest.TestCase):
         m = fl.merge_parts(parts)
         self.assertFalse(m["complete"])
         self.assertEqual(m["pages_read"], 39)
+
+
+class Manifest(unittest.TestCase):
+    """One discovery, one immutable page list: parts and merge work from it."""
+
+    def _man(self, urls=URLS, parts=4):
+        return fl.build_manifest(urls, parts)
+
+    def _parts(self, man, get=None, skip=()):
+        return [fl.read_part(man["urls"], i, man["parts"], 0, get=get or _get(), digest=man["digest"])
+                for i in range(man["parts"]) if i not in skip]
+
+    def test_a_complete_run_from_the_manifest_claims_coverage(self):
+        man = self._man()
+        m = fl.merge_parts(self._parts(man), man)
+        self.assertTrue(m["complete"])
+        self.assertEqual(m["invalid_parts"], [])
+        self.assertEqual(m["pages_listed"], len(URLS))
+
+    def test_equal_count_inventory_drift_is_unknown(self):
+        # A part read from a list with the same number of URLs but one different member.
+        man = self._man()
+        drifted = self._man(URLS[:-1] + ["https://asktherecruiter.com/blog/p/other/"])
+        self.assertEqual(len(man["urls"]), len(drifted["urls"]))
+        self.assertNotEqual(man["digest"], drifted["digest"])
+        parts = self._parts(man, skip=(2,)) + [fl.read_part(drifted["urls"], 2, 4, 0, get=_get(), digest=drifted["digest"])]
+        m = fl.merge_parts(parts, man)
+        self.assertFalse(m["complete"])
+        self.assertEqual(m["invalid_parts"], [2])
+
+    def test_a_part_with_the_right_digest_but_the_wrong_page_set_is_invalid(self):
+        man = self._man()
+        parts = self._parts(man)
+        parts[1]["statuses"].pop(next(iter(parts[1]["statuses"])))
+        m = fl.merge_parts(parts, man)
+        self.assertFalse(m["complete"])
+        self.assertEqual(m["invalid_parts"], [1])
+
+    def test_a_final_read_failure_keeps_the_claim_unknown(self):
+        man = self._man()
+        refused = {URLS[5]: fl.NOT_CHECKED}
+        m = fl.merge_parts(self._parts(man, get=_get(refused)), man)
+        self.assertFalse(m["complete"])
+        self.assertIn(URLS[5], m["not_checked"])
+
+    def test_a_missing_part_is_unknown_with_a_manifest(self):
+        man = self._man()
+        m = fl.merge_parts(self._parts(man, skip=(3,)), man)
+        self.assertFalse(m["complete"])
+        self.assertEqual(m["missing_parts"], [3])
+
+    def test_a_tampered_manifest_is_refused(self):
+        import tempfile
+        man = self._man()
+        man["urls"] = man["urls"][:-1] + ["https://asktherecruiter.com/blog/p/other/"]
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(man, f)
+        with self.assertRaises(ValueError):
+            fl.load_manifest(f.name)
+        os.unlink(f.name)
+
+    def test_a_missing_manifest_is_refused_not_ignored(self):
+        with self.assertRaises(ValueError):
+            fl.load_manifest("/nonexistent/page-list.json")
+
+    def test_verdict_names_unusable_page_list(self):
+        man = self._man()
+        parts = self._parts(man)
+        parts[0]["digest"] = "0" * 64
+        m = fl.merge_parts(parts, man)
+        r = {"bad_pages": [], "bad_links": [], "not_checked": [], "browser_pages": 1, "pages_ok": 1, "truncated": True,
+             "merged": m, "unsourced": {}, "cta_missing": [], "data_date": "2026-12-29", "data_age_days": 0,
+             "max_pages": 1, "max_links": 1}
+        self.assertTrue(any("shared page list" in w for w in fl.verdict(r)))
