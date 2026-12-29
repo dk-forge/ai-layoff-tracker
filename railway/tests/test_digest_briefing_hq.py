@@ -21,7 +21,7 @@ from test_digest_briefing import PHP, base_fixture, compose  # noqa: E402
 
 
 def _block(text):
-    return text.split("Verified job cuts by region:")[1].split("Provisional")[0]
+    return text.split("Documented job cuts by region:")[1].split("Provisional")[0]
 
 
 def _with_hq(fx, country="United States"):
@@ -51,7 +51,7 @@ class PlacedByEmployerHQ(unittest.TestCase):
 
     def test_us_stat_stays_job_location(self):
         text = compose(_with_hq(base_fixture()))["text"]
-        self.assertIn("United States: 932 verified job cuts", text)
+        self.assertIn("United States: 932 documented job cuts", text)
 
     def test_a_note_says_how_many_were_placed_by_hq(self):
         text = compose(_with_hq(base_fixture()))["text"]

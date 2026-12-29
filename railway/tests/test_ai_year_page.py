@@ -51,7 +51,7 @@ class Behaviour(unittest.TestCase):
 
     def test_intro_states_figures_and_basis(self):
         s = run("echo alt_ai_year_intro(['year'=>2026,'entries'=>40,'jobs'=>69031,'verified_jobs'=>1000000]);")
-        self.assertIn("40 verified layoff entries", s)
+        self.assertIn("40 documented layoff entries", s)
         self.assertIn("69,031 jobs", s)
         self.assertIn("7%", s)
         self.assertIn("effective date", s)

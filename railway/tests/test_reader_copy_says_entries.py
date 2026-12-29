@@ -4,7 +4,7 @@ WHY THIS TEST EXISTS. Reader-facing copy called a row an "event", the API
 field has always been called `entries`, and the docs said both. Three names for
 one thing, and the owner, who commissioned the tracker, could not tell from the
 page what "43,266 events" was counting. "Announcement" was considered and
-rejected: the tiles already distinguish "Verified job cuts" from "Announced job
+rejected: the tiles already distinguish "Documented job cuts" from "Announced job
 cuts (planned)", so reusing that word for a row count would collide with the
 most-confused pair on the page.
 

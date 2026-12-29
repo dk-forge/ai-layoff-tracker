@@ -1,7 +1,7 @@
 """OUR FIGURE IS ON THE SAME BASIS AS THE NATIONAL SURVEY. IT IS NOT THE SAME NUMBER.
 
 Three surfaces told a reader the filed-basis total "compares directly" with a
-national estimate for the same month: the Verified job cuts tile, the "When it
+national estimate for the same month: the Documented job cuts tile, the "When it
 was filed" toggle, and the basis explainer, which said the headline "can be set
 beside a national estimate for the same month and read straight against it".
 

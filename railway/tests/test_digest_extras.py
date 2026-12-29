@@ -64,21 +64,21 @@ class TopStoryAndSubject(unittest.TestCase):
 
     def test_metric_carries_the_story(self):
         self.assertEqual(
-            php("alt_digest_story_metric('13,658 verified job cuts', "
+            php("alt_digest_story_metric('13,658 documented job cuts', "
                 "array('company'=>'Intel','jobs'=>2000))"),
-            "13,658 verified job cuts \u00b7 Intel leads")
+            "13,658 documented job cuts \u00b7 Intel leads")
 
     def test_no_story_leaves_the_metric_alone(self):
-        self.assertEqual(php("alt_digest_story_metric('5 verified job cuts', null)"),
-                         "5 verified job cuts")
+        self.assertEqual(php("alt_digest_story_metric('5 documented job cuts', null)"),
+                         "5 documented job cuts")
 
     def test_story_never_mentions_ai(self):
-        out = php("alt_digest_story_metric('9 verified job cuts', "
+        out = php("alt_digest_story_metric('9 documented job cuts', "
                   "array('company'=>'Intel','jobs'=>9))")
         self.assertNotRegex(out, r"\bAI\b")
 
     def test_subject_carries_story_through_both_senders(self):
-        metric = "13,658 verified job cuts \u00b7 Intel leads"
+        metric = "13,658 documented job cuts \u00b7 Intel leads"
         payload = {"from": "2026-08-10", "to": "2026-08-16", "freq": "weekly",
                    "subject": "x"}
         parts = [("layoff", "<p>x</p>", "AI Layoff Tracker\nx\n", "",
@@ -98,7 +98,7 @@ class ReasonsAndWhy(unittest.TestCase):
 
     def test_why_concentrated(self):
         out = php("alt_digest_why_line(array('company'=>'Intel','jobs'=>3000), 10000)")
-        self.assertIn("Intel, is 30% of the verified total", out)
+        self.assertIn("Intel, is 30% of the documented total", out)
 
     def test_why_spread(self):
         out = php("alt_digest_why_line(array('company'=>'Intel','jobs'=>500), 10000)")
@@ -149,13 +149,13 @@ class OwnerFeedback20261012(unittest.TestCase):
         self.assertEqual(php("alt_digest_clean_employer('Intel')"), "Intel")
 
     def test_subject_has_no_parenthesised_count(self):
-        out = php("alt_digest_story_metric('4,139 verified job cuts', "
+        out = php("alt_digest_story_metric('4,139 documented job cuts', "
                   "array('company'=>'Community Healthlink, Inc. (aka CHL)','jobs'=>639))")
-        self.assertEqual(out, "4,139 verified job cuts \u00b7 Community Healthlink leads")
+        self.assertEqual(out, "4,139 documented job cuts \u00b7 Community Healthlink leads")
         self.assertNotIn("(", out)
         payload = {"from": "2026-10-05", "to": "2026-10-11", "freq": "weekly", "subject": "x"}
         subject = layout.subject_line(payload, [("layoff", "<p>x</p>", "x", "", (out, False))])
-        self.assertEqual(subject, "4,139 verified job cuts \u00b7 Community Healthlink leads \u00b7 Oct 5-11")
+        self.assertEqual(subject, "4,139 documented job cuts \u00b7 Community Healthlink leads \u00b7 Oct 5-11")
         self.assertLessEqual(len(subject), 70)
 
     def test_change_line_is_short_and_directional(self):

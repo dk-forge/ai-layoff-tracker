@@ -3747,10 +3747,10 @@ function alt_basis_table_html($country = 'United States', $year = null) {
     <table class="alt-basis-table">
       <thead><tr><th>Counting basis</th><th><?php echo esc_html($c['country'] . ' ' . $c['year']); ?></th><th>What it counts</th></tr></thead>
       <tbody>
-        <tr><th>Job location <span class="alt-muted">(verified + announced, as the tracker's location totals count)</span></th>
+        <tr><th>Job location <span class="alt-muted">(documented + announced, as the tracker's location totals count)</span></th>
             <td><b><?php echo esc_html($f($c['job_location'])); ?></b></td>
             <td>Only jobs physically located in <?php echo esc_html($c['country']); ?>. The stricter, more conservative basis, so a global figure can never inflate it.</td></tr>
-        <tr><th>Employer basis <span class="alt-muted">(verified + announced, for like-for-like survey comparison)</span></th>
+        <tr><th>Employer basis <span class="alt-muted">(documented + announced, for like-for-like survey comparison)</span></th>
             <td><b><?php echo esc_html($f($c['employer_any'])); ?></b></td>
             <td>Job location <em>or</em> employer domicile, so a <?php echo esc_html($c['country']); ?>-headquartered employer's multi-country cut is included. This is how announcement surveys count, so it is the only fair basis to compare us against one.</td></tr>
         <tr><th>Difference</th>
@@ -3877,7 +3877,7 @@ function alt_basis_cross_sentence($home_total, $this_total, $period) {
 
 /**
  * THE ONE SENTENCE THAT LABELS THE ANNOUNCED TIER, wherever a total that
- * includes it is stated (owner decision 2026-08-14). The verified figure is
+ * includes it is stated (owner decision 2026-08-14). The documented figure is
  * the primary figure on every surface; the announced-inclusive companion
  * exists because the honest answer to "why is your number smaller" is a
  * labeled second tier beside the verified one, never a bigger headline.
@@ -6641,7 +6641,7 @@ add_filter('nocache_headers', function ($headers) {
  * page (which shares alt_api_cached with it), the facet pages, the company
  * directory and the company index were all keyed on alt_data_ver and moved the
  * moment rows arrived; the press page did not. Measured on 2026-08-20 it was
- * publishing 523,489 verified job cuts for 2026 to date against the API's
+ * publishing 523,489 documented job cuts for 2026 to date against the API's
  * 525,083, its calendar-year row 558,253 against 559,847, and — the reader-
  * facing half — its "the tracker home page headlines N" sentence said 524,905
  * while the home page was serving 526,499. Every one of those was exactly
@@ -7262,7 +7262,7 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
     //
     // WHICH IS WHY THE LIMIT WENT FROM 24 TO 60. Ordering by one basis and
     // drawing another means the cut-off can drop a row that qualifies on the
-    // basis being drawn. It did: in the 2026 view Taiwan had 701 verified cuts
+    // basis being drawn. It did: in the 2026 view Taiwan had 701 documented cuts
     // and sat outside the all-jobs top 24, so it would have vanished from a
     // list it belonged in. At 60 the dimensions this feeds are effectively
     // whole (19 industries, 50 states, 58 countries), so the cut-off cannot
@@ -7438,7 +7438,7 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
           On the EFFECTIVE basis a month bucket is a bucket of effective
           dates, so the current month holds notices already filed for dates
           later this month. On 2026-08-04 the August bucket held 35,362
-          verified cuts of which 21,776 had taken effect: the chart drew the
+          documented cuts of which 21,776 had taken effect: the chart drew the
           first number under a caption reading "4 of 31 days so far", and the
           This-month card a few pixels away published the second.
 
@@ -7631,7 +7631,7 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
             /*
               THE SAME WINDOW, CUT AT TODAY. Every caption that says "YTD" or
               "so far" is about this pair, not about `jobs`/`announced_jobs`.
-              A 2026 window ran 33,939 verified cuts ahead of itself on
+              A 2026 window ran 33,939 documented cuts ahead of itself on
               2026-08-04, all of them real filed notices with effective dates
               later in the year, and the hero published the larger figure under
               a to-date wording while the FAQ JSON-LD on the same page

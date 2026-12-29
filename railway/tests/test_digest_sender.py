@@ -63,8 +63,8 @@ def _payload(**over):
         "subject": "[Ask The Recruiter] Weekly tracker digest",
         "sections": {
             "layoff": {
-                "html": "<h2>AI Layoff Tracker</h2><p>12 verified entries.</p>",
-                "text": "AI Layoff Tracker\n12 verified entries.\n",
+                "html": "<h2>AI Layoff Tracker</h2><p>12 documented entries.</p>",
+                "text": "AI Layoff Tracker\n12 documented entries.\n",
             },
         },
         "recipients": [
@@ -80,8 +80,8 @@ def _message(**over):
     fields = {
         "to": "reader@example.com",
         "subject": "[Ask The Recruiter] Weekly tracker digest",
-        "html": f'<p>12 verified entries.</p><p><a href="{UNSUB}">Unsubscribe</a></p>',
-        "text": f"12 verified entries.\nUnsubscribe with one click:\n{UNSUB}\n",
+        "html": f'<p>12 documented entries.</p><p><a href="{UNSUB}">Unsubscribe</a></p>',
+        "text": f"12 documented entries.\nUnsubscribe with one click:\n{UNSUB}\n",
         "from_addr": "Trackers <digest@asktherecruiter.com>",
         "reply_to": "info@asktherecruiter.com",
         "headers": {"List-Unsubscribe": f"<{UNSUB}>",

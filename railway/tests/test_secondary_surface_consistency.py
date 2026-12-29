@@ -1045,7 +1045,7 @@ class PartialMonthNoteTests(unittest.TestCase):
         # It is the chart whose y-axis IS the job count, so it is the one that
         # can name what the point counts and what is still to come.
         jobs = self._notes()[0]
-        self.assertIn("This point counts the 35,548 verified job cuts", jobs)
+        self.assertIn("This point counts the 35,548 documented job cuts", jobs)
         self.assertIn("A further 11,083 are on notices already filed", jobs)
 
     def test_the_percent_chart_does_not_quote_a_job_count_as_its_point(self):

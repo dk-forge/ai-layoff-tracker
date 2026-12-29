@@ -225,7 +225,7 @@ class HeroCopyTests(unittest.TestCase):
                              "%r is still rendered by page-tracker.php" % phrase)
 
     def test_the_defensive_copy_is_off_the_front_end_too(self):
-        # renderStats() wrote "of verified cuts were blamed on AI by the
+        # renderStats() wrote "of documented cuts were blamed on AI by the
         # employer" into the AI tile on every filter change, so fixing only the
         # template would have left the page publishing both wordings.
         for phrase in ("blamed on AI", "explicitly blamed"):

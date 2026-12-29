@@ -159,7 +159,7 @@ function alt_briefing_region_order() {
  * Region rows for "at a glance": [region, jobs, sublines[]], regions with cuts
  * only, sublines summing to the region (owner 2026-11-02: US under North
  * America; UK and Netherlands under Europe when above zero, the rest as
- * "other Europe"). `Not recorded` is the verified total minus everything placed.
+ * "other Europe"). `Not recorded` is the documented total minus everything placed.
  */
 function alt_briefing_regions($countries, $ver_jobs, $hq = array()) {
     $by = array();
@@ -637,8 +637,8 @@ function alt_briefing_findings($m) {
         } else {
             $f[] = 'No single employer dominates: the largest, ' . $name . ' at '
                  . alt_digest_number($top['job_count']) . ' jobs, is '
-                 . alt_briefing_pct($top['job_count'], $ver) . ' of the verified total, across '
-                 . alt_digest_number(count($rows)) . ' verified entries.';
+                 . alt_briefing_pct($top['job_count'], $ver) . ' of the documented total, across '
+                 . alt_digest_number(count($rows)) . ' documented entries.';
         }
     }
     // 2. Outside the United States.
@@ -649,14 +649,14 @@ function alt_briefing_findings($m) {
         $lead = array_slice($non, 0, 2, true);
         $parts = array();
         foreach ($lead as $c => $v) $parts[] = $c . ' (' . alt_digest_number($v) . ')';
-        $f[] = alt_digest_number($abroad) . ' verified cuts (' . alt_briefing_pct($abroad, $ver)
+        $f[] = alt_digest_number($abroad) . ' documented cuts (' . alt_briefing_pct($abroad, $ver)
              . ') were outside the United States, led by ' . implode(' and ', $parts) . '.';
     }
     // 3. Industry lead.
     if ($m['industries']) {
         $ind = array_key_first($m['industries']);
         $v = $m['industries'][$ind];
-        $f[] = $ind . ' had the most verified cuts, ' . alt_digest_number($v) . ' ('
+        $f[] = $ind . ' had the most documented cuts, ' . alt_digest_number($v) . ' ('
              . alt_briefing_pct($v, $ver) . ' of ' . alt_briefing_period_noun($m) . ').';
     }
     // 4. Repeat filers.
@@ -676,7 +676,7 @@ function alt_briefing_findings($m) {
     // 5. AI.
     if ($m['ai'] > 0) {
         array_unshift($f, 'Employers explicitly named AI as a reason for '
-            . alt_digest_number($m['ai']) . ' verified cuts (' . alt_briefing_pct($m['ai'], $ver) . ').');
+            . alt_digest_number($m['ai']) . ' documented cuts (' . alt_briefing_pct($m['ai'], $ver) . ').');
     }
     return array_slice($f, 0, 3);
 }
@@ -688,8 +688,8 @@ function alt_briefing_means($m) {
     $share = alt_briefing_pct(array_sum($inds), $m['ver']);
     $names = implode(' and ', array_keys($inds));
     // The edition's own period, not "this week" (owner review 2026-11-13: a
-    // monthly said "28% of this week's verified cuts").
-    $s = 'For recruiters and job seekers: ' . $share . ' of the verified cuts in ' . alt_briefing_period_noun($m) . ' were in '
+    // monthly said "28% of this week's documented cuts").
+    $s = 'For recruiters and job seekers: ' . $share . ' of the documented cuts in ' . alt_briefing_period_noun($m) . ' were in '
        . $names . ', so that is where the most newly affected candidates are';
     $states = array();
     foreach ((array) $m['rows'] as $r) {
@@ -707,7 +707,7 @@ function alt_briefing_means($m) {
 
 /** The subject fragment: the most significant verified finding. */
 function alt_briefing_metric($m) {
-    $metric = alt_digest_number($m['ver']) . ' verified job cuts';
+    $metric = alt_digest_number($m['ver']) . ' documented job cuts';
     $rows = (array) $m['rows'];
     if ($m['ai'] > 0) return $metric . " \xc2\xb7 " . alt_digest_number($m['ai']) . ' AI-attributed';
     $lead = alt_briefing_lead_row($m);
@@ -751,14 +751,14 @@ function alt_briefing_opening($m) {
     $employers = count(array_unique(array_map(function ($r) { return strtolower((string) $r['company_name']); }, $rows)));
     $lead = alt_briefing_lead_clause($m);
     if ($m['kind'] === 'daily') {
-        if ($ver <= 0) return 'On ' . $m['range'] . ', no verified job cuts took effect in our records.';
-        return 'On ' . $m['range'] . ', ' . alt_digest_count($employers, 'employer') . ' had verified job cuts take effect, '
+        if ($ver <= 0) return 'On ' . $m['range'] . ', no documented job cuts took effect in our records.';
+        return 'On ' . $m['range'] . ', ' . alt_digest_count($employers, 'employer') . ' had documented job cuts take effect, '
              . $n . ' jobs in all' . ($lead !== '' ? ', ' . $lead : '') . '.';
     }
     if ($m['kind'] === 'monthly') {
         $month = (substr($m['from'], 0, 7) === substr($m['to'], 0, 7))
             ? gmdate('F Y', strtotime($m['from'] . ' 00:00:00 UTC')) : $m['range'];
-        return 'In ' . $month . ', ' . $n . ' verified job cuts took effect across '
+        return 'In ' . $month . ', ' . $n . ' documented job cuts took effect across '
              . alt_digest_count($employers, 'employer') . ($lead !== '' ? ', ' . $lead : '') . '.';
     }
     $tone = 'This week';
@@ -775,7 +775,7 @@ function alt_briefing_opening($m) {
             ? 'with one employer making up much of it'
             : 'spread across ' . alt_digest_count($employers, 'employer');
     }
-    return $tone . ': ' . $n . ' verified job cuts' . ($spread !== '' ? ', ' . $spread : '')
+    return $tone . ': ' . $n . ' documented job cuts' . ($spread !== '' ? ', ' . $spread : '')
          . ($lead !== '' ? ', ' . $lead : '') . '.';
 }
 
@@ -809,7 +809,7 @@ function alt_briefing_render($m, $send_id = 0) {
     $period_word = array('daily' => 'today', 'weekly' => 'this week', 'monthly' => 'this month')[$kind] ?? 'this period';
 
     // B. At a glance.
-    $glance = 'Of ' . alt_digest_number($m['ver']) . ' verified job cuts worldwide, '
+    $glance = 'Of ' . alt_digest_number($m['ver']) . ' documented job cuts worldwide, '
             . alt_digest_number($m['us']) . ' were in the United States and '
             . alt_digest_number($m['ai']) . ' were explicitly attributed to AI by the employer.';
     // THE SINGLE-REPORT SHARE IN THE HEADLINE, not only a footnote (owner
@@ -820,9 +820,9 @@ function alt_briefing_render($m, $send_id = 0) {
     }
     alt_briefing_section(($kind === 'weekly' ? 'This week' : ucfirst($period_word)) . ' at a glance', $glance, $html, $text);
     list($ph, $pt) = alt_digest_stat_pair(array(
-        array('label' => 'Worldwide', 'figure' => alt_digest_number($m['ver']), 'unit' => 'verified job cuts',
+        array('label' => 'Worldwide', 'figure' => alt_digest_number($m['ver']), 'unit' => 'documented job cuts',
               'url' => alt_digest_track_link($send_id, $tracker)),
-        array('label' => 'United States', 'figure' => alt_digest_number($m['us']), 'unit' => 'verified job cuts',
+        array('label' => 'United States', 'figure' => alt_digest_number($m['us']), 'unit' => 'documented job cuts',
               'url' => alt_digest_track_link($send_id, alt_digest_tracker_url($from, $to, array('country' => 'United States')))),
     ));
     $html .= $ph;
@@ -832,18 +832,18 @@ function alt_briefing_render($m, $send_id = 0) {
     $html .= '<p data-alt="signature">' . alt_briefing_h($ai_line) . '</p>';
     $text .= '  ' . $ai_line . "\n";
     // WHAT EACH COUNT MEASURES, in one plain line (audit 2026-11-12).
-    $define = 'What these count: verified job cuts are jobs with a stated number in a government '
+    $define = 'What these count: documented job cuts are jobs with a stated number in a government '
             . 'notice, an SEC filing or a named news report, counted on the date the cuts take effect; '
             . 'announced plans without a filing are left out. AI-attributed means the employer itself '
             . 'named AI as a reason.';
     $html .= '<p data-alt="note">' . alt_briefing_h($define) . '</p>';
     $text .= '  ' . $define . "\n";
     if ($m['regions']) {
-        // The bars are ALL verified cuts (they sum to the worldwide figure),
+        // The bars are ALL documented cuts (they sum to the worldwide figure),
         // not the AI-attributed line printed just above them.
-        $html .= '<p data-alt="note">Verified job cuts by region</p>'
+        $html .= '<p data-alt="note">Documented job cuts by region</p>'
                . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">';
-        $text .= "  Verified job cuts by region:\n";
+        $text .= "  Documented job cuts by region:\n";
         $last = count($m['regions']) - 1;
         foreach ($m['regions'] as $i => $r) {
             $edge = ($i === $last) ? '-last' : '';
@@ -895,7 +895,7 @@ function alt_briefing_render($m, $send_id = 0) {
     }
     if ($kind === 'daily' && $m['wtd'] !== null) {
         $w = 'This week so far (' . alt_digest_short_range(alt_briefing_monday($to), $to) . '): '
-           . alt_digest_number($m['wtd']) . ' verified job cuts.';
+           . alt_digest_number($m['wtd']) . ' documented job cuts.';
         $html .= '<p>' . alt_briefing_h($w) . '</p>';
         $text .= "\n" . $w . "\n";
     }
@@ -950,11 +950,11 @@ function alt_briefing_render($m, $send_id = 0) {
 
         // G. AI attribution watch.
         $ai = ($m['ai'] > 0)
-            ? 'Employers explicitly named AI on ' . alt_digest_number($m['ai']) . ' verified cuts ' . $period_word . '.'
+            ? 'Employers explicitly named AI on ' . alt_digest_number($m['ai']) . ' documented cuts ' . $period_word . '.'
             : 'No employer explicitly named AI as a reason ' . $period_word . '.';
         if ($m['ytd'] && $m['ytd']['ver'] > 0) {
             $ai .= ' So far in ' . $m['ytd']['year'] . ', ' . alt_digest_number($m['ytd']['ai'])
-                 . ' verified cuts (' . alt_briefing_pct($m['ytd']['ai'], $m['ytd']['ver']) . ') carry an explicit employer attribution.';
+                 . ' documented cuts (' . alt_briefing_pct($m['ytd']['ai'], $m['ytd']['ver']) . ') carry an explicit employer attribution.';
         }
         $caveat = 'Zero explicit attribution does not mean AI had no effect: it means no employer in these records cited AI as a reason. We measure employer disclosure, not the effect of automation on employment.';
         alt_briefing_section('AI attribution watch', $ai, $html, $text);
@@ -1026,15 +1026,15 @@ function alt_briefing_render($m, $send_id = 0) {
             }
             $parts[] = alt_digest_number($v) . ' from ' . $label;
         }
-        $notes[] = 'Sources, verified only: ' . implode('; ', $parts) . '.';
+        $notes[] = 'Sources, documented only: ' . implode('; ', $parts) . '.';
     }
     $notes[] = 'All ' . alt_digest_number($m['entries']) . ' entries (' . alt_digest_number($m['ver_entries'])
-             . ' verified) total ' . alt_digest_number($m['all']) . ' jobs including announced plans, across '
+             . ' documented) total ' . alt_digest_number($m['all']) . ' jobs including announced plans, across '
              . alt_digest_count($m['companies'], 'company', 'companies') . '.';
-    if ($m['no_industry'] > 0) $notes[] = alt_digest_number($m['no_industry']) . ' verified cuts carry no industry yet.';
+    if ($m['no_industry'] > 0) $notes[] = alt_digest_number($m['no_industry']) . ' documented cuts carry no industry yet.';
     if ($m['ytd'] && $m['ytd']['unplaced'] > 0) {
         $notes[] = alt_digest_number($m['ytd']['unplaced']) . ' of ' . alt_digest_number($m['ytd']['ver'])
-                 . ' verified cuts in ' . $m['ytd']['year'] . ' have no country recorded.';
+                 . ' documented cuts in ' . $m['ytd']['year'] . ' have no country recorded.';
     }
     $cut = alt_digest_data_cut_label();
     $read = alt_digest_date_range(gmdate('Y-m-d', $m['now']), gmdate('Y-m-d', $m['now'])) . ' at ' . gmdate('H:i', $m['now']) . ' UTC';
@@ -1072,7 +1072,7 @@ function alt_briefing_employers($m) {
     if (!$by) return array('', '');
     $html = ''; $text = '';
     $first = array_key_first($by);
-    $lead = $first . ' had the most verified cuts this month'
+    $lead = $first . ' had the most documented cuts this month'
           . (alt_briefing_employer_corroborated($m, $first) ? '.' : ', on a single report not yet corroborated.');
     alt_briefing_section('Top employers this month', $lead, $html, $text);
     $items = array();
@@ -1129,7 +1129,7 @@ function alt_briefing_biggest($m, $send_id) {
     $text .= $wt;
     $more = count((array) $m['rows']) - count($rows);
     if ($more > 0) {
-        $line = 'See ' . alt_digest_count($more, 'more verified entry', 'more verified entries') . ' ' . $word;
+        $line = 'See ' . alt_digest_count($more, 'more documented entry', 'more documented entries') . ' ' . $word;
         $html .= '<p data-alt="more"><a href="' . esc_url(alt_digest_track_link($send_id, alt_digest_tracker_url($m['from'], $m['to'])))
                . '">' . alt_briefing_h($line) . ' &rarr;</a></p>';
         $text .= '  ' . $line . "\n";

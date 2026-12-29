@@ -142,14 +142,14 @@ class Briefing(unittest.TestCase):
             self.assertIn(v, ("PASS", "NOTE"), k)
 
     def test_non_us_notices_are_not_called_state_warn(self):
-        notes = [l for l in self.text.splitlines() if "Sources, verified only" in l][0]
+        notes = [l for l in self.text.splitlines() if "Sources, documented only" in l][0]
         self.assertIn("932 from US state WARN notices", notes)
         self.assertIn("20 from government notices with no country recorded", notes)
         self.assertIn("government collective-dismissal notices outside the US (Canada 175, Poland 53)", notes)
         self.assertNotIn("state WARN filings", self.text)
 
     def test_region_rows_sum_to_worldwide_with_unknowns(self):
-        block = self.text.split("Verified job cuts by region:")[1].split("Provisional")[0]
+        block = self.text.split("Documented job cuts by region:")[1].split("Provisional")[0]
         rows = re.findall(r"^\s{4}(\S.*): ([\d,]+)$", block, re.M)
         self.assertEqual([r[0].split(" (")[0] for r in rows],
                          ["North America", "Europe", "Not recorded"])
@@ -212,7 +212,7 @@ class Briefing(unittest.TestCase):
 
     def test_subject_metric_never_carries_ai_on_a_zero_week(self):
         self.assertNotIn("AI", self.out["metric"])
-        self.assertTrue(self.out["metric"].startswith("1,220 verified job cuts"))
+        self.assertTrue(self.out["metric"].startswith("1,220 documented job cuts"))
         self.assertTrue(self.out["preheader"])
 
     def test_house_style(self):
@@ -230,7 +230,7 @@ class HoldsAContradiction(unittest.TestCase):
         fx["layoff_rows"] = fx["layoff_rows"][1:]
         out = compose(fx)
         self.assertEqual(out["checks"]["rows_reconcile"], "FAIL")
-        self.assertNotIn("Sources, verified only", out["text"])
+        self.assertNotIn("Sources, documented only", out["text"])
         self.assertTrue(any(h["claim"] == "sources" for h in out["held"]))
         self.assertIn("[alt-briefing] held sources", out["stderr"])
 

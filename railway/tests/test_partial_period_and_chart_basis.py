@@ -31,7 +31,7 @@ NOT annualised: a projection is a number no source states.
 2. THE BARS AND THE HEADLINE WERE DIFFERENT QUANTITIES.
 
 The bar cards drew $topN's index [1], which is SUM(job_count) over verified AND
-announced, immediately beside a headline tile counting verified only. In the
+announced, immediately beside a headline tile counting documented only. In the
 default 2026 view the visible country bars summed to about 757,000 against a
 published headline of 444,871, roughly 70% over, with nothing on the card
 saying they were different measures. /aggregate now carries a verified pair at
@@ -251,7 +251,7 @@ class BarBasisTests(unittest.TestCase):
 
     def test_the_cards_state_their_basis(self):
         body = _fn_body(JS, "function barBasisNote(")
-        self.assertIn("verified job cuts", body)
+        self.assertIn("documented job cuts", body)
         # It must name the announced tier it excludes, using the real figure
         # from totals rather than a typed one.
         self.assertIn("totals.announced_jobs", body)

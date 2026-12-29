@@ -24,7 +24,7 @@ MANAGE = ("https://asktherecruiter.com/blog/ai-layoff-tracker/preferences/1-"
 
 SAMPLE_LAYOFF_HTML = (
     '<h2>AI Layoff Tracker</h2>'
-    '<p data-alt="kicker">Verified job cuts this week</p>'
+    '<p data-alt="kicker">Documented job cuts this week</p>'
     '<p data-alt="stat">48,910</p>'
     '<p data-alt="scope">October 6-12, 2026, counted by the date the cuts '
     'take effect.</p>'
@@ -55,7 +55,7 @@ SAMPLE_LAYOFF_HTML = (
 
 SAMPLE_LAYOFF_TEXT = (
     "AI Layoff Tracker\n"
-    "48,910 verified job cuts, October 6-12, 2026, counted by the date the "
+    "48,910 documented job cuts, October 6-12, 2026, counted by the date the "
     "cuts take effect.\nUp 6,120 on the week before.\n"
     "Three employers named AI as a reason for cuts this week, covering 4,300 jobs.\n"
     "\nLast eight weeks\n"

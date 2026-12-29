@@ -179,7 +179,7 @@ class TheRemainderIsNotAllOneBin(unittest.TestCase):
         self.assertIn("A board reading is first-party", self.text)
 
     def test_the_verified_count_is_not_widened_to_rescue_the_word(self):
-        """A board reading stays OUT of the verified figure: promoting it
+        """A board reading stays OUT of the documented figure: promoting it
         would overstate our own measurement as a figure the employer filed.
         The fixture's verified count is unchanged."""
         self.assertIn("568 of the 1,332 are verified against a primary "

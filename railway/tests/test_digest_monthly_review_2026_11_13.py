@@ -15,7 +15,7 @@ the fix is reverted:
      the share is in the headline sentence.
   4. "Multiple or other countries 13,148" vs "Multiple countries 11,748". The
      1,400 was Russia, unknown to the region table. One label, one figure.
-  5. "28% of this week's verified cuts" in a monthly.
+  5. "28% of this week's documented cuts" in a monthly.
 
 Without php on PATH these SKIP, which is UNKNOWN and not a pass.
 """
@@ -89,7 +89,7 @@ class LeadAgreesWithTopEmployers(unittest.TestCase):
         # the opening may not say "led by" anyone else.
         self.assertNotIn("led by Flag Carrier", opening)
         self.assertIn("the largest corroborated: Flag Carrier Airline in Netherlands (5,000 jobs)", opening)
-        self.assertIn("Telecom Group had the most verified cuts this month, on a single report not yet corroborated.",
+        self.assertIn("Telecom Group had the most documented cuts this month, on a single report not yet corroborated.",
                       out["text"])
 
     def test_corroborated_top_employer_still_leads(self):
@@ -99,7 +99,7 @@ class LeadAgreesWithTopEmployers(unittest.TestCase):
                 r["verification_level"] = "silver"
         out = size.compose(fx)
         self.assertIn("led by Telecom Group in United Kingdom", out["text"].splitlines()[2])
-        self.assertIn("Telecom Group had the most verified cuts this month.", out["text"])
+        self.assertIn("Telecom Group had the most documented cuts this month.", out["text"])
 
 
 @unittest.skipIf(PHP is None, "php is not on PATH. UNKNOWN, not a pass.")
@@ -120,7 +120,7 @@ class CopyMatchesTheData(unittest.TestCase):
 
     def test_period_is_the_month_not_this_week(self):
         self.assertNotIn("this week's", self.text)
-        self.assertIn("of the verified cuts in the month were in", self.text)
+        self.assertIn("of the documented cuts in the month were in", self.text)
 
     def test_multiple_countries_has_one_figure(self):
         fx = size.layoff_fixture()

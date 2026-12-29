@@ -236,7 +236,7 @@ class BoardIsReadable(unittest.TestCase):
         # the right answer from the right property; the comparison folds case
         # rather than the assertion dropping back to textContent.
         rows = [r.casefold() for r in got["rows"]]
-        for want in ("Workers", "Verified layoffs",
+        for want in ("Workers", "Documented layoffs",
                      "Explicitly AI-attributed", "Largest entry"):
             self.assertIn(
                 want.casefold(), rows,

@@ -48,7 +48,7 @@ class DailyListIsTheTopTen(unittest.TestCase):
         out = compose(fx)
         cards = re.findall(r'data-alt="card-figure"', out["html"])
         self.assertEqual(len(cards), 10)
-        self.assertIn("See 8 more verified entries today", out["text"])
+        self.assertIn("See 8 more documented entries today", out["text"])
 
 
 if __name__ == "__main__":

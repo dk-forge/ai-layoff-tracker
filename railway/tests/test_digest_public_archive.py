@@ -221,7 +221,7 @@ if __name__ == "__main__":
 
 
 class CorrectionReachesThePublicCopy(unittest.TestCase):
-    """Audit 2026-11-12: /digest/2026-11-08/ kept "134,595 verified job cuts"
+    """Audit 2026-11-12: /digest/2026-11-08/ kept "134,595 documented job cuts"
     with no note, while the same W45 edition under /editions/weekly/2026-W45/
     carried its 2026-11-09 correction to 30,595. A reader who follows the
     email's own archive links must see the correction too."""

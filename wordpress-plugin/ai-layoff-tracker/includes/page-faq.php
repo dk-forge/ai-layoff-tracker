@@ -63,7 +63,7 @@ function alt_page_faq_content($file, $f, $base) {
 
     // Sentence builders. Each returns '' when its figure is unreadable.
     $total = $has_total
-        ? 'So far in ' . $y . ', the tracker holds ' . $nf($f['entries']) . ' verified layoff entries totaling '
+        ? 'So far in ' . $y . ', the tracker holds ' . $nf($f['entries']) . ' documented layoff entries totaling '
           . $nf($f['jobs']) . ' job cuts worldwide, counted by effective date.'
         : '';
     $ai_of_total = ($has_total && $f['ai_jobs'] > 0)
@@ -71,7 +71,7 @@ function alt_page_faq_content($file, $f, $base) {
         : '';
     $ai_alone = $f['ai_jobs'] > 0
         ? 'So far in ' . $y . ', the sources we cite attribute ' . $nf($f['ai_jobs'])
-          . ' verified job cuts to AI or automation, counted by effective date.'
+          . ' documented job cuts to AI or automation, counted by effective date.'
         : '';
     $ai_rule = 'We count a layoff as AI-attributed only when the company, its filing or a named news report gives AI or automation as a reason.';
     $ai_limit = 'That records what the source said. It does not show that AI caused the cut, and we do not estimate cuts nobody attributed.';
@@ -127,10 +127,10 @@ function alt_page_faq_content($file, $f, $base) {
             'h2'    => 'How we count: common questions',
             'faq'   => array(
                 $q_ai_rule,
-                array('What is the difference between verified and announced job cuts?', alt_page_faq_join(array(
-                    'Verified cuts have a filing or a named report of cuts taking place behind them.',
+                array('What is the difference between documented and announced job cuts?', alt_page_faq_join(array(
+                    'Documented cuts have a filing or a named report of cuts taking place behind them.',
                     'Announced cuts are company plans reported when they are announced.',
-                    'We track those in a separate tier and never add them to the verified totals, because plans can shrink or happen through attrition.'))),
+                    'We track those in a separate tier and never add them to the documented totals, because plans can shrink or happen through attrition.'))),
                 array('How do you avoid counting a layoff twice?', alt_page_faq_join(array(
                     'We merge reports of the same layoff from different outlets into one entry.',
                     'When a state WARN notice lists a company-wide figure, we count only the jobs in that state.',

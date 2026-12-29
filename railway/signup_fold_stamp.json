@@ -1,23 +1,23 @@
 {
   "_comment": "What the signup's copy was when the phone fold was last measured, and what it measured. Written by railway/signup_fold.py --record; read by railway/tests/test_signup_fold_stamp.py. Never edit by hand: a stamp nobody measured is worse than no stamp.",
-  "copy_chars": 840,
-  "copy_sha256": "cad3f6051ef814e9109921ee36b20aed6a27a770999bebf19c029f8683c246bd",
+  "copy_chars": 842,
+  "copy_sha256": "b517663172131e711243da37fdfb6ba74804021793047c286bc6fb25686a55ca",
   "figures": {
     "blog@375x812": {
-      "headroom_px": 159.7,
+      "headroom_px": 138.4,
       "parts": {
         "email row": 72,
         "field": 44,
         "frequency": 78,
         "heading": 24.7,
         "intro": 135,
-        "lists": 174,
+        "lists": 195.3,
         "privacy": 44,
-        "section": 967.6,
+        "section": 988.8,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 652.3,
+      "reach_px": 673.6,
       "screen_px": 812
     },
     "blog@414x896": {
@@ -38,7 +38,7 @@
       "screen_px": 896
     },
     "tracker@375x812": {
-      "headroom_px": 139.6,
+      "headroom_px": 140.4,
       "parts": {
         "email row": 72,
         "field": 44,
@@ -47,15 +47,15 @@
         "intro": 65.1,
         "lists": 174,
         "privacy": 44,
-        "section": 833,
+        "section": 836,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 672.4,
+      "reach_px": 671.6,
       "screen_px": 812
     },
     "tracker@414x896": {
-      "headroom_px": 223.8,
+      "headroom_px": 224.2,
       "parts": {
         "email row": 72,
         "field": 44,
@@ -64,16 +64,16 @@
         "intro": 65.1,
         "lists": 174,
         "privacy": 44,
-        "section": 833,
+        "section": 836,
         "submit": 44,
         "tracking note": 0
       },
-      "reach_px": 672.2,
+      "reach_px": 671.8,
       "screen_px": 896
     }
   },
-  "measured_at_utc": "2026-12-25T05:39Z",
-  "measured_on": "2026-12-25",
+  "measured_at_utc": "2026-12-29T18:13Z",
+  "measured_on": "2026-12-29",
   "measured_on_platform": "linux",
   "required_headroom_px": 80.0
 }

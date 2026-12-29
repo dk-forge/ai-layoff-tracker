@@ -305,7 +305,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
       <div class="alt-op-twobox">
         <div class="alt-op-box alt-op-box-overall">
           <a class="alt-op-figlink" href="<?php echo $alt_rlink(); ?>" target="_blank" rel="noopener" title="See the rows behind this number"><div class="alt-op-big"><?php echo number_format($alt_v); ?></div></a>
-          <div class="alt-op-boxlabel"><?php echo $alt_us ? 'US ' : 'Worldwide '; ?>verified job cuts<?php echo $alt_is_week ? ' this week' : ''; ?>
+          <div class="alt-op-boxlabel"><?php echo $alt_us ? 'US ' : 'Worldwide '; ?>documented job cuts<?php echo $alt_is_week ? ' this week' : ''; ?>
             <?php if ($alt_delta !== null) : ?>
               <span class="alt-op-delta <?php echo ($alt_delta >= 0 ? 'up' : 'down'); ?>"><?php echo ($alt_delta >= 0 ? '▲' : '▼') . ' ' . abs($alt_delta) . '%'; ?> vs <?php echo esc_html($alt_plabel); ?></span>
             <?php endif; ?>
@@ -334,7 +334,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         </div>
       </div>
       <p class="alt-op-figs-note">Every figure below is a live link: click any number, company or industry to open the exact rows and sources behind it, filtered to this period.</p>
-      <div class="alt-op-sub">Across <?php echo number_format((int) ($alt_cur['verified_events'] ?? 0)); ?> separate verified layoff entries<?php echo $alt_us ? '' : ' in ' . number_format((int) ($alt_cur['countries'] ?? 0)) . ' countries'; ?><?php echo ($alt_ai > $alt_ai_v) ? ' · ' . number_format($alt_ai) . ' AI-attributed including announced plans' : ''; ?>.</div>
+      <div class="alt-op-sub">Across <?php echo number_format((int) ($alt_cur['verified_events'] ?? 0)); ?> separate documented layoff entries<?php echo $alt_us ? '' : ' in ' . number_format((int) ($alt_cur['countries'] ?? 0)) . ' countries'; ?><?php echo ($alt_ai > $alt_ai_v) ? ' · ' . number_format($alt_ai) . ' AI-attributed including announced plans' : ''; ?>.</div>
     </div>
 
     <?php if ($alt_ai_quotes) : ?>
@@ -365,7 +365,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
 
     <?php if ($alt_is_year && $alt_months_series) : ?>
     <section class="alt-op-block alt-op-yearbars">
-      <h3>Month by month, verified cuts in <?php echo esc_html($alt_label); ?></h3>
+      <h3>Month by month, documented cuts in <?php echo esc_html($alt_label); ?></h3>
       <div class="alt-op-bars">
       <?php foreach ($alt_months_series as $ms) :
           $w = $alt_mseries_max > 0 ? max(2, round(100 * $ms['v'] / $alt_mseries_max)) : 0;
@@ -395,7 +395,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
           <tr><td class="alt-op-co"><a href="<?php echo $alt_rlink(array('company' => $r['company'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($r['company']); ?></a><?php echo $loc ? ' <span class="alt-muted">· ' . esc_html($loc) . '</span>' : ''; ?><?php echo !empty($r['ai_explicit']) ? ' 🤖' : ''; ?></td>
               <td class="alt-op-num"><?php echo number_format((int) $r['job_count']); ?></td></tr>
         <?php endforeach; ?>
-        <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No verified cuts recorded for this period.</td></tr><?php endif; ?>
+        <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No documented cuts recorded for this period.</td></tr><?php endif; ?>
         </tbody></table>
         <?php endif; ?>
       </section>
@@ -408,7 +408,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
             <span class="alt-op-bartrack"><span class="alt-op-barfill" style="width:<?php echo $w; ?>%"></span></span>
             <span class="alt-op-barval"><?php echo number_format((int) $i['j']); ?></span></a>
         <?php endforeach; ?>
-        <?php if (!$alt_inds) : ?><p class="alt-muted">No verified cuts with an industry for this period.</p><?php endif; ?>
+        <?php if (!$alt_inds) : ?><p class="alt-muted">No documented cuts with an industry for this period.</p><?php endif; ?>
         </div>
       </section>
     </div>
@@ -421,7 +421,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         ? alt_mr_figures($alt_slug, $alt_us) : null;
     if ($alt_mr) :
         $alt_mr_blocks = array(
-            'Employers with the most verified cuts' => array($alt_mr['top_companies'], 'company'),
+            'Employers with the most documented cuts' => array($alt_mr['top_companies'], 'company'),
             'Top US states' => array($alt_mr['top_states'], 'state'),
         );
         if (!$alt_us) $alt_mr_blocks['Top countries'] = array($alt_mr['top_countries'], 'country'); ?>
@@ -468,7 +468,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     <?php endif; ?>
 
     <footer class="alt-op-footer">
-      <p><b>Methodology:</b> Verified cuts have a document or report behind each figure: an SEC filing, a state WARN notice, or a named news report with a quote. AI attribution records the reason given in the source. Check the linked evidence for the speaker. Machine-extracted numbers are double-checked and every correction is <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>#alt-corrections">disclosed openly</a>.</p>
+      <p><b>Methodology:</b> Documented cuts have a document or report behind each figure: an SEC filing, a state WARN notice, or a named news report with a quote. AI attribution records the reason given in the source. Check the linked evidence for the speaker. Machine-extracted numbers are double-checked and every correction is <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>#alt-corrections">disclosed openly</a>.</p>
       <p><b>Cite as:</b> "AskTheRecruiter.com <?php echo esc_html($alt_kind); ?> Job Cuts Report, <?php echo esc_html($alt_label); ?> (accessed <?php echo esc_html($alt_stamp); ?>)." · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">Live tracker</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Data sources</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/press/')); ?>">Press kit and soundbites</a></p>
       <p><?php if (function_exists('alt_mr_csv_url')) : ?><b>Data:</b> <a href="<?php echo esc_url(alt_mr_csv_url($alt_from, $alt_to, $alt_us)); ?>">Download this period as CSV</a> (CC BY 4.0) · <?php endif; ?><b>Press contact:</b> <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>, reporter requests answered first.</p>
     </footer>

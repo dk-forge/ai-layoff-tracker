@@ -15,7 +15,7 @@ Three checks, each three-state (PASS / FAIL / UNKNOWN; could-not-check is never
 a pass):
 
   board_tiles_match_query  stdlib. Fetches the page as a desktop AND as a phone
-      browser, reads every "Verified layoffs" tile (each cell names its own
+      browser, reads every "Documented layoffs" tile (each cell names its own
       window in data-from/data-to), and for each window asks /query and
       /aggregate live. FAIL if a tile is 0 while /query has rows, if a tile is
       off by more than a cache lag, if /aggregate's entries plus its excluded
@@ -100,7 +100,7 @@ class UndatedCell(ValueError):
 
 
 def page_tiles(html):
-    """[(from, to, entries)] off the server-rendered Verified layoffs row.
+    """[(from, to, entries)] off the server-rendered Documented layoffs row.
 
     Raises UndatedCell when a cell carries no data-from/data-to: skipping it
     would shift every later column one place left, which is a wrong reading,
