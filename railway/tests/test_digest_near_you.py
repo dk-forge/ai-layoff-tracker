@@ -119,8 +119,11 @@ class NearYou(unittest.TestCase):
     def test_effective_date_leads_with_a_label_and_announcement_is_extra(self):
         t = self.r["eff_text"]
         self.assertIn("- Acme, 40 jobs, takes effect 5 Jan 2027, announced 24 Sep 2026", t)
-        self.assertIn("- Beta, takes effect 5 Jan 2027\n", t + "\n")
-        self.assertNotIn("Beta, takes effect 5 Jan 2027, announced", t)
+        self.assertNotIn("Beta, takes effect", t)
+
+    def test_a_single_warn_date_may_be_a_notice_date_so_it_is_not_called_an_effective_date(self):
+        # Texas and DC store the notice date in layoff_date when no effective date is filed.
+        self.assertIn("- Beta, dated 5 Jan 2027", self.r["eff_text"])
 
     def test_news_rows_say_reported_never_takes_effect(self):
         t = self.r["eff_text"]

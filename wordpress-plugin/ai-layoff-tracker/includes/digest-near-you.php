@@ -105,16 +105,17 @@ function alt_near_you_section(array $pick = null) {
     foreach ($pick['rows'] as $r) {
         $bits = array((string) $r['company']);
         if ((int) ($r['job_count'] ?? 0) > 0) $bits[] = number_format((int) $r['job_count']) . ' jobs';
-        // Only an official WARN filing carries a filed effective date, so only it may say "takes
-        // effect". A news row says "reported" (the date the story ran); an unknown source type
-        // gets the neutral "dated". Rows without a source type keep the single plain date.
+        // "takes effect" is said only when a WARN row carries two different dates: some collectors
+        // (Texas, DC) store the notice date in layoff_date when no effective date is filed, and the
+        // table has no column that tells the two apart. A single WARN date therefore gets the
+        // neutral "dated", a news row "reported", and a row without a source type the plain date.
         $st = strtolower((string) ($r['st'] ?? ''));
         $ts = !empty($r['d']) ? strtotime((string) $r['d'] . ' 00:00:00 UTC') : false;
-        if ($st === 'warn' && !empty($r['eff']) && strtotime((string) $r['eff'] . ' 00:00:00 UTC')) {
-            $eff = strtotime((string) $r['eff'] . ' 00:00:00 UTC');
-            $ann = !empty($r['ann']) ? strtotime((string) $r['ann'] . ' 00:00:00 UTC') : false;
+        $eff = !empty($r['eff']) ? strtotime((string) $r['eff'] . ' 00:00:00 UTC') : false;
+        $ann = !empty($r['ann']) ? strtotime((string) $r['ann'] . ' 00:00:00 UTC') : false;
+        if ($st === 'warn' && $eff && $ann && $ann !== $eff) {
             $bits[] = 'takes effect ' . gmdate('j M Y', $eff);
-            if ($ann && $ann !== $eff) $bits[] = 'announced ' . gmdate('j M Y', $ann);
+            $bits[] = 'announced ' . gmdate('j M Y', $ann);
         } elseif ($ts) {
             $bits[] = ($st === 'news' ? 'reported ' : ($st !== '' ? 'dated ' : '')) . gmdate('j M Y', $ts);
         }
