@@ -1115,7 +1115,9 @@ function alt_digest_back_url() {
 function alt_digest_redirect($code, $receipt = '') {
     $args = array('alt_dg' => $code);
     if (is_string($receipt) && $receipt !== '') $args['alt_r'] = $receipt;
-    wp_safe_redirect(add_query_arg($args, alt_digest_back_url()) . '#alt-digest');
+    // A sister plugin that took the sign-up (the talent tracker) may send the reader back to its own page.
+    $back = apply_filters('alt_digest_back_url', alt_digest_back_url(), $code);
+    wp_safe_redirect(add_query_arg($args, is_string($back) && $back !== '' ? $back : alt_digest_back_url()) . '#alt-digest');
     exit;
 }
 
@@ -8685,6 +8687,11 @@ function alt_digest_register_routes() {
         'callback'            => 'alt_api_subscriber_stats',
         'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
     ));
+    register_rest_route('layoffs/v1', '/subscriber-digests', array(
+        'methods'             => 'GET',
+        'callback'            => 'alt_api_subscriber_digests',
+        'permission_callback' => function_exists('alt_api_permission') ? 'alt_api_permission' : '__return_false',
+    ));
     // One login, one dashboard (Dk 2026-12-23): the app asks which lists a
     // VERIFIED email already has, so a subscriber's first app sign-in opens with
     // their lists in place. POST so the address is never in a URL or a log.
@@ -8781,6 +8788,47 @@ function alt_api_subscriber_optout($request) {
         }
     }
     $res = new WP_REST_Response(array('ok' => true, 'changed' => (bool) $changed), 200);
+    $res->header('Cache-Control', 'no-store, max-age=0');
+    return $res;
+}
+
+/**
+ * GET /subscriber-digests: lets another sender (the Mailjet batch job) test its
+ * contacts against every address held here WITHOUT receiving an address. Returns
+ * HMAC-SHA-256 digests (key: the shared API key, which the caller already holds
+ * to call this route) of the lowercased, trimmed address of EVERY row, whatever
+ * its status or consent flags; the caller decides what a match means by reading
+ * the same row set through /subscriber-optout rules. Never an address, never
+ * logged, never cached, one call per 10 seconds. A failed read answers 503,
+ * never an empty list. Rows deleted after ALT_DIGEST_RETENTION_DAYS are not here.
+ */
+function alt_api_subscriber_digests($request) {
+    global $wpdb;
+    $key = alt_get_api_key();
+    $table = function_exists('alt_subscribers_table') ? alt_subscribers_table() : '';
+    if ($key === '' || $table === '' || !alt_digest_table_present($table)) {
+        return new WP_REST_Response(array('error' => 'not readable'), 503);
+    }
+    if (get_transient('alt_subscriber_digests_lock')) {
+        return new WP_REST_Response(array('error' => 'one call per 10 seconds'), 429);
+    }
+    set_transient('alt_subscriber_digests_lock', 1, 10);
+    $rows = $wpdb->get_col("SELECT email FROM $table");
+    if (!is_array($rows) || $wpdb->last_error) {
+        return new WP_REST_Response(array('error' => 'read failed'), 503);
+    }
+    $digests = array();
+    foreach ($rows as $email) {
+        $digests[hash_hmac('sha256', strtolower(trim((string) $email)), $key)] = true;
+    }
+    $digests = array_keys($digests);
+    sort($digests);
+    $res = new WP_REST_Response(array(
+        'digests' => $digests,
+        'count'   => count($digests),
+        'note'    => 'HMAC-SHA-256(key = API key) of lowercased, trimmed address; rows are deleted '
+            . (int) ALT_DIGEST_RETENTION_DAYS . ' days after an unsubscribe',
+    ), 200);
     $res->header('Cache-Control', 'no-store, max-age=0');
     return $res;
 }

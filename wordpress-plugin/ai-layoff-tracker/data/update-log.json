@@ -2,6 +2,30 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "header-signed-in-fits",
+   "date": "2026-12-29",
+   "version": "2.20.542",
+   "type": "Fix",
+   "area": "header",
+   "text": "When you are signed in, the top bar on the blog and both trackers now fits on phones and tablets. The \"Tailor my resume\" button reads \"Tailor\" on screens up to 1100 px wide, and for community members the bar may wrap to two rows between 601 and 1240 px instead of running off the edge."
+  },
+  {
+   "slug": "header-phone-menu",
+   "date": "2026-12-29",
+   "version": "2.20.541",
+   "type": "Improvement",
+   "area": "header",
+   "text": "On phones, the blog and both trackers now list Jobs in the menu, and Community too for approved community members. Before, those two links were hidden on small screens. On larger screens the top bar shows them as before."
+  },
+  {
+   "slug": "signup-profile-optional",
+   "date": "2026-12-29",
+   "version": "2.20.538",
+   "type": "Fix",
+   "area": "signup",
+   "text": "The email sign-up form no longer insists on place, industry and role when Layoffs or Hiring is ticked: all three are optional, so anyone can subscribe with just an email."
+  },
+  {
    "slug": "source-list-copy",
    "date": "2026-12-28",
    "version": "2.20.537",

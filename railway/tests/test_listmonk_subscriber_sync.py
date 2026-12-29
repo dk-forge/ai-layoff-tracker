@@ -77,6 +77,26 @@ class ListmonkMirror(unittest.TestCase):
                          ("add", [77], [LAYOFF], "confirmed"))
         self.assertTrue(all("attribs" not in (c["body"] or {}) for c in w))
 
+    def test_lookup_uses_search_never_the_sql_query_parameter(self):
+        gets = [c for c in self.o["existing_calls"] if c["method"] == "GET"]
+        self.assertTrue(gets)
+        for c in gets:
+            self.assertIn("search=", c["query"])
+            self.assertNotIn("query=", c["query"].replace("search=", ""))
+
+    def test_a_near_match_is_never_taken_for_the_address(self):
+        add = [c for c in self.o["existing_calls"] if c["method"] == "PUT"][0]["body"]
+        self.assertNotIn(999999, add["ids"])
+
+    def test_plus_addressed_contact_is_found_despite_regex_search(self):
+        self.assertEqual(self.o["find_plus+tag@example.com"], [301, 200])
+
+    def test_contact_beyond_the_first_page_of_matches_is_found(self):
+        self.assertEqual(self.o["find_pagemany@example.com"], [302, 200])
+
+    def test_absent_contact_is_not_found(self):
+        self.assertEqual(self.o["find_absent"], [0, 200])
+
     def test_confirmed_preferences_segment_countries_without_exporting_suggestions(self):
         expected = {"place": "DE", "city": "", "metro": "", "state": "", "country": "DE", "region": "europe",
                     "other_places": ["US-CA"], "industry": "agriculture", "role": "other"}
