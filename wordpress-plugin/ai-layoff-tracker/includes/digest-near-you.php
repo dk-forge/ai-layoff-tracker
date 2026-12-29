@@ -29,20 +29,21 @@ function alt_near_you_scopes($signup_places, array $loc) {
     foreach ((array) ($choices['other'] ?? array()) as $o) {
         if (!empty($o['value'])) $values[] = (string) $o['value'];
     }
-    $out = array(); $seen = array();
-    foreach (array_slice($values, 0, 3) as $v) {
+    $out = array();
+    foreach (array_slice($values, 0, 3) as $pi => $v) {
+        $seen = array(); // per place: every place keeps its own full fallback chain; picks are de-duplicated later
         $r = function_exists('alt_locations_resolve') ? alt_locations_resolve($v) : null;
         if (!$r) continue;
         $cname = $loc['countries'][$r['country']]['n'] ?? '';
         $state = (strpos((string) $r['state'], 'US-') === 0) ? substr($r['state'], 3) : '';
         if ($state !== '' && !isset($seen['s' . $state])) {
             $seen['s' . $state] = true;
-            $out[] = array('level' => 'state', 'state' => $state, 'country' => $cname,
+            $out[] = array('level' => 'state', 'state' => $state, 'country' => $cname, 'place' => $pi,
                            'name' => (string) ($loc['admin'][$r['state']]['n'] ?? $state));
         }
         if ($cname !== '' && !isset($seen['c' . $cname])) {
             $seen['c' . $cname] = true;
-            $out[] = array('level' => 'country', 'state' => '', 'country' => $cname, 'name' => $cname);
+            $out[] = array('level' => 'country', 'state' => '', 'country' => $cname, 'place' => $pi, 'name' => $cname);
         }
     }
     return $out;
@@ -60,6 +61,40 @@ function alt_near_you_pick(array $scopes, callable $fetch) {
     return null;
 }
 
+/**
+ * One pick per chosen place (todo#3738: a reader with two places gets both, not only the first
+ * that has rows). Scopes are grouped by their 'place' tag; each group keeps the narrowest-first
+ * rule of alt_near_you_pick(). Returns a list of picks, possibly empty. Pure.
+ */
+function alt_near_you_pick_each(array $scopes, callable $fetch) {
+    $groups = array();
+    foreach ($scopes as $s) $groups[(int) ($s['place'] ?? 0)][] = $s;
+    ksort($groups);
+    $picks = array(); $shown = array();
+    foreach ($groups as $g) {
+        $p = alt_near_you_pick($g, $fetch);
+        if (!$p) continue;
+        $sc = $p['scope'];
+        $key = $sc['level'] . '|' . $sc['state'] . '|' . $sc['country'];
+        if (isset($shown[$key])) continue; // two places that land on the same scope show it once
+        $shown[$key] = true;
+        $picks[] = $p;
+    }
+    return $picks;
+}
+
+/** Joins the sections of several picks into one array('html','text') or null. Pure. */
+function alt_near_you_sections(array $picks) {
+    $html = ''; $text = array();
+    foreach ($picks as $p) {
+        $sec = alt_near_you_section($p);
+        if (!$sec) continue;
+        $html .= $sec['html'];
+        $text[] = $sec['text'];
+    }
+    return $html === '' ? null : array('html' => $html, 'text' => implode("\n\n", $text));
+}
+
 /** array('html','text') or null. Pure. */
 function alt_near_you_section(array $pick = null) {
     if (!$pick || empty($pick['rows'])) return null;
@@ -70,8 +105,20 @@ function alt_near_you_section(array $pick = null) {
     foreach ($pick['rows'] as $r) {
         $bits = array((string) $r['company']);
         if ((int) ($r['job_count'] ?? 0) > 0) $bits[] = number_format((int) $r['job_count']) . ' jobs';
+        // "takes effect" is said only when a WARN row carries two different dates: some collectors
+        // (Texas, DC) store the notice date in layoff_date when no effective date is filed, and the
+        // table has no column that tells the two apart. A single WARN date therefore gets the
+        // neutral "dated", a news row "reported", and a row without a source type the plain date.
+        $st = strtolower((string) ($r['st'] ?? ''));
         $ts = !empty($r['d']) ? strtotime((string) $r['d'] . ' 00:00:00 UTC') : false;
-        if ($ts) $bits[] = gmdate('j M Y', $ts);
+        $eff = !empty($r['eff']) ? strtotime((string) $r['eff'] . ' 00:00:00 UTC') : false;
+        $ann = !empty($r['ann']) ? strtotime((string) $r['ann'] . ' 00:00:00 UTC') : false;
+        if ($st === 'warn' && $eff && $ann && $ann !== $eff) {
+            $bits[] = 'takes effect ' . gmdate('j M Y', $eff);
+            $bits[] = 'announced ' . gmdate('j M Y', $ann);
+        } elseif ($ts) {
+            $bits[] = ($st === 'news' ? 'reported ' : ($st !== '' ? 'dated ' : '')) . gmdate('j M Y', $ts);
+        }
         $line = implode(', ', $bits);
         $url = (string) ($r['url'] ?? '');
         $html .= '<li>' . ($url !== '' ? '<a href="' . esc_url($url) . '">' . esc_html($line) . '</a>' : esc_html($line)) . '</li>';
@@ -90,7 +137,7 @@ function alt_near_you_rows($scope, $from, $to) {
     $val = $scope['level'] === 'state' ? $scope['state'] : $scope['country'];
     if ($val === '') return array();
     $rows = $wpdb->get_results($wpdb->prepare(
-        "SELECT id, company, job_count, COALESCE(announcement_date, layoff_date) d, source_url FROM $t
+        "SELECT id, company, job_count, COALESCE(announcement_date, layoff_date) d, layoff_date eff, announcement_date ann, source_type st, source_url FROM $t
           WHERE superset_of = 0 AND $col = %s
             AND (updated_at BETWEEN %s AND %s OR COALESCE(announcement_date, layoff_date) BETWEEN %s AND %s)
           ORDER BY job_count DESC, id DESC LIMIT 5",
@@ -122,7 +169,7 @@ function alt_near_you_section_for($row, $from, $to) {
     }
     $scopes = alt_near_you_scopes((string) $row['signup_places'], alt_locations());
     if (!$scopes) return null;
-    return alt_near_you_section(alt_near_you_pick($scopes, function ($s) use ($from, $to) {
+    return alt_near_you_sections(alt_near_you_pick_each($scopes, function ($s) use ($from, $to) {
         return alt_near_you_rows($s, $from, $to);
     }));
 }

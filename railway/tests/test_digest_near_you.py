@@ -27,13 +27,14 @@ function esc_url($s) { return htmlspecialchars((string) $s, ENT_QUOTES); }
 function alt_locations_resolve($p) {
     $m = array(
         'gn:nyc' => array('place' => 'gn:nyc', 'city' => 'New York', 'metro' => '', 'state' => 'US-NY', 'country' => 'US', 'region' => 'north_america'),
+        'gn:sf'  => array('place' => 'gn:sf', 'city' => 'San Francisco', 'metro' => '', 'state' => 'US-CA', 'country' => 'US', 'region' => 'north_america'),
         'DE'     => array('place' => 'DE', 'city' => '', 'metro' => '', 'state' => '', 'country' => 'DE', 'region' => 'europe'),
     );
     return $m[$p] ?? null;
 }
 require %s;
 $loc = array('countries' => array('US' => array('n' => 'United States'), 'DE' => array('n' => 'Germany')),
-             'admin' => array('US-NY' => array('n' => 'New York')));
+             'admin' => array('US-NY' => array('n' => 'New York'), 'US-CA' => array('n' => 'California')));
 $out = array();
 $ny = alt_near_you_scopes(json_encode(array('place' => array('value' => 'gn:nyc'))), $loc);
 $out['ny_scopes'] = $ny;
@@ -49,6 +50,23 @@ $out['country_pick'] = $p2['scope']['level'];
 $out['nothing'] = alt_near_you_section(alt_near_you_pick($ny, function ($s) { return array(); }));
 $sec = alt_near_you_section($p1);
 $out['html'] = $sec['html']; $out['text'] = $sec['text'];
+$two = alt_near_you_scopes(json_encode(array('place' => array('value' => 'gn:nyc'), 'other' => array(array('value' => 'DE')))), $loc);
+$mp = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(array('company' => $s['name'] . ' Co', 'job_count' => 7, 'd' => '2026-12-23')); }));
+$out['multi_text'] = $mp ? $mp['text'] : null;
+$out['multi_none'] = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(); }));
+$ef = alt_near_you_section(array('scope' => array('name' => 'New York'), 'rows' => array(
+    array('company' => 'Acme', 'job_count' => 40, 'st' => 'warn', 'eff' => '2027-01-05', 'ann' => '2026-09-24', 'd' => '2026-09-24'),
+    array('company' => 'Beta', 'job_count' => 0, 'st' => 'warn', 'eff' => '2027-01-05', 'ann' => '', 'd' => '2027-01-05'),
+    array('company' => 'Ford', 'job_count' => 2300, 'st' => 'news', 'eff' => '2026-12-26', 'ann' => '2026-12-26', 'd' => '2026-12-26'),
+    array('company' => 'Zalando', 'job_count' => 500, 'st' => 'news', 'eff' => '2026-12-23', 'ann' => '', 'd' => '2026-12-23'),
+    array('company' => 'Gamma', 'job_count' => 9, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20'))));
+$out['eff_text'] = $ef['text'];
+$us2 = alt_near_you_scopes(json_encode(array('place' => array('value' => 'gn:nyc'), 'other' => array(array('value' => 'gn:sf')))), $loc);
+$out['us2_levels'] = array_map(function ($s) { return $s['level'] . ':' . $s['place']; }, $us2);
+$only_country = function ($s) { return $s['level'] === 'country' ? array(array('company' => 'USCo', 'job_count' => 5, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20')) : array(); };
+$out['us2_picks'] = count(alt_near_you_pick_each($us2, $only_country));
+$ny_has = function ($s) { return $s['level'] === 'state' && $s['state'] === 'NY' ? array(array('company' => 'NYCo', 'job_count' => 5, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20')) : ($s['level'] === 'country' ? array(array('company' => 'USCo', 'job_count' => 5, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20')) : array()); };
+$out['us2_text'] = alt_near_you_sections(alt_near_you_pick_each($us2, $ny_has))['text'];
 $pr = alt_near_you_prompt('https://x.test/prefs/abc');
 $out['prompt'] = $pr; $out['prompt_none'] = alt_near_you_prompt('');
 echo json_encode($out);
@@ -91,6 +109,42 @@ class NearYou(unittest.TestCase):
         self.assertIn("Near you: New York", self.r["html"])
         self.assertIn("Acme, 120 jobs, 23 Dec 2026", self.r["text"])
         self.assertIn("you chose New York", self.r["text"])
+
+    def test_reader_with_two_places_gets_a_section_for_each(self):
+        t = self.r["multi_text"]
+        self.assertIn("Near you: New York", t)
+        self.assertIn("Near you: Germany", t)
+        self.assertLess(t.index("Near you: New York"), t.index("Near you: Germany"))
+
+    def test_effective_date_leads_with_a_label_and_announcement_is_extra(self):
+        t = self.r["eff_text"]
+        self.assertIn("- Acme, 40 jobs, takes effect 5 Jan 2027, announced 24 Sep 2026", t)
+        self.assertNotIn("Beta, takes effect", t)
+
+    def test_a_single_warn_date_may_be_a_notice_date_so_it_is_not_called_an_effective_date(self):
+        # Texas and DC store the notice date in layoff_date when no effective date is filed.
+        self.assertIn("- Beta, dated 5 Jan 2027", self.r["eff_text"])
+
+    def test_news_rows_say_reported_never_takes_effect(self):
+        t = self.r["eff_text"]
+        self.assertIn("- Ford, 2,300 jobs, reported 26 Dec 2026", t)
+        self.assertIn("- Zalando, 500 jobs, reported 23 Dec 2026", t)
+        self.assertNotIn("Ford, 2,300 jobs, takes effect", t)
+        self.assertNotIn("Zalando, 500 jobs, takes effect", t)
+
+    def test_other_source_types_get_the_neutral_word_dated(self):
+        self.assertIn("- Gamma, 9 jobs, dated 20 Dec 2026", self.r["eff_text"])
+
+    def test_each_us_place_keeps_its_own_country_fallback(self):
+        self.assertEqual(self.r["us2_levels"], ["state:0", "country:0", "state:1", "country:1"])
+        self.assertEqual(self.r["us2_picks"], 1)  # both places fall back to the same country: shown once
+        t = self.r["us2_text"]
+        self.assertIn("Near you: New York", t)
+        self.assertIn("Near you: United States", t)  # California has no rows, its country fallback still shows
+        self.assertEqual(t.count("USCo"), 1)
+
+    def test_two_places_without_rows_still_mean_no_section(self):
+        self.assertIsNone(self.r["multi_none"])
 
     def test_prompt_links_to_the_readers_own_page_or_is_absent(self):
         self.assertIn("https://x.test/prefs/abc", self.r["prompt"]["text"])
