@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "header-menu-escape",
+   "date": "2026-12-29",
+   "version": "2.20.549",
+   "type": "Fix",
+   "area": "header",
+   "text": "In the top bar on the blog and both trackers, pressing Esc now closes an open menu and puts focus back on its button, so a menu no longer stays open until it is clicked again."
+  },
+  {
    "slug": "report-entry-source-links",
    "date": "2026-12-29",
    "version": "2.20.548",
