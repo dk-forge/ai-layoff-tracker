@@ -91,6 +91,21 @@ def test_crawl_finds_bad_pages_and_bad_links():
     assert not truncated
 
 
+def test_the_permanent_jobs_challenge_is_not_a_broken_link_but_other_failures_are():
+    site = {
+        BASE: (200, '<a href="https://asktherecruiter.com/jobs">j</a><a href="https://asktherecruiter.com/jobs/x">x</a>'
+                    '<a href="https://asktherecruiter.com/pricing">p</a>'),
+        "https://asktherecruiter.com/jobs": (403, ""),
+        "https://asktherecruiter.com/jobs/x": (500, ""),
+        "https://asktherecruiter.com/pricing": (403, ""),
+    }
+    _, _, bad_links, _, _ = fl.crawl(BASE, 10, 10, 0, get=lambda u: site[u])
+    bad = {u for u, _, _ in bad_links}
+    assert "https://asktherecruiter.com/jobs" not in bad
+    assert "https://asktherecruiter.com/jobs/x" in bad      # a 500 on /jobs is still broken
+    assert "https://asktherecruiter.com/pricing" in bad     # a 403 anywhere else is still broken
+
+
 def test_crawl_cap_is_reported_as_truncated():
     site = {BASE: (200, f'<a href="{BASE}a/">a</a>'), BASE + "a/": (200, "")}
     assert fl.crawl(BASE, 1, 10, 0, get=lambda u: site[u])[3] is True
