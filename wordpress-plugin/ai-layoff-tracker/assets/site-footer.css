@@ -108,7 +108,9 @@
 /* "Newsletter" is a real headline in the page serif; the widget keeps its own short heading. */
 .atr-ft-inner .atr-ft-side>h2.atr-ft-side-h{font-family:Newsreader,Georgia,"Times New Roman",serif!important;font-size:clamp(1.75rem,1.2rem + 1.6vw,2.4rem)!important;font-weight:400!important;line-height:1.1!important;letter-spacing:-0.01em;margin:0 0 10px!important}
 .atr-ft-inner .tit-signup{padding:18px 24px 20px!important}
-.atr-ft-inner .tit-signup-heading{margin:0 0 4px!important;padding:0 22px!important}
+.atr-ft-inner .tit-signup-heading{margin:0 0 4px!important;padding:0 16px!important}
+@media (min-width:640px){.atr-ft-inner .tit-signup-heading{padding:0 22px!important}}
+.atr-ft-inner .atr-ft-side>p:first-of-type{margin-bottom:14px!important}
 .atr-ft-inner .tit-signup form>label[for$="-email"]{margin-top:0!important}
 .atr-ft-inner .tit-signup form>*{margin-top:0!important;margin-bottom:0!important}
 .atr-ft-inner .tit-signup form:not([hidden]){display:grid;gap:10px}

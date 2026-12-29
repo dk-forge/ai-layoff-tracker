@@ -7,8 +7,9 @@
  * ON by default since 2026-12-29 (owner asked for the new designs out before the New Year
  * emails). One switch, and it is the rollback: set option `alt_blog_look_2027` to 'off' and
  * there is no class and no stylesheet, so every page is exactly as before. ?bloglook=2027
- * previews it while the option is off. The look is presentation only: no text,
- * link, menu item, form field, consent string or structured data is read or changed, and the
+ * previews it while the option is off. The look is presentation only: no link, menu item,
+ * form field, consent string or structured data is read or changed (the one text change is the
+ * front page headline below, which also go back with the switch), and the
  * tracker pages keep their own switch (look-2027.php). assets/blog-look-2027.css is the
  * light theme only; dark keeps today's palette.
  */
@@ -41,3 +42,25 @@ function alt_blog_look_2027_enqueue() {
     wp_enqueue_style('alt-blog-look-2027', ALT_PLUGIN_URL . $rel, array(), ALT_VERSION . ($t ? '.' . $t : ''));
 }
 add_action('wp_enqueue_scripts', 'alt_blog_look_2027_enqueue', 40);
+
+/**
+ * Front page headline in the new homepage's words (owner 2026-12-29). The words live
+ * in the page content in the database, so they are swapped as the page renders, only on the blog
+ * front page and only while the look is on: switching the look off brings the old words back.
+ * Exact-match swaps; if the page text changes, nothing is replaced.  The button stays "Adapt my resume" with its link until the app's /check-my-match page is live.
+ */
+function alt_blog_look_2027_front_copy() {
+    return array(
+        'Resume drafts adapted to every job.' => 'Tailor your resume for the job you want.',
+    );
+}
+
+function alt_blog_look_2027_front_copy_filter($content, $block) {
+    if (!is_string($content) || !is_array($block)) return $content;
+    $name = $block['blockName'] ?? '';
+    if ($name !== 'core/heading') return $content;
+    if (!(is_front_page() || is_home()) || !alt_blog_look_2027_on()) return $content;
+    $copy = alt_blog_look_2027_front_copy();
+    return str_replace(array_keys($copy), array_values($copy), $content);
+}
+add_filter('render_block', 'alt_blog_look_2027_front_copy_filter', 10, 2);
