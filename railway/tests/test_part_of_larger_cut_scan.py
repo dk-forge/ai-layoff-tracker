@@ -35,6 +35,16 @@ class PartOfLargerCut(unittest.TestCase):
         self.assertEqual(len(p.scan(rows, judged=set())), 1)
         self.assertEqual(p.scan(rows, judged={("2", "1")}), [])
 
+    def test_unsure_and_partial_without_overlap_stay_in_the_list(self):
+        import json, os, tempfile
+        path = os.path.join(tempfile.mkdtemp(), "v.json")
+        with open(path, "w") as fh:
+            json.dump([{"small": 1, "big": 2, "verdict": "unsure"},
+                       {"small": 3, "big": 4, "verdict": "partly_inside", "overlap": 0},
+                       {"small": 5, "big": 6, "verdict": "partly_inside", "overlap": 1600},
+                       {"small": 7, "big": 8, "verdict": "separate"}], fh)
+        self.assertEqual(p.load_judged(path), {("5", "6"), ("7", "8")})
+
 
 if __name__ == "__main__":
     unittest.main()

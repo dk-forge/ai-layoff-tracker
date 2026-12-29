@@ -24,8 +24,12 @@ except ModuleNotFoundError:
 
 WINDOW_DAYS = 60          # daily list
 WEEKLY_WINDOW_DAYS = 365  # weekly list (Oracle: 133 days apart)
-#: One verdict per judged pair, so it never comes back:
-#: [{"small": id, "big": id, "verdict": "real|separate", "by": who, "on": date}]
+#: One verdict per judged pair. Four verdicts: "inside", "partly_inside" (carries
+#: "overlap": the number of jobs counted twice), "separate", "unsure".
+#: [{"small": id, "big": id, "verdict": ..., "overlap": n, "by": who, "on": date}]
+#: A pair is only suppressed once judged inside, partly_inside or separate;
+#: "unsure" keeps it in the list. Nothing here drops a pair by itself.
+JUDGED_VERDICTS = {"inside", "partly_inside", "separate"}
 VERDICTS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "part_of_cut_verdicts.json")
 #: The smaller row must be a real share of the bigger one, not noise.
@@ -49,7 +53,9 @@ def _same_company(a, b):
 def load_judged(path=VERDICTS):
     try:
         with open(path) as fh:
-            return {(str(v["small"]), str(v["big"])) for v in json.load(fh)}
+            return {(str(v["small"]), str(v["big"])) for v in json.load(fh)
+                    if v["verdict"] in JUDGED_VERDICTS
+                    and (v["verdict"] != "partly_inside" or int(v["overlap"]) > 0)}
     except (OSError, ValueError, KeyError, TypeError):
         return set()
 
