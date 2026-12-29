@@ -8,8 +8,9 @@ jobs counted for an 83-job notice, and one more row every morning.
 A notice is the same notice when company, state, job count, filing date and
 source are the same. This guard looks only at fresh-looking entries (effective
 date at or around the run day, filed at least a week earlier, the shape the bug
-produces) and drops one when the live data already holds that notice under a
-different effective date. It never touches an entry it cannot compare: any
+produces) and drops one only when the live data already holds at least three
+copies of it on different days of the last week, which is the daily pattern and
+not two sites filed together. It never touches an entry it cannot compare: any
 failed read keeps the entry, so a bad read can only fall back to the old
 behaviour, never lose a notice.
 """
@@ -19,6 +20,8 @@ import datetime
 
 WINDOW_DAYS = 2        # effective date within this many days of the run day
 MIN_FILED_DAYS = 7     # filed at least this long before it takes effect
+EVIDENCE_DAYS = 7      # the daily pattern must already show in the last week...
+EVIDENCE_ROWS = 3      # ...as this many stored copies on different days
 
 
 def _day(value):
@@ -53,6 +56,23 @@ def same_notice(entry, stored):
             and (stored.get("source_url") or "") == (entry.get("source_url") or ""))
 
 
+def shows_daily_pattern(entry, stored_rows, today):
+    """Several stored copies of this notice, each on a different recent day.
+
+    Two sites filed together with the same size and the same filing date look
+    identical field for field, so one earlier match proves nothing. A source that
+    re-dates a notice daily leaves a copy for most days of the last week.
+    """
+    days = set()
+    for row in stored_rows:
+        if not same_notice(entry, row):
+            continue
+        day = _day(row.get("layoff_date"))
+        if day and 0 <= (today - day).days <= EVIDENCE_DAYS:
+            days.add(day)
+    return len(days) >= EVIDENCE_ROWS
+
+
 def drop_rolling_repeats(entries, today, fetch_rows):
     """Return (kept_entries, dropped_entries).
 
@@ -72,7 +92,7 @@ def drop_rolling_repeats(entries, today, fetch_rows):
             print(f"rolling_notice_guard: could not read {key[0]} ({type(exc).__name__}); kept")
             kept.append(entry)
             continue
-        if any(same_notice(entry, row) for row in stored):
+        if shows_daily_pattern(entry, stored, today):
             dropped.append(entry)
         else:
             kept.append(entry)

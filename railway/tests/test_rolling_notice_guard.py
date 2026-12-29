@@ -21,11 +21,22 @@ def stored_haynes(day):
 class RollingNoticeGuard(unittest.TestCase):
 
     def test_todays_copy_of_a_notice_stored_under_an_earlier_date_is_dropped(self):
-        stored = [stored_haynes("2026-10-31"), stored_haynes("2026-12-28")]
+        stored = [stored_haynes("2026-12-26"), stored_haynes("2026-12-27"), stored_haynes("2026-12-28")]
         kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: stored)
         self.assertEqual(kept, [])
         self.assertEqual(len(dropped), 1)
 
+
+    def test_two_sites_filed_together_are_not_mistaken_for_a_daily_repeat(self):
+        norfolk = notice(company_name="Acme Corp", layoff_date="2026-12-29")
+        stored = [notice(company_name="Acme Corp", layoff_date="2026-12-28")]
+        kept, dropped = guard.drop_rolling_repeats([norfolk], TODAY, lambda c, s: stored)
+        self.assertEqual((len(kept), dropped), (1, []))
+
+    def test_old_copies_on_other_days_do_not_count_as_a_daily_pattern(self):
+        stored = [stored_haynes("2026-10-31"), stored_haynes("2026-11-30"), stored_haynes("2026-12-10")]
+        kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: stored)
+        self.assertEqual((len(kept), dropped), (1, []))
 
     def test_a_notice_never_seen_before_is_kept(self):
         kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: [])
@@ -33,7 +44,7 @@ class RollingNoticeGuard(unittest.TestCase):
 
 
     def test_a_different_job_count_or_filing_date_is_a_different_notice(self):
-        stored = [stored_haynes("2026-10-31")]
+        stored = [stored_haynes("2026-12-26"), stored_haynes("2026-12-27"), stored_haynes("2026-12-28")]
         for change in ({"job_count": 90}, {"announcement_date": "2026-11-15"}):
             kept, dropped = guard.drop_rolling_repeats([notice(**change)], TODAY, lambda c, s: stored)
             self.assertEqual((len(kept), dropped), (1, []))
