@@ -218,6 +218,16 @@ class EditPayload(unittest.TestCase):
 
     def test_an_unconfirmed_edit_holds_the_entry_back(self):
         # The edit may have committed before the reply was lost; forwarding the entry could add a duplicate row.
+        import warn_import
+        before = warn_import.FAILED_BATCHES
         out, sent = self._run(False)
         self.assertEqual(out, [])
         self.assertEqual(len(sent), 1)
+        self.assertEqual(warn_import.FAILED_BATCHES, before + 1)  # shows in the run's terminal status
+        warn_import.FAILED_BATCHES = before
+
+    def test_a_confirmed_edit_is_not_a_failure(self):
+        import warn_import
+        before = warn_import.FAILED_BATCHES
+        self._run(True)
+        self.assertEqual(warn_import.FAILED_BATCHES, before)

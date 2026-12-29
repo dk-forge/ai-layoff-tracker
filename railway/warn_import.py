@@ -639,6 +639,7 @@ def _drop_rolling_repeats(entries):
 
 
 def _apply_count_updates(entries):
+    global FAILED_BATCHES
     """Update a stored row's count in place for the sources that change it on their list.
 
     WARN_COUNT_UPDATE: "dry" (default) only logs what it would do and returns the entries
@@ -706,6 +707,7 @@ def _apply_count_updates(entries):
             # and the amended count's hash would then be inserted beside the edited row. The list still
             # shows the notice tomorrow; a committed edit is then seen as "already stored", a lost one retried.
             print(f"count update: row {u['id']} edit not confirmed ({type(exc).__name__}); entry held for the next run")
+            FAILED_BATCHES += 1  # a count correction that did not land is a failed write: the run must show red
     return out
 
 
