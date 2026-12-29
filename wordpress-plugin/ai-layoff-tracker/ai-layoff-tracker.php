@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.543
+ * Version:           2.20.545
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.543');
+define('ALT_VERSION', '2.20.545');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -869,7 +869,7 @@ function alt_llms_txt_content() {
     $out .= "- Verified: a filing or named report is behind each figure (the headline number).\n";
     $out .= "- AI-attributed (strict): The tracker classifies cuts in the strict count only when the employer cites AI or automation as a cause. A report may paraphrase the employer, so the wording is not necessarily a direct employer quote. A reporter’s own interpretation belongs only in the broad count.\n";
     $out .= "- AI-linked (broad): includes the strict count and cuts that news reports link to AI without employer attribution.\n";
-    $out .= "- Announced: company plans at announcement stage, in a separate labeled tier, never mixed into verified.\n\n";
+    $out .= "- Announced: company plans at announcement stage, in a separate labeled tier, never mixed into documented cuts.\n\n";
     $out .= "## How to cite\n";
     $out .= "\"According to the AI Layoff Tracker by AskTheRecruiter.com.\" Figures are live and change as new sources are verified.\n";
     return $out;
@@ -2691,7 +2691,7 @@ function alt_faq_items() {
             'Yes, free with attribution to asktherecruiter.com (CC BY 4.0). Filtered or full CSV and JSON downloads are on the page, and a public REST API serves the same data. Corrected entries are publicly flagged, and every correction to published figures is disclosed in the on-page corrections log.'),
         array('How often is the tracker updated?',
             'Continuously. News and SEC filings are collected ' . (alt_ingest_cadence_phrase() ?: 'on a fixed schedule') . (alt_ingest_times_label() ? ' (' . alt_ingest_times_label() . ')' : '') . '; official WARN notices and Eurofound ERM records import daily; and the daily summary, stats, charts and table read live data on every page load. The Tracker Health page shows every collector\'s latest run in real time.'),
-        array('What is the difference between "verified" and "announced" job cuts?',
+        array('What is the difference between "documented" and "announced" job cuts?',
             'Documented cuts have a filing or independently reported source behind them: a WARN notice, an SEC filing, or a named outlet\'s report of cuts taking place. Announced cuts are company plans reported at announcement stage, tracked in their own labeled tier and never mixed into the documented totals, because announced plans can shrink, stretch over years, or partially happen through attrition.'),
         array('How do I report an error?',
             'Use the contact page and corrections get priority. Every entry links to the source it came from, so you can check any number against the document or report behind it.'),
