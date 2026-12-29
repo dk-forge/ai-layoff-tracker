@@ -33,8 +33,16 @@ class RollingNoticeGuard(unittest.TestCase):
         kept, dropped = guard.drop_rolling_repeats([norfolk], TODAY, lambda c, s: stored)
         self.assertEqual((len(kept), dropped), (1, []))
 
-    def test_old_copies_on_other_days_do_not_count_as_a_daily_pattern(self):
-        stored = [stored_haynes("2026-10-31"), stored_haynes("2026-11-30"), stored_haynes("2026-12-10")]
+    def test_the_proof_outlives_the_suppression_across_weeks_of_daily_runs(self):
+        stored = [stored_haynes("2026-12-26"), stored_haynes("2026-12-27"), stored_haynes("2026-12-28")]
+        for offset in range(0, 40):
+            day = TODAY + datetime.timedelta(days=offset)
+            repeat = notice(layoff_date=day.isoformat())
+            kept, dropped = guard.drop_rolling_repeats([repeat], day, lambda c, s: stored)
+            self.assertEqual((kept, len(dropped)), ([], 1), day)
+
+    def test_copies_older_than_the_evidence_window_do_not_count(self):
+        stored = [stored_haynes("2026-09-01"), stored_haynes("2026-09-15"), stored_haynes("2026-10-01")]
         kept, dropped = guard.drop_rolling_repeats([notice()], TODAY, lambda c, s: stored)
         self.assertEqual((len(kept), dropped), (1, []))
 

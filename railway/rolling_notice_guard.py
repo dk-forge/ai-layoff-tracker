@@ -9,7 +9,7 @@ A notice is the same notice when company, state, job count, filing date and
 source are the same. This guard looks only at fresh-looking entries (effective
 date at or around the run day, filed at least a week earlier, the shape the bug
 produces) and drops one only when the live data already holds at least three
-copies of it on different days of the last week, which is the daily pattern and
+copies of it on different days of the last 60 days, which is the repeating pattern and
 not two sites filed together. It never touches an entry it cannot compare: any
 failed read keeps the entry, so a bad read can only fall back to the old
 behaviour, never lose a notice.
@@ -20,7 +20,7 @@ import datetime
 
 WINDOW_DAYS = 2        # effective date within this many days of the run day
 MIN_FILED_DAYS = 7     # filed at least this long before it takes effect
-EVIDENCE_DAYS = 7      # the daily pattern must already show in the last week...
+EVIDENCE_DAYS = 60     # ...and stay on record this long, so suppressing the copies does not erase the proof
 EVIDENCE_ROWS = 3      # ...as this many stored copies on different days
 
 
