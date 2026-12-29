@@ -1,0 +1,141 @@
+name: Blog covers
+
+# New-look blog covers, by hand and OFF until approved (owner direction 2026-12-29).
+#   action=upload   copies blog-covers/*.png to wp-content/uploads/alt-covers/ (no delete, nothing visible yet)
+#   action=enable   writes the empty flag file alt-covers/enabled; the plugin then swaps the card and article
+#                   picture of every post that has a file (includes/blog-covers-2027.php)
+#   action=disable  removes the flag file; every page is as before
+# Files live outside the plugin folder because deploy-plugin.yml mirrors the plugin with --delete.
+# The share image (og:image) is never touched. Rollback: run with action=disable.
+# Same FTPS secrets as the deploy. After enable/disable it makes one PHP request with a cache buster (the
+# plugin then flushes the page caches once), purges the Cloudflare copy when the deploy's token exists, then
+# checks the live pages (browser User-Agent) and fails if they do not flip within about 3 minutes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'upload = copy the PNGs (not visible), enable = show them, disable = back to the old covers'
+        type: choice
+        options: ['upload', 'enable', 'disable']
+        required: true
+
+concurrency:
+  group: blog-covers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  covers:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 12
+    env:
+      FTPS_VERIFY: ${{ vars.ALT_FTPS_VERIFY == 'true' && 'yes' || 'no' }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            blog-covers
+            railway/reader_freshness.py
+            railway/blog_read_cache.py
+            railway/authenticated_blog_reads.py
+          sparse-checkout-cone-mode: false
+
+      - name: Install lftp if missing
+        run: |
+          if command -v lftp >/dev/null 2>&1; then
+            echo "lftp already present"
+          else
+            timeout 120 sudo apt-get install -y -qq lftp
+          fi
+
+      - name: Upload, enable or disable
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.CHEMICLOUD_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.CHEMICLOUD_PASSWORD_FTP }}
+          REMOTE_DIR: ${{ vars.WP_PLUGIN_REMOTE_DIR || 'wp-content/plugins/ai-layoff-tracker' }}
+        run: |
+          set -euo pipefail
+          for var in FTP_HOST FTP_USER FTP_PASSWORD; do
+            if [ -z "${!var}" ]; then echo "::error::Repo secret $var is not set."; exit 1; fi
+          done
+          WP_ROOT="$(dirname "$(dirname "$(dirname "$REMOTE_DIR")")")"
+          COVERS_DIR="$WP_ROOT/wp-content/uploads/alt-covers"
+          COMMON="set cmd:fail-exit true; set ssl:verify-certificate $FTPS_VERIFY; set ssl:ca-file /etc/ssl/certs/ca-certificates.crt; set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 1; set net:timeout 15; open -u \"$FTP_USER\",\"$FTP_PASSWORD\" \"$FTP_HOST\";"
+          # Guard: this is the WordPress root (same check the deploy makes).
+          timeout 60 lftp -c "$COMMON cls -1 \"$WP_ROOT/wp-config.php\";"
+          case "$ACTION" in
+            upload)
+              COUNT=$(ls blog-covers/*.png | wc -l)
+              [ "$COUNT" -gt 0 ] || { echo "::error::No PNG files in blog-covers/."; exit 1; }
+              timeout 240 lftp -c "$COMMON mkdir -p \"$COVERS_DIR\"; mirror --reverse --only-newer --include-glob '*.png' --exclude-glob '*' blog-covers \"$COVERS_DIR\";"
+              echo "Uploaded $COUNT cover file(s). Nothing is visible until action=enable."
+              ;;
+            enable)
+              : > enabled
+              timeout 60 lftp -c "$COMMON mkdir -p \"$COVERS_DIR\"; put enabled -o \"$COVERS_DIR/enabled\"; cls -1 \"$COVERS_DIR/enabled\";"
+              echo "Flag file written: the new covers are ON."
+              ;;
+            disable)
+              timeout 60 lftp -c "$COMMON rm -f \"$COVERS_DIR/enabled\";"
+              echo "Flag file removed: the new covers are OFF."
+              ;;
+            *) echo "::error::Unknown action"; exit 1 ;;
+          esac
+
+      - name: Check the uploaded files are served
+        if: ${{ inputs.action == 'upload' }}
+        run: |
+          set -u
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+          FAIL=0
+          for f in blog-covers/*.png; do
+            id="$(basename "$f" .png)"
+            CODE=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 -A "$UA" "https://asktherecruiter.com/blog/wp-content/uploads/alt-covers/$id.png" || true)
+            echo "$id.png -> $CODE"
+            case "$CODE" in "200 image/png"*) ;; *) FAIL=1 ;; esac
+          done
+          [ "$FAIL" = 0 ] || { echo "::error::A cover file is not served as image/png."; exit 1; }
+
+      - name: Trip the plugin's cache flush and purge the edge copy
+        if: ${{ inputs.action != 'upload' }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -uo pipefail
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -A "$UA" "https://asktherecruiter.com/blog/?cb=$RANDOM$RANDOM" || true)
+          echo "cache-flush request answered HTTP $CODE"
+          if [ -z "${CF_TOKEN:-}" ] || [ -z "${CF_ZONE:-}" ]; then
+            echo "::notice::No Cloudflare token: the edge copy was not purged (blog HTML is normally not cached there)."
+            exit 0
+          fi
+          BODY=$(python3 -c 'import json,sys; sys.path.insert(0,"railway"); import reader_freshness as r; print(json.dumps({"files": list(r.READER_PAGES)}))')
+          curl -s -o /tmp/purge.json -w 'purge HTTP %{http_code}\n' -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$BODY" || true
+
+      - name: Check the live blog front page
+        if: ${{ inputs.action != 'upload' }}
+        run: |
+          set -u
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+          WANT=on; [ "$ACTION" = "disable" ] && WANT=off
+          for i in $(seq 1 18); do
+            if ! BODY="$(curl -s --fail --max-time 20 -A "$UA" https://asktherecruiter.com/blog/)"; then
+              echo "attempt $i: the page could not be fetched, retrying"; sleep 10; continue
+            fi
+            if ! printf '%s' "$BODY" | grep -q 'wp-site-blocks'; then
+              echo "attempt $i: the answer is not the blog front page, retrying"; sleep 10; continue
+            fi
+            if printf '%s' "$BODY" | grep -q 'uploads/alt-covers/'; then HAS=on; else HAS=off; fi
+            echo "attempt $i: live page shows new covers $HAS (wanted $WANT)"
+            if [ "$HAS" = "$WANT" ]; then echo "Confirmed live."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The live page did not flip to $WANT within 3 minutes (or could not be fetched). A page cache may still hold the old HTML, or none of the posts with a cover file is on the front page."
+          exit 1

@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-covers",
+   "date": "2026-12-29",
+   "version": "2.20.558",
+   "type": "New",
+   "area": "blog",
+   "text": "The blog can now show new-look cover pictures for chosen posts, switched on and off by hand with the \"Blog covers\" workflow. Nothing changes until it is switched on, and the share image stays as it is."
+  },
+  {
    "slug": "footer-slim",
    "date": "2026-12-29",
    "version": "2.20.557",
