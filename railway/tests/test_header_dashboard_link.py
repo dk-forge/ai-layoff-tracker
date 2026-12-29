@@ -156,6 +156,28 @@ class Wiring(unittest.TestCase):
         css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
         self.assertRegex(css, r"@media \(min-width: 601px\)\{\s*\.atr-header \.atr-nav-phone-only \{ display: none !important; \}")
 
+    def test_escape_closes_open_header_submenus_and_refocuses_the_toggle(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        js = textwrap.dedent("""
+            var handlers = {}; var log = [];
+            var toggle = {click: function(){ log.push('click'); }, focus: function(){ log.push('focus'); }};
+            global.document = {
+              addEventListener: function(t, f){ handlers[t] = f; },
+              querySelectorAll: function(sel){ return sel.indexOf('aria-expanded="true"') > -1 ? [toggle] : []; },
+              querySelector: function(){ return null; }, getElementById: function(){ return null; }
+            };
+            global.window = {};
+            %s
+            handlers.keydown({key: 'a'});
+            handlers.keydown({key: 'Escape'});
+            console.log(log.join(','));
+        """) % SCRIPT
+        out = subprocess.run([node, "-e", js], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.stdout.strip(), "click,focus", out.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
+

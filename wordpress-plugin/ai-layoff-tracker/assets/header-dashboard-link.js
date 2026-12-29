@@ -52,3 +52,12 @@
     if(member)item('https://community.asktherecruiter.com/','Community');
   }
 }catch(e){}})();
+/* Escape closes an open header submenu and returns focus to its toggle (Dk 2026-12-29: menus needed a second click). */
+(function(){try{
+  if(typeof document==='undefined'||!document.addEventListener)return;
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    var open=document.querySelectorAll('.atr-header .wp-block-navigation__submenu-icon[aria-expanded="true"]');
+    for(var i=0;i<open.length;i++){open[i].click();if(open[i].focus)open[i].focus();}
+  });
+}catch(e){}})();
