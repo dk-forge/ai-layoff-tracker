@@ -38,11 +38,17 @@ def _run(storage, has_header=True):
         const find = (root, sel) => { for (const c of root.children) {
           if (sel.includes('data-alt-dashboard-link') && c.attrs['data-alt-dashboard-link']) return c;
           if (sel === 'a.wp-block-button__link' && c.cls === 'wp-block-button__link') return c;
+          if (sel === '.wp-block-navigation__container' && c.cls === 'wp-block-navigation__container') return c;
+          if (sel === '.atr-nav-cta' && c.cls === 'atr-nav-cta') return c;
+          if (sel === '[data-alt-phone-menu]' && c.attrs['data-alt-phone-menu']) return c;
           const r = find(c, sel); if (r) return r; } return null; };
         const header = mk('header'); const group = mk('div'); group.cls='wp-block-buttons';
         const cta = mk('a'); cta.cls='wp-block-button__link'; cta.textContent='Tailor my resume';
         cta.parentNode = group; group.children.push(cta); cta.closest = (s)=> s==='.wp-block-buttons' ? group : null;
+        const nav = mk('ul'); nav.cls = 'wp-block-navigation__container'; nav.parentNode = header; header.children.push(nav);
         group.parentNode = header; header.children.push(group);
+        const pricing = mk('li'); pricing.textContent = 'Pricing'; pricing.parentNode = nav; nav.children.push(pricing);
+        const navCta = mk('li'); navCta.cls = 'atr-nav-cta'; navCta.textContent = 'Tailor'; navCta.parentNode = nav; nav.children.push(navCta);
         const inline = mk('a'); inline.attrs.href='https://asktherecruiter.com/?login=1'; inline.textContent='Log in';
         global.document = { createElement: mk,
           querySelector:(s)=> %s && s==='header.atr-header' ? header : null };
@@ -51,7 +57,8 @@ def _run(storage, has_header=True):
         console.log(JSON.stringify({
           added: header.children.filter(c=>c.attrs['data-alt-dashboard-link']==='1').map(c=>({text:c.textContent,href:c.attrs.href})),
           signin: header.children.filter(c=>c.attrs['data-alt-dashboard-link']==='signin').map(c=>({text:c.textContent,href:c.attrs.href})),
-          order: header.children.filter(c=>c!==group).map(c=>c.textContent),
+          order: header.children.filter(c=>c!==group&&c!==nav).map(c=>c.textContent),
+          phoneMenu: nav.children.map(li=>li.children.length?li.children[0].textContent+'>'+li.children[0].attrs.href:li.textContent),
           jobs: header.children.filter(c=>c.attrs['data-alt-jobs-link']).map(c=>c.attrs.href),
           community: header.children.filter(c=>c.attrs['data-alt-community-link']).map(c=>c.attrs.href),
           ctaLast: header.children[header.children.length-1]===group,
@@ -101,6 +108,15 @@ class DashboardLink(unittest.TestCase):
             with self.subTest(storage=storage):
                 self.assertEqual(_run(storage)["community"], [])
 
+    def test_phone_menu_lists_jobs_for_everyone_and_community_only_for_a_signed_in_member(self):
+        jobs = "Jobs>https://asktherecruiter.com/jobs"
+        comm = "Community>https://community.asktherecruiter.com/"
+        self.assertEqual(_run({})["phoneMenu"], ["Pricing", jobs, "Tailor"])
+        self.assertEqual(_run(_session(expires_at=FAR))["phoneMenu"], ["Pricing", jobs, "Tailor"])
+        member = {**_session(expires_at=FAR), "atr_community_member": "1"}
+        self.assertEqual(_run(member)["phoneMenu"], ["Pricing", jobs, comm, "Tailor"])
+        self.assertEqual(_run({"atr_community_member": "1"})["phoneMenu"], ["Pricing", jobs, "Tailor"])
+
     def test_a_page_without_the_header_is_left_alone(self):
         self.assertEqual(_run(_session(expires_at=FAR), has_header=False)["added"], [])
         self.assertEqual(_run({}, has_header=False)["signin"], [])
@@ -112,6 +128,21 @@ class Wiring(unittest.TestCase):
         self.assertNotIn("<script", SRC)
         self.assertIn("wp_enqueue_script('alt-header-dashboard-link'", SRC)
         self.assertIn("header-dashboard-link.php", MAIN)
+
+    def test_the_bar_script_loads_on_every_front_end_page_so_both_trackers_and_the_blog_share_it(self):
+        body = SRC.split("function alt_header_dashboard_link_enqueue()")[1].split("add_action")[0]
+        self.assertIn("is_admin()", body)
+        self.assertIsNone(re.search(r"is_(page|singular|single|front_page|home|category|archive)\(|has_shortcode|get_the_ID|\$post", body))
+
+    def test_on_phones_the_bar_hides_both_links_because_the_menu_lists_them(self):
+        css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
+        phone = css.split("@media (max-width: 600px){")[-1].split("}\n@media")[0]
+        self.assertIn(".atr-header [data-alt-jobs-link] { display: none !important; }", phone)
+        self.assertIn(".atr-header [data-alt-community-link] { display: none !important; }", phone)
+
+    def test_phone_menu_items_are_hidden_above_600px_where_the_bar_shows_them(self):
+        css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
+        self.assertRegex(css, r"@media \(min-width: 601px\)\{\s*\.atr-header \.atr-nav-phone-only \{ display: none !important; \}")
 
 
 if __name__ == "__main__":
