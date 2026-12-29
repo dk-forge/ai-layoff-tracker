@@ -33,6 +33,22 @@ function alt_blog_look_2027_flag_off() {
     return defined('WP_CONTENT_DIR') && file_exists(WP_CONTENT_DIR . '/uploads/alt-switches/blog-look-off');
 }
 
+/**
+ * A page-cache hit skips PHP, so flipping the flag alone would not reach readers. On the first PHP
+ * request after the flag appears or disappears (the workflow makes one with a cache buster), flush
+ * the page caches once, the same way a version bump does.
+ */
+function alt_blog_look_2027_flush_on_flip() {
+    $now = alt_blog_look_2027_flag_off() ? '1' : '0';
+    if (get_option('alt_blog_look_flag_seen', '0') === $now) return;
+    update_option('alt_blog_look_flag_seen', $now, false);
+    if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();   // WP Super Cache
+    if (function_exists('w3tc_flush_all')) w3tc_flush_all();
+    if (has_action('litespeed_purge_all')) do_action('litespeed_purge_all');
+    if (function_exists('wp_cache_flush')) wp_cache_flush();
+}
+add_action('init', 'alt_blog_look_2027_flush_on_flip', 20);
+
 function alt_blog_look_2027_on() {
     if (!alt_blog_look_2027_is_blog_page()) return false;
     if (alt_blog_look_2027_flag_off()) return false;

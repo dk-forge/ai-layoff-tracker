@@ -1,5 +1,5 @@
 ---
-version: 2.20.555
+version: 2.20.556
 type: feature
 area: blog
 date: 2026-12-29

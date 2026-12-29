@@ -6,8 +6,10 @@ name: Blog look switch
 #   state=on   removes the flag file again.
 # The flag lives at wp-content/uploads/alt-switches/blog-look-off, OUTSIDE the plugin folder:
 # deploy-plugin.yml mirrors the plugin with --delete and would remove a file kept inside it.
-# Uses the same FTPS secrets as the deploy. After the change it fetches the live blog front page
-# (browser User-Agent, no cache buster) and fails if the answer does not flip within about 3 minutes.
+# Uses the same FTPS secrets as the deploy. After the change it makes one PHP request with a cache
+# buster (the plugin then flushes the page caches once), purges the Cloudflare copy when the
+# deploy's token exists, then fetches the live blog front page (browser User-Agent, no cache buster)
+# and fails if the answer does not flip within about 3 minutes or the page cannot be fetched.
 # Rollback of this workflow is to run it again with the other state.
 
 on:
@@ -34,6 +36,11 @@ jobs:
       FTPS_VERIFY: ${{ vars.ALT_FTPS_VERIFY == 'true' && 'yes' || 'no' }}
       STATE: ${{ inputs.state }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: railway/reader_freshness.py
+          sparse-checkout-cone-mode: false
+
       - name: Install lftp if missing
         run: |
           if command -v lftp >/dev/null 2>&1; then
@@ -67,16 +74,41 @@ jobs:
             echo "Flag file removed: the blog look is switched ON (unless option alt_blog_look_2027 is 'off')."
           fi
 
+      - name: Trip the plugin's cache flush and purge the edge copy
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -uo pipefail
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+          # A query string misses the page cache, so PHP runs once and flushes the caches if the flag flipped.
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -A "$UA" "https://asktherecruiter.com/blog/?cb=$RANDOM$RANDOM" || true)
+          echo "cache-flush request answered HTTP $CODE"
+          if [ -z "${CF_TOKEN:-}" ] || [ -z "${CF_ZONE:-}" ]; then
+            echo "::notice::No Cloudflare token: the edge copy was not purged (blog HTML is normally not cached there)."
+            exit 0
+          fi
+          BODY=$(python3 -c 'import json,sys; sys.path.insert(0,"railway"); import reader_freshness as r; print(json.dumps({"files": list(r.READER_PAGES)}))')
+          curl -s -o /tmp/purge.json -w 'purge HTTP %{http_code}\n' -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$BODY" || true
+
       - name: Check the live blog front page
         run: |
           set -u
           UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
           for i in $(seq 1 18); do
-            BODY="$(curl -s -A "$UA" https://asktherecruiter.com/blog/ || true)"
+            if ! BODY="$(curl -s --fail --max-time 20 -A "$UA" https://asktherecruiter.com/blog/)"; then
+              echo "attempt $i: the page could not be fetched, retrying"
+              sleep 10; continue
+            fi
+            if ! printf '%s' "$BODY" | grep -q 'wp-site-blocks'; then
+              echo "attempt $i: the answer is not the blog front page, retrying"
+              sleep 10; continue
+            fi
             if printf '%s' "$BODY" | grep -q 'alt-blog-look'; then HAS=on; else HAS=off; fi
             echo "attempt $i: live page shows the look $HAS (wanted $STATE)"
             if [ "$HAS" = "$STATE" ]; then echo "Confirmed live."; exit 0; fi
             sleep 10
           done
-          echo "::error::The live page did not flip to $STATE within 3 minutes. A page cache may still hold the old HTML: purge it, then run the check again."
+          echo "::error::The live page did not flip to $STATE within 3 minutes (or could not be fetched). A page cache may still hold the old HTML: purge it, then run this workflow again."
           exit 1

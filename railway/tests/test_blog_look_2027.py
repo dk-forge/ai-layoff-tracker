@@ -64,5 +64,15 @@ class BlogLook2027(unittest.TestCase):
         self.assertNotIn("${{ inputs.state }}", wf.split("run: |")[1])  # input only reaches the shell through env
 
 
+    def test_flag_flip_flushes_page_caches_and_the_check_rejects_failed_fetches(self):
+        wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()
+        self.assertIn("alt_blog_look_2027_flush_on_flip", PHP)
+        self.assertIn("wp_cache_clear_cache", PHP)
+        self.assertIn("curl -s --fail", wf)
+        self.assertNotIn("|| true)\"", wf.split("Check the live blog front page")[1])
+        self.assertIn("wp-site-blocks", wf)
+        self.assertIn("cb=$RANDOM", wf)
+
+
 if __name__ == "__main__":
     unittest.main()
