@@ -44,7 +44,7 @@ class SharedSiteFooter(unittest.TestCase):
 
 class FooterLayout(unittest.TestCase):
     def test_content_sits_in_one_centered_column(self):
-        self.assertIn("calc((100% - 1152px)/2)", CSS)
+        self.assertIn("calc((100% - 1340px)/2)", CSS)
 
     def test_main_grid_beats_the_theme_important_rule(self):
         # the theme prints `footer > div > div:first-child` as a 2-column grid
