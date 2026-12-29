@@ -35,6 +35,13 @@ class SitemapFamilies(unittest.TestCase):
         for name in NOT_ALT:
             self.assertFalse(re.search(pat, BASE + name), name)
 
+    def test_a_part_has_time_for_its_share_of_the_pages(self):
+        # ~12,600 pages / 8 parts at 1.0 s delay + page time is ~50 min plus links:
+        # a 60 minute limit leaves no margin, and a part that times out never reports.
+        text = open(WF, encoding="utf-8").read()
+        block = text[text.index("  parts:"):text.index("  finish-line:")]
+        self.assertGreaterEqual(int(re.search(r"timeout-minutes: (\d+)", block).group(1)), 90)
+
 
 if __name__ == "__main__":
     unittest.main()
