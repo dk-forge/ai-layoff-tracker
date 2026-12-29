@@ -24,6 +24,16 @@ class Gate(unittest.TestCase):
         self.assertEqual(out["ai_all_time"]["state"], g.VERIFICATION_WORD)
         self.assertIn("excluded rows removed", out["ai_all_time"]["basis"])
 
+    def test_missing_slice_and_broken_published_record_are_held_not_crashes(self):
+        out, rep = g.run({}, {})
+        self.assertTrue(rep and all(r[0] == "HOLD" for r in rep))
+        out, rep = g.run({"us_all_time": s(5, "2026-12-29T00:00:00Z"),
+                          "ai_all_time": s(5, "2026-12-29T00:00:00Z"),
+                          "worldwide_all_time": s(5, "2026-12-29T00:00:00Z")},
+                         {"us_all_time": {"jobs": 4}})
+        self.assertEqual([r[0] for r in rep if r[1].startswith("us_all")], ["HOLD"])
+        self.assertNotIn("us_all_time", out)
+
 
 if __name__ == "__main__":
     unittest.main()

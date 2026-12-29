@@ -51,13 +51,27 @@ def decide(name, observed, published):
     return "PUBLISH", f"{name}: {new - old:+,} within allowance {allow:,.0f}"
 
 
+def _readable(rec):
+    try:
+        int(rec["jobs"]), _t(rec["captured_at"])
+        return True
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def run(observed_slices, published_slices):
     out, report = {}, []
+    # A headline we expect but did not observe is HELD, never silently skipped.
+    for name in FLOOR_PER_DAY:
+        if name not in observed_slices:
+            report.append(("HOLD", f"{name}: no observation (UNKNOWN, not a pass)"))
+            if published_slices.get(name) and _readable(published_slices[name]):
+                out[name] = dict(published_slices[name], state="held")
     for name, obs in observed_slices.items():
         state, why = decide(name, obs, published_slices.get(name))
         report.append((state, why))
         src = obs if state == "PUBLISH" else published_slices.get(name)
-        if src:
+        if src and _readable(src):
             out[name] = {"jobs": src["jobs"], "entries": src.get("entries"),
                          "captured_at": src["captured_at"], "basis": BASIS.get(name, name),
                          "state": VERIFICATION_WORD if state == "PUBLISH" else "held"}
