@@ -75,8 +75,12 @@
       "p0": 1.0,
       "frontier": "2027-07-12",
       "frontier_advanced_at": "2026-12-02",
-      "state": "HEALTHY",
-      "observation_seq": 137
+      "state": "UNAVAILABLE",
+      "observation_seq": 137,
+      "classification": "policy",
+      "unavailable_reason": "California's EDD list is not collectable: edd.ca.gov answers 403 and its robots.txt refuses our agent. Marked not collected 2026-12-29; rows already stored stay; news and company sources still cover California.",
+      "unavailable_reviewer": "Dk (29 Dec 2026 19:12Z, decision card 'Say openly that two states layoff notices are not collected', todo#4361)",
+      "unavailable_since": "2026-12-29"
     },
     "warn:CO": {
       "label": "CO WARN",
@@ -469,8 +473,12 @@
       "p0": 1.0,
       "frontier": "2027-03-28",
       "frontier_advanced_at": "2026-08-20",
-      "state": "HEALTHY",
-      "observation_seq": 137
+      "state": "UNAVAILABLE",
+      "observation_seq": 137,
+      "classification": "policy",
+      "unavailable_reason": "Missouri's WARN list is not collectable: jobs.mo.gov serves a script-only bot-wall page with no table. Marked not collected 2026-12-29; rows already stored stay; news and company sources still cover Missouri.",
+      "unavailable_reviewer": "Dk (29 Dec 2026 19:12Z, decision card 'Say openly that two states layoff notices are not collected', todo#4361)",
+      "unavailable_since": "2026-12-29"
     },
     "warn:MS": {
       "label": "MS WARN",
