@@ -8,157 +8,6 @@
    "complete": false,
    "completion_tokens": 0,
    "cost_usd": 0.0,
-   "date": "2026-10-29",
-   "items": 167,
-   "job": "edgar-history-sweep",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "40823173992",
-   "stored": 0,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.01,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-29",
-   "items": 0,
-   "job": "enrich-roles",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "40818070146",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.025,
-   "changed": 4,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-29",
-   "items": 0,
-   "job": "industry-backfill",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "40820480858",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "calls": 0,
-   "ceiling_usd": 0.2,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0,
-   "date": "2026-10-29",
-   "gate_mode": "live",
-   "items": 1366,
-   "job": "railway-cron",
-   "max_call_usd": 0,
-   "prompt_tokens": 0,
-   "run_id": "railway-20261029T2211",
-   "sources": {
-    "edgar": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 58,
-     "kept": 0,
-     "stored": 0
-    },
-    "gdelt": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 912,
-     "kept": 0,
-     "stored": 0
-    },
-    "google_news": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 140,
-     "kept": 0,
-     "stored": 0
-    },
-    "local_news": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 253,
-     "kept": 0,
-     "stored": 0
-    },
-    "national_feeds": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 2,
-     "kept": 0,
-     "stored": 0
-    },
-    "warn_mn_letters": {
-     "calls": 0,
-     "cost_usd": 0,
-     "dropped": 0,
-     "items": 1,
-     "kept": 0,
-     "stored": 0
-    }
-   },
-   "stored": 0,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.005,
-   "changed": 1,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-29",
-   "items": 0,
-   "job": "reason-backfill",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "40819374342",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.005,
-   "changed": 0,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
-   "date": "2026-10-29",
-   "items": 0,
-   "job": "reclassify-legacy-ai",
-   "max_call_usd": 0.0,
-   "prompt_tokens": 0,
-   "run_id": "40812540521",
-   "stored": null,
-   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
-  },
-  {
-   "attempt": "1",
-   "calls": 0,
-   "ceiling_usd": 0.15,
-   "changed": null,
-   "complete": false,
-   "completion_tokens": 0,
-   "cost_usd": 0.0,
    "date": "2026-10-30",
    "items": 285,
    "job": "edgar-history-sweep",
@@ -7911,6 +7760,138 @@
      "cost_usd": 0,
      "dropped": 0,
      "items": 4,
+     "kept": 0,
+     "stored": 0
+    },
+    "warn_mn_letters": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 1,
+     "kept": 0,
+     "stored": 0
+    }
+   },
+   "stored": 0,
+   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
+  },
+  {
+   "calls": 0,
+   "ceiling_usd": 0.2,
+   "complete": false,
+   "completion_tokens": 0,
+   "cost_usd": 0,
+   "date": "2026-12-29",
+   "gate_mode": "live",
+   "items": 991,
+   "job": "railway-cron",
+   "max_call_usd": 0,
+   "prompt_tokens": 0,
+   "run_id": "railway-20261229T0020",
+   "sources": {
+    "edgar": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 5,
+     "kept": 0,
+     "stored": 0
+    },
+    "gdelt": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 621,
+     "kept": 0,
+     "stored": 0
+    },
+    "google_news": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 128,
+     "kept": 0,
+     "stored": 0
+    },
+    "local_news": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 234,
+     "kept": 0,
+     "stored": 0
+    },
+    "national_feeds": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 2,
+     "kept": 0,
+     "stored": 0
+    },
+    "warn_mn_letters": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 1,
+     "kept": 0,
+     "stored": 0
+    }
+   },
+   "stored": 0,
+   "truncated": "paid reads were switched off for this run (ALT_PAID_READS=off)"
+  },
+  {
+   "calls": 0,
+   "ceiling_usd": 0.2,
+   "complete": false,
+   "completion_tokens": 0,
+   "cost_usd": 0,
+   "date": "2026-12-29",
+   "gate_mode": "live",
+   "items": 1041,
+   "job": "railway-cron",
+   "max_call_usd": 0,
+   "prompt_tokens": 0,
+   "run_id": "railway-20261229T1217",
+   "sources": {
+    "edgar": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 5,
+     "kept": 0,
+     "stored": 0
+    },
+    "gdelt": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 670,
+     "kept": 0,
+     "stored": 0
+    },
+    "google_news": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 129,
+     "kept": 0,
+     "stored": 0
+    },
+    "local_news": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 233,
+     "kept": 0,
+     "stored": 0
+    },
+    "national_feeds": {
+     "calls": 0,
+     "cost_usd": 0,
+     "dropped": 0,
+     "items": 3,
      "kept": 0,
      "stored": 0
     },
