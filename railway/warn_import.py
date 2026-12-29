@@ -642,7 +642,7 @@ def _apply_count_updates(entries):
     """Update a stored row's count in place for the sources that change it on their list.
 
     WARN_COUNT_UPDATE: "dry" (default) only logs what it would do and returns the entries
-    unchanged; "on" calls /edit for each update and drops the entry; "off" skips. Never raises.
+    unchanged; "on" calls /edit for each update and drops the entry (also when the edit is not confirmed: retried next run); "off" skips. Never raises.
     """
     import datetime as _dt
     import warn_count_update
@@ -702,8 +702,10 @@ def _apply_count_updates(entries):
             if resp.status_code != 200 or u["id"] not in (body.get("edited") or []):
                 raise OSError(f"HTTP {resp.status_code}")
         except Exception as exc:  # noqa: BLE001 - keep the entry: the old behaviour, never a lost notice
-            print(f"count update: row {u['id']} not updated ({type(exc).__name__}); entry kept")
-            out.append(u["entry"])
+            # Not forwarded to the bulk insert: the edit may have committed before the reply was lost,
+            # and the amended count's hash would then be inserted beside the edited row. The list still
+            # shows the notice tomorrow; a committed edit is then seen as "already stored", a lost one retried.
+            print(f"count update: row {u['id']} edit not confirmed ({type(exc).__name__}); entry held for the next run")
     return out
 
 

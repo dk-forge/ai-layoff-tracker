@@ -216,6 +216,8 @@ class EditPayload(unittest.TestCase):
         self.assertIn("118 employees affected", fields["excerpt"])
         self.assertEqual(set(fields), {"job_count", "excerpt"})
 
-    def test_a_failed_edit_keeps_the_entry(self):
+    def test_an_unconfirmed_edit_holds_the_entry_back(self):
+        # The edit may have committed before the reply was lost; forwarding the entry could add a duplicate row.
         out, sent = self._run(False)
-        self.assertEqual(len(out), 1)
+        self.assertEqual(out, [])
+        self.assertEqual(len(sent), 1)
