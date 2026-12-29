@@ -1115,7 +1115,9 @@ function alt_digest_back_url() {
 function alt_digest_redirect($code, $receipt = '') {
     $args = array('alt_dg' => $code);
     if (is_string($receipt) && $receipt !== '') $args['alt_r'] = $receipt;
-    wp_safe_redirect(add_query_arg($args, alt_digest_back_url()) . '#alt-digest');
+    // A sister plugin that took the sign-up (the talent tracker) may send the reader back to its own page.
+    $back = apply_filters('alt_digest_back_url', alt_digest_back_url(), $code);
+    wp_safe_redirect(add_query_arg($args, is_string($back) && $back !== '' ? $back : alt_digest_back_url()) . '#alt-digest');
     exit;
 }
 
