@@ -7,6 +7,7 @@ P = pathlib.Path(__file__).resolve().parents[2] / "wordpress-plugin" / "ai-layof
 PHP = (P / "includes" / "site-footer.php").read_text()
 CSS = (P / "assets" / "site-footer.css").read_text()
 MAIN = (P / "ai-layoff-tracker.php").read_text()
+JS = (P / "assets" / "site-footer.js").read_text()
 
 
 class SharedSiteFooter(unittest.TestCase):
@@ -39,6 +40,31 @@ class SharedSiteFooter(unittest.TestCase):
     def test_no_em_dashes(self):
         self.assertNotIn("\u2014", PHP)
         self.assertNotIn("\u2014", CSS)
+
+
+class FooterLayout(unittest.TestCase):
+    def test_content_sits_in_one_centered_column(self):
+        self.assertIn("calc((100% - 1152px)/2)", CSS)
+
+    def test_main_grid_beats_the_theme_important_rule(self):
+        # the theme prints `footer > div > div:first-child` as a 2-column grid
+        # with !important under 782px; ours must out-rank it.
+        self.assertIn(".atr-ft-inner>.atr-ft-main{display:grid!important;grid-template-columns:minmax(0,1fr)!important", CSS)
+
+    def test_newsletter_is_a_wide_row_not_a_side_column(self):
+        self.assertIn("  .atr-ft-inner>.atr-ft-main{grid-template-columns:minmax(0,1fr)!important}", CSS)
+        self.assertIn(".atr-ft-side>section{grid-column:2", CSS)
+
+    def test_fold_script_only_moves_the_legend_text(self):
+        self.assertIn("site-footer.js", PHP)
+        for banned in ("fetch(", "XMLHttpRequest", "submit", ".value", "innerHTML", "consent"):
+            self.assertNotIn(banned, JS)
+        self.assertIn(".atr-ft-inner .tit-signup-local", JS)
+        self.assertNotIn("\u2014", JS)
+
+    def test_folded_fields_stay_in_markup_without_script(self):
+        # fold is a class added by the script; the CSS only hides under it
+        self.assertIn(".tit-signup-local.atr-ft-fold:not(.is-open)>:not(legend)", CSS)
 
 
 if __name__ == "__main__":

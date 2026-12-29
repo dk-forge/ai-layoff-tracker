@@ -95,7 +95,8 @@ html:not([data-theme="dark"]) body.alt-blog-look .alt-atr-bar { background: var(
 html:not([data-theme="dark"]) body.alt-blog-look a:focus-visible, html:not([data-theme="dark"]) body.alt-blog-look button:focus-visible { outline: 3px solid var(--bl-focus); outline-offset: 3px; }
 
 /* footer: same links, homepage type */
-html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner { background: #F5EFE3; border-top: 0; font-family: var(--bl-sans); }
+html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner { background: #FBF7F0; border-top: 1px solid #E8DFCF; font-family: var(--bl-sans); }
+html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner a.atr-ft-link, html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner .atr-ft-legal a { color: #5b564d !important; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner .atr-ft-head, html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner h2.atr-ft-side-h { font-family: var(--bl-sans) !important; font-weight: 800 !important; }
 html:not([data-theme="dark"]) body.alt-blog-look .atr-ft-inner a.atr-ft-cta { background: var(--bl-ink) !important; border-radius: 999px; }
 
@@ -191,7 +192,8 @@ html[data-theme="light"] body.alt-blog-look .alt-atr-bar { background: var(--bl-
 html[data-theme="light"] body.alt-blog-look a:focus-visible, html[data-theme="light"] body.alt-blog-look button:focus-visible { outline: 3px solid var(--bl-focus); outline-offset: 3px; }
 
 /* footer: same links, homepage type */
-html[data-theme="light"] body.alt-blog-look .atr-ft-inner { background: #F5EFE3; border-top: 0; font-family: var(--bl-sans); }
+html[data-theme="light"] body.alt-blog-look .atr-ft-inner { background: #FBF7F0; border-top: 1px solid #E8DFCF; font-family: var(--bl-sans); }
+html[data-theme="light"] body.alt-blog-look .atr-ft-inner a.atr-ft-link, html[data-theme="light"] body.alt-blog-look .atr-ft-inner .atr-ft-legal a { color: #5b564d !important; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 html[data-theme="light"] body.alt-blog-look .atr-ft-inner .atr-ft-head, html[data-theme="light"] body.alt-blog-look .atr-ft-inner h2.atr-ft-side-h { font-family: var(--bl-sans) !important; font-weight: 800 !important; }
 html[data-theme="light"] body.alt-blog-look .atr-ft-inner a.atr-ft-cta { background: var(--bl-ink) !important; border-radius: 999px; }
 
