@@ -114,3 +114,56 @@
 .atr-ft-inner .tit-signup form>label[for$="-email"]{margin-top:0!important}
 .atr-ft-inner .tit-signup form>*{margin-top:0!important;margin-bottom:0!important}
 .atr-ft-inner .tit-signup form:not([hidden]){display:grid;gap:10px}
+
+/* SLIM FOOTER (owner 2026-12-29: "still too big when you land on the page").
+   Links sit in a tighter block, and the newsletter is one short row: email and
+   button. The choices, the optional place fields and the consent note open as soon
+   as someone starts (focus, typing or pressing the button); nothing is removed, and
+   without script everything stays open (assets/site-footer.js adds .atr-ft-slim). */
+.atr-ft-inner{padding-top:16px}
+.atr-ft-inner>.atr-ft-main{gap:16px!important}
+@media (min-width:768px){
+  .atr-ft-cols{gap:0 24px}
+  .atr-ft-link{min-height:24px}
+  .atr-ft-head{min-height:24px}
+}
+.atr-ft-side{padding-top:16px}
+.atr-ft-inner .atr-ft-side>h2.atr-ft-side-h{font-size:clamp(1.4rem,1.1rem + 1vw,1.75rem)!important;margin:0 0 6px!important}
+.atr-ft-inner .atr-ft-side>p:first-of-type{margin-bottom:8px!important}
+.atr-ft-inner .tit-signup{padding:14px 18px 16px!important}
+.atr-ft-inner .tit-signup-heading{margin:0 0 8px!important}
+.atr-ft-inner .tit-signup-heading h2{font-size:1.1rem!important}
+.atr-ft-inner .tit-signup-heading p{margin:2px 0 0!important}
+.atr-ft-inner .tit-signup form:not([hidden]){gap:8px}
+.atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>.tit-signup-local,
+.atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>fieldset,
+.atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>.tit-signup-note{display:none!important}
+@media (min-width:640px){
+  .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open):not([hidden]){grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>label[for$="-email"]{grid-column:1/-1;grid-row:1}
+  .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>input[type="email"]{grid-column:1;grid-row:2}
+  .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>.tit-signup-submit{grid-column:2;grid-row:2;width:auto!important;padding-left:28px!important;padding-right:28px!important}
+  .atr-ft-inner .tit-signup form.atr-ft-slim:not(.is-open)>.tit-signup-result{grid-column:1/-1;grid-row:3}
+}
+
+/* PHONE: bring the footer well under one screen (owner 2026-12-29, second round).
+   Link groups in two columns (an opened group spans both), no duplicate newsletter
+   intro line, brand and copyright on one row, tighter legal links. No link or
+   wording is removed except the one intro line that the widget's own line repeats. */
+@media (max-width:767px){
+  .atr-ft-cols{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .atr-ft-group:has(.atr-ft-toggle:checked){grid-column:1/-1}
+  .atr-ft-head{min-height:40px}
+  .atr-ft-inner .atr-ft-side>p:first-of-type{display:none!important}
+  .atr-ft-inner .atr-ft-side>h2.atr-ft-side-h{margin:0 0 8px!important}
+  .atr-ft-side{margin-top:0;padding-top:12px}
+  .atr-ft-inner .tit-signup{padding:12px 14px 14px!important}
+  .atr-ft-inner .tit-signup-heading h2{font-size:1.05rem!important}
+  .atr-ft-bottom{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:6px}
+  .atr-ft-bottom .atr-ft-legal-nav,.atr-ft-bottom>nav{grid-column:1/-1;grid-row:2}
+  .atr-ft-brand{grid-column:1;grid-row:1}
+  .atr-ft-copy{grid-column:2;grid-row:1}
+  .atr-ft-legal{gap:0 12px}
+  .atr-ft-legal a{min-height:30px;display:inline-flex;align-items:center}
+  .atr-ft-side>p:last-child .atr-ft-link{min-height:36px}
+}

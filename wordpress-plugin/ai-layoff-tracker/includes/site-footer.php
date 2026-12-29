@@ -125,7 +125,7 @@ function alt_site_footer_html() {
     $news = esc_url(home_url('/ai-layoff-tracker/?utm_source=blog&utm_medium=footer&utm_campaign=newsletter') . '#alt-digest');
     return '<div class="atr-ft-inner" data-testid="atr-site-footer">'
         . '<div class="atr-ft-main"><nav class="atr-ft-cols" aria-label="Footer">' . $groups . '</nav>'
-        . '<div class="atr-ft-side"><h2 class="atr-ft-side-h">Newsletter</h2>'
+        . '<div class="atr-ft-side" id="atr-newsletter"><h2 class="atr-ft-side-h">Newsletter</h2>'
         . '<p>Choose layoffs, hiring or blog emails. Unsubscribe anytime.</p>'
         . '<p><a class="atr-ft-cta" href="' . $news . '">Subscribe</a></p>'
         . '<p><a class="atr-ft-link" target="_blank" rel="noopener noreferrer" href="https://www.trustpilot.com/review/asktherecruiter.com">Leave a &#9733; TrustPilot Review</a></p></div></div>'

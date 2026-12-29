@@ -55,12 +55,21 @@ class FooterLayout(unittest.TestCase):
         self.assertIn("  .atr-ft-inner>.atr-ft-main{grid-template-columns:minmax(0,1fr)!important}", CSS)
         self.assertIn(".atr-ft-side>section{grid-column:2", CSS)
 
-    def test_fold_script_only_moves_the_legend_text(self):
+    def test_footer_script_never_sends_or_edits_form_data(self):
         self.assertIn("site-footer.js", PHP)
-        for banned in ("fetch(", "XMLHttpRequest", "submit", ".value", "innerHTML", "consent"):
+        for banned in ("fetch(", "XMLHttpRequest", ".submit(", ".value", "innerHTML", "FormData", ".checked"):
             self.assertNotIn(banned, JS)
         self.assertIn(".atr-ft-inner .tit-signup-local", JS)
         self.assertNotIn("\u2014", JS)
+
+    def test_slim_form_hides_only_under_the_script_class_and_first_press_only_opens(self):
+        # no script, no .atr-ft-slim class: every field and the consent note stay visible
+        self.assertIn("form.atr-ft-slim:not(.is-open)>.tit-signup-note{display:none!important}", CSS)
+        self.assertNotIn(".tit-signup-note{display:none", CSS.replace("form.atr-ft-slim:not(.is-open)>.tit-signup-note{display:none", ""))
+        self.assertIn("e.preventDefault();", JS)
+        self.assertIn("form.classList.contains('is-open')", JS)
+        for evt in ("focusin", "input"):
+            self.assertIn("'%s'" % evt, JS)
 
     def test_folded_fields_stay_in_markup_without_script(self):
         # fold is a class added by the script; the CSS only hides under it
