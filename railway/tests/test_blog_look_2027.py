@@ -36,6 +36,12 @@ class BlogLook2027(unittest.TestCase):
         hidden = [l for l in CSS.splitlines() if "display: none" in l and ":empty" not in l]
         self.assertEqual(hidden, [])  # nothing is hidden except an empty list
 
+    def test_nothing_traps_the_fixed_phone_menu(self):
+        # backdrop-filter, filter or transform on an ancestor of the header makes the full-screen
+        # menu overlay (position: fixed) collapse into the header box (bug found live 2026-12-29)
+        self.assertNotIn("backdrop-filter", CSS)
+        self.assertIsNone(re.search(r"(?<![\w-])(filter|transform|perspective|will-change):", CSS))
+
     def test_header_hooks_of_the_dashboard_bar_are_not_redefined(self):
         for hook in ("atr-nav-phone-only", "atr-has-community", "data-alt-phone-menu"):
             self.assertNotIn(hook, CSS)
