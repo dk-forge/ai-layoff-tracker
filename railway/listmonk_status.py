@@ -30,7 +30,7 @@ def fetch(site, path, key):
         return json.load(resp)
 
 
-def verdict(config, stats):
+def verdict(config, stats, public=False):
     """('ok'|'failing'|'unconfigured'|'unknown', one-line reason)."""
     if not isinstance(config, dict) or not config.get("ok"):
         return "unknown", "the plugin did not answer the status route"
@@ -39,11 +39,12 @@ def verdict(config, stats):
     sync = config.get("sync") or {}
     result, code = sync.get("last_result"), int(sync.get("last_code") or 0)
     if result == "failed":
-        return "failing", f"the last sync failed with HTTP {code} ({sync.get('last_detail') or 'no detail'})"
+        detail = "" if public else f" ({sync.get('last_detail') or 'no detail'})"
+        return "failing", f"the last sync failed with HTTP {code}{detail}"
     return "ok", f"the last sync was '{result}' (HTTP {code})"
 
 
-def report(config, stats):
+def report(config, stats, public=False):
     sync = (config or {}).get("sync") or {}
     who = (config or {}).get("whoami") or {}
     confirmed = ((stats or {}).get("confirmed") or {}).get("total")
@@ -51,10 +52,16 @@ def report(config, stats):
         f"confirmed subscribers in WordPress: {confirmed}",
         f"sync counts since counting began: {sync.get('counts')}",
         f"last result: {sync.get('last_result')} (HTTP {sync.get('last_code')}) at {sync.get('last_at')}",
-        f"last failure at: {sync.get('last_failure_at')}; detail: {sync.get('last_detail')}",
-        f"Listmonk user: {who.get('username')} (HTTP {who.get('code')}); role: {who.get('user_role')}; "
-        f"permissions: {who.get('permissions')}; list role: {who.get('list_role')}",
+        f"last failure at: {sync.get('last_failure_at')}",
     ]
+    if not public:
+        # The repo is public, so the Actions log is too: account, role and
+        # permission names go only into the owner email.
+        lines += [
+            f"last failure detail: {sync.get('last_detail')}",
+            f"Listmonk user: {who.get('username')} (HTTP {who.get('code')}); role: {who.get('user_role')}; "
+            f"permissions: {who.get('permissions')}; list role: {who.get('list_role')}",
+        ]
     return "\n".join(lines)
 
 
@@ -71,7 +78,7 @@ def main():
         return 3
     state, reason = verdict(config, stats)
     text = report(config, stats)
-    print(f"{state.upper()}: {reason}\n{text}")
+    print(f"{state.upper()}: {verdict(config, stats, public=True)[1]}\n{report(config, stats, public=True)}")
     if os.environ.get("LISTMONK_STATUS_DRY"):
         return 0
     import ops_notify

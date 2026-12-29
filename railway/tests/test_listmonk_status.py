@@ -34,6 +34,28 @@ class ListmonkVerdict(unittest.TestCase):
         self.assertNotIn("token", text.lower())
         self.assertNotIn("@", text)
 
+    def test_the_public_log_never_shows_account_role_permissions_or_detail(self):
+        import contextlib, io, os
+        from unittest import mock
+        cfg = {"ok": True, "configured": True,
+               "whoami": {"username": "svc-user-x", "code": 200, "user_role": "role-x",
+                          "permissions": ["subscribers:sql_query"], "list_role": "lists-x"},
+               "sync": {"counts": {"failed": 2}, "last_result": "failed", "last_code": 403,
+                        "last_detail": "Permission denied: subscribers:sql_query"}}
+        env = {"WP_SITE_URL": "https://x.example", "WP_API_KEY": "k", "LISTMONK_STATUS_DRY": "1"}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(ls, "fetch", side_effect=[cfg, {"confirmed": {"total": 5}}]), \
+                contextlib.redirect_stdout(out):
+            ls.main()
+        printed = out.getvalue()
+        self.assertIn("HTTP 403", printed)
+        for secret in ("svc-user-x", "role-x", "sql_query", "lists-x", "Permission denied"):
+            self.assertNotIn(secret, printed)
+        # the owner email text still carries them
+        self.assertIn("svc-user-x", ls.report(cfg, {}))
+        self.assertIn("Permission denied", ls.verdict(cfg, {})[1])
+
 
 if __name__ == "__main__":
     unittest.main()
