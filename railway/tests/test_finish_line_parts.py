@@ -72,3 +72,37 @@ class NoParts(unittest.TestCase):
         m = fl.merge_parts([])
         self.assertFalse(m["complete"])
         self.assertEqual(m["missing_parts"], ["all"])
+
+
+class Discovery(unittest.TestCase):
+    INDEX = "https://asktherecruiter.com/blog/sitemap_index.xml"
+
+    def _get(self, pages):
+        return lambda u: pages.get(u, (404, ""))
+
+    def test_reads_child_sitemaps_from_xml_bodies(self):
+        pages = {self.INDEX: (200, "<loc>https://x/a-sitemap.xml</loc>"),
+                 "https://x/a-sitemap.xml": (200, "<loc>https://x/1/</loc><loc>https://x/2/</loc>")}
+        urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="a-sitemap")
+        self.assertEqual(urls, ["https://x/1/", "https://x/2/"])
+        self.assertEqual(failed, [])
+
+    def test_an_empty_xml_body_is_a_failure_not_an_empty_inventory(self):
+        pages = {self.INDEX: (200, "<loc>https://x/a-sitemap.xml</loc><loc>https://x/b-sitemap.xml</loc>"),
+                 "https://x/a-sitemap.xml": (200, "<loc>https://x/1/</loc>"),
+                 "https://x/b-sitemap.xml": (200, "")}
+        urls, failed = fl.sitemap_urls(self.INDEX, get=self._get(pages), pattern="sitemap")
+        self.assertEqual(urls, ["https://x/1/"])
+        self.assertEqual(failed, ["https://x/b-sitemap.xml"])
+
+    def test_a_failed_sitemap_makes_the_merged_claim_unknown(self):
+        parts = [fl.read_part(URLS, i, 2, 0, get=_get(), discovery_failed=["https://x/b-sitemap.xml"]) for i in range(2)]
+        m = fl.merge_parts(parts)
+        self.assertFalse(m["complete"])
+        self.assertEqual(m["discovery_failed"], ["https://x/b-sitemap.xml"])
+
+    def test_a_refused_read_keeps_the_claim_incomplete(self):
+        parts = [fl.read_part(URLS, i, 2, 0, get=_get({URLS[0]: fl.NOT_CHECKED})) for i in range(2)]
+        m = fl.merge_parts(parts)
+        self.assertFalse(m["complete"])
+        self.assertEqual(m["pages_read"], 39)

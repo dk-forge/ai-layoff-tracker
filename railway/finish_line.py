@@ -250,12 +250,12 @@ def iri_to_uri(url: str) -> str:
     return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
 
 
-def _fetch_once(url: str, timeout: int) -> tuple[int, str]:
+def _fetch_once(url: str, timeout: int, body_types: tuple = ("html",)) -> tuple[int, str]:
     req = urllib.request.Request(iri_to_uri(url), headers={"User-Agent": UA})
     try:
         with blog_reads.urlopen(req, timeout=timeout) as r:
             ctype = r.headers.get("Content-Type", "")
-            body = r.read().decode("utf-8", "replace") if "html" in ctype else ""
+            body = r.read().decode("utf-8", "replace") if any(t in ctype for t in body_types) else ""
             return r.status, body
     except urllib.error.HTTPError as e:
         return e.code, ""
@@ -337,29 +337,45 @@ def cloudflare_challenge(url: str, status: int) -> bool:
 import hashlib
 
 
-def sitemap_urls(index_url: str, get=fetch, pattern: str = r"sitemap") -> list[str]:
-    """Every page URL in the sitemaps an index lists (index of sitemaps, or a
-    plain urlset). Order is stable (sorted, deduplicated)."""
+def fetch_xml(url: str, timeout: int = 30) -> tuple[int, str]:
+    """GET a sitemap: `fetch` keeps only HTML bodies, and sitemaps are served as XML."""
+    for attempt in range(3):
+        status, body = _fetch_once(url, timeout, body_types=("xml", "text", "html"))
+        if status == 200 or status == NOT_CHECKED or (0 < status < 500 and status != 429):
+            return status, body
+        time.sleep(3 * (attempt + 1))
+    return status, body
+
+
+def sitemap_urls(index_url: str, get=fetch_xml, pattern: str = r"sitemap") -> tuple[list[str], list[str]]:
+    """(urls, failed): every page URL in the sitemaps an index lists (index of
+    sitemaps, or a plain urlset), sorted and deduplicated, and the sitemap
+    URLs that could not be read. A failure is never a smaller inventory: the
+    caller must treat any failed sitemap as UNKNOWN coverage."""
     status, body = get(index_url)
-    if status != 200:
-        return []
+    if status != 200 or not body:
+        return [], [index_url]
     locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", body)
     urls: set[str] = set()
+    failed: list[str] = []
     for loc in locs:
         if loc.endswith(".xml") and re.search(pattern, loc):
             st, sub = get(loc)
-            if st == 200:
+            if st == 200 and sub:
                 urls.update(u for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sub) if not u.endswith(".xml"))
+            else:
+                failed.append(loc)
         elif not loc.endswith(".xml"):
             urls.add(loc)
-    return sorted(urls)
+    return sorted(urls), failed
 
 
 def part_of(url: str, parts: int) -> int:
     return int(hashlib.sha1(url.encode("utf-8")).hexdigest(), 16) % parts
 
 
-def read_part(urls: list[str], index: int, parts: int, delay: float, get=fetch, max_links: int = 200) -> dict:
+def read_part(urls: list[str], index: int, parts: int, delay: float, get=fetch, max_links: int = 200,
+              discovery_failed: list | None = None) -> dict:
     """Read this part's URLs: status of each page, and the internal links on
     them that are not sitemap pages (checked here, capped; the cap is reported)."""
     mine = [u for u in urls if part_of(u, parts) == index]
@@ -382,6 +398,7 @@ def read_part(urls: list[str], index: int, parts: int, delay: float, get=fetch, 
     return {"index": index, "parts": parts, "listed_total": len(urls), "assigned": len(mine),
             "statuses": statuses, "link_status": link_status,
             "links_unchecked": max(0, len(linked_from) - max_links),
+            "discovery_failed": list(discovery_failed or []),
             "linked_from": {v: linked_from[v] for v in link_status}}
 
 
@@ -410,8 +427,13 @@ def merge_parts(part_files: list[dict]) -> dict:
     bad_links = [(u, st, linked_from[u]) for u, st in sorted(link_status.items())
                  if st != NOT_CHECKED and (st >= 400 or st == 0) and not cloudflare_challenge(u, st)]
     listed = max((p["listed_total"] for p in part_files), default=0)
-    complete = not missing_parts and len(statuses) == listed and listed > 0
-    return {"bad_pages": bad_pages, "bad_links": bad_links, "not_checked": not_checked,
+    discovery_failed = sorted({u for p in part_files for u in p.get("discovery_failed", [])})
+    # Complete only when every listed page was REALLY read: a refused read is in
+    # `statuses` but is not a read.
+    really_read = sum(1 for st in statuses.values() if st != NOT_CHECKED)
+    complete = (not missing_parts and not discovery_failed and listed > 0
+                and len(statuses) == listed and really_read == listed)
+    return {"discovery_failed": discovery_failed, "bad_pages": bad_pages, "bad_links": bad_links, "not_checked": not_checked,
             "pages_read": sum(1 for st in statuses.values() if st != NOT_CHECKED),
             "pages_listed": listed, "missing_parts": missing_parts,
             "links_unchecked": unchecked_links, "complete": complete}
@@ -454,6 +476,8 @@ def verdict(r: dict) -> list[str]:
         m = r["merged"]
         if m["missing_parts"]:
             why.append(f"parts {m['missing_parts']} did not report (UNKNOWN, so not a pass)")
+        if m.get("discovery_failed"):
+            why.append(f"{len(m['discovery_failed'])} sitemap(s) could not be read, so the page list is incomplete (UNKNOWN)")
         if not m["complete"]:
             why.append(f"{m['pages_read']} of {m['pages_listed']} listed pages were read (UNKNOWN for the rest, so not a pass)")
         if m["links_unchecked"]:
@@ -523,11 +547,12 @@ def main(argv=None) -> int:
     today = dt.datetime.now(dt.timezone.utc).date()
     if a.part:
         i, n = (int(x) for x in a.part.split("/"))
-        urls = sorted(set(sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern) + [a.base] + a.also))
-        if not urls:
+        found, failed = sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern)
+        if not found:
             print("sitemap list could not be read: UNKNOWN", file=sys.stderr)
             return 2
-        res = read_part(urls, i, n, a.delay)
+        urls = sorted(set(found + [a.base] + a.also))
+        res = read_part(urls, i, n, a.delay, discovery_failed=failed)
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump(res, f)
         print(f"part {i}/{n}: {res['assigned']} of {res['listed_total']} pages read")
@@ -536,7 +561,8 @@ def main(argv=None) -> int:
     if a.parts_dir:
         import glob
         merged = merge_parts([json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(a.parts_dir + "/*.json"))])
-        listed = sorted(set(sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern) + [a.base] + a.also))
+        found, _failed = sitemap_urls(a.sitemap_index, pattern=a.sitemap_pattern)
+        listed = sorted(set(found + [a.base] + a.also))
         pages = {u: "" for u in listed}
         bad_pages, bad_links, not_checked = merged["bad_pages"], merged["bad_links"], merged["not_checked"]
         truncated = not merged["complete"]
@@ -554,7 +580,7 @@ def main(argv=None) -> int:
          "cta_missing": [], "unsourced": {}, "numbers_total": 0, "browser_pages": len(sample),
          "pages_ok": len(ok_pages)}
     if merged:
-        r["merged"] = {k: merged[k] for k in ("pages_read", "pages_listed", "missing_parts", "links_unchecked", "complete")}
+        r["merged"] = {k: merged[k] for k in ("pages_read", "pages_listed", "missing_parts", "links_unchecked", "complete", "discovery_failed")}
     try:
         r["cta_missing"], r["unsourced"], r["numbers_total"] = browser_checks(sample)
     except Exception as e:  # noqa: BLE001 - CDPUnavailable or a crashed Chrome: UNKNOWN, reported
