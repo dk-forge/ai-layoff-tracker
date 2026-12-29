@@ -16,6 +16,10 @@
   ],
   "Pacific (RNZ, read-only probe of the live feed that reports not-RSS)": [
     ["RNZ Pacific (current collector URL)", "https://www.rnz.co.nz/rss/pacific.xml"],
-    ["RNZ Business", "https://www.rnz.co.nz/rss/business.xml"]
+    ["RNZ Business", "https://www.rnz.co.nz/rss/business.xml"],
+    ["RNZ Pacific (no www)", "https://rnz.co.nz/rss/pacific.xml"],
+    ["RNZ Pacific (http)", "http://www.rnz.co.nz/rss/pacific.xml"],
+    ["RNZ Pacific (international)", "https://www.rnz.co.nz/rss/international.xml"],
+    ["RNZ feeds index", "https://www.rnz.co.nz/rss"]
   ]
 }
