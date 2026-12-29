@@ -324,6 +324,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
     </tbody>
   </table></div>
   <p class="alt-muted">The schedule shows when we check for notices. Each state decides when to publish them.</p>
+  <p><b>Not collected since 29 December 2026: California and Missouri.</b> Both states block our collector. California's site refuses our agent, and Missouri's page serves a bot check with no table. So new notices from these two states are not collected right now. Notices we already stored stay on the tracker. News and company sources keep running for both states.</p>
   <?php else : ?>
   <p class="alt-muted">The state WARN registry list is unavailable.</p>
   <?php endif; ?>

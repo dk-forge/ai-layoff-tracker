@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "ca-mo-not-collected",
+   "date": "2026-12-29",
+   "version": "2.20.546",
+   "type": "Improvement",
+   "area": "sources",
+   "text": "California and Missouri state layoff notices are not collected right now: both states block our collector. The Sources page now says so, with the date (29 December 2026). Notices we already stored stay, and news and company sources keep running for both states. The count of jurisdictions we read drops from 48 to 46."
+  },
+  {
    "slug": "documented-label-2",
    "date": "2026-12-29",
    "version": "2.20.545",

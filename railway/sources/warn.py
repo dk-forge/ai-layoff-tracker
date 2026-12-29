@@ -244,8 +244,13 @@ ALL_STATES = [
     # workforce.alabama.gov. check=False swallowed the traceback and Alabama
     # silently fell out of the sweep (851 -> 0). The state's CSV export is not
     # blocked; the custom fetcher reads that.
-    "AK", "AZ", "CA", "CO", "CT", "DC", "DE", "FL", "GA", "IA", "ID",
-    "IL", "IN", "LA", "MD", "ME", "MI", "MO", "MT", "ND", "NE",
+    # CA and MO removed 2026-12-29 (todo#4361): neither state lets our collector
+    # read its list. California's edd.ca.gov answers 403 and robots.txt refuses
+    # our agent; Missouri's jobs.mo.gov serves a script-only bot-wall page with no
+    # table. Both are marked UNAVAILABLE (not collected) in source_state.json, and
+    # we do not work around either block. Rows already stored stay.
+    "AK", "AZ", "CO", "CT", "DC", "DE", "FL", "GA", "IA", "ID",
+    "IL", "IN", "LA", "MD", "ME", "MI", "MT", "ND", "NE",
     # KS moved to warn_new_states.fetch_ks (2026-07-28): the open scraper walks
     # the ENTIRE kansasworks history and started timing out (420s, every run),
     # leaving Kansas dark since ~May. The bounded custom fetcher replaces it.
