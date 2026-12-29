@@ -310,9 +310,20 @@ def crawl(base, max_pages: int, max_links: int, delay: float, get=fetch, scope=(
     if len(linked_from) > max_links:
         truncated = True
     not_checked += [u for u, s in link_status.items() if s == NOT_CHECKED]
-    bad_links = [(u, s, linked_from[u]) for u, s in link_status.items() if s >= 400 or s == 0]
+    bad_links = [(u, s, linked_from[u]) for u, s in link_status.items()
+                 if (s >= 400 or s == 0) and not cloudflare_challenge(u, s)]
     bad_links += [(u, s, starts[0]) for u, s in bad_pages]
     return pages, bad_pages, bad_links, truncated, not_checked
+
+
+def cloudflare_challenge(url: str, status: int) -> bool:
+    """/jobs on asktherecruiter.com answers a visitor-check page (HTTP 403) to any client that is
+    not a verified bot. Dk ruled on 24 Dec 2026 that this stays on permanently, so a 403 there is
+    the rule working, not a broken link. Only that one path and only a 403: a 404 or 500 on /jobs
+    is still broken, and the Cloudflare rule is never the thing to change."""
+    p = urllib.parse.urlsplit(url)
+    return (status == 403 and p.netloc == "asktherecruiter.com"
+            and (p.path == "/jobs" or p.path.startswith("/jobs/")))
 
 
 def browser_checks(urls: list[str], settle: float = 2.0):
