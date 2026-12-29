@@ -29,6 +29,7 @@ WINDOW_DAYS = 2        # effective date within this many days of the run day
 MIN_FILED_DAYS = 7     # filed at least this long before it takes effect
 EVIDENCE_DAYS = 60     # ...and stay on record this long, so suppressing the copies does not erase the proof
 EVIDENCE_ROWS = 3      # ...as this many stored copies on different days (any source)
+KNOWN_REDATING_WINDOW_DAYS = 400   # the original copy of a re-dated notice never ages out of the check
 KNOWN_REDATING_HOSTS = ("virginiaworks.gov",)   # sources proven to re-date a notice daily: ONE stored copy is enough
 
 
@@ -90,13 +91,13 @@ def _known_redating(entry):
     return any(host in url for host in KNOWN_REDATING_HOSTS)
 
 
-def matching_days(entry, stored_rows, today):
+def matching_days(entry, stored_rows, today, window=EVIDENCE_DAYS):
     days = set()
     for row in stored_rows:
         if not same_notice(entry, row):
             continue
         day = _day(row.get("layoff_date"))
-        if day and 0 <= (today - day).days <= EVIDENCE_DAYS:
+        if day and 0 <= (today - day).days <= window:
             days.add(day)
     return days
 
@@ -108,8 +109,10 @@ def shows_daily_pattern(entry, stored_rows, today):
     identical field for field, so one earlier match proves nothing. A source that
     re-dates a notice daily leaves a copy for most days of the last week.
     """
-    need = 1 if _known_redating(entry) else EVIDENCE_ROWS
-    return len(matching_days(entry, stored_rows, today)) >= need
+    if _known_redating(entry):
+        # the first copy stays the proof for as long as the notice is re-dated: 61 days on 31 Dec 2026
+        return len(matching_days(entry, stored_rows, today, KNOWN_REDATING_WINDOW_DAYS)) >= 1
+    return len(matching_days(entry, stored_rows, today)) >= EVIDENCE_ROWS
 
 
 def drop_rolling_repeats(entries, today, fetch_rows):

@@ -65,6 +65,14 @@ class RollingNoticeGuard(unittest.TestCase):
         kept, dropped = guard.drop_rolling_repeats([new], TODAY, lambda c, s: [old])
         self.assertEqual((kept, len(dropped)), ([], 1))
 
+    def test_the_first_copy_still_counts_after_60_days_for_a_known_redating_source(self):
+        # Keeper 182889 is dated 2026-10-31: day 61 is 31 Dec 2026, and the notice is still re-dated daily.
+        stored = [stored_haynes("2026-10-31")]
+        for offset in range(0, 120):
+            day = datetime.date(2026, 12, 29) + datetime.timedelta(days=offset)
+            kept, dropped = guard.drop_rolling_repeats([notice(layoff_date=day.isoformat())], day, lambda c, s: stored)
+            self.assertEqual((kept, len(dropped)), ([], 1), day)
+
     def test_the_same_site_under_another_date_is_a_repeat(self):
         text = "Layoff at Haynes Furniture Company Inc. in Virginia Beach VA. 83 employees affected."
         stored = [notice(layoff_date="2026-12-28", excerpt=text)]
