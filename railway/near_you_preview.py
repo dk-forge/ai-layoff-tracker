@@ -58,7 +58,7 @@ def fetch_rows(scope: dict, start: str, end: str) -> list[dict]:
         data = json.load(r)["data"]
     return [{"company": d["company_name"], "job_count": d["job_count"],
              "d": d.get("announcement_date") or d["layoff_date"],
-             "eff": d.get("layoff_date") or "", "ann": d.get("announcement_date") or "", "url": d.get("source_url") or ""} for d in data]
+             "eff": d.get("layoff_date") or "", "ann": d.get("announcement_date") or "", "st": d.get("source_type") or "", "url": d.get("source_url") or ""} for d in data]
 
 
 def render(reader: dict, start: str, end: str) -> dict:

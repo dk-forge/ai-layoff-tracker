@@ -99,16 +99,18 @@ function alt_near_you_section(array $pick = null) {
     foreach ($pick['rows'] as $r) {
         $bits = array((string) $r['company']);
         if ((int) ($r['job_count'] ?? 0) > 0) $bits[] = number_format((int) $r['job_count']) . ' jobs';
-        // Rows are chosen by the date the cuts take effect, so that date leads and is labelled;
-        // the announcement date is extra. Rows without an effective date keep the single 'd' date.
-        $eff = !empty($r['eff']) ? strtotime((string) $r['eff'] . ' 00:00:00 UTC') : false;
-        $ann = !empty($r['ann']) ? strtotime((string) $r['ann'] . ' 00:00:00 UTC') : false;
-        if ($eff) {
+        // Only an official WARN filing carries a filed effective date, so only it may say "takes
+        // effect". A news row says "reported" (the date the story ran); an unknown source type
+        // gets the neutral "dated". Rows without a source type keep the single plain date.
+        $st = strtolower((string) ($r['st'] ?? ''));
+        $ts = !empty($r['d']) ? strtotime((string) $r['d'] . ' 00:00:00 UTC') : false;
+        if ($st === 'warn' && !empty($r['eff']) && strtotime((string) $r['eff'] . ' 00:00:00 UTC')) {
+            $eff = strtotime((string) $r['eff'] . ' 00:00:00 UTC');
+            $ann = !empty($r['ann']) ? strtotime((string) $r['ann'] . ' 00:00:00 UTC') : false;
             $bits[] = 'takes effect ' . gmdate('j M Y', $eff);
             if ($ann && $ann !== $eff) $bits[] = 'announced ' . gmdate('j M Y', $ann);
-        } else {
-            $ts = !empty($r['d']) ? strtotime((string) $r['d'] . ' 00:00:00 UTC') : false;
-            if ($ts) $bits[] = gmdate('j M Y', $ts);
+        } elseif ($ts) {
+            $bits[] = ($st === 'news' ? 'reported ' : ($st !== '' ? 'dated ' : '')) . gmdate('j M Y', $ts);
         }
         $line = implode(', ', $bits);
         $url = (string) ($r['url'] ?? '');
@@ -128,7 +130,7 @@ function alt_near_you_rows($scope, $from, $to) {
     $val = $scope['level'] === 'state' ? $scope['state'] : $scope['country'];
     if ($val === '') return array();
     $rows = $wpdb->get_results($wpdb->prepare(
-        "SELECT id, company, job_count, COALESCE(announcement_date, layoff_date) d, layoff_date eff, announcement_date ann, source_url FROM $t
+        "SELECT id, company, job_count, COALESCE(announcement_date, layoff_date) d, layoff_date eff, announcement_date ann, source_type st, source_url FROM $t
           WHERE superset_of = 0 AND $col = %s
             AND (updated_at BETWEEN %s AND %s OR COALESCE(announcement_date, layoff_date) BETWEEN %s AND %s)
           ORDER BY job_count DESC, id DESC LIMIT 5",

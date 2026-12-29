@@ -54,8 +54,11 @@ $mp = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return 
 $out['multi_text'] = $mp ? $mp['text'] : null;
 $out['multi_none'] = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(); }));
 $ef = alt_near_you_section(array('scope' => array('name' => 'New York'), 'rows' => array(
-    array('company' => 'Acme', 'job_count' => 40, 'eff' => '2027-01-05', 'ann' => '2026-09-24', 'd' => '2026-09-24'),
-    array('company' => 'Beta', 'job_count' => 0, 'eff' => '2027-01-05', 'ann' => '', 'd' => '2027-01-05'))));
+    array('company' => 'Acme', 'job_count' => 40, 'st' => 'warn', 'eff' => '2027-01-05', 'ann' => '2026-09-24', 'd' => '2026-09-24'),
+    array('company' => 'Beta', 'job_count' => 0, 'st' => 'warn', 'eff' => '2027-01-05', 'ann' => '', 'd' => '2027-01-05'),
+    array('company' => 'Ford', 'job_count' => 2300, 'st' => 'news', 'eff' => '2026-12-26', 'ann' => '2026-12-26', 'd' => '2026-12-26'),
+    array('company' => 'Zalando', 'job_count' => 500, 'st' => 'news', 'eff' => '2026-12-23', 'ann' => '', 'd' => '2026-12-23'),
+    array('company' => 'Gamma', 'job_count' => 9, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20'))));
 $out['eff_text'] = $ef['text'];
 $pr = alt_near_you_prompt('https://x.test/prefs/abc');
 $out['prompt'] = $pr; $out['prompt_none'] = alt_near_you_prompt('');
@@ -111,6 +114,16 @@ class NearYou(unittest.TestCase):
         self.assertIn("- Acme, 40 jobs, takes effect 5 Jan 2027, announced 24 Sep 2026", t)
         self.assertIn("- Beta, takes effect 5 Jan 2027\n", t + "\n")
         self.assertNotIn("Beta, takes effect 5 Jan 2027, announced", t)
+
+    def test_news_rows_say_reported_never_takes_effect(self):
+        t = self.r["eff_text"]
+        self.assertIn("- Ford, 2,300 jobs, reported 26 Dec 2026", t)
+        self.assertIn("- Zalando, 500 jobs, reported 23 Dec 2026", t)
+        self.assertNotIn("Ford, 2,300 jobs, takes effect", t)
+        self.assertNotIn("Zalando, 500 jobs, takes effect", t)
+
+    def test_other_source_types_get_the_neutral_word_dated(self):
+        self.assertIn("- Gamma, 9 jobs, dated 20 Dec 2026", self.r["eff_text"])
 
     def test_two_places_without_rows_still_mean_no_section(self):
         self.assertIsNone(self.r["multi_none"])
