@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "footer-centered",
+   "date": "2026-12-29",
+   "version": "2.20.553",
+   "type": "Fix",
+   "area": "blog",
+   "text": "The footer on the blog and both trackers now sits in the same centered width as the page at every window size, with the newsletter on its own wide row. The optional \"Make it local\" choices are folded until opened."
+  },
+  {
    "slug": "blog-look-menu-fix",
    "date": "2026-12-29",
    "version": "2.20.552",

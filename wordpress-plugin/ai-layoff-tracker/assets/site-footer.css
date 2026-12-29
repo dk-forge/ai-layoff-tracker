@@ -62,3 +62,53 @@
    this block, same reason: a site-wide link rule cannot win inside a panel
    that pins its own light colours in every theme. */
 .atr-ft-inner .tit-signup .tit-signup-note a{color:#1f4d3a!important}
+
+/* ONE CENTERED WIDTH AT EVERY WINDOW SIZE (owner 2026-12-29). The panel keeps
+   its full-width background, the content sits in the same 1152px column as the
+   article grid, so a 3400px window no longer runs the links edge to edge and
+   strands the newsletter in a thin column on the far right. */
+.atr-ft-inner{padding-left:max(16px,calc((100% - 1340px)/2));padding-right:max(16px,calc((100% - 1340px)/2))}
+@media (min-width:768px){
+  .atr-ft-inner{padding-left:max(24px,calc((100% - 1340px)/2));padding-right:max(24px,calc((100% - 1340px)/2))}
+}
+@media (min-width:1100px){
+  .atr-ft-inner{padding-left:max(50px,calc((100% - 1340px)/2));padding-right:max(50px,calc((100% - 1340px)/2))}
+}
+/* Link columns on top, the newsletter on its own wide row below them. */
+.atr-ft-inner>.atr-ft-main{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+@media (min-width:1100px){
+  .atr-ft-inner>.atr-ft-main{grid-template-columns:minmax(0,1fr)!important}
+}
+.atr-ft-side{margin-top:8px;padding-top:24px;border-top:1px solid #E6E0D4}
+@media (min-width:900px){
+  .atr-ft-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);column-gap:48px;align-content:start}
+  .atr-ft-side>*{grid-column:1}
+  .atr-ft-side>section{grid-column:2;grid-row:1/span 4}
+}
+.atr-ft-inner .tit-signup{max-width:none;margin:0}
+.atr-ft-inner .tit-signup-heading h2{font-size:1.25rem!important;line-height:1.25!important}
+/* three list choices side by side once there is room */
+@media (min-width:640px){
+  .atr-ft-inner .tit-signup form>fieldset:not(.tit-signup-local){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+  .atr-ft-inner .tit-signup form>fieldset:not(.tit-signup-local)>legend{grid-column:1/-1}
+  .atr-ft-inner .tit-signup form>fieldset:not(.tit-signup-local)>.tit-signup-error{grid-column:1/-1}
+}
+/* "Make it local (optional)" is folded until opened (assets/site-footer.js adds
+   the button; without script it stays open, nothing is lost). */
+.atr-ft-fold-btn{all:unset;box-sizing:border-box;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.atr-ft-fold-btn:focus-visible{outline:2px solid #4F7257;outline-offset:2px}
+.atr-ft-fold-btn::after{content:"+";font-weight:700}
+.atr-ft-fold-btn[aria-expanded="true"]::after{content:"\2212"}
+.atr-ft-inner .tit-signup-local.atr-ft-fold:not(.is-open)>:not(legend){display:none!important}
+@media (min-width:640px){
+  .atr-ft-inner .tit-signup-local.atr-ft-fold.is-open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+  .atr-ft-inner .tit-signup-local.atr-ft-fold.is-open>legend,.atr-ft-inner .tit-signup-local.atr-ft-fold.is-open>.tit-signup-other{grid-column:1/-1}
+}
+
+/* "Newsletter" is a real headline in the page serif; the widget keeps its own short heading. */
+.atr-ft-inner .atr-ft-side>h2.atr-ft-side-h{font-family:Newsreader,Georgia,"Times New Roman",serif!important;font-size:clamp(1.75rem,1.2rem + 1.6vw,2.4rem)!important;font-weight:400!important;line-height:1.1!important;letter-spacing:-0.01em;margin:0 0 10px!important}
+.atr-ft-inner .tit-signup{padding:18px 24px 20px!important}
+.atr-ft-inner .tit-signup-heading{margin:0 0 4px!important;padding:0 22px!important}
+.atr-ft-inner .tit-signup form>label[for$="-email"]{margin-top:0!important}
+.atr-ft-inner .tit-signup form>*{margin-top:0!important;margin-bottom:0!important}
+.atr-ft-inner .tit-signup form:not([hidden]){display:grid;gap:10px}

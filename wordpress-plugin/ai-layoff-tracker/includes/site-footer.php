@@ -150,5 +150,7 @@ add_filter('render_block', 'alt_site_footer_filter', 10, 2);
 function alt_site_footer_enqueue() {
     if (is_admin()) return;
     wp_enqueue_style('alt-site-footer', ALT_PLUGIN_URL . 'assets/site-footer.css', array(), ALT_VERSION);
+    // Folds the optional "Make it local" choices; the footer works without it.
+    wp_enqueue_script('alt-site-footer', ALT_PLUGIN_URL . 'assets/site-footer.js', array(), ALT_VERSION, true);
 }
 add_action('wp_enqueue_scripts', 'alt_site_footer_enqueue', 30);
