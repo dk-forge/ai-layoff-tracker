@@ -73,6 +73,11 @@ class BlogLook2027(unittest.TestCase):
         self.assertIn("wp-site-blocks", wf)
         self.assertIn("cb=$RANDOM", wf)
 
+    def test_purge_step_checkout_holds_every_module_reader_freshness_imports(self):
+        wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()
+        for f in ("reader_freshness", "blog_read_cache", "authenticated_blog_reads"):
+            self.assertIn(f"railway/{f}.py", wf)
+
 
 if __name__ == "__main__":
     unittest.main()
