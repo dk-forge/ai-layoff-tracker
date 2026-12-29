@@ -141,7 +141,7 @@ class GateMatchesTheLine(unittest.TestCase):
         self.assertIsNotNone(got["datasets"], "the 2024 view drew no chart at all")
         verified = got["datasets"][0]
         self.assertEqual(
-            verified["label"], "AI-attributed (verified)",
+            verified["label"], "AI-attributed (documented)",
             "the first dataset is meant to be the verified line")
         self.assertNotIn(
             label("2024-01"), got["labels"],

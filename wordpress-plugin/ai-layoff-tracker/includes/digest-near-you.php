@@ -29,8 +29,9 @@ function alt_near_you_scopes($signup_places, array $loc) {
     foreach ((array) ($choices['other'] ?? array()) as $o) {
         if (!empty($o['value'])) $values[] = (string) $o['value'];
     }
-    $out = array(); $seen = array();
+    $out = array();
     foreach (array_slice($values, 0, 3) as $pi => $v) {
+        $seen = array(); // per place: every place keeps its own full fallback chain; picks are de-duplicated later
         $r = function_exists('alt_locations_resolve') ? alt_locations_resolve($v) : null;
         if (!$r) continue;
         $cname = $loc['countries'][$r['country']]['n'] ?? '';
@@ -69,10 +70,15 @@ function alt_near_you_pick_each(array $scopes, callable $fetch) {
     $groups = array();
     foreach ($scopes as $s) $groups[(int) ($s['place'] ?? 0)][] = $s;
     ksort($groups);
-    $picks = array();
+    $picks = array(); $shown = array();
     foreach ($groups as $g) {
         $p = alt_near_you_pick($g, $fetch);
-        if ($p) $picks[] = $p;
+        if (!$p) continue;
+        $sc = $p['scope'];
+        $key = $sc['level'] . '|' . $sc['state'] . '|' . $sc['country'];
+        if (isset($shown[$key])) continue; // two places that land on the same scope show it once
+        $shown[$key] = true;
+        $picks[] = $p;
     }
     return $picks;
 }

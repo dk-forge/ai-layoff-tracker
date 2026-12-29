@@ -7,6 +7,9 @@ the public layoff API (no key, read only), runs the real PHP functions of
 includes/digest-near-you.php (scope chain state -> country, rows only as stored) and writes one
 HTML file per reader into OUT_DIR, wrapped in a plain email frame. Open them at 1280 and 375 px.
 No recipient, no credential, no send.
+
+The email also admits rows by `updated_at` (a row edited in the window); the public API has no such
+filter, so a preview can omit a row that was only edited, never one announced in the window.
 """
 from __future__ import annotations
 
@@ -54,7 +57,8 @@ echo json_encode(array('scopes' => $scopes, 'html' => $sec ? $sec['html'] : null
 
 
 def fetch_rows(scope: dict, start: str, end: str) -> list[dict]:
-    q = {"from": start, "to": end, "sort": "job_count", "order": "desc", "per_page": 5}
+    q = {"from": start, "to": end, "sort": "job_count", "order": "desc", "per_page": 5,
+         "date_basis": "notice"}  # same window column as the email: COALESCE(announcement_date, layoff_date)
     q["state" if scope["level"] == "state" else "country"] = scope["state"] if scope["level"] == "state" else scope["country"]
     req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": UA})
     with blog_read_cache.urlopen(req, timeout=30) as r:

@@ -4,10 +4,18 @@
   {
    "slug": "near-you-each-place",
    "date": "2026-12-29",
-   "version": "2.20.544",
+   "version": "2.20.546",
    "type": "Improvement",
    "area": "emails",
    "text": "If you chose two or three places when you subscribed, layoff emails now show a \"Near you\" section for each of them, not only for the first place that had stories. Each line now carries a labelled date: \"takes effect\" for official WARN filings (with the announcement date as extra) and \"reported\" for news. A place with no stories this period is skipped."
+  },
+  {
+   "slug": "documented-label-2",
+   "date": "2026-12-29",
+   "version": "2.20.545",
+   "type": "Improvement",
+   "area": "wording",
+   "text": "A few leftover uses of \"verified\" for the main figure now say \"documented\": the FAQ question about documented and announced cuts, the monthly chart note, the AI line label, the press page and the llms.txt summary. No number changes."
   },
   {
    "slug": "documented-label",

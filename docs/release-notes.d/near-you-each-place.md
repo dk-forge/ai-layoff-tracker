@@ -1,5 +1,5 @@
 ---
-version: 2.20.544
+version: 2.20.546
 type: Improvement
 area: emails
 date: 2026-12-29
