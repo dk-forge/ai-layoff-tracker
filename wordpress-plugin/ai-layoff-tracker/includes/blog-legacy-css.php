@@ -306,7 +306,7 @@ ul.wp-block-post-template > li {
    Before: the header never shrank, so the injected Jobs and Log in links pushed the menu
    button off the right edge (it sat at x=440 on a 375px screen), and the sign-up button was
    hidden to hide the overflow. Now the wordmark text and the Jobs link (it is in the menu)
-   give way, the gaps tighten, and "Start free" stays in view next to "Log in". Checked at
+   give way (Jobs and Community are then listed in the phone menu instead, see header-dashboard-link.js), the gaps tighten, and "Start free" stays in view next to "Log in". Checked at
    320, 360, 375, 414 and 599px: nothing wider than the viewport. Below 360px the theme
    switch also gives way, because the row would not fit. */
 @media (max-width: 600px){
@@ -317,6 +317,9 @@ ul.wp-block-post-template > li {
 .atr-header .wp-block-buttons { display: flex !important; margin: 0 !important; }
 .atr-header .wp-block-button { display: block !important; }
 .atr-header .wp-block-button__link { padding: 8px 12px !important; font-size: 15px !important; line-height: 1.2 !important; white-space: nowrap; }
+}
+@media (min-width: 601px){
+.atr-header .atr-nav-phone-only { display: none !important; }
 }
 @media (max-width: 360px){
 .atr-header .atr-theme-toggle { display: none !important; }

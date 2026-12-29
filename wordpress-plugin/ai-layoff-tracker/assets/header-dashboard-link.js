@@ -29,4 +29,18 @@
      main button changes, and only when signed out; its link is untouched. */
   link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Log in',['data-alt-dashboard-link',signedIn?'1':'signin']);
   if(!signedIn&&cta)cta.textContent='Start free';
+  /* Phones: the bar has no room for Jobs or Community, so the same two links go into the menu list
+     (hidden above 600px in blog-legacy-css.php, where the bar already shows them). Same rules as above:
+     Jobs for everyone, Community only for a signed-in member. */
+  var nav=hdr.querySelector('.wp-block-navigation__container');
+  if(nav&&!nav.querySelector('[data-alt-phone-menu]')){
+    var before=nav.querySelector('.atr-nav-cta');
+    var item=function(href,label){
+      var li=document.createElement('li');li.className='wp-block-navigation-item atr-nav-phone-only';li.setAttribute('data-alt-phone-menu','1');
+      var a=document.createElement('a');a.className='wp-block-navigation-item__content';a.setAttribute('href',href);a.textContent=label;
+      li.appendChild(a);if(before&&before.parentNode===nav)nav.insertBefore(li,before);else nav.appendChild(li);
+    };
+    item('https://asktherecruiter.com/jobs','Jobs');
+    if(member)item('https://community.asktherecruiter.com/','Community');
+  }
 }catch(e){}})();
