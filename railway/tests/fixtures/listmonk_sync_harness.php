@@ -28,9 +28,13 @@ function wp_remote_request($url, $args) {
     if ($args['method'] === 'GET') {
         parse_str($query, $q);
         $results = array();
+        if (isset($q['query']) && $q['query'] !== '') return array('code' => 403, 'body' => 'Permission denied: subscribers:sql_query');
+        $needle = strtolower($q['search'] ?? '');
         foreach ($GLOBALS['__lm_existing'] as $e => $id) {
-            if (strpos($q['query'], "'" . $e . "'") !== false) $results[] = array('id' => $id);
+            if ($needle !== '' && strpos($e, $needle) !== false) $results[] = array('id' => $id, 'email' => $e);
         }
+        // a near match that must never be taken for the address
+        if ($needle !== '') $results[] = array('id' => 999999, 'email' => 'x' . $needle);
         return array('code' => 200, 'body' => json_encode(array('data' => array('results' => $results))));
     }
     return array('code' => 200, 'body' => '{}');
