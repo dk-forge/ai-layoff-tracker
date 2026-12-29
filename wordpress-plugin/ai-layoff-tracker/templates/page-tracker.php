@@ -256,7 +256,7 @@ $alt_hero_basis  = 'counted by notice date';
                 <?php /* THE LABEL STATES UNIT, GEOGRAPHY AND PERIOD, in that order,
                          because the first thing a reader does with this figure is
                          compare it against a national estimate they arrived with.
-                         It read "verified job cuts, 2026" and named neither where
+                         It read "documented job cuts, 2026" and named neither where
                          nor over what window. A correct number whose basis is
                          unstated is read as a contradiction of whatever it is being
                          compared to, at the same cost as a wrong one.
@@ -275,7 +275,7 @@ $alt_hero_basis  = 'counted by notice date';
                          made to end. Written by renderBasisCopy() in layoffs.js
                          from the one BASIS_COPY table, so the word here and the
                          number above it cannot drift. */ ?>
-                <span class="alt-hero-figure-label">verified job cuts <span id="alt-hero-total-geo"><?php echo esc_html($alt_hero_geo); ?></span>, <span id="alt-hero-total-period"><?php echo esc_html($alt_hero_period); ?></span>, <span id="alt-hero-total-basis"><?php echo esc_html($alt_hero_basis); ?></span></span>
+                <span class="alt-hero-figure-label">documented job cuts <span id="alt-hero-total-geo"><?php echo esc_html($alt_hero_geo); ?></span>, <span id="alt-hero-total-period"><?php echo esc_html($alt_hero_period); ?></span>, <span id="alt-hero-total-basis"><?php echo esc_html($alt_hero_basis); ?></span></span>
                 <?php /* THE AI LINE, written to the rubric it reports and no wider.
                          It read "blamed on AI by the employer". "Blamed" is a verdict,
                          and this tracker does not return one: the record is that the
@@ -285,7 +285,7 @@ $alt_hero_basis  = 'counted by notice date';
                          and neither asserts causation on the employer's behalf. */ ?>
                 <span class="alt-hero-figure-sub"><b id="alt-hero-ai"><?php echo esc_html($alt_stat('ai')); ?></b> of those are cuts where the employer named AI as a reason.</span>
                 <?php /* THE SECOND TIER, STATED WHERE THE TOTAL IS (owner
-                         decision 2026-08-14). The verified figure above stays
+                         decision 2026-08-14). The documented figure above stays
                          primary; this companion states the announced-inclusive
                          total beside it so a reader comparing us against an
                          announcement estimate meets both tiers on the first
@@ -433,7 +433,7 @@ $alt_hero_basis  = 'counted by notice date';
                  nothing here can bleed sideways at 375px. Placed AFTER the hero,
                  not under the ribbon: there it pushed the digest route below the
                  first phone screen (test_digest_route_is_findable). */ ?>
-        <p class="alt-intro">The AI layoff tracker records verified layoffs from SEC 8-K filings, US state WARN notices and worldwide news reports. Use the layoffs tracker to explore job cuts by employer, location or industry and see which ones employers attribute to AI.<?php
+        <p class="alt-intro">The AI layoff tracker records documented layoffs from SEC 8-K filings, US state WARN notices and worldwide news reports. Use the layoffs tracker to explore job cuts by employer, location or industry and see which ones employers attribute to AI.<?php
             if (function_exists('alt_report_latest_months')) {
                 $alt_latest = alt_report_latest_months(3);
                 if ($alt_latest) {
@@ -531,9 +531,9 @@ $alt_hero_basis  = 'counted by notice date';
             }
             return $h . '</div>';
         };
-        $alt_board_html .= '<div class="alt-sb" role="table" aria-label="Verified layoffs by period">' . $alt_sb_head;
+        $alt_board_html .= '<div class="alt-sb" role="table" aria-label="Documented layoffs by period">' . $alt_sb_head;
         $alt_board_html .= $alt_sb_numrow('alt-sb-r-workers', 'Workers', 'jobs');
-        $alt_board_html .= $alt_sb_numrow('alt-sb-r-events', 'Verified layoffs', 'entries');
+        $alt_board_html .= $alt_sb_numrow('alt-sb-r-events', 'Documented layoffs', 'entries');
         // THE TWO AI ROWS, AND WHY THE SECOND LABEL CARRIES A CLAUSE. The
         // strict measure is the tightest of the four AI figures we hold, and
         // read alone it invites "is that really all?". The broad lens is the
@@ -546,7 +546,7 @@ $alt_hero_basis  = 'counted by notice date';
         // (42,253) and an ai_broad=1 slice reports ai_jobs 42,253 inside
         // 53,253, so strict is a genuine subset. The ANNOUNCED tier is
         // deliberately not a third AI row: announced-versus-verified is what
-        // the Workers and Verified layoffs rows already carry.
+        // the Workers and Documented layoffs rows already carry.
         $alt_board_html .= $alt_sb_numrow('alt-sb-r-ai', 'Explicitly AI-attributed', 'ai_jobs');
         $alt_board_html .= $alt_sb_numrow('alt-sb-r-aibroad', 'AI-linked, broad lens (includes the above)', 'ai_broad_jobs');
         // Largest event: links to the entry's permalink (the citable unit),
@@ -601,7 +601,7 @@ $alt_hero_basis  = 'counted by notice date';
             // The class is how renderBasisCopy() finds this line again: a
             // reader who switches the basis after load gets this one sentence
             // rewritten in place, with no board refetch. See there.
-            . '<li class="alt-sb-foot-basis">Every row counts verified entries by notice date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.'
+            . '<li class="alt-sb-foot-basis">Every row counts documented entries by notice date, the same basis as the headline figure above. If the filing or announcement date is missing, we use the effective date.'
             // SAME BASIS, DIFFERENT WINDOW (2026-11-18): the headline's verified
             // total minus this board's own YTD cell, both by FILING date (never
             // the aggregate's to_date_*, which is cut on the effective date).
@@ -620,7 +620,7 @@ $alt_hero_basis  = 'counted by notice date';
             // date. The copy says what the link does.
             . '<li>Tap any number to filter the page to that period, counted the same way this board counts it. This board follows the region tabs above; the date and dropdown filters below do not change it.</li>'
             . '</ul>';
-        $alt_board_html = '<div class="alt-narrative-head"><span>Verified layoffs worldwide · <b>' . esc_html(date_i18n('M j')) . '</b></span>'
+        $alt_board_html = '<div class="alt-narrative-head"><span>Documented layoffs worldwide · <b>' . esc_html(date_i18n('M j')) . '</b></span>'
             . '<button type="button" class="alt-btn alt-btn-sm alt-narrative-copy" title="Copy a post-sized version of this summary (fits in one X/Twitter post)">Copy as post</button></div>'
             . $alt_board_html;
     }
@@ -686,7 +686,7 @@ $alt_hero_basis  = 'counted by notice date';
     </details>
     <?php /* THE DEFINITION LINE, AND IT IS OUTSIDE THE DISCLOSURE ON PURPOSE.
 
-             The board's rows are Workers and Verified layoffs, and the owner
+             The board's rows are Workers and Documented layoffs, and the owner
              could not tell from the page which of the two a number was. This
              says it, in the two shortest sentences that carry it, at the
              place a first-time reader meets the number.
@@ -1049,13 +1049,13 @@ $alt_hero_basis  = 'counted by notice date';
                          changes when the toggle changes. The server prints the
                          default (filing) wording, byte-identical to
                          BASIS_COPY.notice.tile. */ ?>
-                <span class="alt-stat-label">Verified job cuts <?php echo $alt_tile_i('What counts as verified', 'Counted on the day each cut was filed or announced. If the filing or announcement date is missing, we use the effective date. This is the basis layoffs are reported on elsewhere, so this figure can be set beside a national estimate for the same month. It is not the same measurement: we count only cuts with a public filing or named report behind them. Every row behind it links to its source.', 'alt-stat-total-i-body'); // phpcs:ignore ?></span>
+                <span class="alt-stat-label">Documented job cuts <?php echo $alt_tile_i('What counts as verified', 'Counted on the day each cut was filed or announced. If the filing or announcement date is missing, we use the effective date. This is the basis layoffs are reported on elsewhere, so this figure can be set beside a national estimate for the same month. It is not the same measurement: we count only cuts with a public filing or named report behind them. Every row behind it links to its source.', 'alt-stat-total-i-body'); // phpcs:ignore ?></span>
                 <span class="alt-stat-sub" id="alt-stat-total-entries"><?php echo esc_html($alt_period); ?></span>
                 <span class="alt-stat-sub alt-stat-detail" id="alt-stat-total-basis"><?php echo esc_html($alt_hero_basis); ?></span>
             </div>
             <div class="alt-stat-card alt-fam-announced">
                 <span class="alt-stat-value" id="alt-stat-announced"><?php echo esc_html($alt_stat('announced')); ?></span>
-                <span class="alt-stat-label">Announced job cuts (planned) <?php echo $alt_tile_i('What announced means', 'Company plans at announcement stage, not yet in Verified.'); // phpcs:ignore ?></span>
+                <span class="alt-stat-label">Announced job cuts (planned) <?php echo $alt_tile_i('What announced means', 'Company plans at announcement stage, not yet in Documented.'); // phpcs:ignore ?></span>
                 <span class="alt-stat-sub" id="alt-stat-announced-sub"><?php echo esc_html($alt_period_ann); ?></span>
             </div>
             <div class="alt-stat-card">
@@ -1066,7 +1066,7 @@ $alt_hero_basis  = 'counted by notice date';
             </div>
             <div class="alt-stat-card alt-stat-card-ai alt-fam-verified">
                 <span class="alt-stat-value" id="alt-stat-ai"><?php echo esc_html($alt_stat('ai')); ?></span>
-                <span class="alt-stat-label">🤖 AI cuts, verified (specific) <?php echo $alt_tile_i('How the AI tag is assigned', 'Verified-tier cuts where the employer named AI, in words we hold and can quote. We report the stated reason. We do not decide the cause. Examples: "AI now handles this work" or "replaced by AI."'); // phpcs:ignore ?></span>
+                <span class="alt-stat-label">🤖 AI cuts, documented (specific) <?php echo $alt_tile_i('How the AI tag is assigned', 'Documented cuts where the employer named AI, in words we hold and can quote. We report the stated reason. We do not decide the cause. Examples: "AI now handles this work" or "replaced by AI."'); // phpcs:ignore ?></span>
                 <span class="alt-stat-sub" id="alt-stat-ai-sub"><?php echo esc_html($alt_period); ?></span>
                 <span class="alt-stat-sub" id="alt-stat-ai-share-line"></span>
             </div>
@@ -1106,15 +1106,15 @@ $alt_hero_basis  = 'counted by notice date';
                 <div class="alt-broad-strip">
                     <div class="alt-stat-card alt-fam-all">
                         <span class="alt-stat-value" id="alt-stat-all"><?php echo esc_html($alt_stat('all')); ?></span>
-                        <span class="alt-stat-label">Verified + announced job cuts</span>
-                        <div class="alt-stat-desc">Both tiers together. One cut can appear in both stages (an announced plan often becomes a verified filing later), so this is not a count of distinct people.</div>
+                        <span class="alt-stat-label">Documented + announced job cuts</span>
+                        <div class="alt-stat-desc">Both tiers together. One cut can appear in both stages (an announced plan often becomes a documented filing later), so this is not a count of distinct people.</div>
                         <span class="alt-stat-sub" id="alt-stat-all-sub"><?php echo esc_html($alt_period_ann); ?></span>
                     </div>
                     <div class="alt-stat-card alt-stat-card-ai alt-fam-total">
                         <span class="alt-stat-value" id="alt-stat-ai-total"><?php echo esc_html($alt_stat('ai-total')); ?></span>
                         <span class="alt-stat-label">🤖 AI cuts, total (specific)</span>
                         <span class="alt-stat-desc">The two AI tiles above, summed: cuts the employer or plan explicitly named AI for.</span>
-                        <span class="alt-stat-sub" id="alt-stat-ai-total-sub"><?php echo $alt_sv === null ? '' : esc_html($alt_stat('ai') . ' verified + ' . $alt_stat('ai-announced') . ' announced'); ?></span>
+                        <span class="alt-stat-sub" id="alt-stat-ai-total-sub"><?php echo $alt_sv === null ? '' : esc_html($alt_stat('ai') . ' documented + ' . $alt_stat('ai-announced') . ' announced'); ?></span>
                     </div>
                     <div class="alt-stat-card alt-stat-card-ai alt-stat-card-broad">
                         <span class="alt-stat-value" id="alt-stat-ai-broad"><?php echo esc_html($alt_stat('ai-broad')); ?></span>
@@ -1206,7 +1206,7 @@ $alt_hero_basis  = 'counted by notice date';
             <div class="alt-barlist" id="alt-bars-states"></div>
             <?php /* BASIS LINE. Written by layoffs.js (setBarBasisNote) from the same
                      totals the tiles render, so it cannot drift from them. The bars are
-                     verified job cuts; before 2.19.263 they were verified PLUS announced
+                     documented job cuts; before 2.19.263 they were verified PLUS announced
                      beside a verified-only headline, about 70% over, unexplained. */ ?>
             <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-states-basis" hidden></p>
         </div>
@@ -1218,7 +1218,7 @@ $alt_hero_basis  = 'counted by notice date';
             <div class="alt-barlist" id="alt-bars-countries"></div>
             <?php /* BASIS LINE. Written by layoffs.js (setBarBasisNote) from the same
                      totals the tiles render, so it cannot drift from them. The bars are
-                     verified job cuts; before 2.19.263 they were verified PLUS announced
+                     documented job cuts; before 2.19.263 they were verified PLUS announced
                      beside a verified-only headline, about 70% over, unexplained. */ ?>
             <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-countries-basis" hidden></p>
         </div>
@@ -1244,7 +1244,7 @@ $alt_hero_basis  = 'counted by notice date';
         </div>
         <div class="alt-mini alt-chart-card alt-loc-card" id="alt-loc-card" data-loc-route="by-location" data-loc-top="25">
             <div class="alt-chart-head">
-                <div class="alt-chart-h" id="alt-loc-title">By location <span class="alt-chart-sub">verified cuts, a rollup and its parts counted once &middot; a country means where the jobs are, not where the employer is based &middot; tap a row to filter the page</span></div>
+                <div class="alt-chart-h" id="alt-loc-title">By location <span class="alt-chart-sub">documented cuts, a rollup and its parts counted once &middot; a country means where the jobs are, not where the employer is based &middot; tap a row to filter the page</span></div>
                 <span class="alt-chart-btns">
                     <button type="button" class="alt-loc-copy" id="alt-loc-copy" aria-label="Copy link to this view">Copy link</button>
                 </span>
@@ -1287,7 +1287,7 @@ $alt_hero_basis  = 'counted by notice date';
                 <?php /* Two plain sentences visible (what a bar IS, what a tap
                          does); every mechanic (future-dated rows, overlay
                          axis, the whole-record strip) lives behind the (i). */ ?>
-                <div class="alt-chart-h">Jobs cut per month <span class="alt-chart-sub">Verified job cuts we can document, dated to the month each cut takes effect. Tap a month to filter the whole page to it; tap again to clear. · <span id="alt-trend-range"></span> <details class="alt-stat-i"><summary aria-label="How this chart is built">i</summary><span class="alt-stat-i-body">The solid line is verified cuts; the dashed line is announced plans, never mixed into the verified line. <span id="alt-trend-future"></span> The small strip under the chart shows the whole record and where the charted window sits. The optional grey overlay is official US jobless claims on its own right-hand axis, for scale only.</span></details></span></div>
+                <div class="alt-chart-h">Jobs cut per month <span class="alt-chart-sub">Documented job cuts we can source, dated to the month each cut takes effect. Tap a month to filter the whole page to it; tap again to clear. · <span id="alt-trend-range"></span> <details class="alt-stat-i"><summary aria-label="How this chart is built">i</summary><span class="alt-stat-i-body">The solid line is documented cuts; the dashed line is announced plans, never mixed into the verified line. <span id="alt-trend-future"></span> The small strip under the chart shows the whole record and where the charted window sits. The optional grey overlay is official US jobless claims on its own right-hand axis, for scale only.</span></details></span></div>
                 <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-weekly" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span>
             </div>
             <label class="alt-claims-toggle" id="alt-claims-toggle-wrap" hidden><input type="checkbox" id="alt-claims-toggle" checked> <span>Overlay US jobless claims (BLS/DOL), background context</span></label>
@@ -1308,13 +1308,13 @@ $alt_hero_basis  = 'counted by notice date';
             <p class="alt-chart-note" id="alt-claims-note" hidden>Grey bars show everyone who filed for US unemployment benefits that month, for scale. They are context and are never added to our counts.</p>
         </div>
         <div class="alt-mini alt-chart-card">
-            <div class="alt-chart-head"><div class="alt-chart-h">This year vs last year <span class="alt-chart-sub">verified cuts · select 2+ years to compare more</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-yoy" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span></div>
-            <div class="alt-chart-box"><canvas id="alt-chart-yoy" role="img" aria-label="AI layoff tracker: chart of this year vs last year, verified cuts"></canvas></div>
+            <div class="alt-chart-head"><div class="alt-chart-h">This year vs last year <span class="alt-chart-sub">documented cuts · select 2+ years to compare more</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-yoy" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span></div>
+            <div class="alt-chart-box"><canvas id="alt-chart-yoy" role="img" aria-label="AI layoff tracker: chart of this year vs last year, documented cuts"></canvas></div>
             <p class="alt-chart-note alt-chart-note-partial" id="alt-yoy-partial" hidden></p>
         </div>
         <div class="alt-mini alt-chart-card">
-            <div class="alt-chart-head"><div class="alt-chart-h">AI share of verified cuts, monthly <span class="alt-chart-sub">how attribution is trending · tap a month to scope the page, again to clear</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-ai-share-trend" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span></div>
-            <div class="alt-chart-box"><canvas id="alt-chart-ai-share-trend" role="img" aria-label="AI layoff tracker: chart of AI share of verified cuts, monthly"></canvas></div>
+            <div class="alt-chart-head"><div class="alt-chart-h">AI share of documented cuts, monthly <span class="alt-chart-sub">how attribution is trending · tap a month to scope the page, again to clear</span></div><span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-ai-share-trend" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><?php echo $alt_expand; ?></span></div>
+            <div class="alt-chart-box"><canvas id="alt-chart-ai-share-trend" role="img" aria-label="AI layoff tracker: chart of AI share of documented cuts, monthly"></canvas></div>
             <p class="alt-chart-note alt-chart-note-partial" id="alt-ai-share-partial" hidden></p>
         </div>
         <div class="alt-mini alt-chart-card">
@@ -1335,7 +1335,7 @@ $alt_hero_basis  = 'counted by notice date';
             <div class="alt-barlist" id="alt-bars-industries"></div>
             <?php /* BASIS LINE. Written by layoffs.js (setBarBasisNote) from the same
                      totals the tiles render, so it cannot drift from them. The bars are
-                     verified job cuts; before 2.19.263 they were verified PLUS announced
+                     documented job cuts; before 2.19.263 they were verified PLUS announced
                      beside a verified-only headline, about 70% over, unexplained. */ ?>
             <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-industries-basis" hidden></p>
         </div>
@@ -1366,7 +1366,7 @@ $alt_hero_basis  = 'counted by notice date';
             <div class="alt-barlist" id="alt-bars-sourcetypes"></div>
             <?php /* BASIS LINE. Written by layoffs.js (setBarBasisNote) from the same
                      totals the tiles render, so it cannot drift from them. The bars are
-                     verified job cuts; before 2.19.263 they were verified PLUS announced
+                     documented job cuts; before 2.19.263 they were verified PLUS announced
                      beside a verified-only headline, about 70% over, unexplained. */ ?>
             <p class="alt-chart-note alt-chart-note-basis" id="alt-bars-sourcetypes-basis" hidden></p>
         </div>
@@ -1497,7 +1497,7 @@ $alt_hero_basis  = 'counted by notice date';
                      this line, captioned as our figure, was a story we handed out.
                      The geography, period and basis spans are written by
                      renderStats() from the SAME labels the hero uses. */ ?>
-            <span class="alt-citeline-stat"><b id="alt-citeline-total"><?php echo esc_html($alt_stat('to-date')); ?></b> verified job cuts <span id="alt-citeline-geo"><?php echo esc_html($alt_hero_geo); ?></span> have already taken effect, as of <?php echo esc_html(date_i18n('M j, Y')); ?>. This view covers <span id="alt-citeline-period"><?php echo esc_html($alt_hero_period); ?></span>, <span id="alt-citeline-basis"><?php echo esc_html($alt_hero_basis); ?></span>.</span>
+            <span class="alt-citeline-stat"><b id="alt-citeline-total"><?php echo esc_html($alt_stat('to-date')); ?></b> documented job cuts <span id="alt-citeline-geo"><?php echo esc_html($alt_hero_geo); ?></span> have already taken effect, as of <?php echo esc_html(date_i18n('M j, Y')); ?>. This view covers <span id="alt-citeline-period"><?php echo esc_html($alt_hero_period); ?></span>, <span id="alt-citeline-basis"><?php echo esc_html($alt_hero_basis); ?></span>.</span>
             <?php endif; ?>
             <span class="alt-citeline-links"><a href="#alt-cite-box">Cite this tracker</a> · <a id="alt-export-csv-top" href="<?php echo esc_url($alt_csv); ?>"><span id="alt-export-csv-top-label">CSV</span></a> · <a id="alt-export-json-top" href="<?php echo esc_url($alt_json); ?>"><span id="alt-export-json-top-label">JSON</span></a> · <a href="<?php echo esc_url($alt_api); ?>">API</a></span>
         </p>
@@ -1531,7 +1531,7 @@ $alt_hero_basis  = 'counted by notice date';
     <details class="alt-methodology" id="alt-metric-definitions">
         <summary>Methodology &amp; Sources (for journalists &amp; researchers)</summary>
         <div class="alt-method-body">
-            <p><b>The short version.</b> <b>Verified job cuts</b> are cuts with a filing or named source behind them; the main figure. By default we count each on the day it was filed or announced, the basis used elsewhere. If the filing or announcement date is missing, we use the effective date. The &ldquo;Count layoffs by&rdquo; control recounts the page on the effective date instead. <b>AI-attributed</b> is the subset where the employer named AI in words we can quote. <b>Announced</b> is a separate, labeled tier of announcement-stage plans, never mixed into the verified total. Nothing is estimated; every number links to a legal filing or named report, and country/US-state filters describe where the jobs were, not an employer's headquarters.</p>
+            <p><b>The short version.</b> <b>Documented job cuts</b> are cuts with a filing or named source behind them; the main figure. By default we count each on the day it was filed or announced, the basis used elsewhere. If the filing or announcement date is missing, we use the effective date. The &ldquo;Count layoffs by&rdquo; control recounts the page on the effective date instead. <b>AI-attributed</b> is the subset where the employer named AI in words we can quote. <b>Announced</b> is a separate, labeled tier of announcement-stage plans, never mixed into the documented total. Nothing is estimated; every number links to a legal filing or named report, and country/US-state filters describe where the jobs were, not an employer's headquarters.</p>
             <p><b>How the AI tag works.</b> Only a primary or contributing cause counts, and each one needs an exact supporting quote. Investment in AI, future projections, or AI used to pick who goes do not qualify. A separate broader measure is labeled and never merged in.</p>
             <p class="alt-method-cta"><a class="alt-method-fulllink" href="<?php echo esc_url(home_url('/ai-layoff-tracker/methodology/')); ?>">Read the full methodology and sources &rarr;</a> &middot; extraction, dedup, coverage limits, why our totals differ, and API access, all in detail.</p>
         </div>
@@ -1575,13 +1575,13 @@ $alt_hero_basis  = 'counted by notice date';
     <details class="alt-methodology alt-conversion-card" id="alt-conversion-card">
         <summary>Do announced cuts actually happen?</summary>
         <div class="alt-method-body">
-            <p class="alt-muted" style="margin-top:0">Share of each month's announced job cuts that show verified records (filings or sourced reports) from the same company within 6 months. Matches are capped per announcement, so a month can never exceed 100%.</p>
+            <p class="alt-muted" style="margin-top:0">Share of each month's announced job cuts that show documented records (filings or sourced reports) from the same company within 6 months. Matches are capped per announcement, so a month can never exceed 100%.</p>
             <div class="alt-conv-range" role="group" aria-label="Time range">
               <button type="button" class="alt-conv-btn alt-conv-on" data-range="24">Last 2 years</button>
               <button type="button" class="alt-conv-btn" data-range="60">Last 5 years</button>
               <button type="button" class="alt-conv-btn" data-range="0">All time</button>
             </div>
-            <div class="alt-chart-box"><canvas id="alt-chart-conversion" role="img" aria-label="Announced-to-verified conversion by announcement month"></canvas></div>
+            <div class="alt-chart-box"><canvas id="alt-chart-conversion" role="img" aria-label="Announced-to-documented conversion by announcement month"></canvas></div>
             <span class="alt-chart-btns"><button type="button" class="alt-chart-dl" data-dl="alt-chart-conversion" data-kind="png" aria-label="Download chart as image" title="Download PNG"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button><button type="button" class="alt-chart-dl" data-dl="alt-chart-conversion" data-kind="csv" aria-label="Download data as CSV" title="Download CSV"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button></span>
             <p class="alt-muted" id="alt-conversion-note" style="display:none"></p>
         </div>
@@ -1601,7 +1601,7 @@ $alt_hero_basis  = 'counted by notice date';
     <details class="alt-methodology" open>
         <summary>Why our numbers differ from other trackers</summary>
         <div class="alt-method-body">
-            <p><b>Every tracker measures a different thing, so the numbers should differ.</b> We count <em>verified entries</em>: cuts with a filing or named-outlet source behind them, each one clickable. The big announcement trackers count <em>corporate intentions</em>. Neither is wrong; they answer different questions. Our total sits below the headline announcement estimates, and the gap is fully explainable, here is exactly why, and why we treat it as a feature, not a shortfall.</p>
+            <p><b>Every tracker measures a different thing, so the numbers should differ.</b> We count <em>documented entries</em>: cuts with a filing or named-outlet source behind them, each one clickable. The big announcement trackers count <em>corporate intentions</em>. Neither is wrong; they answer different questions. Our total sits below the headline announcement estimates, and the gap is fully explainable, here is exactly why, and why we treat it as a feature, not a shortfall.</p>
 
             <p><b>1 &middot; They book multi-year plans on day one; we count cuts as they happen.</b> When a company announces "20,000 cuts over two years," the announcement trackers record all 20,000 that day. We add each cut as its WARN notice or SEC filing actually appears. Over a year that is a large, permanent gap, their figure is a forecast, ours is an execution ledger.</p>
 
@@ -1635,11 +1635,11 @@ $alt_hero_basis  = 'counted by notice date';
 
                      Anchored so the hero's "Why two figures" link lands here. */ ?>
             <p id="alt-basis-explainer"><b>4 &middot; We count each cut on the day it was filed, and you can recount it on the day it takes effect.</b> Layoffs are reported nearly everywhere on the filing date. The US national survey counts announcements made during a month. Our default counts each cut on the day its notice was filed or the cut was announced, which is the same question. If the filing or announcement date is missing, we use the effective date. So the figure at the top of this page is dated the way a national estimate for the same month is dated. The two are worth setting side by side. They are not the same measurement. We count only cuts with a filing or a named report behind them. A national survey also counts federal job cuts, buyout offers and employer estimates that never produce a public document. So in any given month our total can land above or below theirs. The effective date answers a different and equally real question: when the jobs actually ended. That is what a worker lives through, and what a labour-market reader often wants. Neither basis is the true one. <b>When it was filed</b> is the default, and the one that lines up with the survey. Set &ldquo;Count Layoffs By&rdquo; to <b>When it takes effect</b> and every figure, chart and table here is recounted on it. The gap between the two is not noise. A notice filed in May for a July closing sits in May on the default and in July on the other. In any given month the two totals can differ widely. The line under the headline figure shows how they split. On either basis, every row we count has a filing or a named report behind it.</p>
-            <p><b>The bottom line, stated plainly.</b> Our verified figure is a <em>documented floor</em>. It is smaller than the estimates, but every single number clicks through to a legal filing or a named report. We deliberately do <b>not</b> pad it to match a headline estimate. A number a journalist can verify is worth more than a bigger one they cannot. That holds on the measure this tracker exists for too, <b>layoffs companies attribute to AI</b>. Compared like for like against an announcement survey's AI figure, ours is <em>much smaller</em>, and we would rather say so than pick the widest slice we have. A survey codes a reason from what an employer reports to it. We require the employer's own words, with the source behind them. So what we offer there is not a bigger number. It is that every attribution can be read back to the sentence the employer actually said.</p>
+            <p><b>The bottom line, stated plainly.</b> Our documented figure is a <em>documented floor</em>. It is smaller than the estimates, but every single number clicks through to a legal filing or a named report. We deliberately do <b>not</b> pad it to match a headline estimate. A number a journalist can verify is worth more than a bigger one they cannot. That holds on the measure this tracker exists for too, <b>layoffs companies attribute to AI</b>. Compared like for like against an announcement survey's AI figure, ours is <em>much smaller</em>, and we would rather say so than pick the widest slice we have. A survey codes a reason from what an employer reports to it. We require the employer's own words, with the source behind them. So what we offer there is not a bigger number. It is that every attribution can be read back to the sentence the employer actually said.</p>
 
             <p><b>Where we lead, and where we don't, stated honestly.</b> Because our figure is built from receipts, it is not always smaller. Measured like-for-like against the public trackers by category:</p>
             <ul class="alt-method-list">
-                <li><b>Against WARN-only aggregators</b> (the legally-filed US floor), we come out <em>higher</em>. We import the same WARN notices, then add SEC filings and named-news reports on top. Our US verified total clears the WARN floor rather than stopping at it.</li>
+                <li><b>Against WARN-only aggregators</b> (the legally-filed US floor), we come out <em>higher</em>. We import the same WARN notices, then add SEC filings and named-news reports on top. Our US documented total clears the WARN floor rather than stopping at it.</li>
                 <li><b>Against tech-event trackers</b>, our worldwide technology job-cut total is <em>at or above</em> the largest of them by volume. We carry fewer tiny private-startup events, but more total tech job losses. We catch the big filed cuts they sometimes miss.</li>
                 <li><b>On AI attribution</b>, we run <em>lower</em> than an announcement survey's AI figure, and that is the one place readers most expect us to claim otherwise. A survey codes a reason from what an employer reports to it privately. We require a quote we can show you. So we only ever hold the subset that was said in public. Our broader AI-linked tier is wider than our strict one, and neither is a claim to have found more AI-driven cuts than a survey counted.</li>
                 <li><b>Against announcement surveys' all-industry total</b>, we run <em>lower</em>, on purpose: the gap is receiptless cuts (federal-workforce reductions, buyouts, attrition, and small closings that file nothing). We do not claim what we cannot source.</li>
@@ -1652,7 +1652,7 @@ $alt_hero_basis  = 'counted by notice date';
                 <li><b>Editorial newsroom trackers</b>, selected major announcements with newsroom verification. No downloadable dataset; selective by design.</li>
                 <li><b>Sector trackers</b>, technology-focused trackers built from announcements and crowdsourced reports. Their scope matches our <em>Technology</em> filter, not our all-industry total.</li>
                 <li><b>Official statistics</b>, <a href="https://www.bls.gov/jlt/" target="_blank" rel="noopener">US BLS JOLTS</a>, <a href="https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/redundancies" target="_blank" rel="noopener">UK ONS</a>, <a href="https://ec.europa.eu/eurostat" target="_blank" rel="noopener">Eurostat</a> count <em>all</em> separations economy-wide (millions/month) with no company detail. A different universe entirely.</li>
-                <li><b>This tracker</b>, verified entries in the headline, announcement-stage figures in a separate labeled tier, corrections logged openly, data and code public. When our number differs, the difference is definitional, and both definitions are stated here so either can be cited correctly.</li>
+                <li><b>This tracker</b>, documented entries in the headline, announcement-stage figures in a separate labeled tier, corrections logged openly, data and code public. When our number differs, the difference is definitional, and both definitions are stated here so either can be cited correctly.</li>
             </ul>
         </div>
     </details>

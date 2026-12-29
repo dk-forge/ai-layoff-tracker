@@ -156,7 +156,7 @@ class Markup(unittest.TestCase):
 
     def test_basis_is_stated_to_the_reader(self):
         m = card_markup().lower()
-        self.assertIn("verified", m)
+        self.assertIn("documented", m)
         self.assertIn("where the jobs are", m)
 
 

@@ -266,7 +266,7 @@ function alt_digest_compose_talent($from, $to, $send_id = 0, $freq = '') {
             . $range . '. ' . $verified . ' of the ' . $totalf . ' '
             /*
               THE VERB AGREES WITH THE COUNT IN FRONT OF IT, which is the
-              verified figure and not the total. This read the total, so a live
+              documented figure and not the total. This read the total, so a live
               send published "1 of the 186 are verified against primary
               documents". The verified count is one on most days, so this was
               the sentence a sceptical reader met most often.

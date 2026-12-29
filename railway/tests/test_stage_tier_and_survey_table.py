@@ -2,7 +2,7 @@
 
 Owner decision 2026-08-14, explicit yes, two public-surface changes:
 
-1. Wherever a headline total is stated, the verified figure stays PRIMARY and
+1. Wherever a headline total is stated, the documented figure stays PRIMARY and
    an announced-inclusive companion is stated beside it, labeled with ONE plain
    sentence. The sentence is defined once (alt_announced_tier_sentence in
    db.php) and rendered verbatim by page-tracker.php (hero), page-press.php
@@ -94,8 +94,8 @@ class TheAnnouncedTierIsStatedWhereTheTotalIs(unittest.TestCase):
                       "the hero has no announced-inclusive companion figure")
         self.assertLess(
             hero.index('id="alt-hero-total"'), hero.index('id="alt-hero-incl"'),
-            "the announced-inclusive figure sits above the verified figure; "
-            "the verified figure must stay primary")
+            "the announced-inclusive figure sits above the documented figure; "
+            "the documented figure must stay primary")
 
     def test_renderstats_keeps_the_companion_current(self):
         self.assertIn(

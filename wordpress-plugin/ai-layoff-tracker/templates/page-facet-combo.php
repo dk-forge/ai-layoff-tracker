@@ -58,7 +58,7 @@ $alt_place_rows = alt_facet_combo_links('industry', (string) $alt_f['cell']['ind
     <?php $alt_timeline = $alt_f['timeline'] ?? array();
           include ALT_PLUGIN_DIR . 'templates/partials/timeline.php'; ?>
 
-    <p class="alt-facet-basis alt-muted">Basis: verified entries with a linked source, one entry per
+    <p class="alt-facet-basis alt-muted">Basis: documented entries with a linked source, one entry per
     event, grouped by where the jobs are. <?php echo $alt_is_state
         ? 'The place is a US state, so this page covers United States entries only.'
         : 'Entries whose country is stated as several countries are not counted under any one of them.'; ?>

@@ -129,7 +129,7 @@ class PressCitationGuidance(unittest.TestCase):
             with self.subTest(claim=claim):
                 self.assertNotIn(claim, guidance)
         for term in ("filing date", "effective date", "news report", "coverage varies",
-                     "ai-linked", "announced", "verified"):
+                     "ai-linked", "announced", "documented"):
             with self.subTest(term=term):
                 self.assertIn(term, guidance)
 

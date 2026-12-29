@@ -401,7 +401,7 @@ function alt_digest_pub_render_page($row) {
     $title = $row['subject'] . ' | AI Layoff Tracker digest';
     $desc = 'The AI Layoff Tracker ' . $row['kind'] . ' email digest for '
         . ($row['period_from'] ? $row['period_from'] . ' to ' : '') . $date
-        . ': verified layoffs, the week in charts and the top stories with sources.';
+        . ': documented layoffs, the week in charts and the top stories with sources.';
     alt_digest_pub_head($title, $desc, $url, 'index,follow',
                         alt_digest_pub_jsonld($row, $url, $images, $saved));
     echo '<p class="wm">AskTheRecruiter</p><h1>' . esc_html($row['subject']) . '</h1>'
@@ -439,7 +439,7 @@ function alt_digest_pub_render_hub() {
         'name' => 'AI Layoff Tracker digest archive', 'url' => $hub,
     ));
     alt_digest_pub_head('Digest archive | AI Layoff Tracker',
-        'Every AI Layoff Tracker email digest, by date: verified layoffs, charts and the top stories with sources.',
+        'Every AI Layoff Tracker email digest, by date: documented layoffs, charts and the top stories with sources.',
         $hub, $filtered ? 'noindex,follow' : 'index,follow', $jsonld);
     echo '<p class="wm">AskTheRecruiter</p><h1>Digest archive</h1>'
         . '<p class="muted">Every edition of the AI Layoff Tracker email, newest first.</p>'

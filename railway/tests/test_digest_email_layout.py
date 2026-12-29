@@ -52,7 +52,7 @@ REPLY = "info@asktherecruiter.com"
 # forward with their styling attached.
 LAYOFF_HTML = (
     '<h2>AI Layoff Tracker</h2>'
-    '<p data-alt="kicker">Verified job cuts</p>'
+    '<p data-alt="kicker">Documented job cuts</p>'
     '<p data-alt="stat">48,910</p>'
     '<p data-alt="scope">August 7-14, 2026, counted by the date the cuts '
     'take effect.</p>'
@@ -72,7 +72,7 @@ LAYOFF_HTML = (
     '<p><a href="https://asktherecruiter.com/blog/r/1">'
     'Open the AI Layoff Tracker</a></p>')
 LAYOFF_TEXT = ("AI Layoff Tracker\n"
-               "48,910 verified job cuts, August 7-14, 2026, counted by the "
+               "48,910 documented job cuts, August 7-14, 2026, counted by the "
                "date the cuts take effect.\n"
                "312 entries are verified. Including announced estimates, 7 to "
                "August 14, 2026 holds 374 entries and 61,000 job cuts across "
@@ -313,7 +313,7 @@ class ThePreheader(unittest.TestCase):
     def test_it_leads_with_the_sites_own_sentence_and_is_hidden(self):
         html = message().html
         snippet = layout.preheader_text([("layoff", LAYOFF_HTML, LAYOFF_TEXT)])
-        self.assertIn("48,910 verified job cuts", snippet)
+        self.assertIn("48,910 documented job cuts", snippet)
         self.assertIn(snippet, html)
         block = html[:html.index(snippet)]
         self.assertIn("display:none", block.split("<div")[-1],
@@ -321,7 +321,7 @@ class ThePreheader(unittest.TestCase):
 
     def test_it_sits_before_anything_else_a_client_could_grab(self):
         html = message().html
-        self.assertLess(html.index("48,910 verified job cuts"),
+        self.assertLess(html.index("48,910 documented job cuts"),
                         html.index("Unsubscribe"))
 
     def test_a_sentence_too_long_to_show_is_replaced_not_truncated(self):
@@ -346,7 +346,7 @@ class ThePreheader(unittest.TestCase):
         before deciding whether to open. Describing different trackers is
         precisely the mismatch that stops someone opening.
         """
-        over = "AI Layoff Tracker\n" + "48,910 verified job cuts, " + "y" * 140 + "\n"
+        over = "AI Layoff Tracker\n" + "48,910 documented job cuts, " + "y" * 140 + "\n"
         talent = "Talent Intelligence Tracker\n1,332 new hiring signals, this week.\n"
         parts = [("layoff", LAYOFF_HTML, over), ("talent", LAYOFF_HTML, talent)]
 
@@ -381,8 +381,8 @@ class ThePreheader(unittest.TestCase):
         """A preheader has one purpose and one hard ceiling, so the site
         composes one for that ceiling. The body sentence is then free to be as
         long as it needs to be where there is room for it."""
-        composed = "48,910 verified job cuts, August 10-17, 2026, worldwide."
-        over = "AI Layoff Tracker\n" + "48,910 verified job cuts, " + "y" * 140 + "\n"
+        composed = "48,910 documented job cuts, August 10-17, 2026, worldwide."
+        over = "AI Layoff Tracker\n" + "48,910 documented job cuts, " + "y" * 140 + "\n"
         snippet = layout.preheader_text([("layoff", LAYOFF_HTML, over, composed)])
         self.assertEqual(snippet, composed)
 
@@ -392,14 +392,14 @@ class ThePreheader(unittest.TestCase):
         snippet = layout.preheader_text(
             [("layoff", LAYOFF_HTML, LAYOFF_TEXT, "z" * 200)])
         self.assertNotIn("zzz", snippet)
-        self.assertIn("48,910 verified job cuts", snippet,
+        self.assertIn("48,910 documented job cuts", snippet,
                       "it should have fallen back to this section's own lead")
 
     def test_an_older_plugin_build_sending_no_snippet_still_works(self):
         """The three-member part is the shape before 2026-08-17. A missing
         member is a real state, not a crash."""
         snippet = layout.preheader_text([("layoff", LAYOFF_HTML, LAYOFF_TEXT)])
-        self.assertIn("48,910 verified job cuts", snippet)
+        self.assertIn("48,910 documented job cuts", snippet)
 
     def test_a_section_with_nothing_usable_still_names_itself(self):
         """The last rung carries no figure, which is the point: a snippet with
@@ -419,7 +419,7 @@ class ThePreheader(unittest.TestCase):
 
     def test_it_is_not_repeated_in_the_visible_body(self):
         html = message().html
-        self.assertEqual(html.count("48,910 verified job cuts"), 1,
+        self.assertEqual(html.count("48,910 documented job cuts"), 1,
                          "the preheader sentence is the text part's, so the "
                          "HTML carries it once, hidden")
 
@@ -472,7 +472,7 @@ class ThePlainTextAlternative(unittest.TestCase):
 
     def test_it_carries_the_figures_the_html_carries(self):
         text = message(("layoff", "talent", "articles")).text
-        for figure in ("48,910 verified job cuts", "312 entries are verified",
+        for figure in ("48,910 documented job cuts", "312 entries are verified",
                        "274 companies", "88 new hiring signals",
                        "54 of the 88 are verified"):
             self.assertIn(figure, text)

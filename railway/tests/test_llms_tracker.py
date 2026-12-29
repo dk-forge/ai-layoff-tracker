@@ -55,7 +55,7 @@ class TrackerLlms(unittest.TestCase):
         out = self._txt(PS)
         self.assertEqual(out.count("https://example.org/blog/contact/"), 1)
         self.assertIn("## Quotable figures (as of Nov 18, 2026)", out)
-        self.assertIn("documents 77,526 verified job cuts that took effect in 2026 so far, "
+        self.assertIn("documents 77,526 documented job cuts that took effect in 2026 so far, "
                       "counted by the date each cut takes effect", out)
         self.assertIn("Source: https://example.org/blog/ai-layoff-tracker/press/\n", out)
         # no anchor that the press page only renders sometimes
@@ -126,10 +126,10 @@ class HubKeyNumbers(TrackerLlms):
                          "echo alt_key_numbers_html(json_decode(%s, true));" % enc)
         txt = self._txt(ps)
         self.assertIn('Key numbers (updated <time datetime="2026-11-18">November 18, 2026</time>)', html)
-        self.assertIn("812,345 verified job cuts that took effect in 2026 so far", html)
+        self.assertIn("812,345 documented job cuts that took effect in 2026 so far", html)
         self.assertEqual(html.count('id="alt-figure-effective-cuts"'), 1)
         self.assertEqual(html.count('href="https://example.org/blog/ai-layoff-tracker/#alt-figure-effective-cuts"'), 1)
-        self.assertIn("812,345 verified job cuts that took effect in 2026 so far", txt)
+        self.assertIn("812,345 documented job cuts that took effect in 2026 so far", txt)
 
     def test_human_as_of_gets_an_iso_datetime(self):
         # The live bundle's as_of reads "Nov 18, 2026"; datetime must be ISO.

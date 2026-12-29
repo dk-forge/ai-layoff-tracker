@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) exit;
 // trend line or hides a route that works.
 $alt_embed_charts = array(
     'alt-chart-weekly'         => array('canvas', 'Jobs cut per month'),
-    'alt-chart-ai-share-trend' => array('canvas', 'AI share of verified cuts'),
+    'alt-chart-ai-share-trend' => array('canvas', 'AI share of documented cuts'),
     'alt-chart-ai-cumulative'  => array('canvas', 'Cumulative AI-attributed cuts'),
     'alt-chart-yoy'            => array('canvas', 'This year vs last year'),
     'alt-chart-reasons'        => array('canvas', 'Reasons cited'),

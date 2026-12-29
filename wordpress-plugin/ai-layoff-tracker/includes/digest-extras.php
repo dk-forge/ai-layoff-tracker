@@ -6,7 +6,7 @@
  *
  *   - the subject carries the top story, and that story is the first row of
  *     the body's "Biggest cuts" table, so subject and body match;
- *   - an 8-week strip of verified job cuts under the change-since-last-week;
+ *   - an 8-week strip of documented job cuts under the change-since-last-week;
  *   - each of the top 3 biggest cuts carries its stated reason;
  *   - one computed "why it matters" line (Axios style) derived from the data.
  *
@@ -68,7 +68,7 @@ function alt_digest_clean_employer($name) {
 /**
  * The layoff section's subject fragment: its figure, then its top story.
  *
- *     4,139 verified job cuts · Community Healthlink leads
+ *     4,139 documented job cuts · Community Healthlink leads
  *
  * Owner feedback 2026-10-12: short, no parenthesised count. The employer and
  * nothing else, so the subject can never imply an AI figure
@@ -176,17 +176,17 @@ function alt_digest_why_line($story, $ver_jobs, $dominant = false) {
     if ($jobs <= 0 || $name === '' || $jobs > $ver_jobs) return '';
     $pct = (int) round($jobs * 100 / $ver_jobs);
     if ($jobs === $ver_jobs) {
-        return 'Why it matters: every verified cut in this period is one employer, '
+        return 'Why it matters: every documented cut in this period is one employer, '
              . $name . ', so a single decision is the whole figure.';
     }
     if ($pct >= 25) {
         return 'Why it matters: one employer, ' . $name . ', is ' . $pct
-             . '% of the verified total, so the headline rests heavily on a single decision.';
+             . '% of the documented total, so the headline rests heavily on a single decision.';
     }
     $share = ($pct < 1) ? 'under 1%' : ($pct . '%');
     return 'Why it matters: the cuts were spread out. The largest, ' . $name
          . ' at ' . alt_digest_fmt($jobs) . ', is ' . $share
-         . ' of the verified total, so no single decision drives the headline.';
+         . ' of the documented total, so no single decision drives the headline.';
 }
 
 /**
@@ -220,9 +220,9 @@ function alt_digest_week_strip($weeks) {
     */
     $line = implode(" \xc2\xb7 ", $items);
     $html = '<h3>Last 8 weeks</h3>'
-          . '<p data-alt="caption">Verified job cuts by week starting</p>'
+          . '<p data-alt="caption">Documented job cuts by week starting</p>'
           . '<p data-alt="weeks">' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</p>';
-    $text = "\nLast 8 weeks (verified job cuts by week starting)\n" . $line . "\n";
+    $text = "\nLast 8 weeks (documented job cuts by week starting)\n" . $line . "\n";
     return array($html, $text);
 }
 

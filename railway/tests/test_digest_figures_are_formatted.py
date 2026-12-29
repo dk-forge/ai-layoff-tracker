@@ -3,7 +3,7 @@
 WHAT WENT OUT, AND IT TOOK TWO SCREENSHOTS TO BELIEVE. The owner's Gmail inbox
 showed, in the SAME message:
 
-    subject   16,842 verified job cuts · 1,376 hiring signals · Aug 10-16
+    subject   16,842 documented job cuts · 1,376 hiring signals · Aug 10-16
     preview   582 of 1376 verified against a primary document, from 1324 companies.
 
 1376 formatted in the subject and unformatted in the preview, on Gmail iOS and
@@ -44,7 +44,7 @@ AND THEN IT SHIPPED AGAIN, AND THIS GUARD WAS GREEN THROUGH IT. 2026-08-19.
 
 The owner's inbox, a test send he took after the fix above was on main:
 
-    16,842 verified job cuts · Aug 10-16   0 cuts attributed to AI, 10132 in the U...
+    16,842 documented job cuts · Aug 10-16   0 cuts attributed to AI, 10132 in the U...
     1,379 hiring signals · Aug 10-16       582 of 1379 verified against a primary...
                                            ... from 1327 companies
 
@@ -383,7 +383,7 @@ class NoComposedFigureIsMissingItsSeparators(unittest.TestCase):
             [])
 
     def test_a_formatted_figure_passes(self):
-        self.assertEqual(offenders("16,842 verified job cuts"), [])
+        self.assertEqual(offenders("16,842 documented job cuts"), [])
         self.assertEqual(offenders("73 companies"), [])
 
 

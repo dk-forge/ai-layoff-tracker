@@ -859,7 +859,7 @@ class TheTwoAiRows(unittest.TestCase):
 
     def test_the_announced_tier_did_not_become_a_third_ai_row(self):
         """Refused on purpose. Announced versus verified is what the Workers
-        and Verified layoffs rows already carry, and three AI rows on one card
+        and Documented layoffs rows already carry, and three AI rows on one card
         is where the board stops being readable."""
         for path, where in ((TEMPLATE, "page-tracker.php"), (JS, "layoffs.js")):
             keys = [k for _, _, k in self.rows(path.read_text())]

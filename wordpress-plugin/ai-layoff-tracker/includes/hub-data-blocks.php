@@ -44,7 +44,7 @@ function alt_hub_month_html() {
     return '<section class="alt-hub-block alt-hub-month" aria-labelledby="alt-hub-month-h">'
         . '<h2 id="alt-hub-month-h">Layoffs this month: ' . esc_html($f['month']) . '</h2>'
         . '<p>So far in ' . esc_html($f['month']) . ', the tracker lists <strong>' . esc_html(number_format_i18n($f['entries']))
-        . ' verified layoff entries</strong> covering <strong>' . esc_html(number_format_i18n($f['cuts']))
+        . ' documented layoff entries</strong> covering <strong>' . esc_html(number_format_i18n($f['cuts']))
         . ' job cuts</strong>, counted by the date each layoff takes effect. As of <time datetime="' . esc_attr($f['as_of']) . '">'
         . esc_html($asof) . '</time>.</p>'
         . '<p class="alt-hub-note">The month is not over, so these figures are partial and will grow as new filings and notices are verified. '

@@ -265,7 +265,7 @@ class EveryCaptionNamesOneBasis(unittest.TestCase):
         """
         self.assertNotRegex(
             TPL_NC, self.BOTH_BASES,
-            "the Verified job cuts tile names the filing basis and the effective "
+            "the Documented job cuts tile names the filing basis and the effective "
             "basis in one sentence, so it is wrong on whichever one is live")
         self.assertNotRegex(JS_NC, self.BOTH_BASES)
 
@@ -330,7 +330,7 @@ class EveryTotalSaysWhichQuestionItAnswers(unittest.TestCase):
                           "the hero figure's label does not state %s" % wanted)
 
     def test_the_cite_line_states_geography_period_and_basis(self):
-        """It was "N verified job cuts recorded for <year> so far": no
+        """It was "N documented job cuts recorded for <year> so far": no
         geography, no basis, and a period that reads like the hero's. It was
         also the SMALLEST of the three live totals, so a screenshot of it
         captioned as our figure was a story we handed out."""

@@ -67,7 +67,7 @@ function alt_report_dataset_node($kind, $slug, $label, $url, $today, $modified =
         '@context'            => 'https://schema.org',
         '@type'               => 'Dataset',
         '@id'                 => $url . '#dataset',
-        'name'                => 'Verified layoffs, ' . $label . ': recorded entries',
+        'name'                => 'Documented layoffs, ' . $label . ': recorded entries',
         'description'         => 'Layoffs the AI Layoff Tracker verified from SEC filings, state WARN notices and reviewed news for ' . $label
                                . ', each with a source link, counted by the date the cut takes effect.',
         'url'                 => $url,

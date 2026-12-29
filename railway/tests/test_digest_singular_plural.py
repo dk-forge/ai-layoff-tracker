@@ -274,9 +274,9 @@ class ACountOfOneNeverGovernsAPlural(unittest.TestCase):
         # the geography, because there are two figures and a reader has to be
         # able to tell which is which. The unit sits on its own line under each
         # number, and it still has to agree with the number above it.
-        self.assertIn(">1</p><p data-alt=\"unit\">verified job cut<", out["html"])
-        self.assertIn("United States: 1 verified job cut", out["text"])
-        self.assertIn("Worldwide: 1 verified job cut", out["text"])
+        self.assertIn(">1</p><p data-alt=\"unit\">documented job cut<", out["html"])
+        self.assertIn("United States: 1 documented job cut", out["text"])
+        self.assertIn("Worldwide: 1 documented job cut", out["text"])
 
 
 @unittest.skipUnless(PHP, "php is not on PATH, so the composers cannot run")

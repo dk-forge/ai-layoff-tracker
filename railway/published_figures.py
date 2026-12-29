@@ -296,7 +296,7 @@ def home_basis(ctx):
 # instead, which do not need the rendered pixel.
 HOME_FIGURES = (
     Figure("home.hero_total", "home", "alt-hero-total",
-           "verified job cuts", JOBS, "year to date", "worldwide",
+           "documented job cuts", JOBS, "year to date", "worldwide",
            _home_params, _verified,
            note="THE hero figure. The number a journalist lands on and compares "
                 "against the US national survey's monthly estimate."),
@@ -305,7 +305,7 @@ HOME_FIGURES = (
            _home_params, lambda t: _i(t.get("ai_verified_jobs")),
            note="Sits inside the hero sentence, so it is quoted with the hero."),
     Figure("home.stat_total", "home", "alt-stat-total",
-           "Verified job cuts", JOBS, "year to date", "worldwide",
+           "Documented job cuts", JOBS, "year to date", "worldwide",
            _home_params, _verified,
            note="Deliberately the same number as the hero. That is a promise the "
                 "CROSS_SURFACE check holds them to."),
@@ -325,7 +325,7 @@ HOME_FIGURES = (
            "US states", PLACES, "year to date", "United States",
            _home_params, lambda t: _i(t.get("states"))),
     Figure("home.stat_ai_verified", "home", "alt-stat-ai",
-           "AI cuts, verified (specific)", JOBS, "year to date", "worldwide",
+           "AI cuts, documented (specific)", JOBS, "year to date", "worldwide",
            _home_params, lambda t: _i(t.get("ai_verified_jobs")),
            note="AI basis 1 of 4. All four must carry distinguishing labels."),
     Figure("home.stat_ai_announced", "home", "alt-stat-ai-announced",
@@ -333,7 +333,7 @@ HOME_FIGURES = (
            _home_params, lambda t: _i(t.get("ai_announced_jobs")),
            note="AI basis 2 of 4."),
     Figure("home.stat_all", "home", "alt-stat-all",
-           "Verified + announced job cuts", JOBS, "year to date", "worldwide",
+           "Documented + announced job cuts", JOBS, "year to date", "worldwide",
            _home_params, lambda t: _i(t.get("jobs"))),
     Figure("home.stat_ai_broad", "home", "alt-stat-ai-broad",
            "AI-linked, broad (wider lens)", JOBS, "year to date", "worldwide",
@@ -1404,7 +1404,7 @@ class CrossSurfaceAgreementInvariant:
         """
         gap = hero - press
         unexplained = (
-            f"the home page publishes {hero:,} verified job cuts for the year and "
+            f"the home page publishes {hero:,} documented job cuts for the year and "
             f"the press page publishes {press:,} for the same claim — a gap of "
             f"{abs(gap):,}. A journalist reading both gets two answers")
 
@@ -1607,7 +1607,7 @@ class CrossSurfaceAgreementInvariant:
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
         year = str(ctx.today.year)
         pats = (
-            r"verified ([\d,]+) job cuts worldwide in " + year,
+            r"documented ([\d,]+) job cuts worldwide in " + year,
             r"For " + year + r" so far, ([\d,]+) job cuts are documented worldwide",
         )
         for p in pats:

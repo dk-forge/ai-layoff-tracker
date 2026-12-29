@@ -167,7 +167,7 @@ function alt_entry_context_html(array $e) {
             $f['links'][] = array('url' => home_url('/ai-layoff-tracker/report/' . $ym . '/'), 'label' => 'The ' . gmdate('F Y', strtotime($date)) . ' layoffs report');
         }
     }
-    $f['links'][] = array('url' => home_url('/ai-layoff-tracker/'), 'label' => 'The AI Layoff Tracker: all verified layoffs');
+    $f['links'][] = array('url' => home_url('/ai-layoff-tracker/'), 'label' => 'The AI Layoff Tracker: all documented layoffs');
 
     $html = alt_entry_context_render($f);
     // Only a fully successful read is stored; a failed one is retried on the next view.

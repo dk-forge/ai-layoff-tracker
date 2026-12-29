@@ -28,8 +28,8 @@ def _payload(freq="daily", **over):
         "available": True, "freq": freq, "send_id": 9,
         "from": "2026-10-10", "to": "2026-10-11",
         "sections": {
-            "layoff": {"html": "<h2>AI Layoff Tracker</h2><p>12 verified entries.</p>",
-                       "text": "AI Layoff Tracker\n12 verified entries.\n"},
+            "layoff": {"html": "<h2>AI Layoff Tracker</h2><p>12 documented entries.</p>",
+                       "text": "AI Layoff Tracker\n12 documented entries.\n"},
             "talent": {"html": "<h2>Talent</h2><p>Contact desk@example.com</p>",
                        "text": "Talent\n"},
         },
@@ -65,7 +65,7 @@ class Sanitize(unittest.TestCase):
 
     def test_the_reader_with_the_most_lists_is_the_one_archived(self):
         self.assertEqual(self.edition["sections"], ["layoff", "talent"])
-        self.assertIn("12 verified entries", self.html)
+        self.assertIn("12 documented entries", self.html)
 
     def test_the_postal_address_stays(self):
         self.assertIn("Ask The Recruiter, Torenlaan 5, 1402 AT Bussum, Netherlands", self.html)

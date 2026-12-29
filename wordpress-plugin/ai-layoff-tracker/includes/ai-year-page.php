@@ -7,7 +7,7 @@
  * is a single cross-cut, so it is a small module of its own that reads the same
  * rows the yearly report reads.
  *
- * BASIS, stated on the page: effective date, verified entries only (announced=0),
+ * BASIS, stated on the page: effective date, documented entries only (announced=0),
  * and "AI" means the strict ai_explicit flag: the EMPLOYER attributed the cuts to
  * AI. That is the same population as the yearly report's AI figure, so the two
  * pages cannot disagree. The title and meta description carry no totals (owner
@@ -62,13 +62,13 @@ function alt_ai_year_intro(array $d) {
     $verified = (int) ($d['verified_jobs'] ?? 0);
     $out = array();
     if ($entries > 0 && $jobs > 0) {
-        $out[] = 'The tracker classifies ' . number_format($entries) . ($entries === 1 ? ' verified layoff entry' : ' verified layoff entries')
+        $out[] = 'The tracker classifies ' . number_format($entries) . ($entries === 1 ? ' documented layoff entry' : ' documented layoff entries')
             . ' as AI-attributed so far in ' . $y . ', covering ' . number_format($jobs) . ' jobs.';
     }
     if ($jobs > 0 && $verified > 0) {
         $share = 100 * $jobs / $verified;
         $out[] = 'That is ' . ($share < 1 ? 'less than 1' : round($share)) . '% of the ' . number_format($verified)
-            . ' jobs in all verified ' . $y . ' entries.';
+            . ' jobs in all documented ' . $y . ' entries.';
     }
     $out[] = 'Counts use effective dates and the tracker’s strict AI category. Check each linked source to see who cited AI or automation.';
     return implode(' ', $out);

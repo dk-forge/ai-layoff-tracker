@@ -6,7 +6,7 @@ any check here.
 ------------------------------------------------------------------------------
 1. THE HOME PAGE AND THE PRESS PAGE PUBLISHED DIFFERENT HEADLINE TOTALS.
 
-    home hero    484,468 verified job cuts, 2026
+    home hero    484,468 documented job cuts, 2026
     press page   For 2026 so far, 450,529 job cuts are documented worldwide
 
 A gap of 33,939, on the two surfaces a reporter is most likely to quote.

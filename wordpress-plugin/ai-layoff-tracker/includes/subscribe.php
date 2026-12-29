@@ -211,7 +211,7 @@ function alt_digest_lists() {
 /*
  * THE THREE TIERS THIS PRODUCT SENDS, and the one place their names are the
  * truth. 'monthly' was added 2026-08-25 for the marquee "jobs out vs jobs in"
- * edition (our verified cuts beside Indeed's postings backdrop). It is a real,
+ * edition (our documented cuts beside Indeed's postings backdrop). It is a real,
  * accepted value everywhere the enum is read - stored, windowed, composed and
  * archived - so the machinery is coherent the moment a monthly send is made.
  *
@@ -959,7 +959,7 @@ function alt_digest_subscribe_form($context = '') {
                 <legend>What would you like?</legend>
                 <?php /* All three start unticked, always. Pre-ticked consent is not consent. */ ?>
                 <label><input type="checkbox" name="alt_list_layoff" value="1">
-                    <strong>Layoffs</strong> <span class="alt-digest-detail">Verified layoffs, headline totals and the largest cuts.</span></label>
+                    <strong>Layoffs</strong> <span class="alt-digest-detail">Documented layoffs, headline totals and the largest cuts.</span></label>
                 <label><input type="checkbox" name="alt_list_talent" value="1">
                     <strong>Hiring</strong> <span class="alt-digest-detail">Hiring, leadership and compensation signals.</span></label>
                 <label><input type="checkbox" name="alt_list_articles" value="1">
@@ -2461,7 +2461,7 @@ function alt_digest_week_label($date) {
  * WHAT WENT OUT, AND IT TOOK TWO SCREENSHOTS TO BELIEVE. The owner's Gmail
  * inbox showed, in the SAME message:
  *
- *     subject   16,842 verified job cuts \xc2\xb7 1,376 hiring signals \xc2\xb7 Aug 10-16
+ *     subject   16,842 documented job cuts \xc2\xb7 1,376 hiring signals \xc2\xb7 Aug 10-16
  *     preview   582 of 1376 verified against a primary document, from 1324 companies.
  *
  * 1376 formatted in the subject and unformatted in the preview, on both Gmail
@@ -2495,7 +2495,7 @@ function alt_digest_number($n) {
  * "Aug 10-16", "Aug 31 - Sep 6", "Aug 19". A window as an inbox reads it.
  *
  * WHY THE ISO WEEK CAME OUT OF THE SUBJECT. The owner read "2026 Week 33:
- * 16,842 verified job cuts" and said: "normal people dont care about week 33."
+ * 16,842 documented job cuts" and said: "normal people dont care about week 33."
  * He is right, and the reason is worth writing down because the week number is
  * not wrong and has not been deleted. It is PRECISE FOR CITATION and OPAQUE
  * FOR SKIMMING. A researcher quoting us wants 2026-W33, which sorts and cannot
@@ -2615,7 +2615,7 @@ function alt_digest_edition_label($from, $to) {
       THE SUBJECT'S PERIOD TOKEN IS A LITERAL PREFIX OF THIS LABEL, and that is
       the whole point of the shape.
 
-      A subject reads "2026 Week 33: 16,842 verified job cuts". The edition's
+      A subject reads "2026 Week 33: 16,842 documented job cuts". The edition's
       dateline, the masthead and the archived copy read "2026 Week 33 · August
       10-16". A reader moving from the inbox to the archive meets the same
       words in the same order, so the two surfaces are visibly the same
@@ -2942,7 +2942,7 @@ function alt_digest_change($now, $before) {
  * is how a news-path row carries a city.
  *
  * AN EMPTY RESULT IS A REAL ANSWER and the caller says so out loud. Around a
- * third of verified job cuts sit on entries with no country recorded, the
+ * third of documented job cuts sit on entries with no country recorded, the
  * headline already says that, and a row that quietly showed nothing let a
  * reader assume the place was obvious.
  */
@@ -3249,18 +3249,18 @@ function alt_digest_subject_line($freq, $from, $to, $headings, $fallback,
 
           <figure> <unit> \xc2\xb7 <period>
 
-          16,842 verified job cuts \xc2\xb7 Aug 10-16
+          16,842 documented job cuts \xc2\xb7 Aug 10-16
           1,376 hiring signals \xc2\xb7 Aug 10-16
           2 new posts \xc2\xb7 Aug 10-16
-          16,842 verified job cuts \xc2\xb7 1,376 hiring signals \xc2\xb7 Aug 10-16
-          1,101 verified job cuts \xc2\xb7 Aug 19
+          16,842 documented job cuts \xc2\xb7 1,376 hiring signals \xc2\xb7 Aug 10-16
+          1,101 documented job cuts \xc2\xb7 Aug 19
           150 hiring signals \xc2\xb7 Aug 19
 
       THIS LINE HAS BEEN REWRITTEN FOUR TIMES AND EVERY CHANGE CAME FROM AN
       INBOX RATHER THAN FROM REASONING. Worth recording, because the pattern in
       the mistakes is the lesson.
 
-      1. "AI Layoff Tracker: 16,842 verified cuts this week" made a reader who
+      1. "AI Layoff Tracker: 16,842 documented cuts this week" made a reader who
          never opened it take away sixteen thousand AI-attributed cuts from a
          week whose AI figure was zero. A brand beside a raw count reads as a
          count of that brand's metric.
@@ -3505,7 +3505,7 @@ function alt_digest_stat_pair($cells) {
         /*
           THE UNIT SITS ON THE CELL, UNDER THE FIGURE, AND THAT IS NOT
           DECORATION. The first render of this block put the geography in the
-          eyebrow and the number under it, and the words "verified job cuts"
+          eyebrow and the number under it, and the words "documented job cuts"
           only in the scope sentence below both cells. So a screenshot of the
           pair, which is the thing a reporter takes, carried two numbers and no
           unit. The single-stat block this replaced never had that problem
@@ -3754,7 +3754,7 @@ function alt_digest_inline_series($rows) {
  *
  * $shown    total of the lines actually printed
  * $covered  total across every value the endpoint returned for this dimension
- * $headline the verified figure the block sits under
+ * $headline the documented figure the block sits under
  * $unit     'job cut', SINGULAR; alt_digest_count pluralises it
  * $missing  what an uncovered row lacks, e.g. 'no country recorded'
  * $span     the window as a prepositional phrase, because this line has to
@@ -3769,7 +3769,7 @@ function alt_digest_inline_series($rows) {
  * window, the tier, the date basis and the geography. Three of them reached
  * the headline. The block read:
  *
- *     Verified job cuts
+ *     Documented job cuts
  *     13,658
  *     10 to 17 August 2026, counted by the date the cuts take effect.
  *
@@ -3783,7 +3783,7 @@ function alt_digest_inline_series($rows) {
  * counts every row in the window. That is worldwide. It is also worldwide in
  * a way a reader would not guess: rows carrying NO country at all are in the
  * total too. Measured on the live week of 2026-08-16, 8,989 of 13,658
- * verified job cuts sat on entries with a country and 4,669 did not. A bare
+ * documented job cuts sat on entries with a country and 4,669 did not. A bare
  * "worldwide" implies a placed total and quietly overstates what we know.
  *
  * SO THE SECOND HALF IS MEASURED, NOT WRITTEN DOWN. $covered is the sum of
@@ -3804,7 +3804,7 @@ function alt_digest_reconcile_note($shown, $covered, $headline, $unit, $missing,
     if ($shown === $headline) return '';
     $parts = array();
     $parts[] = 'These lines cover ' . alt_digest_number($shown) . ' of the '
-             . alt_digest_count($headline, 'verified ' . $unit) . ' '
+             . alt_digest_count($headline, 'documented ' . $unit) . ' '
              . $span . '.';
     $ranked = $covered - $shown;
     if ($ranked > 0) {
@@ -4543,8 +4543,8 @@ function alt_digest_layoff_basis($for) {
  * A ROW THAT RESTS ON ONE UNCONFIRMED REPORT, read off the payload and never
  * assumed.
  *
- * THE DEFECT. The 2026-09-11 daily led with "Amazon's 30,000 verified job cuts
- * were 94% of the 32,077 verified job cuts worldwide". That row is a single
+ * THE DEFECT. The 2026-09-11 daily led with "Amazon's 30,000 documented job cuts
+ * were 94% of the 32,077 documented job cuts worldwide". That row is a single
  * bronze news report with no country, still provisional, and the sentence
  * carried none of that: fixed prose wrapped variable data without the
  * qualifier the data needed. "Verified" is the tier name for anything that is
@@ -4584,7 +4584,7 @@ function alt_digest_single_report($l) {
  *   - the largest single entry is >= SHARE_FLOOR of the worldwide total that
  *     CONTAINS it (a "concentrated" week); OR
  *   - a single verified entry accounts for essentially all of the week's
- *     AI-attributed verified cuts (the sole AI-attribution driver), which is
+ *     AI-attributed documented cuts (the sole AI-attribution driver), which is
  *     the misread the review actually caught.
  *
  * TIER IS NEVER MIXED. A verified entry's share is taken against the verified
@@ -4631,7 +4631,7 @@ function alt_digest_dominant_event($leaders, $ver_jobs, $all_jobs,
     } else {
         $denom = (int) $ver_jobs;
         $denom_label = 'the ' . alt_digest_number($ver_jobs)
-                     . ' verified job cuts worldwide';
+                     . ' documented job cuts worldwide';
         $tier_word = $tier_known ? 'verified ' : '';
     }
     if ($denom <= 0) return $empty;
@@ -4641,7 +4641,7 @@ function alt_digest_dominant_event($leaders, $ver_jobs, $all_jobs,
     $concentrated = ($share >= $SHARE_FLOOR);
 
     // THE AI-ATTRIBUTION DRIVER. A single verified, employer-attributed entry
-    // that is essentially all of the week's AI-attributed verified cuts. The
+    // that is essentially all of the week's AI-attributed documented cuts. The
     // 0.80 floor lets one entry among a few small others still count as "the
     // driver" without claiming to be the whole of it; the wording below says
     // "all" only when it literally is.
@@ -4685,7 +4685,7 @@ function alt_digest_dominant_event($leaders, $ver_jobs, $all_jobs,
       report underneath, and the Biggest cuts row keeps its qualifier. The
       interpretation sentence is dropped: a share taken against a total the
       lead no longer prints is not a reading of the figures above it.
-      For an announced entry the verified figures never contained it, so the
+      For an announced entry the documented figures never contained it, so the
       caller subtracts nothing, and this sentence is still true.
     */
     if (alt_digest_single_report($top)) {
@@ -4837,7 +4837,7 @@ function alt_digest_composition_note($block, $headline, $span) {
     $line = $top3[0] . ', ' . $top3[1] . ' and ' . $top3[2]
           . ' are the three largest, ' . round(100 * $top3_jobs / $covered)
           . '% of the ' . alt_digest_number($covered)
-          . ' verified job cuts we classified by industry ' . $span . '.';
+          . ' documented job cuts we classified by industry ' . $span . '.';
     $tech = '';
 
     // Rank is 1-based and read off the FULL list, which is why this function
@@ -4978,7 +4978,7 @@ function alt_digest_indeed_signed($delta, $decimals = 2) {
 /**
  * THE "JOBS IN" BACKDROP, FROM INDEED HIRING LAB, FOR THE MONTHLY EDITION ONLY.
  *
- * The layoff tracker measures "jobs out": verified cuts, each with a filing or
+ * The layoff tracker measures "jobs out": documented cuts, each with a filing or
  * a named report behind it. The marquee monthly edition sets that beside "jobs
  * in": the level of US hiring demand, which the sibling talent plugin already
  * publishes from Indeed Hiring Lab's free CC BY 4.0 series. Both plugins run on
@@ -5247,13 +5247,13 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     /*
       WHICH TIER THIS SENTENCE COUNTS, and why it is now two sentences.
 
-      This read "{entries} verified entries totalling {jobs} job cuts across
+      This read "{entries} documented entries totalling {jobs} job cuts across
       {companies} companies", off `totals.entries` and `totals.jobs`. Both of
       those are verified PLUS announced. Measured on 2026-08-16 over
       2026-01-01..2026-08-15: jobs 971,479 against announced_jobs 463,348, so
       the word "verified" sat on a figure that was 48% announced, and entries
       3,384 against announced_entries 604. The tracker page's hero publishes
-      `jobs - announced_jobs` under the label "verified job cuts", so the
+      `jobs - announced_jobs` under the label "documented job cuts", so the
       digest and the page it links to printed different quantities under the
       same word, and the digest's was the larger one.
 
@@ -5341,7 +5341,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
       headline number. When no row is excluded every $lead_* below equals the
       window total it shadows, and the output is byte-for-byte what it was.
 
-      An ANNOUNCED row was never inside the verified figures, so nothing is
+      An ANNOUNCED row was never inside the documented figures, so nothing is
       subtracted for it; the sentence underneath still names it. A row with
       no country was never inside the United States figure or the country
       map, so those are left alone for it. The country map is adjusted so the
@@ -5648,7 +5648,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     $provisional_token = $is_monthly ? 'month to date, provisional' : 'provisional';
     // Owner feedback 2026-10-12: the counting basis and "provisional" are
     // stated ONCE, in the footnote at the bottom, not here as well.
-    $dateline = $edition_masthead . $sep . 'verified job cuts'
+    $dateline = $edition_masthead . $sep . 'documented job cuts'
               . ($is_monthly ? $sep . 'month to date' : '');
 
     $lead = array();
@@ -5750,16 +5750,16 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
           purpose, so the lead treats them as equals.
         */
         if ($all_change !== '') {
-            $lead[] = 'Worldwide, verified job cuts totalled '
+            $lead[] = 'Worldwide, documented job cuts totalled '
                     . alt_digest_number($lead_ver_jobs) . ', '
                     . $all_change . '.';
         } else {
-            $lead[] = 'Worldwide, verified job cuts totalled '
+            $lead[] = 'Worldwide, documented job cuts totalled '
                     . alt_digest_number($lead_ver_jobs) . '.';
         }
     } else {
         $lead[] = $opening . alt_digest_number($lead_us_jobs) . ' US job cuts.';
-        $lead[] = 'Worldwide, verified job cuts totalled '
+        $lead[] = 'Worldwide, documented job cuts totalled '
                 . alt_digest_number($lead_ver_jobs) . '.';
     }
     $ai_jobs_lead = $lead_ai_jobs;
@@ -5820,7 +5820,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
       THIS IS WHERE "worldwide including entries with no country recorded"
       STOPPED BEING SAID THREE TIMES. It appeared in the headline scope, in the
       snippet, and again in the year block, in three phrasings, and the fact it
-      carried is a real and important one: about a third of verified cuts sit
+      carried is a real and important one: about a third of documented cuts sit
       on entries we cannot place. It is now said ONCE, here, in its own
       sentence, immediately under the two figures it actually qualifies, which
       is also the only place a reader is doing the subtraction that makes it
@@ -5840,14 +5840,14 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     list($pair_html, $pair_text) = alt_digest_stat_pair(array(
         array('label' => 'United States',
               'figure' => alt_digest_number($lead_us_jobs),
-              'unit' => alt_digest_verb($lead_us_jobs, 'verified job cut', 'verified job cuts'),
+              'unit' => alt_digest_verb($lead_us_jobs, 'documented job cut', 'documented job cuts'),
               'foot' => ($us_line = alt_digest_change_line_or_null($lead_us_jobs, $prior_us, $pct_like_for_like)) ? $us_line[0] : '',
               'dir' => $us_line ? $us_line[1] : '',
               'url' => alt_digest_track_link($send_id, alt_digest_tracker_url(
                            $from, $to, array('country' => 'United States')))),
         array('label' => 'Worldwide',
               'figure' => alt_digest_number($lead_ver_jobs),
-              'unit' => alt_digest_verb($lead_ver_jobs, 'verified job cut', 'verified job cuts'),
+              'unit' => alt_digest_verb($lead_ver_jobs, 'documented job cut', 'documented job cuts'),
               'foot' => ($all_line = alt_digest_change_line_or_null($lead_ver_jobs, $prior_all, $pct_like_for_like)) ? $all_line[0] : '',
               'dir' => $all_line ? $all_line[1] : '',
               'url' => alt_digest_track_link($send_id,
@@ -5856,17 +5856,17 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     // THE PREPOSITIONAL FORM. "in August 10-16, 2026" is a label dropped after
     // a preposition, which is the machine-output reading the owner sent back
     // once already. See alt_digest_span_phrase.
-    $scope = 'Both figures are verified job cuts ' . $span
+    $scope = 'Both figures are documented job cuts ' . $span
            . ', counted where the jobs were and by the date the cuts take effect.';
     $unplaced = max(0, $lead_ver_jobs - $covered);
     if ($unplaced > 0) {
         $reconcile = alt_digest_number($unplaced) . ' of the '
-                   . alt_digest_count($lead_ver_jobs, 'verified job cut')
+                   . alt_digest_count($lead_ver_jobs, 'documented job cut')
                    . alt_digest_verb($unplaced, ' sits', ' sit')
                    . ' on entries with no country recorded. The United States figure '
                    . 'and the regions below therefore do not sum to the worldwide one.';
     } else {
-        $reconcile = 'Every verified cut in this window carries a country, so the '
+        $reconcile = 'Every documented cut in this window carries a country, so the '
                    . 'regions below sum to the worldwide figure.';
     }
     /*
@@ -6095,7 +6095,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
       THE SIGNATURE METRIC, WHICH IS ALSO THE HARDEST BLOCK IN THE EDITION.
 
       WHAT THE OWNER READ, three paragraphs down, in the same grey small print
-      as a reconciliation note: "No verified job cuts worldwide between 12 and
+      as a reconciliation note: "No documented job cuts worldwide between 12 and
       19 August 2026 carry an explicit AI attribution from the employer." On a
       product called the AI Layoff Tracker, the figure the product is named
       after was set as a negative, in passing, below three qualifiers.
@@ -6198,11 +6198,11 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     $ai_lines = array();
     $ai_lines[] = 'We reviewed ' . alt_digest_count($lead_entries, 'entry', 'entries')
                 . ' dated ' . $range . ', ' . alt_digest_number($lead_ver_jobs)
-                . ' verified job cuts between them.';
+                . ' documented job cuts between them.';
     $ai_lines[] = ($ai_jobs > 0)
         ? 'Employers explicitly named AI as a reason on '
           . alt_digest_count($ai_entries, 'entry', 'entries') . ', covering '
-          . alt_digest_count($ai_jobs, 'verified job cut') . '.'
+          . alt_digest_count($ai_jobs, 'documented job cut') . '.'
         : 'No employer explicitly named AI as a reason on any of them.';
     if ($excluded !== null && $dominant['event'] !== '') $ai_lines[] = $dominant['event'];
     // THE BASE RATE, IN THE SAME BREATH, so the lead never has to hedge. It is
@@ -6215,11 +6215,11 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
         $shown = $ai_share > 0 && $ai_share < 1
             ? number_format($ai_share, 1) : (string) round($ai_share);
         $ai_lines[] = 'So far in ' . $ytd['year'] . ' employers have attributed '
-                    . alt_digest_count($ytd['ai'], 'verified job cut')
-                    // "verified total", because $ytd['jobs'] is jobs minus
+                    . alt_digest_count($ytd['ai'], 'documented job cut')
+                    // "documented total", because $ytd['jobs'] is jobs minus
                     // announced_jobs (the fetch above), not every cut. "The
                     // year's total" read as all of them (review 2026-09-11).
-                    . ' to AI, ' . $shown . '% of the year\'s verified total.';
+                    . ' to AI, ' . $shown . '% of the year\'s documented total.';
     }
     $html .= '<p data-alt="note">' . esc_html(implode(' ', $ai_lines)) . '</p>';
     $text .= implode(' ', $ai_lines) . "\n";
@@ -6318,11 +6318,11 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
         $src_shown += $value;
     }
     if ($sources) {
-        $src_line = 'Where these came from, ' . $range . ', verified only: '
+        $src_line = 'Where these came from, ' . $range . ', documented only: '
                   . implode(', ', $sources) . '.';
         if ($src_shown !== $ver_jobs) {
             $src_line .= ' That covers ' . alt_digest_number($src_shown) . ' of the '
-                       . alt_digest_count($ver_jobs, 'verified job cut') . ' in '
+                       . alt_digest_count($ver_jobs, 'documented job cut') . ' in '
                        . $range . '.';
         }
         $provenance = $src_line;
@@ -6374,15 +6374,15 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
         $tier = 'There ' . alt_digest_verb($all_entries, 'is', 'are') . ' '
               . alt_digest_count($all_entries, 'entry', 'entries') . ' '
               . $span . ', ' . alt_digest_number($ver_entries)
-              . ' of them verified. '
+              . ' of them documented. '
               . 'Including announced estimates, the same window holds '
               . alt_digest_count($all_jobs, 'job cut') . ' across '
               . alt_digest_count($companies_n, 'company', 'companies') . '.';
     } else {
         $tier = ($all_entries === 1
-                    ? 'The one entry ' . $span . ' is verified'
+                    ? 'The one entry ' . $span . ' is documented'
                     : 'All ' . alt_digest_number($all_entries) . ' entries '
-                      . $span . ' are verified')
+                      . $span . ' are documented')
               . ', across ' . alt_digest_count($companies_n, 'company', 'companies')
               . '. The window holds no announced estimates.';
     }
@@ -6450,7 +6450,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
             /*
               WHERE, IN WORDS A READER OUTSIDE THE UNITED STATES CAN READ.
               See alt_digest_place. An empty place is stated rather than left
-              blank: a third of verified cuts sit on entries with no country,
+              blank: a third of documented cuts sit on entries with no country,
               the headline says so, and a silent row let a reader assume the
               place was obvious.
             */
@@ -6631,16 +6631,16 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
             if (!$tier_known) {
                 // UNKNOWN, said out loud. See $tier_known above.
                 $caption = $range . ', ranked by job count. This list can include '
-                         . 'announcements, which sit outside the verified figure above.';
+                         . 'announcements, which sit outside the documented figure above.';
             } elseif ($announced_rows > 0) {
                 $caption = $range . ', ranked by job count. '
                          . $announced_rows . ' of these ' . count($rows)
                          . alt_digest_verb($announced_rows,
                                ' is an announcement, marked below, and sits',
                                ' are announcements, marked below, and sit')
-                         . ' outside the verified figure above.';
+                         . ' outside the documented figure above.';
             } else {
-                $caption = $range . ', verified only, ranked by job count.';
+                $caption = $range . ', documented only, ranked by job count.';
             }
             $html .= '<h3>Biggest cuts</h3>'
                    . '<p data-alt="caption">' . esc_html($caption) . '</p>';
@@ -6816,7 +6816,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
           still in front of the figures, which is the property that matters,
           because a line lifted out on its own still says what it covers.
         */
-        $caption = $range . ', verified job cuts, counted where the jobs were '
+        $caption = $range . ', documented job cuts, counted where the jobs were '
                  . 'rather than where the employer is based';
 
         $region_jobs = array();
@@ -6935,7 +6935,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
                 );
             }
             list($tc_html, $tc_text) = alt_digest_inline_series($rows);
-            $tc_caption = $range . ', verified job cuts, the top ' . count($rows)
+            $tc_caption = $range . ', documented job cuts, the top ' . count($rows)
                         . ' countries where the jobs were';
             $tc_tail = !function_exists('alt_digest_more_tail') ? '.' : alt_digest_more_tail(count(alt_digest_top_n($countries_all, PHP_INT_MAX))
                                             - count($rows), 'country', 'countries');
@@ -6966,7 +6966,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     // shortfall note still read the whole block, so nothing else moves.
     $industries = array_slice($industries_all, 0, 5, true);
     if (count($industries) > 1) {
-        $caption = $range . ', verified job cuts, by the industry we classified '
+        $caption = $range . ', documented job cuts, by the industry we classified '
                  . 'the employer into';
         $rows = array(); $shown = 0;
         foreach ($industries as $name => $value) {
@@ -7061,7 +7061,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     $states = array_slice($states_all, 0, 10, true);
     if (count($states) > 1) {
         $state_map = function_exists('alt_us_state_names') ? alt_us_state_names() : array();
-        $caption = $range . ', verified US job cuts, by the state where the '
+        $caption = $range . ', documented US job cuts, by the state where the '
                  . 'notice was filed';
         $rows = array();
         foreach ($states as $code => $value) {
@@ -7122,7 +7122,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
             'contract_loss'           => 'Contract loss',
             'funding_loss'            => 'Funding loss',
         );
-        $caption = $range . ', verified job cuts, by the reason the employer or '
+        $caption = $range . ', documented job cuts, by the reason the employer or '
                  . 'report gave, and an entry can carry more than one';
         $rows = array();
         foreach ($reasons_top as $tag => $value) {
@@ -7168,7 +7168,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
                 $role_slug[$label] = $slug;
             }
         }
-        $caption = $range . ', verified job cuts, by the roles affected, and an '
+        $caption = $range . ', documented job cuts, by the roles affected, and an '
                  . 'entry can name several';
         $rows = array();
         foreach ($roles_top as $label => $value) {
@@ -7238,11 +7238,11 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
         $html .= '<h3>' . esc_html($ytd['year']) . ' YTD</h3>'
                . '<p data-alt="stat">' . esc_html(alt_digest_number($ytd['jobs'])) . '</p>'
                . '<p data-alt="unit">'
-               . esc_html(alt_digest_verb($ytd['jobs'], 'verified job cut',
-                                          'verified job cuts')) . '</p>'
+               . esc_html(alt_digest_verb($ytd['jobs'], 'documented job cut',
+                                          'documented job cuts')) . '</p>'
                . '<p data-alt="scope">' . esc_html($ytd_scope) . '</p>';
         $text .= "\n{$ytd['year']} YTD\n"
-               . alt_digest_count($ytd['jobs'], 'verified job cut') . ', '
+               . alt_digest_count($ytd['jobs'], 'documented job cut') . ', '
                . $ytd_scope . "\n";
         if ($ytd['ai'] > 0) {
             $ytd_ai_line = 'Of those, ' . alt_digest_number($ytd['ai'])
@@ -7258,7 +7258,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
             // than at the year. Two lines beginning "Of those" in one block is
             // one line too many.
             $ytd_note = alt_digest_number($ytd['unplaced']) . ' of the '
-                      . alt_digest_count($ytd['jobs'], 'verified job cut')
+                      . alt_digest_count($ytd['jobs'], 'documented job cut')
                       . alt_digest_verb($ytd['unplaced'], ' sits', ' sit')
                       . ' on entries with no country recorded, ' . $ytd['range'] . '.';
             $html .= '<p data-alt="note">' . esc_html($ytd_note) . '</p>';
@@ -7381,7 +7381,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
     /*
       JOBS IN: THE INDEED BACKDROP, ON THE MONTHLY EDITION ONLY, and here in the
       running order because it turns the edition into the "jobs out vs jobs in"
-      brief: the tracker's own verified cuts above, the whole-market hiring
+      brief: the tracker's own documented cuts above, the whole-market hiring
       demand beside them. It is external context, separately headed and sourced,
       and never our number - see alt_digest_indeed_block for the guarantees. It
       is placed AFTER the tracker's own tables and BEFORE the reconciliation and
@@ -7474,7 +7474,7 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
       THIS SECTION'S FRAGMENT FOR THE SUBJECT, BOUND TO ITS OWN UNIT.
 
       WHAT SHIPPED ON 2026-08-19 AND WHY IT WAS THE MOST SERIOUS DEFECT IN THE
-      REBUILD. The subject read "AI Layoff Tracker: 16,842 verified cuts this
+      REBUILD. The subject read "AI Layoff Tracker: 16,842 documented cuts this
       week". Metric first, inside the character budget, composed from the same
       query as the body. And a reader who never opened it took away sixteen
       thousand AI-attributed cuts from a week whose AI figure was ZERO. The one
@@ -7490,13 +7490,13 @@ function alt_digest_compose_layoff($from, $to, $send_id = 0, $freq = '') {
       a count to attach to, and this section contributes only a figure wearing
       its unit.
 
-      THE UNIT IS "verified job cuts" AND A CONSISTENCY PASS MAY NOT FLATTEN
+      THE UNIT IS "documented job cuts" AND A CONSISTENCY PASS MAY NOT FLATTEN
       IT. Each of these has a filing or a named report behind it. The talent
       tracker's "hiring signals" deliberately means something weaker, a
-      published indication that is mostly unverified, and calling verified cuts
+      published indication that is mostly unverified, and calling documented cuts
       "signals" would give away the product's whole differentiator.
     */
-    $metric = alt_digest_number($ver_jobs) . ' verified job cuts';
+    $metric = alt_digest_number($ver_jobs) . ' documented job cuts';
     // THE TOP STORY RIDES ON THE FIGURE (redesign slice 1, 2026-10-06), and it
     // is the first verified row of "Biggest cuts" below, so subject and body
     // name the same employer and the same count. No story, no clause.
