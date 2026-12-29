@@ -130,6 +130,24 @@ class LiveReadsOnce(Clocked):
         self.assertEqual(r.state, di.PASS, r.detail)
 
 
+class LiveSharesTheTrackerRead(Clocked):
+    """The live page read goes through ctx.fetch, the user-agent every other live check uses."""
+
+    def test_the_live_page_read_uses_the_shared_fetch_not_a_browser_user_agent(self):
+        seen = []
+        live = dict(GOOD)
+        page = real_page(list(live.items()))
+
+        def fetch(url, timeout):
+            seen.append(url)
+            return page.encode() if url.startswith(bc.PAGE_URL) else Live(page, live)(url, timeout)
+
+        ctx_live = ctx(fetch)
+        ctx_live.is_live = True
+        self.assertEqual(bc._fetch_page(ctx_live, "desktop", "ignored browser UA"), page)
+        self.assertTrue(seen[0].startswith(bc.PAGE_URL + "?cb="), seen)
+
+
 class ZeroCells(Clocked):
     """A zero tile is a span, and it must still be read as its own window."""
 
