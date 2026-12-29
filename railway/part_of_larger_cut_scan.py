@@ -82,6 +82,17 @@ def is_part_of(small, big, window=WINDOW_DAYS, dateless=False):
     return ds is not None and db is not None and abs((ds - db).days) <= window
 
 
+#: The daily list is capped so a reviewer can finish it; largest effect first.
+DAILY_CAP = 10
+
+
+def capped(found, cap=DAILY_CAP):
+    """Largest effect on the total first (the smaller row's job count)."""
+    ranked = sorted(found, key=lambda p: (-int(p["small"]["job_count"]),
+                                          str(p["small"].get("id"))))
+    return ranked[:cap], max(0, len(ranked) - cap)
+
+
 def scan(rows, window=WINDOW_DAYS, dateless=False, judged=None):
     judged = load_judged() if judged is None else judged
     usable = [r for r in rows if dss.eligible(r)]
@@ -110,7 +121,10 @@ def main(argv=None):
     print(f"scanned {len(rows)} rows, complete={complete}, window="
           f"{WEEKLY_WINDOW_DAYS if weekly else WINDOW_DAYS}d, flagged {len(found)} "
           f"+ {len(nodate)} dateless (review only)")
-    for p in found[:50] + nodate[:50]:
+    shown, more = capped(found if weekly else found + nodate)
+    if more:
+        print(f"  ({more} more not shown: daily cap {DAILY_CAP}, largest effect first)")
+    for p in shown:
         s, b = p["small"], p["big"]
         print(f"  {s.get('id')} {s.get('company_name')} {s.get('job_count'):,} "
               f"inside? {b.get('id')} {b.get('company_name')} {b.get('job_count'):,}")

@@ -58,6 +58,14 @@ class PartOfLargerCut(unittest.TestCase):
         b = row(2, "株式会社ホンダ", 4000, "2026-12-02")
         self.assertEqual(p.scan([a, b], judged=set()), [])
 
+    def test_daily_list_is_capped_largest_effect_first(self):
+        found = [{"small": row(i, "A", 100 + i, "2026-12-01"), "big": row(0, "A", 9999, "2026-12-01")}
+                 for i in range(1, 15)]
+        shown, more = p.capped(found)
+        self.assertEqual(len(shown), 10)
+        self.assertEqual(more, 4)
+        self.assertEqual(shown[0]["small"]["id"], 14)
+
 
 if __name__ == "__main__":
     unittest.main()
