@@ -57,6 +57,14 @@ class RollingNoticeGuard(unittest.TestCase):
         kept, dropped = guard.drop_rolling_repeats([norfolk], TODAY, lambda c, s: stored)
         self.assertEqual((len(kept), dropped), (1, []))
 
+    def test_the_real_haynes_rows_189299_and_182889_are_a_repeat(self):
+        # Verbatim excerpts of the two live rows (29 Dec 2026): the older one stored a shorter site name.
+        old = notice(layoff_date="2026-10-31",
+                     excerpt="Layoff at Haynes Furniture Company Inc. in Virginia VA. 83 employees affected, effective 2026-10-31. Filed under the VA WARN Act.")
+        new = notice(excerpt="Layoff at Haynes Furniture Company Inc. in Virginia Beach VA. 83 employees affected, effective 2026-12-29. Filed under the VA WARN Act.")
+        kept, dropped = guard.drop_rolling_repeats([new], TODAY, lambda c, s: [old])
+        self.assertEqual((kept, len(dropped)), ([], 1))
+
     def test_the_same_site_under_another_date_is_a_repeat(self):
         text = "Layoff at Haynes Furniture Company Inc. in Virginia Beach VA. 83 employees affected."
         stored = [notice(layoff_date="2026-12-28", excerpt=text)]

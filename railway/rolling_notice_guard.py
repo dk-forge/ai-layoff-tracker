@@ -58,14 +58,25 @@ def _site(row):
     return match.group(1).strip().lower() if match else ""
 
 
+def _sites_differ(a, b):
+    """Two named sites are different places only when neither name contains the other.
+
+    The first Haynes import stored "Virginia VA" and today's reads "Virginia Beach VA";
+    that is one site, so a name that is a word-for-word part of the other does not count.
+    """
+    if not a or not b:
+        return False
+    first, second = set(a.split()), set(b.split())
+    return not (first <= second or second <= first)
+
+
 def same_notice(entry, stored):
     """The stored row is this notice under another effective date."""
     if str(stored.get("layoff_date") or "")[:10] == str(entry.get("layoff_date") or "")[:10]:
         return False
     same_name = (str(stored.get("company_name") or "").strip().lower()
                  == str(entry.get("company_name") or "").strip().lower())
-    sites = (_site(stored), _site(entry))
-    if sites[0] and sites[1] and sites[0] != sites[1]:
+    if _sites_differ(_site(stored), _site(entry)):
         return False
     return (same_name
             and str(stored.get("state") or "").upper() == str(entry.get("state") or "").upper()
