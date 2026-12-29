@@ -1823,6 +1823,11 @@ def finalize_extraction(extracted, raw_entry, raw_text=None):
             held_reason = _not_cut
             print(f"Extraction HELD for review: job_count {job_count} - {_not_cut} - "
                   f"source: {raw_entry.get('source_url')}")
+    if held_reason is None:
+        from headcount_guard import source_is_opinion
+        if source_is_opinion(raw_entry.get("source_url")):
+            held_reason = "opinion piece: an opinion or column page is not a record of a layoff"
+            print(f"Extraction HELD for review: {held_reason} - source: {raw_entry.get('source_url')}")
     # A disciplinary dismissal is not a layoff: row 183367 led a daily
     # edition with 1,562 police officers dismissed in an internal cleansing
     # drive (railway/disciplinary_guard.py).
