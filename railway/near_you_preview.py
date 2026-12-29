@@ -16,8 +16,11 @@ import subprocess
 import sys
 import urllib.parse
 import urllib.request
+
+import blog_read_cache  # noqa: E402
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
 MOD = ROOT / "wordpress-plugin" / "ai-layoff-tracker" / "includes" / "digest-near-you.php"
 API = "https://asktherecruiter.com/blog/wp-json/layoffs/v1/query"
@@ -54,7 +57,7 @@ def fetch_rows(scope: dict, start: str, end: str) -> list[dict]:
     q = {"from": start, "to": end, "sort": "job_count", "order": "desc", "per_page": 5}
     q["state" if scope["level"] == "state" else "country"] = scope["state"] if scope["level"] == "state" else scope["country"]
     req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with blog_read_cache.urlopen(req, timeout=30) as r:
         data = json.load(r)["data"]
     return [{"company": d["company_name"], "job_count": d["job_count"],
              "d": d.get("announcement_date") or d["layoff_date"],
