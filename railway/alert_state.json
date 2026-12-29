@@ -137,6 +137,11 @@
       "last": 1798525991,
       "subject": "Listmonk sync is failing"
     },
+    "live-data-integrity-check:main:4fb7cb9d5fff033c": {
+      "first": 1798566624,
+      "last": 1798566624,
+      "subject": "CI SELF-TIMEOUT: Live data-integrity check \u2014 the job cancelled ITSELF on timeout-minutes: it exceeded the maximum execution time of 10m0s"
+    },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1797843175,
       "last": 1797843175,
@@ -183,6 +188,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-29T09:23:31+00:00",
+  "updated_at": "2026-12-29T17:50:24+00:00",
   "version": 1
 }
