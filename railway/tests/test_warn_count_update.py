@@ -192,8 +192,10 @@ class EditPayload(unittest.TestCase):
             sent.append((url, json))
             return Resp(200, {"edited": [json["edits"][0]["id"]]}) if ok else Resp(500, {})
 
+        real_plan = wcu.plan_count_updates
+
         def fake_plan(entries, fetch):
-            _, updates, notes = wcu.plan_count_updates(entries, fetcher(134421))
+            _, updates, notes = real_plan(entries, fetcher(134421))
             return [], updates, notes
 
         saved = (warn_import.requests.post, wcu.plan_count_updates, dict(os.environ))
