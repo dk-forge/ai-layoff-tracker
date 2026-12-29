@@ -240,6 +240,15 @@ class BoardTilesMatchQuery:
         di = _di()
         pages = {}
         for name, ua in AGENTS:
+            if pages and getattr(ctx, "is_live", False):
+                # One live read serves both. The server returned the same 457,032 bytes to the
+                # desktop and the phone agent (checked 2026-12-29), and the hourly read cap
+                # refuses a second user-agent on one URL by design (blog_read_cache,
+                # test_browser_user_agent_does_not_bypass_the_read_cap), so reading twice made
+                # this check UNKNOWN on every live run. The phone view of the page as a browser
+                # paints it is board_tiles_render's job, at 390px.
+                pages[name] = next(iter(pages.values()))
+                continue
             try:
                 pages[name] = _fetch_page(ctx, name, ua)
             except Exception as exc:                       # noqa: BLE001

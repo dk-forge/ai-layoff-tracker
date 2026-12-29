@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import unittest
+import unittest.mock
 import urllib.parse
 from datetime import datetime, timezone
 
@@ -107,6 +108,26 @@ def real_page(tiles, dated_zero=True):
             cells += f'<span class="alt-sb-cell alt-sb-zero" role="cell"{data}>0</span>'
     return ('<html><div class="alt-sb-row alt-sb-r-events" role="row">'
             '<span class="alt-sb-label" role="rowheader">Verified layoffs</span>' + cells + "</div></html>")
+
+
+class LiveReadsOnce(Clocked):
+    """A live run reads the tracker page once: the read cap refuses a second user-agent."""
+
+    def test_a_live_run_fetches_the_page_once_and_checks_both_views(self):
+        live = dict(GOOD)
+        page = real_page(list(live.items()))
+        calls = []
+
+        def fetch_page(ctx, name, ua):
+            calls.append(name)
+            return page
+
+        ctx_live = ctx(Live(page, live))
+        ctx_live.is_live = True
+        with unittest.mock.patch.object(bc, "_fetch_page", fetch_page):
+            r = bc.BoardTilesMatchQuery().run(ctx_live)
+        self.assertEqual(calls, ["desktop"])
+        self.assertEqual(r.state, di.PASS, r.detail)
 
 
 class ZeroCells(Clocked):
