@@ -118,13 +118,13 @@ def plan_count_updates(entries, fetch_rows):
             kept.append(entry)
             continue
         row = stored[0]
-        if row.get("edited"):
-            notes.append(f"count update: row {row.get('id')} was corrected by hand (or updated before) and stays pinned, unchanged: {label}")
-            kept.append(entry)
-            continue
         old, new = int(row.get("job_count") or 0), int(entry.get("job_count") or 0)
         if old == new:
             notes.append(f"count update: already stored with this count (row {row.get('id')}), skipped: {label}")
+            continue
+        if row.get("edited"):
+            notes.append(f"count update: row {row.get('id')} was corrected by hand (or updated before) and stays pinned, unchanged: {label}")
+            kept.append(entry)
             continue
         if old <= 0 or abs(new - old) / old > SHARP_CHANGE:
             notes.append(f"count update: sharp change {old} -> {new}, needs a person, unchanged: {label}; row {row.get('id')}")

@@ -82,6 +82,12 @@ class CountUpdate(unittest.TestCase):
         self.assertEqual((len(kept), updates), (1, []))
         self.assertTrue(any("stays pinned" in n for n in notes))
 
+    def test_an_updated_row_with_the_current_count_is_skipped_not_inserted_again(self):
+        # Day 2 after an automatic update: the stored row is now edited=1 and carries the new count.
+        updated = lambda company, state: [dict(row(134421), edited=1, job_count=118)]
+        kept, updates, notes = wcu.plan_count_updates([entry_from(188607)], updated)
+        self.assertEqual((kept, updates), ([], []))
+
     def test_a_sharp_change_is_logged_and_not_applied(self):
         kept, updates, notes = wcu.plan_count_updates([entry_from(188607, job_count=300)], fetcher(134421))
         self.assertEqual((len(kept), updates), (1, []))
