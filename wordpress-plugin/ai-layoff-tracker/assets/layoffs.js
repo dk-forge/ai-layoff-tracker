@@ -4099,7 +4099,7 @@
         var options = cloneOptions();
         options.plugins.tooltip.callbacks = { label: function (ctx) { return (ctx.dataset.label || 'Cumulative AI-attributed') + ': ' + fmt(ctx.parsed.y); } };
         var dots = charted.length <= 2 ? 4 : 0;
-        var datasets = [{ label: 'AI-attributed (verified)', data: cumV, borderColor: ALT_RED, backgroundColor: 'rgba(' + tok('ai-rgb', '213,94,0') + ', 0.15)', borderWidth: 2, pointRadius: dots, pointHitRadius: 12, fill: true, tension: 0.25 }];
+        var datasets = [{ label: 'AI-attributed (documented)', data: cumV, borderColor: ALT_RED, backgroundColor: 'rgba(' + tok('ai-rgb', '213,94,0') + ', 0.15)', borderWidth: 2, pointRadius: dots, pointHitRadius: 12, fill: true, tension: 0.25 }];
         if (cumA[cumA.length - 1] > 0) {
             datasets.push({ label: 'Announced AI plans, stacked on top', data: cumA, borderColor: ALT_AMBER, backgroundColor: 'rgba(' + tok('announced-rgb', '230,159,0') + ', 0.22)', borderWidth: 1.5, pointRadius: dots, pointHitRadius: 12, fill: true, tension: 0.25 });
             options.scales.y.stacked = true;
@@ -4184,7 +4184,7 @@
                 var p = rows[ctx.dataIndex];
                 if (!p) return '';
                 var lines = [
-                    p.conversion_pct + '% of announced jobs had verified records within ' + win + ' months',
+                    p.conversion_pct + '% of announced jobs had documented records within ' + win + ' months',
                     'Announced: ' + fmt(p.announced_jobs) + ' jobs in ' + fmt(p.announced_entries) + ' plans',
                     'Matched: ' + fmt(p.matched_jobs) + ' verified jobs'
                 ];

@@ -743,7 +743,7 @@ if (!is_array($alt_ps)) {
   ?>
   <?php if (!empty($alt_mc['rows'])) : ?>
   <h2 id="alt-press-vs-survey">Month by month against the national announcement survey</h2>
-  <p>Two lenses on the same months, side by side. Our columns count jobs located in the US, verified and announced tiers together, recomputed live from the database. The survey column is the published national monthly total of announced cuts.</p>
+  <p>Two lenses on the same months, side by side. Our columns count jobs located in the US, documented and announced tiers together, recomputed live from the database. The survey column is the published national monthly total of announced cuts.</p>
   <p><b>Effective basis</b> dates each cut on the day it takes effect. <b>Notice basis</b> dates it on the day its notice or announcement entered the record. The survey books each announcement in the month it was made.</p>
   <div class="alt-health-table-wrap">
   <table class="alt-basis-table alt-press-table">
@@ -876,7 +876,7 @@ if (!is_array($alt_ps)) {
       </tr>
     </tbody>
   </table></div>
-  <p><b>These are not a second set of numbers.</b> The tiers are the same rows you already see on the tracker, sorted by how directly the employer tied the cut to AI. Verified and announced sort those same rows a second way: by whether the cut has happened yet. <?php
+  <p><b>These are not a second set of numbers.</b> The tiers are the same rows you already see on the tracker, sorted by how directly the employer tied the cut to AI. Documented and announced sort those same rows a second way: by whether the cut has happened yet. <?php
     // 'box' arrived with 2.20.132 and the statement cache is keyed on
     // ALT_VERSION, so it is always present in practice. Guarded anyway: a
     // missing key must never let the page claim an equality it has not
@@ -923,7 +923,7 @@ if (!is_array($alt_ps)) {
   <p class="alt-muted">Every report link is permanent, so a story that cites the March figure still resolves to the March figure a year later.</p>
 
   <h2 id="alt-key-stats">Yearly totals</h2>
-  <p>Live figures from the same database the tracker serves, cut at today, so the current year is a part year. <b>These columns count the verified and announced tiers together</b>, which is why the current-year row runs above the verified headline at the top of this page. "AI-attributed" uses our strict standard: the company named AI as a primary or contributing cause, with a supporting quote on file. A separate broader measure is available in the <code>ai_broad_jobs</code> API field.</p>
+  <p>Live figures from the same database the tracker serves, cut at today, so the current year is a part year. <b>These columns count the documented and announced tiers together</b>, which is why the current-year row runs above the verified headline at the top of this page. "AI-attributed" uses our strict standard: the company named AI as a primary or contributing cause, with a supporting quote on file. A separate broader measure is available in the <code>ai_broad_jobs</code> API field.</p>
   <?php $alt_lu = function_exists('alt_data_last_updated_label') ? alt_data_last_updated_label() : ''; ?>
   <?php /* This page carries two freshness stamps a few hours apart, in two
        time zones, and until now neither said which one a citing journalist
