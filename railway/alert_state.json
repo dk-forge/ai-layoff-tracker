@@ -132,11 +132,6 @@
       "last": 1798525991,
       "subject": "Listmonk sync is failing"
     },
-    "live-surface-check:live.data:a776cc402ee88703": {
-      "first": 1797582549,
-      "last": 1797582549,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: live API returned HTTP 500 \u2014 server regression, not a blip"
-    },
     "live-surface-check:live.data:ed2b7d92e283d6b7": {
       "first": 1797776951,
       "last": 1797776951,
@@ -188,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-29T08:31:57+00:00",
+  "updated_at": "2026-12-29T08:32:01+00:00",
   "version": 1
 }
