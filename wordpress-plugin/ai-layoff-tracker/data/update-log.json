@@ -10,6 +10,14 @@
    "text": "California and Missouri state layoff notices are not collected right now: both states block our collector. The Sources page now says so, with the date (29 December 2026). Notices we already stored stay, and news and company sources keep running for both states. The count of jurisdictions we read drops from 48 to 46."
   },
   {
+   "slug": "near-you-each-place",
+   "date": "2026-12-29",
+   "version": "2.20.546",
+   "type": "Improvement",
+   "area": "emails",
+   "text": "If you chose two or three places when you subscribed, layoff emails now show a \"Near you\" section for each of them, not only for the first place that had stories. Each line now carries a labelled date: \"takes effect\" only for official WARN filings that carry both an effective and an announcement date, \"dated\" for a WARN filing with one date, and \"reported\" for news. A place with no stories this period is skipped."
+  },
+  {
    "slug": "documented-label-2",
    "date": "2026-12-29",
    "version": "2.20.545",
