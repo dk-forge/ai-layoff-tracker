@@ -132,11 +132,6 @@
       "last": 1798525991,
       "subject": "Listmonk sync is failing"
     },
-    "live-surface-check:live.data:ed2b7d92e283d6b7": {
-      "first": 1797776951,
-      "last": 1797776951,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: Spirit Airlines counts once (news vs WARN): 15212 jobs (bound < 11000): the May-5 news 4,000 is stacking on top of the ~6-7k May-2 WARN"
-    },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1797843175,
       "last": 1797843175,
@@ -183,6 +178,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-29T08:32:01+00:00",
+  "updated_at": "2026-12-29T08:32:05+00:00",
   "version": 1
 }
