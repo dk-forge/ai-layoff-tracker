@@ -596,6 +596,37 @@ def post_bulk(entries):
     return upserted
 
 
+def _drop_rolling_repeats(entries):
+    """Skip a notice the site already holds under an earlier effective date.
+
+    Never raises: with no site URL or a failed read the entries pass unchanged.
+    """
+    import datetime as _dt
+    import rolling_notice_guard
+    wp = (os.environ.get("WP_SITE_URL") or "").rstrip("/")
+    if not wp:
+        return entries
+    headers = {"User-Agent": "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"}
+
+    def fetch(company, state):
+        resp = blog_reads.get(f"{wp}/wp-json/layoffs/v1/query",
+                              params={"company": company, "state": state or "", "per_page": 100},
+                              headers=headers, timeout=30, getter=requests.get)
+        if resp.status_code != 200:
+            raise OSError(f"HTTP {resp.status_code}")
+        payload = resp.json()
+        return (payload.get("data") if isinstance(payload, dict) else payload) or []
+
+    kept, dropped = rolling_notice_guard.drop_rolling_repeats(
+        entries, _dt.datetime.now(_dt.timezone.utc).date(), fetch)
+    for e in dropped:
+        print(f"WARN rolling repeat skipped: {e.get('company_name')} ({e.get('state')}, "
+              f"{e.get('job_count')} jobs, filed {e.get('announcement_date')})")
+    if dropped:
+        print(f"WARN rolling repeats skipped: {len(dropped)}")
+    return kept
+
+
 def main():
     raw_states = (os.environ.get("WARN_STATES") or "CA").strip()
     states = ["all"] if raw_states.lower() == "all" else [s.strip().upper() for s in raw_states.split(",") if s.strip()]
@@ -1069,6 +1100,7 @@ def main():
             print(f"ERROR: purge failed ({e}), aborting")
             sys.exit(1)
 
+    entries = _drop_rolling_repeats(entries)
     upserted = post_bulk(entries)
     print(f"WARN import done: {upserted} upserted from {len(entries)} notices")
 

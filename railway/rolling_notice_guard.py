@@ -1,0 +1,79 @@
+"""Stop a WARN notice that is re-dated every day from becoming a new row every day.
+
+Virginia's list gave Haynes Furniture (83 jobs, notice dated 2026-10-30) an
+"effective" date equal to the day it was read. The dedup hash contains the
+effective date, so each daily run stored the same notice again: 58 rows, 4,814
+jobs counted for an 83-job notice, and one more row every morning.
+
+A notice is the same notice when company, state, job count, filing date and
+source are the same. This guard looks only at fresh-looking entries (effective
+date at or around the run day, filed at least a week earlier, the shape the bug
+produces) and drops one when the live data already holds that notice under a
+different effective date. It never touches an entry it cannot compare: any
+failed read keeps the entry, so a bad read can only fall back to the old
+behaviour, never lose a notice.
+"""
+from __future__ import annotations
+
+import datetime
+
+WINDOW_DAYS = 2        # effective date within this many days of the run day
+MIN_FILED_DAYS = 7     # filed at least this long before it takes effect
+
+
+def _day(value):
+    try:
+        return datetime.date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def looks_rolling(entry, today):
+    """True when an entry has the shape of a re-dated notice."""
+    if entry.get("source_type") != "warn":
+        return False
+    effective, filed = _day(entry.get("layoff_date")), _day(entry.get("announcement_date"))
+    if not effective or not filed:
+        return False
+    if abs((effective - today).days) > WINDOW_DAYS:
+        return False
+    return (effective - filed).days >= MIN_FILED_DAYS
+
+
+def same_notice(entry, stored):
+    """The stored row is this notice under another effective date."""
+    if str(stored.get("layoff_date") or "")[:10] == str(entry.get("layoff_date") or "")[:10]:
+        return False
+    same_name = (str(stored.get("company_name") or "").strip().lower()
+                 == str(entry.get("company_name") or "").strip().lower())
+    return (same_name
+            and str(stored.get("state") or "").upper() == str(entry.get("state") or "").upper()
+            and int(stored.get("job_count") or 0) == int(entry.get("job_count") or 0)
+            and str(stored.get("announcement_date") or "")[:10] == str(entry.get("announcement_date") or "")[:10]
+            and (stored.get("source_url") or "") == (entry.get("source_url") or ""))
+
+
+def drop_rolling_repeats(entries, today, fetch_rows):
+    """Return (kept_entries, dropped_entries).
+
+    fetch_rows(company, state) -> list of stored rows for that company, or raises.
+    """
+    kept, dropped, cache = [], [], {}
+    for entry in entries:
+        if not looks_rolling(entry, today):
+            kept.append(entry)
+            continue
+        key = (str(entry.get("company_name") or "").strip().lower(), str(entry.get("state") or "").upper())
+        try:
+            if key not in cache:
+                cache[key] = fetch_rows(entry["company_name"], entry.get("state"))
+            stored = cache[key]
+        except Exception as exc:  # noqa: BLE001 - a failed read must never lose a notice
+            print(f"rolling_notice_guard: could not read {key[0]} ({type(exc).__name__}); kept")
+            kept.append(entry)
+            continue
+        if any(same_notice(entry, row) for row in stored):
+            dropped.append(entry)
+        else:
+            kept.append(entry)
+    return kept, dropped
