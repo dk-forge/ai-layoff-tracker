@@ -108,3 +108,53 @@ class CountUpdate(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoredRowsRead(unittest.TestCase):
+    """The stored-rows read in warn_import follows pagination; a truncated read is inconclusive."""
+
+    def _fetch_with_pages(self, pages, total):
+        import warn_import
+
+        class Resp:
+            def __init__(self, data):
+                self.status_code = 200
+                self._data = data
+
+            def json(self):
+                return {"data": self._data, "total": total}
+
+        seen = []
+
+        def fake_get(url, params=None, **kw):
+            seen.append(params["page"])
+            return Resp(pages[params["page"] - 1])
+
+        captured = {}
+
+        def fake_plan(entries, fetch):
+            captured["fetch"] = fetch
+            return entries, [], []
+
+        old = (warn_import.blog_reads.get, wcu.plan_count_updates, os.environ.get("WP_SITE_URL"))
+        warn_import.blog_reads.get = fake_get
+        wcu.plan_count_updates = fake_plan
+        os.environ["WP_SITE_URL"] = "https://example.invalid/blog"
+        try:
+            warn_import._apply_count_updates([entry_from(188607)])
+            return captured["fetch"]("Acme", "VA"), seen
+        finally:
+            warn_import.blog_reads.get, wcu.plan_count_updates = old[0], old[1]
+            if old[2] is None:
+                os.environ.pop("WP_SITE_URL", None)
+            else:
+                os.environ["WP_SITE_URL"] = old[2]
+
+    def test_every_page_is_read(self):
+        rows, seen = self._fetch_with_pages([[{"id": i} for i in range(100)], [{"id": 100}, {"id": 101}]], 102)
+        self.assertEqual((len(rows), seen), (102, [1, 2]))
+
+    def test_a_population_beyond_ten_pages_is_inconclusive(self):
+        page = [{"id": i} for i in range(100)]
+        with self.assertRaises(OSError):
+            self._fetch_with_pages([page] * 12, 5000)
