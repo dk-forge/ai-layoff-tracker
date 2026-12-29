@@ -30,19 +30,19 @@ function alt_near_you_scopes($signup_places, array $loc) {
         if (!empty($o['value'])) $values[] = (string) $o['value'];
     }
     $out = array(); $seen = array();
-    foreach (array_slice($values, 0, 3) as $v) {
+    foreach (array_slice($values, 0, 3) as $pi => $v) {
         $r = function_exists('alt_locations_resolve') ? alt_locations_resolve($v) : null;
         if (!$r) continue;
         $cname = $loc['countries'][$r['country']]['n'] ?? '';
         $state = (strpos((string) $r['state'], 'US-') === 0) ? substr($r['state'], 3) : '';
         if ($state !== '' && !isset($seen['s' . $state])) {
             $seen['s' . $state] = true;
-            $out[] = array('level' => 'state', 'state' => $state, 'country' => $cname,
+            $out[] = array('level' => 'state', 'state' => $state, 'country' => $cname, 'place' => $pi,
                            'name' => (string) ($loc['admin'][$r['state']]['n'] ?? $state));
         }
         if ($cname !== '' && !isset($seen['c' . $cname])) {
             $seen['c' . $cname] = true;
-            $out[] = array('level' => 'country', 'state' => '', 'country' => $cname, 'name' => $cname);
+            $out[] = array('level' => 'country', 'state' => '', 'country' => $cname, 'place' => $pi, 'name' => $cname);
         }
     }
     return $out;
@@ -58,6 +58,35 @@ function alt_near_you_pick(array $scopes, callable $fetch) {
         if ($rows) return array('scope' => $scope, 'rows' => $rows);
     }
     return null;
+}
+
+/**
+ * One pick per chosen place (todo#3738: a reader with two places gets both, not only the first
+ * that has rows). Scopes are grouped by their 'place' tag; each group keeps the narrowest-first
+ * rule of alt_near_you_pick(). Returns a list of picks, possibly empty. Pure.
+ */
+function alt_near_you_pick_each(array $scopes, callable $fetch) {
+    $groups = array();
+    foreach ($scopes as $s) $groups[(int) ($s['place'] ?? 0)][] = $s;
+    ksort($groups);
+    $picks = array();
+    foreach ($groups as $g) {
+        $p = alt_near_you_pick($g, $fetch);
+        if ($p) $picks[] = $p;
+    }
+    return $picks;
+}
+
+/** Joins the sections of several picks into one array('html','text') or null. Pure. */
+function alt_near_you_sections(array $picks) {
+    $html = ''; $text = array();
+    foreach ($picks as $p) {
+        $sec = alt_near_you_section($p);
+        if (!$sec) continue;
+        $html .= $sec['html'];
+        $text[] = $sec['text'];
+    }
+    return $html === '' ? null : array('html' => $html, 'text' => implode("\n\n", $text));
 }
 
 /** array('html','text') or null. Pure. */
@@ -122,7 +151,7 @@ function alt_near_you_section_for($row, $from, $to) {
     }
     $scopes = alt_near_you_scopes((string) $row['signup_places'], alt_locations());
     if (!$scopes) return null;
-    return alt_near_you_section(alt_near_you_pick($scopes, function ($s) use ($from, $to) {
+    return alt_near_you_sections(alt_near_you_pick_each($scopes, function ($s) use ($from, $to) {
         return alt_near_you_rows($s, $from, $to);
     }));
 }

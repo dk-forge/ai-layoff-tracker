@@ -49,6 +49,10 @@ $out['country_pick'] = $p2['scope']['level'];
 $out['nothing'] = alt_near_you_section(alt_near_you_pick($ny, function ($s) { return array(); }));
 $sec = alt_near_you_section($p1);
 $out['html'] = $sec['html']; $out['text'] = $sec['text'];
+$two = alt_near_you_scopes(json_encode(array('place' => array('value' => 'gn:nyc'), 'other' => array(array('value' => 'DE')))), $loc);
+$mp = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(array('company' => $s['name'] . ' Co', 'job_count' => 7, 'd' => '2026-12-23')); }));
+$out['multi_text'] = $mp ? $mp['text'] : null;
+$out['multi_none'] = alt_near_you_sections(alt_near_you_pick_each($two, function ($s) { return array(); }));
 $pr = alt_near_you_prompt('https://x.test/prefs/abc');
 $out['prompt'] = $pr; $out['prompt_none'] = alt_near_you_prompt('');
 echo json_encode($out);
@@ -91,6 +95,15 @@ class NearYou(unittest.TestCase):
         self.assertIn("Near you: New York", self.r["html"])
         self.assertIn("Acme, 120 jobs, 23 Dec 2026", self.r["text"])
         self.assertIn("you chose New York", self.r["text"])
+
+    def test_reader_with_two_places_gets_a_section_for_each(self):
+        t = self.r["multi_text"]
+        self.assertIn("Near you: New York", t)
+        self.assertIn("Near you: Germany", t)
+        self.assertLess(t.index("Near you: New York"), t.index("Near you: Germany"))
+
+    def test_two_places_without_rows_still_mean_no_section(self):
+        self.assertIsNone(self.r["multi_none"])
 
     def test_prompt_links_to_the_readers_own_page_or_is_absent(self):
         self.assertIn("https://x.test/prefs/abc", self.r["prompt"]["text"])
