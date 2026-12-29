@@ -1,5 +1,8 @@
-/* Fold "Make it local (optional)" in the footer newsletter. Moves the legend
-   text into a real button; the form, its fields and what it sends are untouched. */
+/* Footer newsletter, two small behaviours. The form, its fields and what it sends are untouched.
+   1) Fold "Make it local (optional)": moves the legend text into a real button.
+   2) Slim form: the choices, place fields and consent note open when someone starts to sign up
+      (focus or typing in the email field, or pressing the send button), and the first press of
+      the button only opens them, so nobody sends before the consent text and choices are on screen. */
 (function () {
   function fold() {
     var sets = document.querySelectorAll('.atr-ft-inner .tit-signup-local');
@@ -22,6 +25,28 @@
       });
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fold);
-  else fold();
+  function slim() {
+    var forms = document.querySelectorAll('.atr-ft-inner .tit-signup form');
+    for (var i = 0; i < forms.length; i++) {
+      (function (form) {
+        if (form.classList.contains('atr-ft-slim')) return;
+        form.classList.add('atr-ft-slim');
+        function open() { form.classList.add('is-open'); }
+        form.addEventListener('focusin', open);
+        form.addEventListener('input', open);
+        form.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t || !t.closest || !t.closest('.tit-signup-submit')) return;
+          if (form.classList.contains('is-open')) return;
+          e.preventDefault();
+          open();
+          var first = form.querySelector('input[name="consent"]');
+          if (first) first.focus();
+        }, true);
+      })(forms[i]);
+    }
+  }
+  function init() { fold(); slim(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
