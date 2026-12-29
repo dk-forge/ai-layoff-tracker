@@ -22,6 +22,19 @@ class PartOfLargerCut(unittest.TestCase):
                                  row(2, "Acme", 400, "2026-12-02", st="warn")]), [])
         self.assertEqual(p.scan([row(1, "Acme", 1000, "2026-12-01"), row(2, "Acme", 990, "2026-12-01")]), [])
 
+    def test_weekly_window_catches_oracle_and_dateless_is_separate(self):
+        rows = [row(70257, "Oracle", 21000, "2026-04-06", "Multiple countries"),
+                row(178693, "Oracle", 12000, "2026-08-17", "India"),
+                row(178965, "Oracle", 10000, "", "India")]
+        self.assertEqual(p.scan(rows, judged=set()), [])
+        self.assertEqual(len(p.scan(rows, 365, judged=set())), 1)
+        self.assertEqual(len(p.scan(rows, dateless=True, judged=set())), 2)
+
+    def test_judged_pair_does_not_come_back(self):
+        rows = [row(1, "Acme", 7000, "2026-12-01"), row(2, "Acme", 4000, "2026-12-02")]
+        self.assertEqual(len(p.scan(rows, judged=set())), 1)
+        self.assertEqual(p.scan(rows, judged={("2", "1")}), [])
+
 
 if __name__ == "__main__":
     unittest.main()

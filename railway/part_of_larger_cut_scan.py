@@ -12,6 +12,8 @@ calls a model.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import sys
 
@@ -20,7 +22,12 @@ try:
 except ModuleNotFoundError:
     from railway import duplicate_shape_scan as dss
 
-WINDOW_DAYS = 60
+WINDOW_DAYS = 60          # daily list
+WEEKLY_WINDOW_DAYS = 365  # weekly list (Oracle: 133 days apart)
+#: One verdict per judged pair, so it never comes back:
+#: [{"small": id, "big": id, "verdict": "real|separate", "by": who, "on": date}]
+VERDICTS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "part_of_cut_verdicts.json")
 #: The smaller row must be a real share of the bigger one, not noise.
 MIN_SHARE, MAX_SHARE = 0.05, 0.90
 _SUFFIX = re.compile(r"\b(inc|corp|corporation|co|ltd|llc|plc|group|holdings?|"
@@ -39,7 +46,15 @@ def _same_company(a, b):
                                 or ka.startswith(kb + " ") or kb.startswith(ka + " "))
 
 
-def is_part_of(small, big, window=WINDOW_DAYS):
+def load_judged(path=VERDICTS):
+    try:
+        with open(path) as fh:
+            return {(str(v["small"]), str(v["big"])) for v in json.load(fh)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
+
+
+def is_part_of(small, big, window=WINDOW_DAYS, dateless=False):
     if small is big or small.get("id") == big.get("id"):
         return False
     ev_a, ev_b = small.get("event_id"), big.get("event_id")
@@ -53,15 +68,20 @@ def is_part_of(small, big, window=WINDOW_DAYS):
     if not dss.countries_compatible(small, big) or not _same_company(small, big):
         return False
     ds, db = dss.row_date(small), dss.row_date(big)
+    if dateless:   # exactly one side has no date: cannot be window-checked
+        return (ds is None) != (db is None)
     return ds is not None and db is not None and abs((ds - db).days) <= window
 
 
-def scan(rows, window=WINDOW_DAYS):
+def scan(rows, window=WINDOW_DAYS, dateless=False, judged=None):
+    judged = load_judged() if judged is None else judged
     usable = [r for r in rows if dss.eligible(r)]
     out = []
     for small in usable:
         for big in usable:
-            if is_part_of(small, big, window):
+            if (str(small.get("id")), str(big.get("id"))) in judged:
+                continue
+            if is_part_of(small, big, window, dateless):
                 out.append({"small": small, "big": big})
     out.sort(key=lambda p: (-int(p["big"]["job_count"]), str(p["small"].get("id"))))
     return out
@@ -75,9 +95,13 @@ def main(argv=None):
     except dss.SweepAborted as exc:
         print(f"UNKNOWN: sweep aborted ({exc}); this is not a pass")
         return 3
-    found = scan(rows)
-    print(f"scanned {len(rows)} rows, complete={complete}, flagged {len(found)} (review only)")
-    for p in found[:50]:
+    weekly = "--weekly" in argv
+    found = scan(rows, WEEKLY_WINDOW_DAYS if weekly else WINDOW_DAYS)
+    nodate = scan(rows, dateless=True)
+    print(f"scanned {len(rows)} rows, complete={complete}, window="
+          f"{WEEKLY_WINDOW_DAYS if weekly else WINDOW_DAYS}d, flagged {len(found)} "
+          f"+ {len(nodate)} dateless (review only)")
+    for p in found[:50] + nodate[:50]:
         s, b = p["small"], p["big"]
         print(f"  {s.get('id')} {s.get('company_name')} {s.get('job_count'):,} "
               f"inside? {b.get('id')} {b.get('company_name')} {b.get('job_count'):,}")
