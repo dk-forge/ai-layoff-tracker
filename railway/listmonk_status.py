@@ -22,6 +22,8 @@ except ModuleNotFoundError:  # pragma: no cover - imported as railway.<module>
 
 UA = "AiLayoffTracker/1.0 (+https://asktherecruiter.com)"
 SCOPE = "listmonk-sync"
+# Results the plugin records after a call Listmonk accepted (listmonk-sync.php).
+PROVEN_OK = ("synced", "unlinked")
 
 
 def fetch(site, path, key):
@@ -36,18 +38,29 @@ def verdict(config, stats, public=False):
         return "unknown", "the plugin did not answer the status route"
     if not config.get("configured"):
         return "unconfigured", "the plugin has no Listmonk credentials"
-    sync = config.get("sync") or {}
-    result, code = sync.get("last_result"), int(sync.get("last_code") or 0)
+    sync = config.get("sync")
+    if not isinstance(sync, dict):
+        return "unknown", "the plugin returned no sync status"
+    result = sync.get("last_result")
+    try:
+        code = int(sync.get("last_code") or 0)
+    except (TypeError, ValueError):
+        return "unknown", "the plugin returned an unreadable HTTP code"
     if result == "failed":
         detail = "" if public else f" ({sync.get('last_detail') or 'no detail'})"
         return "failing", f"the last sync failed with HTTP {code}{detail}"
-    return "ok", f"the last sync was '{result}' (HTTP {code})"
+    if result in PROVEN_OK:
+        return "ok", f"the last sync was '{result}' (HTTP {code})"
+    # No sync recorded yet, or a result this check does not know: never a recovery.
+    return "unknown", "no successful sync is recorded yet"
 
 
 def report(config, stats, public=False):
-    sync = (config or {}).get("sync") or {}
-    who = (config or {}).get("whoami") or {}
-    confirmed = ((stats or {}).get("confirmed") or {}).get("total")
+    config = config if isinstance(config, dict) else {}
+    stats = stats if isinstance(stats, dict) else {}
+    sync = config.get("sync") if isinstance(config.get("sync"), dict) else {}
+    who = config.get("whoami") if isinstance(config.get("whoami"), dict) else {}
+    confirmed = (stats.get("confirmed") if isinstance(stats.get("confirmed"), dict) else {}).get("total")
     lines = [
         f"confirmed subscribers in WordPress: {confirmed}",
         f"sync counts since counting began: {sync.get('counts')}",
@@ -87,9 +100,9 @@ def main():
                           f"{reason}\n\n{text}\n\nNew confirmed subscribers are not reaching the Listmonk lists. "
                           "The user's role or the stored credentials usually changed.",
                           dedupe_key=SCOPE, what="Listmonk sync alert")
-    elif state == "ok":
+    elif state == "ok":  # UNKNOWN and UNCONFIGURED never resolve an alert
         ops_notify.resolve(SCOPE, "Listmonk sync is working again", text, what="Listmonk recovery notice")
-    return 0
+    return 3 if state == "unknown" else 0
 
 
 if __name__ == "__main__":
