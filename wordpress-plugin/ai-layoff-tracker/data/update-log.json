@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-front-headline",
+   "date": "2026-12-29",
+   "version": "2.20.554",
+   "type": "Fix",
+   "area": "blog",
+   "text": "The blog front page headline now reads \"Tailor your resume for the job you want.\" with the button \"Check my resume\", while the new blog look is on. On phones the footer newsletter heading lines up with the Email label and has room under its text."
+  },
+  {
    "slug": "footer-centered",
    "date": "2026-12-29",
    "version": "2.20.553",
