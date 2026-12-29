@@ -84,13 +84,13 @@ class VerifiedRankings(unittest.TestCase):
         self.addCleanup(db.close)
         db.executescript("""
             CREATE TABLE cuts(id, company, job_count, layoff_date, country, state,
-                              ai_explicit, industry, announced, superset_of);
+                              ai_explicit, industry, announced, superset_of, source_url);
             INSERT INTO cuts VALUES
-              (1,'Filed',100,'2026-12-01','US','CA',0,'Tech',0,0),
-              (2,'Plan',300,'2026-12-02','FR','',0,'Building',1,0),
-              (3,'Filed',500,'2026-12-03','US','CA',1,'Tech',1,0),
-              (4,'Member',200,'2026-12-04','US','CA',0,'Tech',0,1),
-              (5,'Prior',600,'2026-11-30','US','CA',0,'Tech',0,0);
+              (1,'Filed',100,'2026-12-01','US','CA',0,'Tech',0,0,''),
+              (2,'Plan',300,'2026-12-02','FR','',0,'Building',1,0,''),
+              (3,'Filed',500,'2026-12-03','US','CA',1,'Tech',1,0,''),
+              (4,'Member',200,'2026-12-04','US','CA',0,'Tech',0,1,''),
+              (5,'Prior',600,'2026-11-30','US','CA',0,'Tech',0,0,'');
         """)
 
         def query(marker):

@@ -5033,3 +5033,5 @@ html body .atr-ft-link:not(.alt-hero *):not(.alt-datastrip *) :is(a,b,strong,cod
 .alt-hub-block code { overflow-wrap: anywhere; font-size: 13px; }
 .alt-hub-block a { color: var(--alt-accent); font-weight: 600; }
 .alt-hub-note { color: var(--alt-ink-warm-2); }
+.alt-op-rowsrc { font-size: 12.5px; font-weight: 600; margin-left: 6px; text-decoration: none; color: var(--alt-accent, var(--alt-accent)); }
+.alt-op-rowsrc:hover { text-decoration: underline; }

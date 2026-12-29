@@ -193,7 +193,7 @@ $alt_delta = $alt_pv > 0 ? round(100 * ($alt_v - $alt_pv) / $alt_pv) : null;
 $alt_ai_pct = $alt_v > 0 ? round(100 * $alt_ai_v / max(1, $alt_v)) : 0;
 
 $alt_largest = $wpdb->get_results($wpdb->prepare(
-    "SELECT company, job_count, layoff_date, country, state, ai_explicit
+    "SELECT company, job_count, layoff_date, country, state, ai_explicit, source_url
      FROM $alt_t WHERE superset_of=0 AND announced=0 AND layoff_date BETWEEN %s AND %s AND job_count > 0$alt_geo
      ORDER BY job_count DESC, id DESC LIMIT 5", $alt_from, $alt_to), ARRAY_A) ?: array();
 // AI attributions for this period with source excerpts. This is the
@@ -392,7 +392,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
         <table class="alt-op-table"><tbody>
         <?php foreach ($alt_largest as $r) :
             $loc = alt_short_location($r['state'], $r['country']); ?>
-          <tr><td class="alt-op-co"><a href="<?php echo $alt_rlink(array('company' => $r['company'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($r['company']); ?></a><?php echo $loc ? ' <span class="alt-muted">· ' . esc_html($loc) . '</span>' : ''; ?><?php echo !empty($r['ai_explicit']) ? ' 🤖' : ''; ?></td>
+          <tr><td class="alt-op-co"><a href="<?php echo $alt_rlink(array('company' => $r['company'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($r['company']); ?></a><?php echo $loc ? ' <span class="alt-muted">· ' . esc_html($loc) . '</span>' : ''; ?><?php echo !empty($r['ai_explicit']) ? ' 🤖' : ''; ?><?php echo !empty($r['source_url']) ? ' <a class="alt-op-rowsrc" href="' . esc_url($r['source_url']) . '" target="_blank" rel="noopener nofollow">Source</a>' : ''; ?></td>
               <td class="alt-op-num"><?php echo number_format((int) $r['job_count']); ?></td></tr>
         <?php endforeach; ?>
         <?php if (!$alt_largest) : ?><tr><td colspan="2" class="alt-muted">No documented cuts recorded for this period.</td></tr><?php endif; ?>
