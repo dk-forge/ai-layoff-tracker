@@ -13,5 +13,9 @@
     ["Altinget (DA)", "https://www.altinget.dk/rss"],
     ["The Local Denmark (EN)", "https://www.thelocal.dk/feed"],
     ["CPH Post (EN)", "https://cphpost.dk/feed/"]
+  ],
+  "Pacific (RNZ, read-only probe of the live feed that reports not-RSS)": [
+    ["RNZ Pacific (current collector URL)", "https://www.rnz.co.nz/rss/pacific.xml"],
+    ["RNZ Business", "https://www.rnz.co.nz/rss/business.xml"]
   ]
 }
