@@ -2159,7 +2159,7 @@
         apiGet('aggregate', { years: String(d.currentYear), date_basis: 'notice' }).then(function (a) {
             var t = a && a.totals;
             if (!t || t.to_date_jobs == null) return;
-            el.textContent = d.currentYear + ' so far: ' + fmt(t.to_date_jobs) + ' documented job cuts';
+            el.textContent = d.currentYear + ' so far: ' + fmt(Math.max(0, t.to_date_jobs - (t.to_date_announced_jobs || 0))) + ' documented job cuts';
             el.hidden = false;
         }).catch(function () { /* leave the line hidden: nothing is claimed */ });
     }

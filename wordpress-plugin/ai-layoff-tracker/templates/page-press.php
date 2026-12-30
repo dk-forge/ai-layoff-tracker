@@ -510,6 +510,11 @@ if (!is_array($alt_ps)) {
     // can state the other surface's figure instead of claiming one of ours is
     // it. This is the read that replaces the sentence that went stale.
     $alt_fy = $alt_pstats_filed(sprintf('%04d-01-01', $alt_y2), sprintf('%04d-12-31', $alt_y2));
+    // In January the home page headlines the year just ended, so the sentence
+    // that quotes its figure is built from that year on both bases.
+    $alt_hy  = function_exists('alt_headline_year') ? alt_headline_year() : $alt_y2;
+    $alt_hye = $alt_hy === $alt_y2 ? $alt_cy : $alt_pstats(sprintf('%04d-01-01', $alt_hy), sprintf('%04d-12-31', $alt_hy));
+    $alt_hyf = $alt_hy === $alt_y2 ? $alt_fy : $alt_pstats_filed(sprintf('%04d-01-01', $alt_hy), sprintf('%04d-12-31', $alt_hy));
     $alt_ps['split'] = array(
         'year'     => $alt_y2,
         'as_of'    => gmdate('M j, Y', $alt_press_now),
@@ -520,6 +525,9 @@ if (!is_array($alt_ps)) {
         // 'home_*' rather than 'filed_*' because what makes it worth a query
         // is whose number it is, not which basis produced it.
         'home_calendar' => (int) ($alt_fy->v ?? 0),
+        'home_year'     => $alt_hy,
+        'home_this'     => (int) ($alt_hye->v ?? 0),
+        'home_figure'   => (int) ($alt_hyf->v ?? 0),
         'home_basis'    => 'notice',
         'basis'         => 'effective',
     );
@@ -638,7 +646,7 @@ if (!is_array($alt_ps)) {
            printed. A journalist who lands here and then opens the tracker sees
            the number they are about to meet, before they meet it. */ ?>
   <h3 id="alt-press-which-date">Before you quote a number: which date</h3>
-  <p class="alt-press-basis-cross"><?php echo esc_html(function_exists('alt_basis_cross_sentence') ? alt_basis_cross_sentence($alt_sp['home_calendar'], $alt_sp['calendar'], (string) $alt_sp['year']) : ''); ?></p>
+  <p class="alt-press-basis-cross"><?php echo esc_html(function_exists('alt_basis_cross_sentence') ? alt_basis_cross_sentence($alt_sp['home_figure'] ?? $alt_sp['home_calendar'], $alt_sp['home_this'] ?? $alt_sp['calendar'], (string) ($alt_sp['home_year'] ?? $alt_sp['year'])) : ''); ?></p>
   <p class="alt-muted">Filing date is when the notice was lodged; effective date is when the cut lands. The same records, sorted into years by two different dates, so the two totals are not a discrepancy and neither is a revision of the other. Reproduce the home page's figure with <code>aggregate?years=<?php echo (int) $alt_sp['year']; ?>&amp;date_basis=notice</code> and this page's with <code>date_basis=effective</code>. <a href="<?php echo esc_url(add_query_arg(array('years' => (int) $alt_sp['year'], 'date_basis' => 'notice'), home_url('/ai-layoff-tracker/'))); ?>">Open the tracker on the filing basis</a> &middot; <a href="<?php echo esc_url(add_query_arg(array('years' => (int) $alt_sp['year'], 'date_basis' => 'effective'), home_url('/ai-layoff-tracker/'))); ?>">on the effective basis</a>.</p>
 
   <?php
