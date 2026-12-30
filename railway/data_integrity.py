@@ -1200,7 +1200,8 @@ class MovementInvariant:
         # entry that discloses no total makes this UNJUDGED rather than clean.
         state, line = account_for_disclosures(
             (self.disclosed or ctx.disclosed)(prior.get("captured_at")),
-            d_jobs, d_entries, floor, base_mean, h.mean_factor)
+            d_jobs, d_entries, floor, base_mean, h.mean_factor,
+            side_field=CONTAINMENT_SIDE_FIELDS.get(h.name))
         if state == PASS:
             return _out(PASS, f"{line} (over {span:.1f}d)", observed=observed)
         if state == UNKNOWN:
@@ -1377,7 +1378,7 @@ def _disclosed_removals(since_iso):
 
 
 def account_for_disclosures(disclosed, d_jobs, d_entries, floor, base_mean,
-                            mean_factor):
+                            mean_factor, side_field=None):
     """Does the disclosed removal arithmetic settle this movement?
 
     Returns `(state, line)`. `state` is PASS when the movement is fully
@@ -1416,14 +1417,45 @@ def account_for_disclosures(disclosed, d_jobs, d_entries, floor, base_mean,
             f"UNJUDGED, not clean: {named}. The jobs those rows carried were never "
             f"measured, and a missing figure is not a zero")
     removed = disclosed.measured_jobs
+    removed_rows = disclosed.rows
+    scope_note = ""
+    if side_field:
+        # A SUBSET SLICE (us_all_time) is credited only with the removals that left
+        # IT. The log states each removal's in-slice share (`us_jobs`), so the
+        # country is a recorded fact and not something inferred from what is left
+        # over. 2026-12-30: the whole worldwide disclosure (204,125 jobs, 86 rows)
+        # was subtracted from the US slice although 113,107 of it left non-US rows,
+        # which turned +3,898 of ordinary arrivals into "+117,005 on 42 entries" and
+        # a FAIL. Absent is not zero: one removal with no stated share makes the
+        # split unknowable, and that is UNKNOWN, never a guess in either direction.
+        split = disclosed.split_by_side(side_field)
+        if split is None:
+            missing = [e for e in disclosed.entries
+                       if _corrections_reader().entry_jobs({"jobs": e.get(side_field)}) is None]
+            named = "; ".join(
+                f"{e.get('date')}: {e.get('count')} {e.get('action')} ("
+                f"{(e.get('reason') or '').strip()[:80]})" for e in missing[:3])
+            return UNKNOWN, (
+                f"{len(missing)} disclosed removal(s) in this window do not say how many of "
+                f"their jobs sat inside this slice (`{side_field}`), so which of them left "
+                f"THIS slice cannot be placed. UNJUDGED, not clean: {named}")
+        inside, outside = split
+        removed = inside
+        removed_rows = sum(max(0, int(e.get("count") or 0)) for e in disclosed.entries
+                           if (_corrections_reader().entry_jobs({"jobs": e.get(side_field)}) or 0) > 0)
+        scope_note = (f" ({outside:,} more disclosed jobs left rows outside this slice and "
+                      f"are not counted here)")
     residual_jobs = d_jobs + removed
     # The removed rows are accounted for by their OWN jobs above, so they leave
     # the entry allowance: what is left has to be carried by the rows that
     # actually arrived. This is not double counting, it is the same subtraction
-    # applied to both halves of the ratio.
-    residual_entries = d_entries + disclosed.rows
+    # applied to both halves of the ratio. For a subset slice only entries that
+    # removed something INSIDE it count; an entry with an in-slice share of 0 left
+    # no row here (a mixed entry counts whole, which can only widen the allowance
+    # by rows that were not ours: the jobs test above is the strict one).
+    residual_entries = d_entries + removed_rows
     head = (f"{d_jobs:+,} jobs, of which {removed:,} were removed by "
-            f"{disclosed.rows} disclosed correction row(s), leaving "
+            f"{removed_rows} disclosed correction row(s){scope_note}, leaving "
             f"{residual_jobs:+,} on {residual_entries:+,} arriving entries")
     if abs(residual_jobs) <= floor:
         return PASS, f"{head}, inside the {floor:,.0f} floor"
