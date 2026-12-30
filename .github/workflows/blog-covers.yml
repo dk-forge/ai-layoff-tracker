@@ -72,7 +72,9 @@ jobs:
             upload)
               COUNT=$(ls blog-covers/*.png | wc -l)
               [ "$COUNT" -gt 0 ] || { echo "::error::No PNG files in blog-covers/."; exit 1; }
-              timeout 240 lftp -c "$COMMON mkdir -p \"$COVERS_DIR\"; mirror --reverse --only-newer --include-glob '*.png' --exclude-glob '*' blog-covers \"$COVERS_DIR\";"
+              # Only the PNGs go up (a copy folder instead of lftp include/exclude filters, whose order rules are easy to get wrong).
+              rm -rf covers-upload && mkdir covers-upload && cp blog-covers/*.png covers-upload/
+              timeout 240 lftp -c "$COMMON mkdir -p \"$COVERS_DIR\"; mirror --reverse --only-newer covers-upload \"$COVERS_DIR\";"
               echo "Uploaded $COUNT cover file(s). Nothing is visible until action=enable."
               ;;
             enable)

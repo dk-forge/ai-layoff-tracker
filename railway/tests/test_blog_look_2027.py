@@ -99,6 +99,8 @@ class BlogLook2027(unittest.TestCase):
         self.assertNotIn(" --delete ", wf.split("COMMON=")[1])
         self.assertNotIn("${{ inputs.action }}", wf.split("run: |")[1])  # input reaches the shell through env only
         self.assertIn("curl -s --fail", wf)
+        self.assertNotIn("include-glob", wf)  # filter order is easy to get wrong; a copy folder holds only the PNGs
+        self.assertIn("cp blog-covers/*.png covers-upload/", wf)
         for f in ("12992", "13784"):
             self.assertTrue((ROOT / "blog-covers" / (f + ".png")).exists())
         for f in ("reader_freshness", "blog_read_cache", "authenticated_blog_reads"):
