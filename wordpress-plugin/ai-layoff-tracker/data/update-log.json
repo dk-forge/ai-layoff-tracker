@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "header-launch-button",
+   "date": "2026-12-30",
+   "version": "2.20.559",
+   "type": "New",
+   "area": "blog",
+   "text": "For signed-out visitors the top button of the blog header now reads \"Tell me when I can try it\" and opens the launch page, matching the new homepage. Signed-in readers see no change."
+  },
+  {
    "slug": "blog-covers",
    "date": "2026-12-29",
    "version": "2.20.558",

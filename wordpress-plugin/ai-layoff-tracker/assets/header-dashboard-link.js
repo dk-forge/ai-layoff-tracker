@@ -26,10 +26,17 @@
   if(member)hdr.className+=' atr-has-community';
   if(member)link('https://community.asktherecruiter.com/','Community',['data-alt-community-link','1'],';border:1px solid currentColor;border-radius:8px;padding:4px 10px');
   /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Log in in the same slot.
-     Same words as the app: "Log in" and "Start free" (coordinator call 2026-12-25). Only the label of the
-     main button changes, and only when signed out; its link is untouched. */
+     Same words as the app: "Log in" and the launch button (see below). Only the label and link of the
+     main button change, and only when signed out. */
   link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Log in',['data-alt-dashboard-link',signedIn?'1':'signin']);
-  if(!signedIn&&cta)cta.textContent='Start free';
+  /* Dk 2026-12-30: the top button matches the new homepage's ("Tell me when I can try it") and opens the launch page. */
+  if(!signedIn&&cta){
+    cta.setAttribute('href','https://asktherecruiter.com/launch');
+    /* The full words ran past the screen edge up to about 700px wide (checked at 320 to 700), so narrow screens read "Notify me". */
+    var longLabel='Tell me when I can try it',mq2=(typeof window!=='undefined'&&window.matchMedia)?window.matchMedia('(max-width:700px)'):null;
+    var fit2=function(){cta.textContent=mq2&&mq2.matches?'Notify me':longLabel;};
+    fit2();if(mq2&&mq2.addEventListener)mq2.addEventListener('change',fit2);
+  }
   /* Signed in on a phone the long label "Tailor my resume" pushed the button off the screen next to
      Dashboard (checked at 375 and 320 px), so up to 1100px it reads "Tailor"; wider screens keep the full label. */
   if(signedIn&&cta&&typeof window!=='undefined'&&window.matchMedia){
