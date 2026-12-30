@@ -257,25 +257,13 @@ def test_429_is_retried_but_a_lasting_429_is_still_reported(monkeypatch=None):
         fl._PAUSE_BUDGET = 1800
 
 
-# At the END, so every test above is bound: tests defined after this loop
-# used to be collected by pytest only and never ran under the unittest runner.
-class FinishLine(unittest.TestCase):
-    pass
-
-
-for _n, _f in list(globals().items()):
-    if _n.startswith("test_") and callable(_f):
-        setattr(FinishLine, _n, staticmethod(_f))
-
-
 # --- the one source line per section: run the real check JS in headless Chrome ---
 def _numbers_in(html_body: str) -> dict:
     import json, shutil, subprocess, tempfile, os, re
     chrome = (os.environ.get("CHROME_BIN") or shutil.which("google-chrome")
               or shutil.which("chromium") or shutil.which("chromium-browser"))
     if not chrome:
-        import pytest
-        pytest.skip("no headless Chrome here")
+        raise unittest.SkipTest("no headless Chrome here")
     page = ("<!doctype html><html><body><main>" + html_body + "</main><script>"
             "document.body.setAttribute('data-out', (" + fl.numbers_js() + "));"
             "</script></body></html>")
@@ -325,3 +313,14 @@ def test_a_marked_totals_table_is_covered_and_a_marked_entry_is_not():
     r = _numbers_in('<section>' + LINE + '<table data-own-totals><tbody><tr><td>Ohio</td><td>1,200 jobs</td></tr></tbody></table>'
                     '<table data-own-totals><tbody><tr data-entry><td>Acme</td><td>3,400 jobs</td></tr></tbody></table></section>')
     assert len(r["unsourced"]) == 1 and "3,400" in r["unsourced"][0]
+
+
+# At the END, so every test above is bound: tests defined after this loop
+# used to be collected by pytest only and never ran under the unittest runner.
+class FinishLine(unittest.TestCase):
+    pass
+
+
+for _n, _f in list(globals().items()):
+    if _n.startswith("test_") and callable(_f):
+        setattr(FinishLine, _n, staticmethod(_f))
