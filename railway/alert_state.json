@@ -162,6 +162,11 @@
       "last": 1789615249,
       "subject": "CI RED: New error watch \u2014 new_error_watch.py exited 3: Sentry could not be checked this run. That is UNKNOWN, not a pass."
     },
+    "rendered-contrast-audit:main:04439d7caed4f0f2": {
+      "first": 1798636198,
+      "last": 1798636198,
+      "subject": "CI RED: Rendered contrast audit \u2014 RESULT: FAIL \u2014 8 contrast violation(s) are live for readers (text and/or control boundaries)."
+    },
     "review-held-rows-two-referees:main:3b0a4a7721dfc40b": {
       "first": 1796973954,
       "last": 1798269646,
@@ -188,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-30T10:16:36+00:00",
+  "updated_at": "2026-12-30T13:09:58+00:00",
   "version": 1
 }
