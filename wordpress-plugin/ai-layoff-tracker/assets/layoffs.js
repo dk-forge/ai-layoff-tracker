@@ -1217,7 +1217,8 @@
     // the baseline has to carry it too or every unfiltered page load would
     // rewrite the address bar with a querystring that changes nothing.
     // qs() preserves insertion order and date_basis is written last.
-    var URL_BASELINE = 'years=' + new Date().getFullYear() + '&date_basis=notice';
+    var HEADLINE_YEAR = String((window.altData && window.altData.headlineYear) || new Date().getFullYear());
+    var URL_BASELINE = 'years=' + HEADLINE_YEAR + '&date_basis=notice';
     function syncUrlFromFilters() {
         if (window.altData && window.altData.embedParams) return; // embed iframe: not a shareable view
         try {
@@ -1720,7 +1721,7 @@
             });
         });
         var clr = document.getElementById('alt-af-clear');
-        if (clr) clr.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [String(new Date().getFullYear())]); updateDropdownSummaries(); refreshAll(); });
+        if (clr) clr.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [HEADLINE_YEAR]); updateDropdownSummaries(); refreshAll(); });
     }
 
     /* ------------------------------------------------------------------ */
@@ -1834,7 +1835,7 @@
         // the window into what has taken effect and what has not; the stamp
         // just names the window. (Defect: the stamp said YTD over the whole
         // year while the page's own FAQ schema published the to-date figure.)
-        if (bare && years[0] === String(new Date().getFullYear())) return years[0];
+        if (bare && years[0] === HEADLINE_YEAR) return years[0];
         var period = currentPeriodLabel();
         return period === 'all time' ? 'all time' : period.replace(/^in /, '');
     }
@@ -2147,6 +2148,20 @@
         if (years.length) parts.push(years.slice().sort().join(' & '));
         if (from || to) parts.push((from ? fmtDate(from) : 'the start') + ' to ' + (to ? fmtDate(to) : 'now'));
         return parts.length ? 'in ' + parts.join(' ') : 'all time';
+    }
+
+    // In January the page opens on the year just ended. The new year is shown
+    // beside it as "so far", never compared with the full year as a rise or fall.
+    function loadNewYearSoFar() {
+        var d = window.altData || {};
+        var el = document.getElementById('alt-hero-sofar');
+        if (!el || !d.currentYear || !d.headlineYear || d.currentYear === d.headlineYear) return;
+        apiGet('aggregate', { years: String(d.currentYear), date_basis: 'notice' }).then(function (a) {
+            var t = a && a.totals;
+            if (!t || t.to_date_jobs == null) return;
+            el.textContent = d.currentYear + ' so far: ' + fmt(t.to_date_jobs) + ' documented job cuts';
+            el.hidden = false;
+        }).catch(function () { /* leave the line hidden: nothing is claimed */ });
     }
 
     // Fill the Years select from the data range, newest first. The list ALWAYS
@@ -4733,7 +4748,7 @@
             var clear = e.target.closest && e.target.closest('.alt-cards-empty-clear');
             if (clear) {
                 clearFilters();
-                writeControl('alt-f-years', [String(new Date().getFullYear())]);
+                writeControl('alt-f-years', [HEADLINE_YEAR]);
                 updateDropdownSummaries();
                 refreshAll();
                 return;
@@ -4788,7 +4803,7 @@
             if (el.type === 'text' || el.type === 'number') el.addEventListener('input', onFilterChange);
         });
         var reset = document.getElementById('alt-f-reset');
-        if (reset) reset.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [String(new Date().getFullYear())]); updateDropdownSummaries(); refreshAll(); });
+        if (reset) reset.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [HEADLINE_YEAR]); updateDropdownSummaries(); refreshAll(); });
 
         // Company typeahead: as the user types (2+ chars), fetch matching
         // employer names from /companies?q= and fill the <datalist>, so the
@@ -6876,7 +6891,7 @@
                 // built some other way later - server-rendered, cached, rebuilt
                 // from a different facet - still cannot leave the default
                 // unselected and quietly open the page on all time.
-                var bootYear = String(new Date().getFullYear());
+                var bootYear = HEADLINE_YEAR;
                 ensureOption('alt-f-years', bootYear, bootYear);
                 writeControl('alt-f-years', [bootYear]);
             }
@@ -6896,6 +6911,7 @@
             updateRangeLabel();
             updateExportLinks();
             fetchAndRenderAggregate(); // charts + stats
+            loadNewYearSoFar();        // January: the new year beside the full year just ended
             loadReconciliation();      // announced-vs-executed links for row detail
             initClaimsOverlay();       // jobless-claims backdrop toggle (macro context)
         }).catch(function () {

@@ -2103,6 +2103,8 @@ function alt_enqueue_assets() {
     // Pass data to JS
     wp_localize_script('alt-js', 'altData', array(
         'apiUrl'    => esc_url_raw(rest_url('layoffs/v1/')),
+        'headlineYear' => alt_headline_year(),
+        'currentYear'  => (int) current_time('Y'),
         // Set only when Chart.js is NOT an enqueued tag (see LAZY CHART.JS above).
         'chartSrc'  => $alt_chart_lazy ? $alt_chart_src : '',
         // Self-hosted, pinned map libraries and atlases (assets/vendor,
@@ -2734,6 +2736,17 @@ function alt_faq_items() {
  *   first      earliest event date, for the coverage ribbon
  * Cached an hour; the write path drops the transient on ingest.
  */
+/**
+ * The year the tracker opens on. The current site year, except in January,
+ * when the new year is nearly empty: it opens on the year just ended (shown
+ * as the full year) and the new year is shown beside it as "so far". From 1
+ * February it switches to the current year with no manual step.
+ */
+function alt_headline_year() {
+    $y = (int) current_time('Y');
+    return ((int) current_time('n') === 1) ? $y - 1 : $y;
+}
+
 function alt_coverage_counts() {
     $c = get_transient('alt_coverage_counts');
     // isset() guard: a transient written before a field existed must recompute
