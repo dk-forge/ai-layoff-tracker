@@ -29,7 +29,14 @@ class BlogLook2027(unittest.TestCase):
             m = re.match(r"^(html[^{]*)\{", line)
             if m:
                 self.assertTrue('data-theme="dark"' in m.group(1) or 'data-theme="light"' in m.group(1), line[:80])
-        self.assertNotIn("prefers-color-scheme: dark", CSS)
+        # dark is only touched for the front-page hero (red phrase on a tinted background); nothing else
+        for blk in re.findall(r"@media \(prefers-color-scheme: dark\) \{(.*?)\n\}\n", CSS, re.S):
+            for line in blk.splitlines():
+                if line.startswith("html"):
+                    self.assertIn("section.wp-block-group.alignfull:first-child", line)
+        for line in CSS.splitlines():
+            if line.startswith('html[data-theme="dark"]') or line.startswith('html:not([data-theme="light"])'):
+                self.assertIn("section.wp-block-group.alignfull:first-child", line)
 
     def test_it_changes_no_content(self):
         self.assertIsNone(re.search(r"(?<![\w-])content:", CSS))
@@ -48,7 +55,8 @@ class BlogLook2027(unittest.TestCase):
             self.assertNotIn(hook, CSS)
 
     def test_front_headline_swap_is_exact_and_goes_back_with_the_switch(self):
-        self.assertIn("'Resume drafts adapted to every job.' => 'Tailor your resume for the job you want.'", PHP)
+        self.assertIn("'Resume drafts adapted to every job.' => 'Tailor your resume for <em class=\"alt-hero-em\">the job you want.</em>'", PHP)
+        self.assertIn("'Tailor your resume for the job you want.' => 'Tailor your resume for <em class=\"alt-hero-em\">the job you want.</em>'", PHP)
         self.assertNotIn("Check my resume", PHP)  # button stays until /check-my-match is live
         self.assertIn("(is_front_page() || is_home()) || !alt_blog_look_2027_on()", PHP)
         self.assertIn("core/heading", PHP)

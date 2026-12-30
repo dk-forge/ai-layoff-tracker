@@ -79,7 +79,8 @@ add_action('wp_enqueue_scripts', 'alt_blog_look_2027_enqueue', 40);
  */
 function alt_blog_look_2027_front_copy() {
     return array(
-        'Resume drafts adapted to every job.' => 'Tailor your resume for the job you want.',
+        'Resume drafts adapted to every job.' => 'Tailor your resume for <em class="alt-hero-em">the job you want.</em>',
+        'Tailor your resume for the job you want.' => 'Tailor your resume for <em class="alt-hero-em">the job you want.</em>',
     );
 }
 
