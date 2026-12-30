@@ -579,6 +579,28 @@
     }
   ],
   "note": "Open headline incidents, read by data_integrity.MovementInvariant. A slice listed under `open` reports FAIL regardless of what today's numbers say \u2014 that is the point: the movement formula's own inputs (elapsed span, arriving rows, baseline age) all widen over time, so an incident left to the calendar closes itself. Do not hand-edit this file. Close an incident with `python3 data_integrity.py --close-incident <slice> --reviewed-by ... --reason ... --rows ... --replacement-jobs ... --replacement-entries ...`, which is the only path that also writes the replacement baseline.",
-  "open": {},
-  "written_at": "2026-12-28T06:29:03Z"
+  "open": {
+    "us_all_time": {
+      "baseline_at_open": {
+        "captured_at": "2026-12-29T03:43:38Z",
+        "entries": 52551,
+        "excluded_entries": 521,
+        "excluded_jobs": 133732,
+        "jobs": 8115546,
+        "recorded_in": "2026-12-29T03:43:56Z"
+      },
+      "detail": "-87,120 jobs over 1.6d on -44 entries (8,115,546 -> 8,028,426). The rows that changed carry at most 81,540 and the largest single row is 60,000, so NO ROW EXPLAINS THIS. Something re-scored rows that were already published: check the last reconcile-supersets run, any /bulk-purge, and the corrections log. -87,120 jobs, of which 204,125 were removed by 86 disclosed correction row(s), leaving +117,005 on +42 arriving entries, which the disclosed removals do NOT explain",
+      "label": "United States jobs, all time",
+      "observed_at_open": {
+        "captured_at": "2026-12-30T17:35:52Z",
+        "entries": 52507,
+        "excluded_entries": 504,
+        "excluded_jobs": 132716,
+        "jobs": 8028426
+      },
+      "opened_at": "2026-12-30T17:36:33Z",
+      "slice": "us_all_time"
+    }
+  },
+  "written_at": "2026-12-30T17:36:33Z"
 }
