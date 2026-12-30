@@ -1514,6 +1514,7 @@
     function fetchAndRenderAggregate() {
         if (!document.getElementById('alt-stats-bar') && !DASH_PRESENT) return;
         var seq = ++AGG_SEQ; // drop stale responses that resolve out of order
+        loadNewYearSoFar();
         var aggParams = (window.altData && window.altData.embedParams) || currentParams();
         var boot = takeBoot('aggregate', aggParams);
         if (boot) { LAST_AGG = boot; LAST_AGG_PARAMS = aggParams; renderStats(boot.totals); renderCharts(boot); return; }
@@ -2152,15 +2153,20 @@
 
     // In January the page opens on the year just ended. The new year is shown
     // beside it as "so far", never compared with the full year as a rise or fall.
+    var SOFAR_TEXT = null;
     function loadNewYearSoFar() {
         var d = (typeof altData !== 'undefined' && altData) || {};
         var el = document.getElementById('alt-hero-sofar');
         if (!el || !d.currentYear || !d.headlineYear || d.currentYear === d.headlineYear) return;
+        // Worldwide, filing basis, no filters: it sits beside the hero only
+        // while the hero is that same view. Any filter hides it.
+        if (qs(currentParams()) !== URL_BASELINE) { el.hidden = true; return; }
+        if (SOFAR_TEXT) { el.textContent = SOFAR_TEXT; el.hidden = false; return; }
         apiGet('aggregate', { years: String(d.currentYear), date_basis: 'notice' }).then(function (a) {
             var t = a && a.totals;
             if (!t || t.to_date_jobs == null) return;
-            el.textContent = d.currentYear + ' so far: ' + fmt(Math.max(0, t.to_date_jobs - (t.to_date_announced_jobs || 0))) + ' documented job cuts';
-            el.hidden = false;
+            SOFAR_TEXT = d.currentYear + ' so far: ' + fmt(Math.max(0, t.to_date_jobs - (t.to_date_announced_jobs || 0))) + ' documented job cuts';
+            if (qs(currentParams()) === URL_BASELINE) { el.textContent = SOFAR_TEXT; el.hidden = false; }
         }).catch(function () { /* leave the line hidden: nothing is claimed */ });
     }
 
@@ -6911,7 +6917,6 @@
             updateRangeLabel();
             updateExportLinks();
             fetchAndRenderAggregate(); // charts + stats
-            loadNewYearSoFar();        // January: the new year beside the full year just ended
             loadReconciliation();      // announced-vs-executed links for row detail
             initClaimsOverlay();       // jobless-claims backdrop toggle (macro context)
         }).catch(function () {
