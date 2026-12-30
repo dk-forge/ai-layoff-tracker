@@ -147,3 +147,9 @@ class SwitchWorkflow(unittest.TestCase):
         self.assertIn("alt-switches", wf)
         self.assertIn("workflow_dispatch", wf)
         self.assertNotIn("blog-look", wf)
+
+
+class DarkContrast(unittest.TestCase):
+    def test_foot_and_chips_take_light_text_when_the_device_asks_for_dark_too(self):
+        css = read("assets", "site-bar-2027.css")
+        self.assertRegex(css, r'prefers-color-scheme: dark\) \{ html:not\(\[data-theme="light"\]\) \.alt-bar-chips, html:not\(\[data-theme="light"\]\) \.alt-bar-foot')
