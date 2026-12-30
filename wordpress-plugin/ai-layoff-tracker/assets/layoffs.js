@@ -2117,7 +2117,7 @@
         setText('alt-stat-states', usSt > 0 ? fmt(usSt) : '0');
         // Singular/plural so "1 countries" never renders
         setText('alt-stat-industries-label', t.industries === 1 ? 'industry' : 'industries');
-        setText('alt-stat-countries-label', (t.countries === 1 ? 'country' : 'countries') + ' with reported layoffs');
+        setText('alt-stat-countries-label', (t.countries === 1 ? 'country' : 'countries') + ' with reported layoffs ' + currentPeriodLabel());
         setText('alt-stat-states-label', (usSt === 1 ? 'US state' : 'US states') + (t.dc ? ' + DC' : ''));
 
         // Only surface an explicit empty-state; the raw earliest/latest range

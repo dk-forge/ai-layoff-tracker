@@ -1062,7 +1062,7 @@ $alt_hero_basis  = 'counted by notice date';
             <div class="alt-stat-card">
                 <span class="alt-stat-value-row"><span class="alt-stat-value" id="alt-stat-companies"><?php echo esc_html($alt_stat('companies')); ?></span><span class="alt-stat-label">Companies <?php echo $alt_tile_i('What this tile covers', 'Coverage in this view: how many distinct employers, industries, countries and US states the current filters return.'); // phpcs:ignore ?></span></span>
                 <span class="alt-stat-line"><b id="alt-stat-industries"><?php echo esc_html($alt_stat('industries')); ?></b> <span id="alt-stat-industries-label">industries</span></span>
-                <span class="alt-stat-line"><b id="alt-stat-countries"><?php echo esc_html($alt_stat('countries')); ?></b> <span id="alt-stat-countries-label">countries with reported layoffs</span></span>
+                <span class="alt-stat-line"><b id="alt-stat-countries"><?php echo esc_html($alt_stat('countries')); ?></b> <span id="alt-stat-countries-label">countries with reported layoffs in <?php echo esc_html(current_time('Y')); ?></span></span>
                 <span class="alt-stat-line"><b id="alt-stat-states"><?php echo esc_html($alt_stat('states')); ?></b> <span id="alt-stat-states-label">US states<?php echo ($alt_sv !== null && !empty($alt_sv['dc'])) ? ' + DC' : ''; ?></span></span>
             </div>
             <div class="alt-stat-card alt-stat-card-ai alt-fam-verified">
