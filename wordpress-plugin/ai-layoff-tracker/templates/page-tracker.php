@@ -594,7 +594,7 @@ $alt_hero_basis  = 'counted by notice date';
         // read all four. One clause per line now, each sitting with the thing
         // it explains. The "less ▪▪▪ more" heat legend is gone: it rendered as
         // stray words beside the columns and it was never a control.
-        $alt_board_html .= '<ul class="alt-sb-foot" data-own-totals>'
+        $alt_board_html .= '<ul class="alt-sb-foot">'
             // The server render is the DEFAULT view and the board now counts
             // on the page's default basis, so this is the "they agree"
             // wording. layoffs.js swaps it for the "different questions"
@@ -685,7 +685,7 @@ $alt_hero_basis  = 'counted by notice date';
 
     <details class="alt-narrative-wrap" id="alt-narrative-wrap" open>
         <summary class="alt-narrative-summary">At a glance: today, this week, this month, the last completed month and quarter, and this year</summary>
-        <div class="alt-narrative" id="alt-narrative"><?php echo $alt_board_html; // phpcs:ignore -- built above from escaped parts ?></div>
+        <div class="alt-narrative" id="alt-narrative" data-own-totals><?php echo $alt_board_html; // phpcs:ignore -- built above from escaped parts ?></div>
     </details>
     <?php /* THE DEFINITION LINE, AND IT IS OUTSIDE THE DISCLOSURE ON PURPOSE.
 
