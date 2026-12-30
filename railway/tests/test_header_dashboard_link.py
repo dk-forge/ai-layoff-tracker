@@ -122,7 +122,9 @@ class DashboardLink(unittest.TestCase):
         self.assertEqual(_run(_session(expires_at=FAR), phone=True)["ctaText"], "Tailor")
         self.assertEqual(_run(_session(expires_at=FAR), phone=False)["ctaText"], "Tailor my resume")
         self.assertIn("(max-width:1100px)", SCRIPT)
-        self.assertEqual(_run({}, phone=True)["ctaText"], "Start free")
+        self.assertEqual(_run({}, phone=True)["ctaText"], "Notify me")
+        self.assertEqual(_run({}, phone=False)["ctaText"], "Tell me when I can try it")
+        self.assertIn("https://asktherecruiter.com/launch", SCRIPT)
 
     def test_a_page_without_the_header_is_left_alone(self):
         self.assertEqual(_run(_session(expires_at=FAR), has_header=False)["added"], [])
