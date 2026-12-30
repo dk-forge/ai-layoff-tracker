@@ -2113,11 +2113,12 @@
         setText('alt-stat-companies', fmt(t.companies));
         setText('alt-stat-industries', fmt(t.industries));
         setText('alt-stat-countries', fmt(t.countries));
-        setText('alt-stat-states', t.states > 0 ? fmt(t.states) : '0');
+        var usSt = t.dc ? t.us_states : t.states;
+        setText('alt-stat-states', usSt > 0 ? fmt(usSt) : '0');
         // Singular/plural so "1 countries" never renders
         setText('alt-stat-industries-label', t.industries === 1 ? 'industry' : 'industries');
         setText('alt-stat-countries-label', (t.countries === 1 ? 'country' : 'countries') + ' with reported layoffs');
-        setText('alt-stat-states-label', t.states === 1 ? 'US state' : 'US states');
+        setText('alt-stat-states-label', (usSt === 1 ? 'US state' : 'US states') + (t.dc ? ' + DC' : ''));
 
         // Only surface an explicit empty-state; the raw earliest/latest range
         // reads as noise (a year filter trivially spans Jan 1–Dec 31).

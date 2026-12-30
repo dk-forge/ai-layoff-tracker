@@ -7193,6 +7193,8 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
                 COUNT(DISTINCT NULLIF(industry,'')) industries,
                 COUNT(DISTINCT CASE WHEN country NOT IN ('','Multiple countries') THEN country END) countries,
                 COUNT(DISTINCT NULLIF(state,'')) states,
+                COUNT(DISTINCT CASE WHEN state NOT IN ('','DC') THEN state END) us_states,
+                MAX(CASE WHEN state = 'DC' THEN 1 ELSE 0 END) dc,
                 MIN(CASE WHEN $date_col > '2000-01-01' THEN $date_col END) min_date,
                 MAX($date_col) max_date
          FROM $table WHERE $where_dd", $params));
@@ -7651,6 +7653,9 @@ function alt_api_aggregate_compute(WP_REST_Request $r) {
             'industries' => (int) $totals->industries,
             'countries'  => (int) $totals->countries,
             'states'     => (int) $totals->states,
+            // DC is not a state: surfaces say "N US states + DC" from these two.
+            'us_states'  => (int) $totals->us_states,
+            'dc'         => (int) $totals->dc,
             'min_date'   => $totals->min_date,
             'max_date'   => $totals->max_date,
         ),
