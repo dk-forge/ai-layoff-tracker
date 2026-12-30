@@ -102,7 +102,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
   </nav>
 
   <h2 id="alt-src-glance">Every source at a glance</h2>
-  <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table">
+  <div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable alt-sources-table">
     <thead><tr><th>Source</th><th>Region / scope</th><th>What it is</th><th>Tier it feeds</th><th>Link</th></tr></thead>
     <tbody>
       <tr>
@@ -315,7 +315,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
   <p class="alt-muted"><b>Two counts, and they answer different questions.</b> The heading counts scheduled sources with usable feeds. The tracker reports <b><?php echo esc_html($alt_filed_phrase); ?></b> with notices on file. Historical records can remain after collection stops, and a scheduled source may have no countable notices yet.</p>
   <?php endif; ?>
   <?php if ($alt_state_urls) : ?>
-  <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table alt-warn-table">
+  <div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable alt-sources-table alt-warn-table">
     <thead><tr><th>State</th><th>Official WARN registry (direct link)</th><th>Check schedule</th></tr></thead>
     <tbody>
     <?php foreach ($alt_state_urls as $alt_code => $alt_url) :
@@ -336,7 +336,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
 
   <h2 id="alt-src-gaps">Gaps in state WARN coverage</h2>
   <p>All 50 states already appear in the tracker through SEC filings and news. The gap is only in state WARN <em>notices</em>. Each state below links to where it publishes (or an explanation of why it doesn't), in plain terms:</p>
-  <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table alt-gap-table">
+  <div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable alt-sources-table alt-gap-table">
     <thead><tr><th>State</th><th>What limits coverage</th><th>Status</th><th>Where it publishes</th><th>Official unemployment (BLS)</th></tr></thead>
     <tbody>
     <?php foreach ($alt_gap_states as $alt_g) :
@@ -381,7 +381,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
   <?php endif; ?>
 
   <h2 id="alt-src-verify">How verification works</h2>
-  <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table">
+  <div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable alt-sources-table">
     <thead><tr><th>Source type</th><th>How it's handled</th></tr></thead>
     <tbody>
       <tr><td>WARN &amp; ERM (structured)</td><td>Imported as-is, with <b>no AI processing</b>. Company, count and date come straight off the official record.</td></tr>
@@ -393,7 +393,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
 
   <h2 id="alt-ai-rubric">How we classify an "AI-attributed" layoff (the rubric)</h2>
   <p>This is the number most likely to be quoted, so here is the exact, testable standard behind it. We report <b>what the employer said</b>, not our own judgment of cause. <b>We never assert in our own voice that AI caused a layoff.</b></p>
-  <div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table">
+  <div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable alt-sources-table">
     <thead><tr><th>Tier</th><th>What qualifies</th><th>Example language</th><th>Counts as&hellip;</th></tr></thead>
     <tbody>
       <tr><td><b>Verified (strict)</b></td><td>The employer names AI/automation as a <b>primary or contributing cause</b> of the cut, and we hold the <b>exact quote</b> from a primary source.</td><td>&ldquo;these roles are being eliminated as AI now performs this work&rdquo;; &ldquo;automation has reduced our need for&hellip;&rdquo;</td><td>Verified AI &#10003;</td></tr>
@@ -405,7 +405,7 @@ $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment(
   <p class="alt-muted">Two honest caveats. (1) The phrase &ldquo;restructuring around AI&rdquo; is sometimes PR cover for ordinary cost-cutting. The <b>broad</b> tier records the framing. It does not verify the cause. (2) Companies rarely say &ldquo;replaced by AI&rdquo; outright, so the strict measure is deliberately conservative. The broad measure exists precisely to show the wider, looser universe alongside it. <b>We always report the two separately and never add them together.</b></p>
   <h2 id="alt-src-reference">Good reference sites (not sources we ingest)</h2>
   <p>Independent work we read and recommend. <b>None of it feeds this tracker.</b> No number on this site comes from any of them, and nothing below is counted, merged or reconciled with our figures. They measure different things from different data, which is exactly why they are worth your time alongside ours.</p>
-  <div class="alt-health-table-wrap"><table class="alt-sources-table">
+  <div class="alt-health-table-wrap"><table data-own-totals class="alt-sources-table">
     <thead><tr><th>Site</th><th>What it measures</th><th>Why it differs from us</th></tr></thead>
     <tbody>
       <tr>

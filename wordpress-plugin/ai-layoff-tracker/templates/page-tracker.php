@@ -187,7 +187,7 @@ $alt_hero_basis  = 'counted by notice date';
     $alt_cov = alt_coverage_counts();
     $alt_cov_first = !empty($alt_cov['first']) ? date_i18n('M Y', strtotime($alt_cov['first'])) : '';
     ?>
-    <section class="alt-datastrip alt-datastrip-top" aria-label="How current this is, and what it covers">
+    <div class="alt-datastrip alt-datastrip-top" aria-label="How current this is, and what it covers">
         <aside class="alt-fresh" aria-label="Freshness">
             <?php echo function_exists('alt_render_status_header') ? alt_render_status_header() : ''; ?>
             <?php if ($alt_next_ts) : ?>
@@ -229,7 +229,7 @@ $alt_hero_basis  = 'counted by notice date';
             <span class="alt-ribbon-scope"><?php echo $alt_cov_first ? '<b>' . esc_html($alt_cov_first) . '</b> to ' : 'Up to '; ?><b><?php echo esc_html(date_i18n('M j, Y')); ?></b> · <b><?php echo (int) $alt_cov['countries']; ?></b> countries · <span class="alt-ribbon-notices">official layoff notices<span class="alt-ribbon-from"> from</span><span class="alt-ribbon-colon">:</span> <b><?php echo (int) $alt_cov['us_states']; ?></b> US states<?php echo !empty($alt_cov['dc']) ? ' + DC' : ''; ?></span></span>
             <span class="alt-ribbon-links"><a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Sources</a> · <a href="#alt-recall-measured">How complete, measured</a> · <a href="#alt-corrections">Corrections</a> · <a href="<?php echo esc_url(home_url('/talent-intelligence-tracker/')); ?>">Hiring is tracked separately</a></span>
         </p>
-    </section>
+    </div>
 
     <header class="alt-hero">
         <div class="alt-hero-main">
@@ -1271,7 +1271,7 @@ $alt_hero_basis  = 'counted by notice date';
                 </label>
             </div>
             <div class="alt-loc-scroll" tabindex="0" role="region" aria-labelledby="alt-loc-title">
-                <table class="alt-loc-table" id="alt-loc-table">
+                <table class="alt-loc-table" id="alt-loc-table" data-own-totals>
                     <thead><tr>
                         <th scope="col" aria-sort="none"><button type="button" data-loc-sort="place">Place</button></th>
                         <th scope="col" class="alt-loc-num" aria-sort="descending"><button type="button" data-loc-sort="jobs">Jobs cut</button></th>
@@ -1474,7 +1474,7 @@ $alt_hero_basis  = 'counted by notice date';
       the export-href plumbing in layoffs.js keep writing all of them.
     */
     ?>
-    <section class="alt-datastrip" aria-label="How to cite this and take it away">
+    <div class="alt-datastrip" aria-label="How to cite this and take it away">
         <p class="alt-citeline">
             <?php if ($alt_sv !== null) : ?>
             <?php /* "so far, as of <today>" is a TO-DATE claim, so it quotes the
@@ -1517,9 +1517,9 @@ $alt_hero_basis  = 'counted by notice date';
                  route to something and none of them has a route above it. */ ?>
         <p class="alt-lead"><span class="alt-lead-links"><a class="alt-report-star" href="<?php echo esc_url(home_url('/ai-layoff-tracker/report/')); ?>">★ Monthly report (1-pager)</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/ai-quotes/')); ?>"><?php echo esc_html(alt_page_link_label('page-ai-quotes.php', 'AI layoffs, in the employer\'s own words')); ?></a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/publisher-tools/')); ?>">Embed this tracker</a></span></p>
         <?php include ALT_PLUGIN_DIR . 'templates/partials/scan-scope.php'; ?>
-    </section>
+    </div>
 
-    <section class="alt-methodology alt-faq" itemscope>
+    <section class="alt-methodology alt-faq" itemscope data-own-totals>
 <?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <div class="alt-detail-h" role="heading" aria-level="2" style="font-size:19px;margin:0 0 10px">Frequently asked questions</div>
         <?php foreach (alt_faq_items() as $qa) : ?>
