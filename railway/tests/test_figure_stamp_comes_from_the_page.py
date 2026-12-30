@@ -96,6 +96,7 @@ def home_html(params, hero=HERO, totals=NOTICE_TOTALS):
         + f'<span id="alt-stat-industries">{totals["industries"]:,}</span>'
         + f'<span id="alt-stat-countries">{totals["countries"]:,}</span>'
         + f'<span id="alt-stat-states">{totals["states"]:,}</span>'
+        + '<span id="alt-stat-states-label">US states</span>'
         + f'<span id="alt-stat-ai">{totals["ai_verified_jobs"]:,}</span>'
         + f'<span id="alt-stat-ai-announced">{totals["ai_announced_jobs"]:,}</span>'
         + f'<span id="alt-stat-all">{totals["jobs"]:,}</span>'

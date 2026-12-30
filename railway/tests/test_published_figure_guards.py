@@ -124,6 +124,7 @@ HOME_HTML = (
     '<span class="alt-stat-value" id="alt-stat-industries">19</span>'
     '<span class="alt-stat-value" id="alt-stat-countries">44</span>'
     '<span class="alt-stat-value" id="alt-stat-states">47</span>'
+    '<span class="alt-stat-label" id="alt-stat-states-label">US states</span>'
     '<span class="alt-stat-value" id="alt-stat-ai">42,253</span>'
     '<span class="alt-stat-label">AI cuts, documented (specific)</span>'
     '<span class="alt-stat-value" id="alt-stat-ai-announced">59,425</span>'

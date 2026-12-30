@@ -29,5 +29,38 @@ class HomeStates(unittest.TestCase):
         self.assertNotEqual(api_value({"states": 50, "us_states": 49, "dc": 1}), 50)
 
 
+def page(label):
+    return f'<b id="alt-stat-states">50</b> <span id="alt-stat-states-label">{label}</span>'
+
+
+class StatesLabel(unittest.TestCase):
+    """The number alone would let a page drop "+ DC" (or claim it) unnoticed."""
+
+    def test_label_with_dc_and_dc_present_is_fine(self):
+        self.assertIsNone(pf._states_problem(page("US states + DC"), {"dc": 1, "us_states": 50}))
+
+    def test_page_dropping_dc_when_the_api_counts_it_fails(self):
+        state, msg = pf._states_problem(page("US states"), {"dc": 1, "us_states": 50})
+        self.assertEqual(state, "FAIL")
+        self.assertIn("no '+ DC'", msg)
+
+    def test_page_claiming_dc_when_the_api_has_none_fails(self):
+        state, msg = pf._states_problem(page("US states + DC"), {"dc": 0, "us_states": 49, "states": 49})
+        self.assertEqual(state, "FAIL")
+        self.assertIn("no DC row", msg)
+
+    def test_no_dc_and_no_dc_label_is_fine(self):
+        self.assertIsNone(pf._states_problem(page("US states"), {"dc": 0, "states": 49}))
+
+    def test_dc_without_an_explicit_us_states_fails_closed(self):
+        state, msg = pf._states_problem(page("US states + DC"), {"dc": 1, "states": 51})
+        self.assertEqual(state, "FAIL")
+        self.assertIn("no explicit us_states", msg)
+
+    def test_a_missing_label_is_unknown_not_a_pass(self):
+        state, _ = pf._states_problem("<b id=\"alt-stat-states\">50</b>", {"dc": 1, "us_states": 50})
+        self.assertEqual(state, "UNKNOWN")
+
+
 if __name__ == "__main__":
     unittest.main()
