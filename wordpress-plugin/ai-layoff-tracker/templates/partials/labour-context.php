@@ -33,7 +33,7 @@ $alt_lc_ages = array('Y_GE15' => '15 and over', 'Y15T24' => '15 to 24', 'Y25T74'
                 <p class="alt-lc-caption">Each month US employers report how many people they laid off or discharged,
                 how many jobs they had open, and how many workers quit. When quits are high and openings outnumber
                 layoffs, workers are finding it easier to move; when layoffs rise and openings fall, the market is cooling.</p>
-                <p class="alt-lc-src">Source: U.S. Bureau of Labor Statistics (Job Openings and Labor Turnover Survey). Public domain.
+                <p class="alt-lc-src">Source: U.S. Bureau of Labor Statistics (<a href="https://www.bls.gov/jlt/" rel="nofollow noopener" target="_blank">Job Openings and Labor Turnover Survey</a>). Public domain.
                 <?php echo esc_html(alt_labour_context_asof($alt_lc_bls, 'jolts')); ?></p>
             </figcaption>
         </figure>
@@ -54,7 +54,7 @@ $alt_lc_ages = array('Y_GE15' => '15 and over', 'Y15T24' => '15 to 24', 'Y25T74'
             <figcaption>
                 <p class="alt-lc-caption">The share of people in each group who want a job and do not have one. The dashed
                 line is the rate for everyone 16 and over, so you can see which groups sit above or below it.</p>
-                <p class="alt-lc-src">Source: U.S. Bureau of Labor Statistics (Current Population Survey). Public domain.
+                <p class="alt-lc-src">Source: U.S. Bureau of Labor Statistics (<a href="https://www.bls.gov/cps/" rel="nofollow noopener" target="_blank">Current Population Survey</a>). Public domain.
                 <?php echo esc_html(alt_labour_context_asof($alt_lc_bls, 'cps')); ?></p>
             </figcaption>
         </figure>

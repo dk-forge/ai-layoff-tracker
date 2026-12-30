@@ -594,7 +594,7 @@ $alt_hero_basis  = 'counted by notice date';
         // read all four. One clause per line now, each sitting with the thing
         // it explains. The "less ▪▪▪ more" heat legend is gone: it rendered as
         // stray words beside the columns and it was never a control.
-        $alt_board_html .= '<ul class="alt-sb-foot">'
+        $alt_board_html .= '<ul class="alt-sb-foot" data-own-totals>'
             // The server render is the DEFAULT view and the board now counts
             // on the page's default basis, so this is the "they agree"
             // wording. layoffs.js swaps it for the "different questions"

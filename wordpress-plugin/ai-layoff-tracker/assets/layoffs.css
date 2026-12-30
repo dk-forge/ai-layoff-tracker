@@ -4715,6 +4715,8 @@ section.alt-ax .alt-ax-table th { text-align: left; font-size: 11.5px; text-tran
     font-weight: 700; padding: 7px 10px; border-bottom: 2px solid var(--alt-grid); background: var(--alt-surface-2); position: static; }
 section.alt-ax .alt-ax-table td { padding: 8px 10px; border-bottom: 1px solid var(--alt-grid); vertical-align: top; color: var(--alt-ink); overflow-wrap: anywhere; }
 .alt-ax-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alt-ax-src { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+.alt-ax-src:hover, .alt-ax-src:focus-visible { border-bottom-style: solid; }
 .alt-ax-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
     background: var(--alt-retired-bg); color: var(--alt-retired-ink); white-space: nowrap; }
 .alt-ax-tag[data-q="exposed-shrinking"], .alt-ax-q[data-q="exposed-shrinking"] { background: var(--alt-warn-bg); color: var(--alt-warn-ink); }

@@ -9,22 +9,33 @@ if (empty($alt_ax) || empty($alt_ax['most'])) return;
 $alt_ax_study = 'Eloundou et al., "GPTs are GPTs" (Science, 2024)';
 $alt_ax_asof = alt_ax_asof($alt_ax_doc);
 $alt_ax_t = alt_ax_pct($alt_ax['threshold']);
+$alt_ax_u = array('study' => 'https://github.com/openai/GPTs-are-GPTs', 'oes' => 'https://www.bls.gov/oes/', 'ep' => 'https://www.bls.gov/emp/');
+$alt_ax_a = function ($text, $key) use ($alt_ax_u) {
+    return '<a class="alt-ax-src" href="' . esc_url($alt_ax_u[$key]) . '" rel="nofollow noopener" target="_blank">' . esc_html($text) . '</a>';
+};
 $alt_ax_credit = 'Sources: exposure scores from ' . $alt_ax_study . ', data at github.com/openai/GPTs-are-GPTs (MIT licence); '
     . 'occupation titles from the O*NET Database by USDOL/ETA, used under CC BY 4.0; employment and median annual wage from '
     . 'U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics; 10-year projected change from U.S. Bureau '
     . 'of Labor Statistics, Employment Projections.';
-$alt_ax_rows = function ($list) use ($alt_ax) {
+$alt_ax_credit_html = 'Sources: exposure scores from ' . esc_html($alt_ax_study) . ', data at '
+    . $alt_ax_a('github.com/openai/GPTs-are-GPTs', 'study') . ' (MIT licence); occupation titles from the O*NET Database by '
+    . 'USDOL/ETA, used under CC BY 4.0; employment and median annual wage from U.S. Bureau of Labor Statistics, '
+    . $alt_ax_a('Occupational Employment and Wage Statistics', 'oes') . '; 10-year projected change from U.S. Bureau of Labor '
+    . 'Statistics, ' . $alt_ax_a('Employment Projections', 'ep') . '.';
+$alt_ax_rows = function ($list) use ($alt_ax, &$alt_ax_a) {
     foreach ($list as $o) {
         $q = alt_ax_quadrant($o, $alt_ax['threshold']);
         echo '<tr><td data-k="Occupation"><b>' . esc_html($o['title']) . '</b></td>'
-            . '<td data-k="Exposure" class="alt-ax-n">' . esc_html(alt_ax_pct($o['exposure'])) . '</td>'
-            . '<td data-k="Employed" class="alt-ax-n">' . esc_html(alt_ax_num($o['emp'])) . '</td>'
-            . '<td data-k="Median wage" class="alt-ax-n">' . esc_html(alt_ax_wage($o['wage'])) . '</td>'
-            . '<td data-k="10-year change" class="alt-ax-n">' . esc_html(alt_ax_growth($o['growth'])) . '</td>'
+            . '<td data-k="Exposure" class="alt-ax-n">' . $alt_ax_a(alt_ax_pct($o['exposure']), 'study') . '</td>'
+            . '<td data-k="Employed" class="alt-ax-n">' . $alt_ax_a(alt_ax_num($o['emp']), 'oes') . '</td>'
+            . '<td data-k="Median wage" class="alt-ax-n">' . $alt_ax_a(alt_ax_wage($o['wage']), 'oes') . '</td>'
+            . '<td data-k="10-year change" class="alt-ax-n">' . $alt_ax_a(alt_ax_growth($o['growth']), 'ep') . '</td>'
             . '<td data-k="Quadrant"><span class="alt-ax-tag" data-q="' . esc_attr($q) . '">' . esc_html(alt_ax_quadrant_label($q)) . '</span></td></tr>';
     }
 };
 $alt_ax_first = $alt_ax['metros'] ? reset($alt_ax['metros']) : null;
+$alt_ax_src_arr = array('study' => $alt_ax_u['study'], 'oes' => $alt_ax_u['oes']);
+$alt_ax_src_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax_src_arr) : json_encode($alt_ax_src_arr);
 $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metros']) : json_encode($alt_ax['metros']);
 ?>
 <section class="alt-ax" id="ai-exposure" aria-labelledby="alt-ax-h">
@@ -51,7 +62,7 @@ $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metro
             employed nationally. Exposure is the study's GPT-4 rated measure: the share of tasks an AI system could speed up by
             half or more, counting tasks that need extra software at half weight. The 10-year change is the BLS projection for
             the whole occupation from every cause.</p>
-            <p class="alt-lc-src"><?php echo esc_html($alt_ax_credit . ' ' . $alt_ax_asof); ?></p>
+            <p class="alt-lc-src"><?php echo $alt_ax_credit_html . ' ' . esc_html($alt_ax_asof); // links escaped above ?></p>
         </figcaption>
     </figure>
 
@@ -73,12 +84,12 @@ $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metro
             <p class="alt-lc-caption">Across = exposure (highly exposed at <?php echo esc_html($alt_ax_t); ?> or more); down = the BLS
             10-year projection (shrinking means a projected fall). Being in the exposed and shrinking box does not mean AI is the
             reason: BLS projections weigh every cause.</p>
-            <p class="alt-lc-src"><?php echo esc_html($alt_ax_credit . ' ' . $alt_ax_asof); ?></p>
+            <p class="alt-lc-src"><?php echo $alt_ax_credit_html . ' ' . esc_html($alt_ax_asof); // links escaped above ?></p>
         </figcaption>
     </figure>
 
     <?php if ($alt_ax_first) : ?>
-    <figure class="alt-ax-card" data-ax="metro" data-ax-metros="<?php echo esc_attr($alt_ax_json); ?>">
+    <figure class="alt-ax-card" data-ax="metro" data-ax-src="<?php echo esc_attr($alt_ax_src_json); ?>" data-ax-metros="<?php echo esc_attr($alt_ax_json); ?>">
         <h3 id="alt-ax-metro-h">Highly exposed jobs by metro area</h3>
         <div class="alt-lc-controls">
             <label for="alt-ax-metro">Metro area</label>
@@ -95,7 +106,7 @@ $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metro
             <span class="alt-ax-tot"><?php echo esc_html(alt_ax_num($alt_ax_first['total'])); ?></span> jobs counted there.</span></p>
             <ol class="alt-ax-jobs">
                 <?php foreach ($alt_ax_first['jobs'] as $alt_ax_j) : ?>
-                    <li><span><?php echo esc_html($alt_ax_j[0]); ?></span> <span class="alt-ax-n"><?php echo esc_html(alt_ax_num($alt_ax_j[1]) . ' (' . $alt_ax_j[2] . ' exposure)'); ?></span></li>
+                    <li><span><?php echo esc_html($alt_ax_j[0]); ?></span> <span class="alt-ax-n"><?php echo $alt_ax_a(alt_ax_num($alt_ax_j[1]), 'oes') . ' (' . $alt_ax_a($alt_ax_j[2], 'study') . ' exposure)'; // links escaped above ?></span></li>
                 <?php endforeach; ?>
             </ol>
         </div>
@@ -103,7 +114,7 @@ $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metro
             <p class="alt-lc-caption">The <?php echo esc_html(count($alt_ax['metros'])); ?> largest metro areas by employment. The total
             is a floor: BLS withholds some metro counts. Highly exposed jobs are where AI could speed up many tasks, not jobs
             that are going away.</p>
-            <p class="alt-lc-src"><?php echo esc_html($alt_ax_credit . ' ' . $alt_ax_asof); ?></p>
+            <p class="alt-lc-src"><?php echo $alt_ax_credit_html . ' ' . esc_html($alt_ax_asof); // links escaped above ?></p>
         </figcaption>
     </figure>
     <?php endif; ?>
