@@ -48,3 +48,6 @@ html.alt-bar-open #alt-atr-bar { display: none !important; }
   .alt-bar-row { padding: 12px 18px; }
 }
 @media (min-width: 901px) { .alt-bar-drawer { display: none !important; } }
+
+/* Phone bar: the logo mark and the name match the home page (28 px mark, 17 px name), the same on the blog and both trackers. */
+@media (max-width: 700px) { .alt-bar-logo { gap: 8px; } .alt-bar-logo svg, .alt-bar-logo img { width: 28px !important; height: 28px !important; } .alt-bar-logo span { font-size: 17px !important; } }
