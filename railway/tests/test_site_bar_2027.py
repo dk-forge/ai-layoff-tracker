@@ -22,7 +22,7 @@ MAIN = read("ai-layoff-tracker.php")
 
 class Switch(unittest.TestCase):
     def test_off_unless_the_option_says_on_or_a_preview_is_asked_for(self):
-        self.assertIn("get_option('alt_bar_2027', 'off') === 'on'", PHP)
+        self.assertIn("get_option('alt_bar_2027', 'on') !== 'off'", PHP)
         self.assertIn("$_GET['bar'] === '2027'", PHP)
 
     def test_a_file_outside_the_plugin_folder_switches_it_off_without_wp_admin(self):
@@ -138,3 +138,12 @@ class Behaviour(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SwitchWorkflow(unittest.TestCase):
+    def test_bar_switch_workflow_writes_and_removes_the_off_file(self):
+        wf = open(os.path.join(PLUGIN, "..", "..", ".github", "workflows", "bar-switch.yml"), encoding="utf-8").read()
+        self.assertIn("bar-2027-off", wf)
+        self.assertIn("alt-switches", wf)
+        self.assertIn("workflow_dispatch", wf)
+        self.assertNotIn("blog-look", wf)
