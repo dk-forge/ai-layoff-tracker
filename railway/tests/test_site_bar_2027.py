@@ -41,6 +41,11 @@ class Bar(unittest.TestCase):
         self.assertIn("header.atr-header.alt-bar-on > *:not(.alt-bar)", CSS)
         self.assertRegex(JS, r"hdr\.className\+=' alt-bar-on'")
 
+    def test_one_row_only_the_section_links_live_in_the_page_as_plain_links(self):
+        self.assertNotIn("alt-bar-sec ", CSS)
+        self.assertIn("alt-bar-chips", JS)
+        self.assertIn("alt-bar-foot", JS)
+
     def test_no_old_section_link_is_dropped(self):
         for url in ("methodology/", "sources/", "press/", "ai-quotes/", "places/", "recall/",
                     "/blog/category/career-growth/", "/blog/category/salary-negotiation/",
@@ -54,11 +59,15 @@ class Bar(unittest.TestCase):
 
     def test_community_shows_only_for_a_signed_in_member_and_a_member_sees_no_log_in(self):
         self.assertIn("member=signedIn&&localStorage.getItem('atr_community_member')==='1'", JS)
-        self.assertRegex(JS, r"if\(signedIn\)\{\s*html\+=a\(APP\+'/jobs'")
+        self.assertRegex(JS, r"if\(signedIn\)\{\s*html\+=a\(APP\+'/','Home'")
 
     def test_menus_close_on_second_click_outside_tap_escape_focus_away_and_link(self):
         for needle in ("wasOpen", "'pointerdown'", "'focusin'", "e.key==='Escape'", "t.closest('a')"):
             self.assertIn(needle, JS)
+
+    def test_log_out_goes_to_the_apps_own_logout_page_not_a_local_token_wipe(self):
+        self.assertIn("APP+'/logout'", JS)
+        self.assertNotIn("removeItem", JS)
 
     def test_no_network_call_and_no_secret(self):
         self.assertIsNone(re.search(r"fetch\(|XMLHttpRequest|sendBeacon|document\.cookie", JS))
@@ -101,7 +110,8 @@ class Behaviour(unittest.TestCase):
         o = self.run_script(True, True)
         self.assertIn("Career profile", o)
         self.assertIn("alt-bar-member", o)
-        self.assertIn('<a href=\\"#\\" data-alt-logout=\\"1\\">Log out</a>', o)
+        self.assertIn('<a href=\\"https://asktherecruiter.com/logout\\">Log out</a>', o)
+        self.assertIn('>Home</a>', o)
         self.assertNotIn(">Log in<", o)
 
 

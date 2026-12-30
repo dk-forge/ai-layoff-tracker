@@ -3,12 +3,12 @@
   var hdr=document.querySelector('header.atr-header');
   if(!hdr||hdr.querySelector('.alt-bar'))return;
   var APP='https://asktherecruiter.com',BLOG=APP+'/blog/',ALT=BLOG+'ai-layoff-tracker/',TIT=BLOG+'talent-intelligence-tracker/';
-  var now=Math.floor(Date.now()/1000),signedIn=false,email='',tokenKey=null;
+  var now=Math.floor(Date.now()/1000),signedIn=false,email='';
   for(var i=0;i<localStorage.length;i++){
     var k=localStorage.key(i);
     if(!/^sb-[a-z0-9]+-auth-token$/.test(k))continue;
     var v=null;try{v=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}
-    if(v&&v.access_token&&typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now){signedIn=true;tokenKey=k;email=(v.user&&v.user.email)||'';break;}
+    if(v&&v.access_token&&typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now){signedIn=true;email=(v.user&&v.user.email)||'';break;}
   }
   var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e){}
   var path=location.pathname;
@@ -44,12 +44,12 @@
   var nav=el('nav','alt-bar-nav');nav.setAttribute('aria-label','Main');
   var html='';
   if(signedIn){
-    html+=a(APP+'/jobs','Jobs','alt-bar-link')+a(APP+'/applications','Applications','alt-bar-link')+a(APP+'/account/profile','Career profile','alt-bar-link');
+    html+=a(APP+'/','Home','alt-bar-link')+a(APP+'/jobs','Jobs','alt-bar-link')+a(APP+'/applications','Applications','alt-bar-link')+a(APP+'/account/profile','Career profile','alt-bar-link');
     if(member)html+=a('https://community.asktherecruiter.com/','Community','alt-bar-link alt-bar-member');
     html+=menu(email||'Account',[
       {links:[['Account',APP+'/account'],['My subscriptions',APP+'/email-preferences']]},
       {title:'Tools',links:tools},{title:'Trackers',links:trackers},{links:[['Blog',BLOG]]},
-      {links:[['Help',APP+'/help'],['Log out','#','data-alt-logout="1"']]}],'alt-bar-account');
+      {links:[['Help',APP+'/help'],['Log out',APP+'/logout']]}],'alt-bar-account');
   }else{
     html+=menu('Tools',[{links:tools}])+menu('Trackers',[{links:trackers}])+a(BLOG,'Blog','alt-bar-link')+a(APP+'/?login=1','Log in','alt-bar-link')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
   }
@@ -59,16 +59,31 @@
   var burger=el('button','alt-bar-burger','<span aria-hidden="true">\u2630</span>');burger.type='button';burger.setAttribute('aria-label','Open menu');burger.setAttribute('aria-expanded','false');
   row.appendChild(burger);bar.appendChild(row);
 
-  /* Second row: the section links this page used to have in its own menu. Nothing is dropped. */
-  var secHtml='<span class="alt-bar-sec-label">'+esc(sec.label)+'</span>'+sec.links.map(function(l){return a(l[1],l[0]);}).join('');
-  if(sec.menu)secHtml+=menu(sec.menu.label,[{links:sec.menu.links}],'alt-bar-sec-menu');
-  secHtml+=tail.map(function(l){return a(l[1],l[0]);}).join('');
-  var secRow=el('nav','alt-bar-sec',secHtml);secRow.setAttribute('aria-label','This section');bar.appendChild(secRow);
+  /* No second row (Dk 2026-12-30: one menu row everywhere). The links this page used to hold in its own menu stay as plain
+     links in the page: blog topics as chips at the top of the blog, tracker section links at the foot of the tracker page, and
+     both again in the phone menu below. Nothing is dropped. */
+  var main=document.querySelector('main');
+  if(main&&!main.querySelector('.alt-bar-chips,.alt-bar-foot')){
+    var isTracker=path.indexOf('/blog/ai-layoff-tracker')===0||path.indexOf('/blog/talent-intelligence-tracker')===0;
+    if(isTracker){
+      var foot=el('nav','alt-bar-foot','<strong>'+esc(sec.label)+'</strong>'+sec.links.map(function(l){return a(l[1],l[0]);}).join('')+tail.map(function(l){return a(l[1],l[0]);}).join(''));
+      foot.setAttribute('aria-label','More about this tracker');main.appendChild(foot);
+    }else{
+      var chips=el('nav','alt-bar-chips',sec.links.map(function(l){return a(l[1],l[0]);}).join('')+(sec.menu?a(sec.menu.links[0][1],sec.menu.label):'')+tail.map(function(l){return a(l[1],l[0]);}).join(''));
+      chips.setAttribute('aria-label','Blog topics');
+      if(!document.body.classList.contains('single')){
+        /* Listing pages: chips sit under the page intro, before the first section heading, not above the headline. */
+        var h2=main.querySelector('h2'),sect=h2;
+        while(sect&&sect.parentNode&&sect.parentNode!==main&&!/entry-content|post-content|is-layout-constrained/.test(sect.parentNode.className||''))sect=sect.parentNode;
+        if(sect&&sect.parentNode)sect.parentNode.insertBefore(chips,sect);else main.insertBefore(chips,main.firstChild);
+      }
+    }
+  }
 
   /* Phone menu: everything the bar and the second row hold. */
   var dr='';
   if(signedIn){
-    dr+='<h6>Menu</h6>'+a(APP+'/jobs','Jobs')+a(APP+'/applications','Applications')+a(APP+'/account/profile','Career profile');
+    dr+='<h6>Menu</h6>'+a(APP+'/','Home')+a(APP+'/jobs','Jobs')+a(APP+'/applications','Applications')+a(APP+'/account/profile','Career profile');
     if(member)dr+=a('https://community.asktherecruiter.com/','Community','alt-bar-member');
     dr+='<h6>Account</h6>'+a(APP+'/account','Account')+a(APP+'/email-preferences','My subscriptions');
   }
@@ -76,7 +91,7 @@
   dr+='<h6>'+esc(sec.label)+'</h6>'+sec.links.map(function(l){return a(l[1],l[0]);}).join('');
   if(sec.menu)dr+='<h6>'+esc(sec.menu.label)+'</h6>'+sec.menu.links.map(function(l){return a(l[1],l[0]);}).join('');
   dr+=tail.map(function(l){return a(l[1],l[0]);}).join('');
-  if(signedIn)dr+=a(APP+'/help','Help')+a('#','Log out','','data-alt-logout="1"');
+  if(signedIn)dr+=a(APP+'/help','Help')+a(APP+'/logout','Log out');
   else dr+=a(APP+'/?login=1','Log in')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
   var drawer=el('div','alt-bar-drawer',dr);drawer.hidden=true;bar.appendChild(drawer);
   hdr.appendChild(bar);
@@ -93,8 +108,6 @@
   }
   bar.addEventListener('click',function(e){
     var t=e.target;
-    var lo=t.closest&&t.closest('[data-alt-logout]');
-    if(lo){e.preventDefault();try{if(tokenKey)localStorage.removeItem(tokenKey);localStorage.removeItem('atr_community_member');}catch(x){}location.reload();return;}
     var b=t.closest&&t.closest('.alt-bar-menu>button');
     if(b){
       var wasOpen=b.getAttribute('aria-expanded')==='true';
