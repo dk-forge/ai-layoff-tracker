@@ -6,9 +6,9 @@
  * part is touched. Every old link stays reachable: the tracker and blog section links move into a small second row
  * (and the phone menu); the original header stays in the page, hidden by CSS only while the bar is on.
  *
- * OFF by default. Ways on: option `alt_bar_2027` = 'on', or ?bar=2027 as a preview. Ways off (rollback, no wp-admin):
+ * ON by default since 2026-12-30 (Dk). Ways off (rollback, no wp-admin; the Bar switch workflow does the first one):
  * the file wp-content/uploads/alt-switches/bar-2027-off (kept outside the plugin folder because the deploy mirrors the
- * plugin with --delete), or the option set back to 'off'. Off means no class, no script, no stylesheet.
+ * plugin with --delete), or the option `alt_bar_2027` set to 'off'. ?bar=2027 still previews it while it is off. Off means no class, no script, no stylesheet.
  */
 
 if (!defined('ABSPATH')) exit;
@@ -20,7 +20,7 @@ function alt_bar_2027_flag_off() {
 function alt_bar_2027_on() {
     if (is_admin() || is_feed() || is_404()) return false;
     if (alt_bar_2027_flag_off()) return false;
-    if (get_option('alt_bar_2027', 'off') === 'on') return true;
+    if (get_option('alt_bar_2027', 'on') !== 'off') return true;
     return isset($_GET['bar']) && $_GET['bar'] === '2027'; // phpcs:ignore WordPress.Security.NonceVerification
 }
 
