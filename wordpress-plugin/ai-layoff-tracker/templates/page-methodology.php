@@ -10,7 +10,7 @@
 // there is no hardcoded figure to fall back to any more.
 $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_phrase() : 'covered US states';
 ?>
-<main class="alt-wrap alt-method-page" data-src-scope>
+<main class="alt-wrap alt-method-page" data-src-scope data-own-totals>
 <?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <p class="alt-eyebrow">AskTheRecruiter · AI Layoff Tracker</p>
   <h1>Methodology &amp; Sources</h1>

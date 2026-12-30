@@ -13,7 +13,7 @@ $api_base = rest_url('layoffs/v1/');
 if (!function_exists('alt_quarterly_report_table')) {
 function alt_quarterly_report_table($rows, $label) {
     if (!is_array($rows) || !$rows) { echo '<p class="alt-muted">No source-supported values for this snapshot.</p>'; return; }
-    echo '<table class="alt-report-table"><thead><tr><th scope="col">' . esc_html($label) . '</th><th scope="col">Jobs</th><th scope="col">AI-attributed jobs</th></tr></thead><tbody>';
+    echo '<table class="alt-report-table" data-own-totals><thead><tr><th scope="col">' . esc_html($label) . '</th><th scope="col">Jobs</th><th scope="col">AI-attributed jobs</th></tr></thead><tbody>';
     foreach (array_slice($rows, 0, 8) as $row) {
         $name = (string) ($row[0] ?? ''); $jobs = (int) ($row[1] ?? 0); $ai = (int) ($row[2] ?? 0);
         echo '<tr><th scope="row">' . esc_html($name) . '</th><td>' . number_format_i18n($jobs) . '</td><td>' . number_format_i18n($ai) . '</td></tr>';
@@ -50,7 +50,7 @@ function alt_quarterly_report_table($rows, $label) {
   <?php if (!empty($degraded)): ?>
     <p class="alt-report-alert"><b>Coverage notice:</b> <?php echo esc_html(implode(', ', $degraded)); ?> was degraded when this snapshot was generated. That is a visible coverage gap, not a zero result.</p>
   <?php endif; ?>
-  <section aria-labelledby="alt-report-headline"><h2 id="alt-report-headline">Quarter at a glance</h2><div class="alt-report-metrics">
+  <section aria-labelledby="alt-report-headline"><h2 id="alt-report-headline">Quarter at a glance</h2><?php if (function_exists('alt_source_line')) { alt_source_line(); } ?><div class="alt-report-metrics" data-own-totals>
     <article><strong><?php echo number_format_i18n((int) ($vt['jobs'] ?? 0)); ?></strong><span>Documented job cuts</span><small><?php echo number_format_i18n((int) ($vt['entries'] ?? 0)); ?> source-linked entries</small></article>
     <article><strong><?php echo number_format_i18n((int) ($ait['ai_primary_jobs'] ?? 0)); ?></strong><span>AI-attributed cuts (employer's own words)</span><small><?php echo number_format_i18n((int) ($ait['ai_primary_entries'] ?? 0)); ?> source-confirmed entries</small></article>
     <article><strong><?php echo number_format_i18n((int) ($at['announced_jobs'] ?? 0)); ?></strong><span>Announcement-stage plans</span><small><?php echo number_format_i18n((int) ($at['announced_entries'] ?? 0)); ?> separate source-linked plans</small></article>
@@ -62,11 +62,11 @@ function alt_quarterly_report_table($rows, $label) {
     <div><h2>Largest verified job-location countries</h2><?php alt_quarterly_report_table($verified['top_countries'] ?? array(), 'Country'); ?></div>
     <div><h2>Reasons cited in documented entries</h2><?php alt_quarterly_report_table($verified['reasons'] ?? array(), 'Reason'); ?></div>
   </section>
-  <section><h2>Coverage and revision record</h2>
+  <section><h2>Coverage and revision record</h2><?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>This is a frozen, server-generated snapshot of the public aggregate queries recorded below. It is not a layoff census, forecast, causal analysis, or claim of national completeness.</p>
     <ul><li>Dataset revision at publication: <?php echo (int) $report['dataset_revision']; ?>.</li><li>Evidence integrity: <?php echo number_format_i18n((int) (($coverage['integrity']['source_reports'] ?? 0))); ?> retained source reports; <?php echo number_format_i18n((int) (($coverage['integrity']['source_report_hashes_remaining'] ?? 0))); ?> retained excerpts awaiting hash backfill.</li><li>Disclosed changes in the 30 days before publication: corrected <?php echo (int) (($coverage['last_30_days_disclosed_changes']['corrected'] ?? 0)); ?>, removed <?php echo (int) (($coverage['last_30_days_disclosed_changes']['removed'] ?? 0)); ?>, merged <?php echo (int) (($coverage['last_30_days_disclosed_changes']['merged'] ?? 0)); ?>.</li></ul>
     <p><a href="<?php echo esc_url($report_api); ?>">Machine-readable frozen report snapshot</a> · <a href="<?php echo esc_url($appendix_api); ?>">Readable JSON appendix</a> · <a href="<?php echo esc_url($appendix_csv); ?>">Download CSV appendix</a> · <a href="<?php echo esc_url($appendix_json); ?>">Download JSON appendix</a> · <a href="<?php echo esc_url($api_base . 'quality-status'); ?>">current quality status</a> · <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/')); ?>">live source-linked tracker</a></p>
   </section>
-  <section><h2>Methods and limits</h2><p><?php echo esc_html($report['revision_notice']); ?></p><p>Country is affected-job location; it is not employer headquarters. Fields without source support remain blank. A listed source can be a government notice list rather than an individual notice URL, and the live tracker labels that distinction.</p></section>
+  <section><h2>Methods and limits</h2><?php if (function_exists('alt_source_line')) { alt_source_line(); } ?><p><?php echo esc_html($report['revision_notice']); ?></p><p>Country is affected-job location; it is not employer headquarters. Fields without source support remain blank. A listed source can be a government notice list rather than an individual notice URL, and the live tracker labels that distinction.</p></section>
 <?php endif; ?>
 </main>

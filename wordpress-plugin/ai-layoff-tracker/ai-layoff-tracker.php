@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.564
+ * Version:           2.20.566
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.564');
+define('ALT_VERSION', '2.20.566');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -1050,8 +1050,9 @@ function alt_key_numbers_html($ps) {
     $ts = strtotime($asof);
     $label = $ts ? date('F j, Y', $ts) : $asof;
     $time = $ts ? '<time datetime="' . esc_attr(date('Y-m-d', $ts)) . '">' . esc_html($label) . '</time>' : esc_html($label);
-    $out = '<section class="alt-key-numbers" aria-labelledby="alt-key-numbers-h">'
-         . '<h2 id="alt-key-numbers-h">Key numbers (updated ' . $time . ')</h2><ul>';
+    $out = '<section class="alt-key-numbers" aria-labelledby="alt-key-numbers-h" data-own-totals>'
+         . '<h2 id="alt-key-numbers-h">Key numbers (updated ' . $time . ')</h2>'
+         . (function_exists('alt_source_line_html') ? alt_source_line_html() : '') . '<ul>';
     // The press bundle has one effective-date figure. Keep its link stable across updates.
     $out .= '<li id="alt-figure-effective-cuts">' . esc_html($lines[0])
           . ' <a href="' . esc_url(home_url('/ai-layoff-tracker/#alt-figure-effective-cuts'))

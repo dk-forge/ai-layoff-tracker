@@ -49,7 +49,7 @@ function alt_hub_month_html() {
         . esc_html($asof) . '</time>.</p>'
         . '<p class="alt-hub-note">The month is not over, so these figures are partial and will grow as new filings and notices are verified. '
         . 'Entries come from primary sources such as SEC 8-K filings and US state WARN notices. '
-        . '<a href="' . $method . '">How we count</a></p></section>';
+        . '<a class="src-how" href="' . $method . '">How we count</a></p></section>';
 }
 
 function alt_hub_dataset_html() {
