@@ -78,6 +78,7 @@ function alt_site_footer_groups() {
             array('Your experience, not ours', $app . '/your-experience', ''),
             array('Trust Center', $app . '/trust', ''),
             array('Changelog', $app . '/changelog', ''),
+            array('Community', 'https://community.asktherecruiter.com/', ''),
         )),
     );
 }

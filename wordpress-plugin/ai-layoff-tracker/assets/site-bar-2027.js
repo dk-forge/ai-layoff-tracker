@@ -13,7 +13,6 @@
     var v=null;try{v=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}
     if(v&&v.access_token&&((typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now)||(typeof v.refresh_token==='string'&&v.refresh_token.length>0))){signedIn=true;who=firstName(v.user);break;}
   }
-  var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e){}
   var path=location.pathname;
   var sec=null;
   if(path.indexOf('/blog/ai-layoff-tracker')===0){
@@ -48,7 +47,6 @@
   var html='';
   if(signedIn){
     html+=a(APP+'/','Home','alt-bar-link')+a(APP+'/jobs','Jobs','alt-bar-link')+a(APP+'/applications','Applications','alt-bar-link')+a(APP+'/account/profile','Career profile','alt-bar-link');
-    if(member)html+=a('https://community.asktherecruiter.com/','Community','alt-bar-link alt-bar-member');
     html+=menu(who||'Account',[
       {links:[['Account',APP+'/account'],['My subscriptions',APP+'/email-preferences']]},
       {title:'Tools',links:tools},{title:'Trackers',links:trackers},{links:[['Blog',BLOG]]},
@@ -87,7 +85,6 @@
   var dr='';
   if(signedIn){
     dr+='<h6>Menu</h6>'+a(APP+'/','Home')+a(APP+'/jobs','Jobs')+a(APP+'/applications','Applications')+a(APP+'/account/profile','Career profile');
-    if(member)dr+=a('https://community.asktherecruiter.com/','Community','alt-bar-member');
     dr+='<h6>Account</h6>'+a(APP+'/account','Account')+a(APP+'/email-preferences','My subscriptions');
   }
   dr+='<h6>Tools</h6>'+tools.map(function(l){return a(l[1],l[0]);}).join('')+'<h6>Trackers</h6>'+trackers.map(function(l){return a(l[1],l[0]);}).join('')+a(BLOG,'Blog');

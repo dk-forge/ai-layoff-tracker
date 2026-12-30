@@ -57,9 +57,9 @@ class Bar(unittest.TestCase):
             self.assertIn(text, JS)
         self.assertNotIn("Sign in", JS)
 
-    def test_community_shows_only_for_a_signed_in_member_and_a_member_sees_no_log_in(self):
-        self.assertIn("member=signedIn&&localStorage.getItem('atr_community_member')==='1'", JS)
-        self.assertRegex(JS, r"if\(signedIn\)\{\s*html\+=a\(APP\+'/','Home'")
+    def test_community_is_not_in_the_bar_for_anyone_it_lives_in_the_footer(self):
+        self.assertNotIn("community.asktherecruiter.com", JS)
+        self.assertNotIn("atr_community_member", JS)
 
     def test_menus_close_on_second_click_outside_tap_escape_focus_away_and_link(self):
         for needle in ("wasOpen", "'pointerdown'", "'focusin'", "e.key==='Escape'", "t.closest('a')"):
@@ -127,10 +127,10 @@ class Behaviour(unittest.TestCase):
                 self.assertIn("Account", o)
                 self.assertNotIn("a@b.co", o)
 
-    def test_signed_in_member_phone_menu_has_community_account_and_log_out_but_no_log_in_link(self):
+    def test_signed_in_member_menu_has_account_and_no_community_log_out_or_log_in_link(self):
         o = self.run_script(True, True)
         self.assertIn("Career profile", o)
-        self.assertIn("alt-bar-member", o)
+        self.assertNotIn("Community", o)
         self.assertNotIn('Log out', o)
         self.assertIn('>Home</a>', o)
         self.assertNotIn(">Log in<", o)

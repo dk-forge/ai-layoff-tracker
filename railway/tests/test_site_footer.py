@@ -1,4 +1,5 @@
 """Shared site footer (2.20.376): source-level pins, no WordPress needed."""
+import os
 import pathlib
 import re
 import unittest
@@ -78,3 +79,9 @@ class FooterLayout(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommunityLink(unittest.TestCase):
+    def test_company_group_ends_with_a_plain_community_link(self):
+        php = open(os.path.join(os.path.dirname(__file__), "..", "..", "wordpress-plugin", "ai-layoff-tracker", "includes", "site-footer.php"), encoding="utf-8").read()
+        self.assertRegex(php, r"array\('Changelog'[^\n]*\n\s*array\('Community', 'https://community\.asktherecruiter\.com/', ''\),\n\s*\)\),")
