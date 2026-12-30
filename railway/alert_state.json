@@ -142,6 +142,11 @@
       "last": 1798566624,
       "subject": "CI SELF-TIMEOUT: Live data-integrity check \u2014 the job cancelled ITSELF on timeout-minutes: it exceeded the maximum execution time of 10m0s"
     },
+    "live-surface-check:live.data:6a01f29d69f18fe0": {
+      "first": 1798640970,
+      "last": 1798640970,
+      "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: United States jobs, all time: -87,120 jobs over 1.4d on -44 entries (8,115,546 -> 8,028,4"
+    },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1797843175,
       "last": 1797843175,
@@ -193,6 +198,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-30T13:09:58+00:00",
+  "updated_at": "2026-12-30T14:29:30+00:00",
   "version": 1
 }
