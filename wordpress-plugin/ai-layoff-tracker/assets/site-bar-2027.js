@@ -2,6 +2,7 @@
 (function(){try{
   var hdr=document.querySelector('header.atr-header');
   if(!hdr||hdr.querySelector('.alt-bar'))return;
+  /* No sign-out item here until the app's /logout page is live: only the app clears the resume text, drafts and cookies a shared computer must not keep. */
   var APP='https://asktherecruiter.com',BLOG=APP+'/blog/',ALT=BLOG+'ai-layoff-tracker/',TIT=BLOG+'talent-intelligence-tracker/';
   /* A first name or "Account", never an email address on a public page. */
   function firstName(u){var m=(u&&u.user_metadata)||{},n=m.given_name||m.first_name||(m.full_name||m.name||'').split(/\s+/)[0]||'';return /@/.test(n)?'':String(n).slice(0,24);}
@@ -51,7 +52,7 @@
     html+=menu(who||'Account',[
       {links:[['Account',APP+'/account'],['My subscriptions',APP+'/email-preferences']]},
       {title:'Tools',links:tools},{title:'Trackers',links:trackers},{links:[['Blog',BLOG]]},
-      {links:[['Help',APP+'/help'],['Log out',APP+'/logout']]}],'alt-bar-account');
+      {links:[['Help',APP+'/help']]}],'alt-bar-account');
   }else{
     html+=menu('Tools',[{links:tools}])+menu('Trackers',[{links:trackers}])+a(BLOG,'Blog','alt-bar-link')+a(APP+'/?login=1','Log in','alt-bar-link')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
   }
@@ -93,7 +94,7 @@
   dr+='<h6>'+esc(sec.label)+'</h6>'+sec.links.map(function(l){return a(l[1],l[0]);}).join('');
   if(sec.menu)dr+='<h6>'+esc(sec.menu.label)+'</h6>'+sec.menu.links.map(function(l){return a(l[1],l[0]);}).join('');
   dr+=tail.map(function(l){return a(l[1],l[0]);}).join('');
-  if(signedIn)dr+=a(APP+'/help','Help')+a(APP+'/logout','Log out');
+  if(signedIn)dr+=a(APP+'/help','Help');
   else dr+=a(APP+'/?login=1','Log in')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
   var drawer=el('div','alt-bar-drawer',dr);drawer.hidden=true;bar.appendChild(drawer);
   hdr.appendChild(bar);
