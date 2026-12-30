@@ -79,7 +79,7 @@ jobs:
               ;;
             enable)
               : > enabled
-              timeout 60 lftp -c "$COMMON mkdir -p \"$COVERS_DIR\"; put enabled -o \"$COVERS_DIR/enabled\"; cls -1 \"$COVERS_DIR/enabled\";"
+              timeout 60 lftp -c "$COMMON put enabled -o \"$COVERS_DIR/enabled\"; cls -1 \"$COVERS_DIR/enabled\";"
               echo "Flag file written: the new covers are ON."
               ;;
             disable)

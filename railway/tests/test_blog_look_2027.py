@@ -101,6 +101,8 @@ class BlogLook2027(unittest.TestCase):
         self.assertIn("curl -s --fail", wf)
         self.assertNotIn("include-glob", wf)  # filter order is easy to get wrong; a copy folder holds only the PNGs
         self.assertIn("cp blog-covers/*.png covers-upload/", wf)
+        enable = wf.split("enable)")[1].split("disable)")[0]
+        self.assertNotIn("mkdir", enable)  # lftp exits 1 on a folder that exists, even with -p (run 52659863003); upload makes it
         ids = {"12014", "12011", "12008", "11291", "11288", "11285", "11306", "11303", "11300", "14984",
                "14111", "14110", "11336", "11333", "11330", "14052", "11351", "11348"}  # the 18 on the front page (Dk 2026-12-30)
         have = {f.stem for f in (ROOT / "blog-covers").glob("*.png")}
