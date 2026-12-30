@@ -3,19 +3,19 @@
    metro panel from data-ax-metros when the reader picks another one. */
 (function () {
     function fmt(n) { return Number(n).toLocaleString('en-US'); }
-    function link(text, url) {
-        if (!url || !/^https:\/\//i.test(url)) return document.createTextNode(text);
+    // The pages the figures come from; the same two the server-rendered rows link.
+    var SRC = { study: 'https://github.com/openai/GPTs-are-GPTs', oes: 'https://www.bls.gov/oes/' };
+    function link(text, key) {
         var a = document.createElement('a');
         a.className = 'alt-ax-src';
-        a.href = url; a.rel = 'nofollow noopener'; a.target = '_blank';
+        a.href = SRC[key]; a.rel = 'nofollow noopener'; a.target = '_blank';
         a.textContent = text;
         return a;
     }
     function init() {
         var card = document.querySelector('.alt-ax [data-ax="metro"]');
         if (!card) return;
-        var data, src = {};
-        try { src = JSON.parse(card.getAttribute('data-ax-src') || '{}'); } catch (e) { src = {}; }
+        var data;
         try { data = JSON.parse(card.getAttribute('data-ax-metros') || '{}'); } catch (e) { return; }
         var sel = card.querySelector('#alt-ax-metro');
         var out = card.querySelector('.alt-ax-metro-out');
@@ -35,9 +35,9 @@
                 a.textContent = j[0];
                 var b = document.createElement('span');
                 b.className = 'alt-ax-n';
-                b.appendChild(link(fmt(j[1]), src.oes));
+                b.appendChild(link(fmt(j[1]), 'oes'));
                 b.appendChild(document.createTextNode(' ('));
-                b.appendChild(link(String(j[2]), src.study));
+                b.appendChild(link(String(j[2]), 'study'));
                 b.appendChild(document.createTextNode(' exposure)'));
                 li.appendChild(a);
                 li.appendChild(document.createTextNode(' '));

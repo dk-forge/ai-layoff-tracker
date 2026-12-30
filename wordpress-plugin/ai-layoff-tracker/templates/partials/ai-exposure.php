@@ -34,8 +34,6 @@ $alt_ax_rows = function ($list) use ($alt_ax, &$alt_ax_a) {
     }
 };
 $alt_ax_first = $alt_ax['metros'] ? reset($alt_ax['metros']) : null;
-$alt_ax_src_arr = array('study' => $alt_ax_u['study'], 'oes' => $alt_ax_u['oes']);
-$alt_ax_src_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax_src_arr) : json_encode($alt_ax_src_arr);
 $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metros']) : json_encode($alt_ax['metros']);
 ?>
 <section class="alt-ax" id="ai-exposure" aria-labelledby="alt-ax-h">
@@ -89,7 +87,7 @@ $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metro
     </figure>
 
     <?php if ($alt_ax_first) : ?>
-    <figure class="alt-ax-card" data-ax="metro" data-ax-src="<?php echo esc_attr($alt_ax_src_json); ?>" data-ax-metros="<?php echo esc_attr($alt_ax_json); ?>">
+    <figure class="alt-ax-card" data-ax="metro" data-ax-metros="<?php echo esc_attr($alt_ax_json); ?>">
         <h3 id="alt-ax-metro-h">Highly exposed jobs by metro area</h3>
         <div class="alt-lc-controls">
             <label for="alt-ax-metro">Metro area</label>
