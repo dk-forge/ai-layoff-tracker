@@ -74,6 +74,17 @@ class ScopedCredit(unittest.TestCase):
         entries = DEC29 + [{"date": "2026-12-29", "action": "merged", "count": 3}]
         self.assertEqual(account(entries)[0], di.UNKNOWN)
 
+    def test_zero_headcount_us_rows_that_left_still_count_as_entries(self):
+        """Codex P2: us_jobs 0 does not mean no US row left. 30 zero-headcount US rows
+        removed while 30 US rows totalling 30,000 jobs arrive leaves d_entries 0 and
+        +30,000 jobs; with floor 20,000, mean 100, factor 12 the 30 removed rows still
+        widen the arrival allowance to 36,000, so this is not an unexplained movement."""
+        entries = [{"date": "2026-12-30", "action": "removed", "count": 30, "jobs": 0, "us_jobs": 0}]
+        state, line = di.account_for_disclosures(
+            disclosed(entries), 30000, 0, 20000.0, 100.0, 12, side_field="us_jobs")
+        self.assertEqual(state, di.PASS)
+        self.assertIn("36,000", line)
+
     def test_a_slice_without_a_side_field_is_credited_in_full_as_before(self):
         # worldwide: -200,227 on -49 against 204,125 disclosed leaves +3,898, ordinary
         state, line = account(DEC29, side_field=None, d_jobs=-200227, d_entries=-49)

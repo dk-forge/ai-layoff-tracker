@@ -1441,18 +1441,19 @@ def account_for_disclosures(disclosed, d_jobs, d_entries, floor, base_mean,
                 f"THIS slice cannot be placed. UNJUDGED, not clean: {named}")
         inside, outside = split
         removed = inside
-        removed_rows = sum(max(0, int(e.get("count") or 0)) for e in disclosed.entries
-                           if (_corrections_reader().entry_jobs({"jobs": e.get(side_field)}) or 0) > 0)
-        scope_note = (f" ({outside:,} more disclosed jobs left rows outside this slice and "
-                      f"are not counted here)")
+        # ROWS ARE NOT SCOPED, ON PURPOSE. The log states a removal's in-slice JOBS, never
+        # its in-slice row count, and a US share of 0 does not mean no US row left (rows with
+        # a zero or unknown headcount count as entries, and `alt_log_correction` permits a
+        # measured zero). So the entry side keeps crediting every disclosed row, an upper
+        # bound that can only widen the arrival allowance; the strict test is the JOBS above.
+        scope_note = (f" ({outside:,} more disclosed jobs left rows outside this slice and are not "
+                      f"counted here)")
     residual_jobs = d_jobs + removed
     # The removed rows are accounted for by their OWN jobs above, so they leave
     # the entry allowance: what is left has to be carried by the rows that
     # actually arrived. This is not double counting, it is the same subtraction
-    # applied to both halves of the ratio. For a subset slice only entries that
-    # removed something INSIDE it count; an entry with an in-slice share of 0 left
-    # no row here (a mixed entry counts whole, which can only widen the allowance
-    # by rows that were not ours: the jobs test above is the strict one).
+    # applied to both halves of the ratio. For a subset slice the row count is
+    # still the whole disclosure (see above): jobs are scoped, rows are an upper bound.
     residual_entries = d_entries + removed_rows
     head = (f"{d_jobs:+,} jobs, of which {removed:,} were removed by "
             f"{removed_rows} disclosed correction row(s){scope_note}, leaving "
