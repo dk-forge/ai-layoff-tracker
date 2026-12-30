@@ -38,7 +38,7 @@ $alt_ed_days = function_exists('alt_ingest_rotation_days') ? alt_ingest_rotation
 $alt_links = function_exists('alt_state_warn_urls') ? alt_state_warn_urls() : array();
 // Florida's list page is keyed by year; show the link for the current year.
 if (isset($alt_links['FL'])) {
-    $alt_links['FL'] = preg_replace('/year=\d{4}/', 'year=' . current_time('Y'), $alt_links['FL']);
+    $alt_links['FL'] = preg_replace('/year=\d{4}/', 'year=' . (function_exists('current_time') ? current_time('Y') : gmdate('Y')), $alt_links['FL']);
 }
 $alt_inventory = function_exists('alt_us_registry_data') ? alt_us_registry_data() : null;
 $alt_state_urls = $alt_cadences = array();
