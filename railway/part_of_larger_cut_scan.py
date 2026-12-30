@@ -121,7 +121,7 @@ def main(argv=None):
     print(f"scanned {len(rows)} rows, complete={complete}, window="
           f"{WEEKLY_WINDOW_DAYS if weekly else WINDOW_DAYS}d, flagged {len(found)} "
           f"+ {len(nodate)} dateless (review only)")
-    shown, more = capped(found if weekly else found + nodate)
+    shown, more = capped(found + nodate)
     if more:
         print(f"  ({more} more not shown: daily cap {DAILY_CAP}, largest effect first)")
     for p in shown:
