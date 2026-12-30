@@ -65,9 +65,13 @@ class Bar(unittest.TestCase):
         for needle in ("wasOpen", "'pointerdown'", "'focusin'", "e.key==='Escape'", "t.closest('a')"):
             self.assertIn(needle, JS)
 
-    def test_log_out_goes_to_the_apps_own_logout_page_not_a_local_token_wipe(self):
-        self.assertIn("APP+'/logout'", JS)
-        self.assertNotIn("removeItem", JS)
+    def test_log_out_clears_only_the_saved_sign_in_and_community_flag_then_goes_to_the_app_home(self):
+        # Interim until the app's /logout page is live (sandbox 7478); then LOGOUT becomes APP+'/logout' and this test pins that instead.
+        self.assertIn("LOGOUT='https://asktherecruiter.com/'", JS)
+        self.assertIn("data-alt-logout", JS)
+        self.assertEqual(JS.count("removeItem"), 1)
+        self.assertIn("sb-[a-z0-9]+-auth-token", JS)
+        self.assertIn("'atr_community_member'", JS)
 
     def test_no_network_call_and_no_secret(self):
         self.assertIsNone(re.search(r"fetch\(|XMLHttpRequest|sendBeacon|document\.cookie", JS))
@@ -129,7 +133,7 @@ class Behaviour(unittest.TestCase):
         o = self.run_script(True, True)
         self.assertIn("Career profile", o)
         self.assertIn("alt-bar-member", o)
-        self.assertIn('<a href=\\"https://asktherecruiter.com/logout\\">Log out</a>', o)
+        self.assertIn('<a href=\\"https://asktherecruiter.com/\\" data-alt-logout=\\"1\\">Log out</a>', o)
         self.assertIn('>Home</a>', o)
         self.assertNotIn(">Log in<", o)
 
