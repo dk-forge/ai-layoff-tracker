@@ -10,7 +10,8 @@
 // there is no hardcoded figure to fall back to any more.
 $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_phrase() : 'covered US states';
 ?>
-<main class="alt-wrap alt-method-page">
+<main class="alt-wrap alt-method-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <p class="alt-eyebrow">AskTheRecruiter · AI Layoff Tracker</p>
   <h1>Methodology &amp; Sources</h1>
   <p class="alt-lead"><span class="alt-lead-text">How we collect, verify, classify and count every number on this tracker. We wrote it for journalists and researchers who need to check a figure before they cite it. We estimate nothing into existence. Every published number traces back to the source it came from, and that source is labelled for what it is: a filing, an employer statement, or a named source report.</span></p>
@@ -56,6 +57,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-cards">
     <h2>What the summary cards mean</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p><b>Documented job cuts</b> is the main figure. It counts cuts with a filing or an independently reported source behind them. <b>Explicitly AI-attributed</b> is a subset of Documented job cuts. It counts only the cuts whose source explicitly names AI as a cause. <b>Announced job cuts</b> is a separate announcement-history figure: source-linked plans reported at the announcement stage. When we can confidently match a later filing or report, we link or merge it. An announcement we have not matched does <b>not</b> mean the cuts went unexecuted. We do not count announced cuts in the Documented or AI-attributed totals, so the cards do not double-count.</p>
     <p><b>What &ldquo;documented&rdquo; does and does not claim.</b> It is the name of the main figure, and it answers one question: is this cut source-linked rather than an announcement-stage estimate? It does <b>not</b> claim that we independently confirmed the number. It does not claim the employer stated it. How strong the evidence is behind a cut is a separate question, answered by its evidence tier below. That tier runs from a company&rsquo;s own filing down to a single named outlet&rsquo;s report. So a cut inside the Documented figure can still be one outlet reporting, with no document behind it yet. Where that is true we say so on the entry itself, in the table and in the email editions. We never describe such a cut as confirmed by the employer.</p>
     <p><b>Geography in the cards.</b> Country and US-state filters describe the documented location of affected jobs, not an employer's headquarters or every place it operates. A national announcement with no source-supported job-location state stays state-unspecified. We never infer a state for it.</p>
@@ -65,6 +67,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-sources">
     <h2>Where the data comes from</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Every entry always carries a source label:</p>
     <ul class="alt-method-list">
       <li><span class="alt-badge alt-badge-gold">SEC filing</span> Legal 8-K and 6-K filings that we pull from SEC EDGAR full-text search. These are the strongest evidence we hold. They cover US public companies and foreign private issuers that file with the SEC.</li>
@@ -107,26 +110,31 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-extract">
     <h2>How we extract and check an entry</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>We search for layoffs in many dialects. The word list covers &ldquo;layoffs&rdquo;, &ldquo;job cuts&rdquo;, &ldquo;redundancies&rdquo;, &ldquo;retrenchment&rdquo;, &ldquo;dismissals&rdquo;, &ldquo;sackings&rdquo; and more than thirty other phrasings. We run it across GDELT's 65-language translated index, so a report that never uses the word "layoff" still surfaces. A model pulls the facts out of news stories and filings, and every core fact must appear in the source text. Counts parse conservatively: a range resolves to the lower bound. Countries and industries normalize through fixed vocabularies, and we throw out any value that is not plausible. Each new record carries an evidence confidence and a publication status. Exact fingerprints, same-company guards and cross-source comparison prevent double counting. When a company announces one restructuring programme in stages, reviewers can declare the earlier announcements part of the latest programme total. The programme then counts once, and every announcement keeps its own entry and source. A candidate we are unsure about stays provisional, and it never quietly inflates the documented totals. WARN filings skip the language model. They also stay exempt from fuzzy dedup, because one employer can legally file several distinct notices.</p>
   </section>
 
   <section class="alt-method-sec" id="m-reasons">
     <h2>Reason tags</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Each entry can carry one or more reason tags. We assign a tag only when the stored source text explicitly supports it. An entry whose source states no reason stays untagged, and we never guess one. Two tags in the fixed vocabulary cover AI. <b>AI or automation</b> means the employer names AI or automation, with a quote on file. <b>AI press-linked</b> means the press ties the cuts to AI without the employer saying it. The rest of the vocabulary is <b>Revenue decline</b>, <b>Restructuring</b>, <b>Merger / acquisition</b>, <b>Offshoring</b>, <b>Product discontinued</b>, <b>Cost reduction</b>, <b>Macroeconomic</b>, <b>Plant / site closure</b>, and <b>Bankruptcy / insolvency</b>. One more tag, <b>Government / public sector</b>, covers public-sector actions such as federal reductions in force. A private contractor losing government work does not qualify; that is <b>Contract loss</b>, which covers any customer contract lost or not renewed. <b>Tariffs / trade</b> covers tariffs, duties, sanctions and other trade policy. <b>Funding loss</b> covers grant, government or investor funding that ended or was cut. You can filter by tag on the tracker, and the API returns them as <code>reason_tags</code>. We read the two AI tags from the source text. They are a different measure from the AI headline tiles, which count the AI attribution flags <code>ai_explicit</code> and <code>ai_causation</code>. A tag labels one entry&rsquo;s stated reason, while a tile counts the jobs behind an attribution. Both draw the speaker line the same way. <b>AI or automation</b> and the strict tile each need the employer to name AI. <b>AI press-linked</b> and the broad measure each hold the cuts where only the press said it. The tracker labels the two apart, so no one reads one as the other.</p>
   </section>
 
   <section class="alt-method-sec" id="m-ai">
     <h2>How the AI tag works</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>We sort each mention of AI into five classes: a <em>primary cause</em>, a contributing cause, a selection or operations tool, background context, and an explicit denial. Only a primary or contributing cause can earn the AI tag. Each one must carry an exact supporting quote from the source text. AI investment, projections about future automation, and AI used to select workers do not qualify on their own. <b>The strict AI tag also requires the employer to have attributed the cuts to AI.</b> A news report counts when it quotes or reports the employer naming AI, because the words are still the employer&rsquo;s. A journalist&rsquo;s own characterisation does not count, even when it is unambiguous. <b>Cuts made to hire people with stronger AI skills do not earn the strict tag either.</b> The test is whether the work went away or the required skill changed. If a system now does the work, that is an AI layoff. If the same work still needs doing by different people, that is restructuring. Next to the strict tag we keep a second, separately labeled measure: <b>AI-linked, broad</b>. The two tiers differ on both counts, speaker and strength. The strict tier holds cuts the employer itself blamed on AI, with the exact quote on file. The broad tier holds every other AI link, so a press characterisation the employer never made belongs there. It also counts cuts made while a company funds an AI pivot, and AI-driven market disruption. The API reports the strict tag in <code>ai_explicit</code> and the broad measure in <code>ai_broad_jobs</code>. We never mix the broad measure into the strict verified-AI totals, so the two are never added together. We publish every strict AI attribution with its quote on the <a href="<?php echo esc_url(home_url('/ai-layoff-tracker/ai-quotes/')); ?>"><?php echo esc_html(alt_page_link_label('page-ai-quotes.php', 'AI layoffs, in the employer\'s own words')); ?></a> page.</p>
   </section>
 
   <section class="alt-method-sec" id="m-roles">
     <h2>How "Roles most impacted" works</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Some sources name which teams lost jobs. A source might say it is "laying off customer-support and recruiting staff." A model reads that stored text and maps it to a fixed set of role categories. A second, independent pass must agree, and a supporting quote must be there, before we store the category. We infer nothing from a company's industry, and we guess nothing. Each bar shows the <b>total job cuts</b> we tie to that team. The orange segment and the 🤖 figure show how many of those were <b>AI-linked</b>. A bar with no orange means job cuts we could not tie to AI, not an error. This chart covers <em>only</em> the minority of records whose source actually named the teams affected. So it is a sample of where cuts land, never a breakdown of the full total.</p>
   </section>
 
   <section class="alt-method-sec" id="m-coverage">
     <h2>Coverage and honest limitations</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Our US depth is greatest, because of the WARN and SEC sources. Europe has structured coverage of large announcements through Eurofound ERM. Outside those live collectors, country-level coverage comes from worldwide news discovery and any company newsroom feed we have reviewed by hand. Named filing systems such as SEDAR+, RNS, ASX, TDnet and HKEXnews are research candidates. We do not quietly treat them as live feeds. WARN and ERM each set their own thresholds and geography rules, so no one should sum them as a complete national census. Multi-state and multi-country entries can overlap, and the entry and source fields disclose that risk. An entry dated in the future is announced or filed, but not yet complete. Filtering the table by a country also includes cuts by employers <em>headquartered</em> there whose layoff spanned multiple countries. Each such row keeps its true "Multiple countries" label, and we never recount it as that country alone. The headline totals stay on the stricter job-location basis, so a global figure never inflates them.</p>
     <h3 id="alt-counting-basis">The two counting bases, side by side</h3>
     <p>Both numbers below are correct. They answer different questions. We publish the stricter one and disclose the other, so anyone comparing us with an outside estimate can compare like with like.</p>
@@ -139,6 +147,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-jurisdictions">
     <h2>What qualifies as a record, by jurisdiction</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Filing rules differ from place to place. Different laws and different thresholds trigger a US state WARN notice, an SEC filing, a Eurofound ERM announcement and a press report. So what enters this tracker for one place is not the same thing as what enters it for another. The table below states, for each jurisdiction, exactly which register we read and what its own rules admit. We build it from the collectors&rsquo; own configuration, so it cannot drift from what actually runs. When a source does not document a threshold, the table says UNKNOWN instead of filling one in.</p>
     <?php
     // GENERATED partial (railway/generate_jurisdiction_table.py): derived from
@@ -156,6 +165,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-notice-gap">
     <h2>WARN notice periods, measured</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>The federal WARN Act (29 U.S.C. 2102(a)) requires covered employers to give 60 days&rsquo; written notice before a qualifying mass layoff or plant closing. Many state WARN records carry both the official notice date and the effective date, so we can measure the recorded notice period directly. The figures below are pure date arithmetic on those two recorded fields.</p>
     <?php if (function_exists('alt_notice_gap_table_html')) echo alt_notice_gap_table_html(); ?>
     <p><b>What a short gap does and does not mean.</b> The statute itself allows shorter notice under three exceptions: a faltering company, unforeseeable business circumstances, and a natural disaster (29 U.S.C. 2102(b); 20 C.F.R. 639.9). An employer may also pay wages in place of part of the period. Only a court may decide whether an exception applies (29 U.S.C. 2104). So we report a gap shorter than 60 days as exactly that: a recorded gap shorter than 60 days. It is a timing observation, not a statement that any employer failed to comply with anything. Some states also run their own notice laws with longer periods. The comparison here is against the federal 60-day period only.</p>
@@ -163,6 +173,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-differ">
     <h2>Why our totals differ from other headline numbers</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Three kinds of trackers measure three different things. Government statistics (BLS) count <em>every</em> separation in the economy, millions per month, with no event-level detail. Announcement surveys count corporate <em>intentions</em>. When a CEO announces "20,000 cuts over the next two years," the full 20,000 lands in their total that day. Much of that may come through attrition, get scaled back, or never produce a single filing. This tracker counts only what has a <em>verifiable document or quoted primary source behind it</em>. That means the WARN notices and SEC filings that appear as those 20,000 cuts actually execute, plus reported cuts with a named-outlet source.</p>
     <p>Treat our documented figure as a documented floor. It is smaller than the estimates, but every single number is clickable back to a legal filing or a named outlet. Since July 2026 we also track <em>announcement-stage</em> cuts as their own labeled tier. We tag them "Announced" in the table and show them as a separate headline number, so one page answers both questions. Unlike the announcement surveys, every announcement here links to its source too.</p>
     <p><b>Where the uncounted cuts go.</b> US reporting law leaves large, legal gaps that no receipts-based tracker can see. Naming them is part of being honest about what our floor is. The federal WARN Act requires a public notice only when a single site loses 50 or more people at an employer of 100 or more. So a company that spreads the same cuts across many smaller offices files nothing. An employer can also skip the public notice entirely by paying wages in place of the 60-day warning, and that layoff never reaches a state database. A global "reducing headcount by 10,000" announcement often resolves to far fewer US filings. Overseas cuts, natural attrition and voluntary buyouts, none of which file WARN, come out of the total first. Small businesses and contractor terminations rarely generate any filing or news at all. The economy-wide total for those uncounted cuts comes from statistical estimates, such as US Bureau of Labor Statistics surveys and weekly unemployment-claims data. Those estimates do not name an employer, and we do not restate them as tracker rows. A number we cannot trace to a source is exactly what this tracker exists not to publish.</p>
@@ -171,6 +182,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-editions">
     <h2>The email editions and their evidence tiers</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>The tracker sends email editions in three cadences. A <b>daily</b> edition covers the last two days and is provisional. A <b>weekly</b> edition covers the previous complete week (Monday to Sunday). A <b>monthly</b> edition covers the current month so far. It is the "jobs out vs jobs in" brief, setting our documented cuts beside the level of US hiring demand from Indeed Hiring Lab. Every edition names the window it covers, in its dateline and again beside each figure.</p>
     <h3>What triggers a daily send</h3>
     <p>A daily edition goes out when the day has news worth a reader's inbox. Any one of these is enough:</p>
@@ -200,6 +212,7 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
 
   <section class="alt-method-sec" id="m-audit">
     <h2>The tracker audits itself</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p>Once a month, an automated audit draws a random sample of rows we have already published. It re-opens each row's own cited source. It then checks that the source still supports that company, that count and that date. We write the result to the public health ledger, flattering or not. A mismatch goes to a person for review through the corrections process. We never silently edit it.</p>
     <?php
     // Masked read, like every other reader of this option (see
@@ -226,11 +239,13 @@ $alt_warn_phrase = function_exists('alt_warn_states_phrase') ? alt_warn_states_p
        from the repo. */ ?>
   <section class="alt-method-sec" id="m-who">
     <h2>Who runs this</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p><a href="https://asktherecruiter.com">AskTheRecruiter.com</a> builds and operates this tracker. The data is free to use with attribution (CC BY 4.0). There is no paid tier for the dataset and no paid placement in it. An employer cannot pay to be added, removed or reworded. The operator does not sell severance or outplacement services to the companies that appear here. Corrections reach us through the <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>, and we disclose every accepted fix in the public corrections log. The collection and checking code is public in the <a href="https://github.com/dk-forge/ai-layoff-tracker" target="_blank" rel="noopener">tracker&rsquo;s repository</a>.</p>
   </section>
 
   <section class="alt-method-sec" id="m-use">
     <h2>Using the data</h2>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <p><b>How to phrase a citation.</b> Our totals cover what this methodology documents: a verifiable floor, not a census of every layoff that happened. The accurate phrasing is <em>"According to AskTheRecruiter's AI Layoff Tracker, N job cuts are documented for [period]"</em> rather than <em>"there were exactly N layoffs."</em> No tracker of any kind observes every layoff. Ours is the one where you can trace each counted cut back to its document.</p>
     <p>Free with attribution to <b>asktherecruiter.com</b> (CC BY 4.0). The CSV and JSON buttons download exactly what your current filters show, or the full dataset when you set no filter. Each chart offers its own image or data download. For programmatic access, call <code>GET /blog/wp-json/layoffs/v1/query</code>. It is paginated, and its filter params match the page: years, quarters, months, industry, country, state, sources, reasons, q, from, to. Call <code>GET /blog/wp-json/layoffs/v1/aggregate</code> for totals and breakdowns. Corrections get priority via the <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact page</a>, and we disclose every fix in the corrections log on the tracker.</p>
   </section>

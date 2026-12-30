@@ -60,7 +60,8 @@ alt_render_page_header();
 .alt-ed-section td[data-alt="pair-left"],.alt-ed-section td[data-alt="pair-right"]{display:block;width:100%!important;padding-right:0}
 .alt-ed-wrap{padding:0 14px}}
 </style>
-<main class="alt-wrap alt-ed-wrap">
+<main class="alt-wrap alt-ed-wrap" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
 <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_breadcrumbs_edition_trail($alt_ed, $alt_ed ? alt_edition_label($alt_ed) : '')); ?>
 <?php if ($alt_ed) :
     $alt_all = alt_edition_all();

@@ -28,6 +28,7 @@ $alt_ax_first = $alt_ax['metros'] ? reset($alt_ax['metros']) : null;
 $alt_ax_json = function_exists('wp_json_encode') ? wp_json_encode($alt_ax['metros']) : json_encode($alt_ax['metros']);
 ?>
 <section class="alt-ax" id="ai-exposure" aria-labelledby="alt-ax-h">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <h2 id="alt-ax-h">AI exposure by job and city</h2>
     <p class="alt-ax-intro">Exposure here means the share of a job's tasks that an AI system could speed up, per
     <?php echo esc_html($alt_ax_study); ?>. It is not a measure of jobs lost or a forecast that they will be: a job can be

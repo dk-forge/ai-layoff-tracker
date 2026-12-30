@@ -12,6 +12,7 @@ $alt_tl_max = 0;
 foreach ($alt_timeline as $alt_tl) { $alt_tl_max = max($alt_tl_max, (int) $alt_tl['jobs']); }
 ?>
 <section class="alt-timeline" aria-labelledby="alt-timeline-h">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <h2 id="alt-timeline-h">Timeline: recorded jobs by year</h2>
     <div class="alt-op-bars">
     <?php foreach ($alt_timeline as $alt_tl) :

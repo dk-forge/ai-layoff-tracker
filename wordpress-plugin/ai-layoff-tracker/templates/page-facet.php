@@ -29,7 +29,8 @@ $alt_bd_titles = array(
     'country'  => 'Countries affected here',
 );
 ?>
-<main class="alt-wrap alt-facet-page">
+<main class="alt-wrap alt-facet-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_breadcrumbs_facet_trail($alt_f, alt_facet_heading($alt_f))); ?>
     <p class="alt-eyebrow">Source-linked <?php echo esc_html($alt_meta['noun']); ?> record</p>
     <h1><?php echo esc_html(($alt_f['dim'] === 'state' && !empty($alt_f['warn']['notices']))
@@ -147,6 +148,7 @@ $alt_bd_titles = array(
         $alt_cov_reg = isset($alt_cov['register']) && is_array($alt_cov['register']) ? $alt_cov['register'] : null;
     ?>
     <section class="alt-facet-coverage" aria-labelledby="alt-facet-coverage-h">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <h2 id="alt-facet-coverage-h">How <?php echo esc_html(alt_facet_phrase($alt_f['dim'], $alt_f['display'])); ?> is covered</h2>
         <p class="alt-facet-coverage-tier">
             <span class="alt-gap-status alt-facet-tier-<?php echo $alt_cov_tier > 0 ? (int) $alt_cov_tier : 'none'; ?>"><?php

@@ -135,7 +135,8 @@ $alt_hero_geo    = 'worldwide';
 */
 $alt_hero_basis  = 'counted by notice date';
 ?>
-<div class="alt-wrap alt-tracker-wrap alt-dashboard">
+<div class="alt-wrap alt-tracker-wrap alt-dashboard" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
 
     <?php
     // Next collection time, derived from the real cron (alt_next_ingest_utc
@@ -225,7 +226,7 @@ $alt_hero_basis  = 'counted by notice date';
             <?php endif; ?>
         </aside>
         <p class="alt-ribbon">
-            <span class="alt-ribbon-scope">Covering <?php echo $alt_cov_first ? '<b>' . esc_html($alt_cov_first) . '</b> to ' : ''; ?><b><?php echo esc_html(date_i18n('M j, Y')); ?></b> · <b><?php echo (int) $alt_cov['countries']; ?></b> countries · <b><?php echo (int) $alt_cov['us_states']; ?></b> US states<?php echo !empty($alt_cov['dc']) ? ' + DC' : ''; ?></span>
+            <span class="alt-ribbon-scope"><?php echo $alt_cov_first ? '<b>' . esc_html($alt_cov_first) . '</b> to ' : 'Up to '; ?><b><?php echo esc_html(date_i18n('M j, Y')); ?></b> · <b><?php echo (int) $alt_cov['countries']; ?></b> countries · <span class="alt-ribbon-notices">official layoff notices<span class="alt-ribbon-from"> from</span><span class="alt-ribbon-colon">:</span> <b><?php echo (int) $alt_cov['us_states']; ?></b> US states<?php echo !empty($alt_cov['dc']) ? ' + DC' : ''; ?></span></span>
             <span class="alt-ribbon-links"><a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Sources</a> · <a href="#alt-recall-measured">How complete, measured</a> · <a href="#alt-corrections">Corrections</a> · <a href="<?php echo esc_url(home_url('/talent-intelligence-tracker/')); ?>">Hiring is tracked separately</a></span>
         </p>
     </section>
@@ -1004,6 +1005,7 @@ $alt_hero_basis  = 'counted by notice date';
     <div id="alt-active-filters" class="alt-active-filters alt-active-filters--sticky" style="display:none"></div>
 
     <section class="alt-results-summary" aria-labelledby="alt-results-summary-title">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <div class="screen-reader-text" id="alt-results-summary-title" role="heading" aria-level="2">Results summary</div>
         <?php
         // The tiles left in this row can all be added or compared safely; the
@@ -1102,6 +1104,7 @@ $alt_hero_basis  = 'counted by notice date';
         ?>
         <details class="alt-fold alt-fold-derived"><summary><span class="alt-fold-t">Derived totals</span><span class="alt-fold-d">Built from the tiles above, so never add them to those tiles: that would count the same cuts twice.</span></summary>
         <section class="alt-stats-derived" aria-labelledby="alt-stats-derived-h">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
             <h3 class="alt-stats-derived-h" id="alt-stats-derived-h">Derived totals, and why they do not add up with the tiles above</h3>
             <div class="alt-stats-derived-body">
                 <p class="alt-stats-derived-note">Each of these is built from the tiles above rather than counted separately, so adding one of them to those tiles would count the same cuts twice.</p>
@@ -1160,6 +1163,7 @@ $alt_hero_basis  = 'counted by notice date';
              a caveat. It is a <section> now, so there is no open state that can
              default shut and no toggle for a later edit to leave closed. */ ?>
     <section class="alt-why-lower" aria-labelledby="alt-why-lower-h">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <h2 class="alt-why-summary" id="alt-why-lower-h">Why our number is lower, and why it&rsquo;s the one to cite</h2>
         <div class="alt-why-body">
         <p class="alt-why-lead">Announcement surveys count what companies <em>say</em>. We count what you can <em>prove</em>. Every figure on this page clicks through to a legal filing or a named report. So our total is a <strong>documented floor</strong>: smaller than the headline estimates by design, and verifiable by design.</p>
@@ -1516,6 +1520,7 @@ $alt_hero_basis  = 'counted by notice date';
     </section>
 
     <section class="alt-methodology alt-faq" itemscope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <div class="alt-detail-h" role="heading" aria-level="2" style="font-size:19px;margin:0 0 10px">Frequently asked questions</div>
         <?php foreach (alt_faq_items() as $qa) : ?>
         <details class="alt-faq-item">
@@ -1783,6 +1788,7 @@ $alt_hero_basis  = 'counted by notice date';
         );
     ?>
     <section class="alt-browse" aria-labelledby="alt-browse-title">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <h2 id="alt-browse-title" class="alt-browse-title">Browse the record</h2>
         <?php if ($alt_browse_groups) : ?>
         <p class="alt-browse-intro">Every page below lists the source-linked entries behind its own figure. Counts are entries, not jobs.</p>

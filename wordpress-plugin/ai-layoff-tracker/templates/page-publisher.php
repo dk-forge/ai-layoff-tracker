@@ -1,7 +1,9 @@
 <?php if (!defined('ABSPATH')) exit; ?>
-<main class="alt-wrap alt-health-page" id="alt-publisher-page">
+<main class="alt-wrap alt-health-page" data-src-scope id="alt-publisher-page">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <header class="alt-health-hero"><p class="alt-eyebrow">AskTheRecruiter · publisher tools</p><h1>Embed the layoff tracker</h1><p>Free widgets for newsrooms, blogs and dashboards. Every widget sends your readers to the exact tracker view behind it, and to how we count. The numbers update on their own.</p></header>
   <section class="alt-health-section alt-widget-builder" aria-labelledby="alt-widget-builder-heading">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <h2 id="alt-widget-builder-heading">Embed a US layoff widget</h2>
     <p>Build a widget for the whole US or for a single state. It links to its sources and is kept out of search results. Metro widgets are deliberately unavailable, because metro geography is not reliable enough yet.</p>
     <div class="alt-widget-builder-controls"><label for="alt-widget-year">Year <select id="alt-widget-year"></select></label><label for="alt-widget-state">Scope <select id="alt-widget-state"><option value="">United States</option></select></label></div>
