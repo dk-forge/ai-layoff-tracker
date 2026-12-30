@@ -1,11 +1,12 @@
 /* One login, one dashboard (Dk 2026-12-23): see includes/header-dashboard-link.php. */
 (function(){try{
   var signedIn=false,now=Math.floor(Date.now()/1000);
+  /* Display hint only, it grants nothing: the access token lasts about an hour and only the app refreshes it, so a stored refresh token also counts as signed in. Signing out in the app removes the stored session, and the bar then shows Log in. */
   for(var i=0;i<localStorage.length;i++){
     var k=localStorage.key(i);
     if(!/^sb-[a-z0-9]+-auth-token$/.test(k))continue;
     var v=null;try{v=JSON.parse(localStorage.getItem(k)||'null');}catch(e2){}
-    if(v&&v.access_token&&typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now){signedIn=true;break;}
+    if(v&&v.access_token&&((typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now)||(typeof v.refresh_token==='string'&&v.refresh_token.length>0))){signedIn=true;break;}
   }
   var hdr=document.querySelector('header.atr-header');
   if(!hdr||hdr.querySelector('[data-alt-dashboard-link]'))return;

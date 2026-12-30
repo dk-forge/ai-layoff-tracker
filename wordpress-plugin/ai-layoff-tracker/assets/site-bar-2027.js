@@ -8,7 +8,7 @@
     var k=localStorage.key(i);
     if(!/^sb-[a-z0-9]+-auth-token$/.test(k))continue;
     var v=null;try{v=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}
-    if(v&&v.access_token&&typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now){signedIn=true;email=(v.user&&v.user.email)||'';break;}
+    if(v&&v.access_token&&((typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now)||(typeof v.refresh_token==='string'&&v.refresh_token.length>0))){signedIn=true;email=(v.user&&v.user.email)||'';break;}
   }
   var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e){}
   var path=location.pathname;
