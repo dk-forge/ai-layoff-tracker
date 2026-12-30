@@ -225,7 +225,7 @@ $alt_hero_basis  = 'counted by notice date';
             <?php endif; ?>
         </aside>
         <p class="alt-ribbon">
-            <span class="alt-ribbon-scope">Covering <?php echo $alt_cov_first ? '<b>' . esc_html($alt_cov_first) . '</b> to ' : ''; ?><b><?php echo esc_html(date_i18n('M j, Y')); ?></b> · <b><?php echo (int) $alt_cov['countries']; ?></b> countries · <b><?php echo (int) $alt_cov['us_states']; ?></b> US states<?php echo !empty($alt_cov['dc']) ? ' + DC' : ''; ?></span>
+            <span class="alt-ribbon-scope"><?php echo $alt_cov_first ? '<b>' . esc_html($alt_cov_first) . '</b> to ' : 'Up to '; ?><b><?php echo esc_html(date_i18n('M j, Y')); ?></b> · <b><?php echo (int) $alt_cov['countries']; ?></b> countries · <span class="alt-ribbon-notices">official layoff notices<span class="alt-ribbon-from"> from</span><span class="alt-ribbon-colon">:</span> <b><?php echo (int) $alt_cov['us_states']; ?></b> US states<?php echo !empty($alt_cov['dc']) ? ' + DC' : ''; ?></span></span>
             <span class="alt-ribbon-links"><a href="<?php echo esc_url(home_url('/ai-layoff-tracker/sources/')); ?>">Sources</a> · <a href="#alt-recall-measured">How complete, measured</a> · <a href="#alt-corrections">Corrections</a> · <a href="<?php echo esc_url(home_url('/talent-intelligence-tracker/')); ?>">Hiring is tracked separately</a></span>
         </p>
     </section>
