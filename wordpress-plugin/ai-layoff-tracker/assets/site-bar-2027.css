@@ -28,6 +28,7 @@ html[data-theme="dark"] .alt-bar { --ab-ink: #f2eee6; --ab-muted: #d9d3c6; --ab-
 .alt-bar-theme { display: inline-flex; flex: none; }
 .alt-bar-chips, .alt-bar-foot { --ab-ink: #1d1a16; --ab-soft: #6a6559; font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 16px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 html[data-theme="dark"] .alt-bar-chips, html[data-theme="dark"] .alt-bar-foot { --ab-ink: #f2eee6; --ab-soft: #b0a999; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .alt-bar-chips, html:not([data-theme="light"]) .alt-bar-foot { --ab-ink: #f2eee6; --ab-soft: #b0a999; } }
 .alt-bar-chips a, .alt-bar-chips .alt-bar-menu > button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(60,40,20,.16); background: transparent; color: var(--ab-ink); font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; font-family: inherit; }
 .alt-bar-chips a:hover, .alt-bar-chips .alt-bar-menu > button:hover { background: rgba(60,40,20,.06); }
 .alt-bar-chips .alt-bar-menu ul { background: var(--ab-panel, #fff); }
