@@ -32,6 +32,7 @@ function alt_locations_resolve($p) {
     );
     return $m[$p] ?? null;
 }
+function alt_locations_name($id) { return array('gn:nyc' => 'New York City', 'gn:sf' => 'San Francisco', 'DE' => 'Germany')[$id] ?? ''; }
 require %s;
 $loc = array('countries' => array('US' => array('n' => 'United States'), 'DE' => array('n' => 'Germany')),
              'admin' => array('US-NY' => array('n' => 'New York'), 'US-CA' => array('n' => 'California')));
@@ -67,6 +68,8 @@ $only_country = function ($s) { return $s['level'] === 'country' ? array(array('
 $out['us2_picks'] = count(alt_near_you_pick_each($us2, $only_country));
 $ny_has = function ($s) { return $s['level'] === 'state' && $s['state'] === 'NY' ? array(array('company' => 'NYCo', 'job_count' => 5, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20')) : ($s['level'] === 'country' ? array(array('company' => 'USCo', 'job_count' => 5, 'st' => 'sec', 'eff' => '2026-12-20', 'ann' => '', 'd' => '2026-12-20')) : array()); };
 $out['us2_text'] = alt_near_you_sections(alt_near_you_pick_each($us2, $ny_has))['text'];
+$fb = alt_near_you_sections(alt_near_you_pick_each($ny, $only_country));
+$out['fallback_text'] = $fb['text']; $out['fallback_html'] = $fb['html'];
 $pr = alt_near_you_prompt('https://x.test/prefs/abc');
 $out['prompt'] = $pr; $out['prompt_none'] = alt_near_you_prompt('');
 echo json_encode($out);
@@ -109,6 +112,15 @@ class NearYou(unittest.TestCase):
         self.assertIn("Near you: New York", self.r["html"])
         self.assertIn("Acme, 120 jobs, 23 Dec 2026", self.r["text"])
         self.assertIn("you chose New York", self.r["text"])
+
+    def test_footer_names_what_the_reader_chose_not_the_wider_list_a_fallback_landed_on(self):
+        # todo#3738 live check 30 Dec: a New York reader with no local rows was told "you chose United States".
+        t = self.r["fallback_text"]
+        self.assertIn("Near you: United States", t)
+        self.assertIn("you chose New York City when you subscribed", t)
+        self.assertNotIn("you chose United States", t)
+        self.assertIn("This is the United States list for that place.", t)
+        self.assertNotIn("you chose United States", self.r["fallback_html"])
 
     def test_reader_with_two_places_gets_a_section_for_each(self):
         t = self.r["multi_text"]

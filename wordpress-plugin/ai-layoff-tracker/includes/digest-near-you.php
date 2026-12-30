@@ -36,14 +36,18 @@ function alt_near_you_scopes($signup_places, array $loc) {
         if (!$r) continue;
         $cname = $loc['countries'][$r['country']]['n'] ?? '';
         $state = (strpos((string) $r['state'], 'US-') === 0) ? substr($r['state'], 3) : '';
+        // The reader's own choice, kept apart from the scope that happens to have rows: the footer must
+        // say what they chose, not the wider list a fallback landed on.
+        $chosen = function_exists('alt_locations_name') ? (string) alt_locations_name($v) : '';
+        if ($chosen === '') $chosen = (string) ($loc['admin'][$r['state']]['n'] ?? $cname);
         if ($state !== '' && !isset($seen['s' . $state])) {
             $seen['s' . $state] = true;
-            $out[] = array('level' => 'state', 'state' => $state, 'country' => $cname, 'place' => $pi,
+            $out[] = array('level' => 'state', 'state' => $state, 'country' => $cname, 'place' => $pi, 'chosen' => $chosen,
                            'name' => (string) ($loc['admin'][$r['state']]['n'] ?? $state));
         }
         if ($cname !== '' && !isset($seen['c' . $cname])) {
             $seen['c' . $cname] = true;
-            $out[] = array('level' => 'country', 'state' => '', 'country' => $cname, 'place' => $pi, 'name' => $cname);
+            $out[] = array('level' => 'country', 'state' => '', 'country' => $cname, 'place' => $pi, 'chosen' => $chosen, 'name' => $cname);
         }
     }
     return $out;
@@ -124,9 +128,12 @@ function alt_near_you_section(array $pick = null) {
         $html .= '<li>' . ($url !== '' ? '<a href="' . esc_url($url) . '">' . esc_html($line) . '</a>' : esc_html($line)) . '</li>';
         $text .= '- ' . $line . ($url !== '' ? ': ' . $url : '') . "\n";
     }
-    $html .= '</ul><p style="font-size:13px;">Shown because you chose ' . esc_html($name)
-           . ' when you subscribed. Change it under Manage subscriptions.</p>';
-    return array('html' => $html, 'text' => rtrim($text) . "\nShown because you chose " . $name . ' when you subscribed.');
+    $chosen = (string) ($pick['scope']['chosen'] ?? '');
+    if ($chosen === '') $chosen = $name;
+    $wider = $chosen !== $name ? ' This is the ' . $name . ' list for that place.' : '';
+    $html .= '</ul><p style="font-size:13px;">Shown because you chose ' . esc_html($chosen)
+           . ' when you subscribed.' . esc_html($wider) . ' Change it under Manage subscriptions.</p>';
+    return array('html' => $html, 'text' => rtrim($text) . "\nShown because you chose " . $chosen . ' when you subscribed.' . $wider);
 }
 
 /** Stored rows for one scope in the send window. Only called per recipient with a place. */
