@@ -131,6 +131,7 @@ class CoverShareImage(unittest.TestCase):
 
     def test_share_image_follows_the_cover_only_on_one_post_with_a_file_and_the_flag(self):
         self.assertIn("is_singular('post')", self.SRC)
+        self.assertIn("alt_blog_look_2027_on()", self.SRC)  # look off also restores the old share image
         self.assertIn("alt_blog_covers_2027_flag_on()", self.SRC)  # same flag: disable brings the old share image back
         self.assertIn("file_exists($file)", self.SRC)
         for f in ("rank_math/opengraph/' . $alt_net . '/image", "og_image_width", "og_image_height", "twitter_image"):

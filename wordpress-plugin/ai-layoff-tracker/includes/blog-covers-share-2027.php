@@ -6,7 +6,7 @@
  * Rank Math) follows the new cover: wp-content/uploads/alt-covers/<post id>.png, 1200x675, title baked in.
  * It is switched by the SAME flag file as the covers (alt-covers/enabled), so the workflow "Blog covers"
  * action=disable brings the old share image back with the old covers. Only a single post with a file is
- * touched; the attachment, the structured data (JSON-LD) and every other page are not.
+ * touched, and only while the blog look is on (like the covers); the attachment, the structured data (JSON-LD) and every other page are not.
  * Social networks keep their own copy of a shared link's picture, so already-shared links update only
  * when the network re-reads the page.
  */
@@ -16,6 +16,7 @@ if (!defined('ABSPATH')) exit;
 /** The new cover URL for the current single post, or '' when the share image must stay as it is. */
 function alt_blog_covers_share_2027_url() {
     if (is_admin() || is_feed() || !is_singular('post')) return '';
+    if (!function_exists('alt_blog_look_2027_on') || !alt_blog_look_2027_on()) return '';   // follows the displayed cover through both rollback paths
     if (!function_exists('alt_blog_covers_2027_flag_on') || !alt_blog_covers_2027_flag_on()) return '';
     $id = (int) get_queried_object_id();
     if ($id <= 0 || !defined('WP_CONTENT_DIR')) return '';
