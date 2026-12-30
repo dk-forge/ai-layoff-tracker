@@ -167,6 +167,15 @@ def _i(v):
         return 0
 
 
+def _home_states(t):
+    """What the home page prints for US states. DC is not a state: when the data holds a
+    DC row the page shows `us_states` and the label adds "+ DC" (layoffs.js alt-stat-states,
+    templates/page-tracker.php), so the figure to compare is `us_states`. `states` counts DC
+    too and read 51 against a page showing 50 + DC on 2026-12-30, the day DC got its first
+    2026 row. Without a DC row the two are the same number."""
+    return _i(t.get("us_states")) if t.get("dc") else _i(t.get("states"))
+
+
 def _year(ctx):
     return str(ctx.today.year)
 
@@ -323,7 +332,7 @@ HOME_FIGURES = (
            _home_params, lambda t: _i(t.get("countries"))),
     Figure("home.stat_states", "home", "alt-stat-states",
            "US states", PLACES, "year to date", "United States",
-           _home_params, lambda t: _i(t.get("states"))),
+           _home_params, lambda t: _home_states(t)),
     Figure("home.stat_ai_verified", "home", "alt-stat-ai",
            "AI cuts, documented (specific)", JOBS, "year to date", "worldwide",
            _home_params, lambda t: _i(t.get("ai_verified_jobs")),
