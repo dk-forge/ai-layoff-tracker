@@ -94,6 +94,23 @@ class DashboardLink(unittest.TestCase):
                 self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/?login=1"}])
                 self.assertEqual(got["inline"], "Log in|https://asktherecruiter.com/?login=1")
 
+    def test_an_expired_access_token_with_a_refresh_token_still_shows_dashboard(self):
+        # The access token lasts about an hour and only the app refreshes it (30 Dec 2026).
+        got = _run(_session(expires_at=1, refresh_token="r"))
+        self.assertEqual(got["added"], [{"text": "Dashboard", "href": "https://asktherecruiter.com/dashboard"}])
+        self.assertEqual(got["signin"], [])
+
+    def test_an_expired_access_token_without_a_refresh_token_shows_log_in(self):
+        for extra in ({}, {"refresh_token": ""}, {"refresh_token": 5}):
+            with self.subTest(extra=extra):
+                got = _run(_session(expires_at=1, **extra))
+                self.assertEqual(got["added"], [])
+                self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/?login=1"}])
+
+    def test_the_stored_session_going_away_at_sign_out_turns_the_bar_back_to_log_in(self):
+        self.assertEqual(_run(_session(expires_at=1, refresh_token="r"))["signin"], [])
+        self.assertEqual(_run({})["added"], [])
+
     def test_jobs_is_shown_to_everyone_signed_in_or_not(self):
         for storage in ({}, _session(expires_at=FAR)):
             with self.subTest(storage=storage):

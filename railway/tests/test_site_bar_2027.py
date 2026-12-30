@@ -75,7 +75,7 @@ class Bar(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
 class Behaviour(unittest.TestCase):
-    def run_script(self, signed_in, member):
+    def run_script(self, signed_in, member, session=None):
         js = textwrap.dedent("""
             var store = %s;
             global.localStorage = {length: Object.keys(store).length, key: function(i){return Object.keys(store)[i];}, getItem: function(k){return store[k]||null;}, removeItem: function(k){delete store[k];}};
@@ -92,7 +92,7 @@ class Behaviour(unittest.TestCase):
             var bar = hdr.children[0];
             console.log(JSON.stringify({built: !!bar, cls: hdr.className, html: bar.children.map(function(c){return c._h||'';}).join('|')}));
         """) % (
-            ("{'sb-abcdefg-auth-token': JSON.stringify({access_token:'x',expires_at:4102444800,user:{email:'a@b.co'}})%s}" % (",'atr_community_member':'1'" if member else "")) if signed_in else "{}",
+            ("{'sb-abcdefg-auth-token': JSON.stringify(%s)%s}" % (session or "{access_token:'x',expires_at:4102444800,user:{email:'a@b.co'}}", ",'atr_community_member':'1'" if member else "")) if signed_in else "{}",
             JS,
         )
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
@@ -104,6 +104,16 @@ class Behaviour(unittest.TestCase):
         self.assertIn("alt-bar-on", o)
         self.assertIn("Log in", o)
         self.assertIn("Tell me when you launch", o)
+        self.assertNotIn("Career profile", o)
+
+    def test_an_expired_access_token_with_a_refresh_token_is_still_signed_in(self):
+        o = self.run_script(True, False, "{access_token:'x',expires_at:1,refresh_token:'r',user:{email:'a@b.co'}}")
+        self.assertIn("Career profile", o)
+        self.assertNotIn(">Log in<", o)
+
+    def test_an_expired_access_token_without_a_refresh_token_is_signed_out(self):
+        o = self.run_script(True, False, "{access_token:'x',expires_at:1}")
+        self.assertIn("Log in", o)
         self.assertNotIn("Career profile", o)
 
     def test_signed_in_member_phone_menu_has_community_account_and_log_out_but_no_log_in_link(self):
