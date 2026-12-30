@@ -21,11 +21,7 @@
   }
   /* Jobs is open to everyone, signed in or not (Dk 2026-12-24). */
   link('https://asktherecruiter.com/jobs','Jobs',['data-alt-jobs-link','1']);
-  /* Community: only for an approved member, and only while signed in. The app sets this yes/no
-     after asking the server and clears it at sign-out; unknown or missing means hidden. */
-  var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e3){}
-  if(member)hdr.className+=' atr-has-community';
-  if(member)link('https://community.asktherecruiter.com/','Community',['data-alt-community-link','1'],';border:1px solid currentColor;border-radius:8px;padding:4px 10px');
+  /* Community is not in the bar (Dk 2026-12-30): it is for HR people only, so it lives in the footer. */
   /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Log in in the same slot.
      Same words as the app: "Log in" and "Start free" (coordinator call 2026-12-25). Only the label of the
      main button changes, and only when signed out; its link is untouched. */
@@ -38,9 +34,8 @@
     var fit=function(){cta.textContent=mq.matches?'Tailor':full;};
     fit();if(mq.addEventListener)mq.addEventListener('change',fit);
   }
-  /* Phones: the bar has no room for Jobs or Community, so the same two links go into the menu list
-     (hidden above 600px in blog-legacy-css.php, where the bar already shows them). Same rules as above:
-     Jobs for everyone, Community only for a signed-in member. */
+  /* Phones: the bar has no room for Jobs, so it goes into the menu list
+     (hidden above 600px in blog-legacy-css.php, where the bar already shows them). Jobs for everyone. */
   var nav=hdr.querySelector('.wp-block-navigation__container');
   if(nav&&!nav.querySelector('[data-alt-phone-menu]')){
     var before=nav.querySelector('.atr-nav-cta');
@@ -50,7 +45,6 @@
       li.appendChild(a);if(before&&before.parentNode===nav)nav.insertBefore(li,before);else nav.appendChild(li);
     };
     item('https://asktherecruiter.com/jobs','Jobs');
-    if(member)item('https://community.asktherecruiter.com/','Community');
   }
 }catch(e){}})();
 /* Escape closes an open header submenu and returns focus to its toggle (Dk 2026-12-29: menus needed a second click). */

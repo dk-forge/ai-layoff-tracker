@@ -116,24 +116,19 @@ class DashboardLink(unittest.TestCase):
             with self.subTest(storage=storage):
                 self.assertEqual(_run(storage)["jobs"], ["https://asktherecruiter.com/jobs"])
 
-    def test_community_shows_only_to_a_signed_in_member_and_is_hidden_when_unknown(self):
+    def test_community_is_never_in_the_bar_even_for_a_member_it_lives_in_the_footer(self):
         member = {**_session(expires_at=FAR), "atr_community_member": "1"}
         got = _run(member)
-        self.assertEqual(got["community"], ["https://community.asktherecruiter.com/"])
-        self.assertEqual(got["order"], ["Jobs", "Community", "Dashboard"])
-        for storage in (_session(expires_at=FAR), {**_session(expires_at=FAR), "atr_community_member": "0"},
-                        {"atr_community_member": "1"}, {**_session(expires_at=1), "atr_community_member": "1"}):
-            with self.subTest(storage=storage):
-                self.assertEqual(_run(storage)["community"], [])
+        self.assertEqual(got["community"], [])
+        self.assertEqual(got["order"], ["Jobs", "Dashboard"])
+        self.assertNotIn("community.asktherecruiter.com", SCRIPT)
 
-    def test_phone_menu_lists_jobs_for_everyone_and_community_only_for_a_signed_in_member(self):
+    def test_phone_menu_lists_jobs_for_everyone_and_never_community(self):
         jobs = "Jobs>https://asktherecruiter.com/jobs"
-        comm = "Community>https://community.asktherecruiter.com/"
-        self.assertEqual(_run({})["phoneMenu"], ["Pricing", jobs, "Tailor"])
-        self.assertEqual(_run(_session(expires_at=FAR))["phoneMenu"], ["Pricing", jobs, "Tailor"])
         member = {**_session(expires_at=FAR), "atr_community_member": "1"}
-        self.assertEqual(_run(member)["phoneMenu"], ["Pricing", jobs, comm, "Tailor"])
-        self.assertEqual(_run({"atr_community_member": "1"})["phoneMenu"], ["Pricing", jobs, "Tailor"])
+        for storage in ({}, _session(expires_at=FAR), member):
+            with self.subTest(storage=storage):
+                self.assertEqual(_run(storage)["phoneMenu"], ["Pricing", jobs, "Tailor"])
 
     def test_signed_in_on_a_phone_the_button_is_short_so_it_fits_beside_dashboard(self):
         self.assertEqual(_run(_session(expires_at=FAR), phone=True)["ctaText"], "Tailor")
@@ -158,16 +153,10 @@ class Wiring(unittest.TestCase):
         self.assertIn("is_admin()", body)
         self.assertIsNone(re.search(r"is_(page|singular|single|front_page|home|category|archive)\(|has_shortcode|get_the_ID|\$post", body))
 
-    def test_on_phones_the_bar_hides_both_links_because_the_menu_lists_them(self):
+    def test_on_phones_the_bar_hides_jobs_because_the_menu_lists_it(self):
         css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
         phone = css.split("@media (max-width: 600px){")[-1].split("}\n@media")[0]
         self.assertIn(".atr-header [data-alt-jobs-link] { display: none !important; }", phone)
-        self.assertIn(".atr-header [data-alt-community-link] { display: none !important; }", phone)
-
-    def test_a_members_bar_may_wrap_where_it_does_not_fit_one_row(self):
-        css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()
-        self.assertIn("atr-has-community", SCRIPT)
-        self.assertRegex(css, r"max-width: 1240px\)\{\s*\.atr-header\.atr-has-community \{ flex-wrap: wrap !important;")
 
     def test_phone_menu_items_are_hidden_above_600px_where_the_bar_shows_them(self):
         css = open(os.path.join(PLUGIN, "includes", "blog-legacy-css.php"), encoding="utf-8").read()

@@ -4,10 +4,18 @@
   {
    "slug": "blog-hero-expression",
    "date": "2026-12-30",
-   "version": "2.20.574",
+   "version": "2.20.575",
    "type": "Change",
    "area": "blog",
-   "text": "The top of the blog front page now matches the new home page: the headline is bigger, set in the same serif, with \"the job you want.\" in red on its own line on phones, over the same soft tinted background, in light and dark. The words are unchanged."
+   "text": "The top of the blog front page now matches the new home page: the headline is bigger, set in the same serif, with \"the job you want.\" in red on its own line on phones, over the same soft tinted background, in light and dark. The words are unchanged. The layoff tracker page title now uses the same serif heading as the home page instead of the heavy sans."
+  },
+  {
+   "slug": "community-to-footer",
+   "date": "2026-12-30",
+   "version": "2.20.574",
+   "type": "New",
+   "area": "header",
+   "text": "Community is no longer a button in the top bar. It is for HR people only, so (Dk, 30 Dec) it is now a plain link at the bottom of the footer, in the Company group, on the blog and both trackers. The old header no longer adds a Community link for members either, and the phone menu no longer lists it."
   },
   {
    "slug": "bar-dark-foot",

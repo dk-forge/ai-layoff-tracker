@@ -1,5 +1,5 @@
 ---
-version: 2.20.574
+version: 2.20.575
 type: change
 area: blog
 date: 2026-12-30
