@@ -101,6 +101,8 @@ class BlogLook2027(unittest.TestCase):
         self.assertIn("curl -s --fail", wf)
         self.assertNotIn("include-glob", wf)  # filter order is easy to get wrong; a copy folder holds only the PNGs
         self.assertIn("cp blog-covers/*.png covers-upload/", wf)
+        enable = wf.split("enable)")[1].split("disable)")[0]
+        self.assertNotIn("mkdir", enable)  # lftp exits 1 on a folder that exists, even with -p (run 52659863003); upload makes it
         ids = {"12014", "12011", "12008", "11291", "11288", "11285", "11306", "11303", "11300", "14984",
                "14111", "14110", "11336", "11333", "11330", "14052", "11351", "11348"}  # the 18 on the front page (Dk 2026-12-30)
         have = {f.stem for f in (ROOT / "blog-covers").glob("*.png")}
@@ -121,3 +123,24 @@ class BlogLook2027(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoverShareImage(unittest.TestCase):
+    SRC = (ROOT / "wordpress-plugin/ai-layoff-tracker/includes/blog-covers-share-2027.php").read_text()
+    MAIN = (ROOT / "wordpress-plugin/ai-layoff-tracker/ai-layoff-tracker.php").read_text()
+
+    def test_share_image_follows_the_cover_only_on_one_post_with_a_file_and_the_flag(self):
+        self.assertIn("is_singular('post')", self.SRC)
+        self.assertIn("alt_blog_look_2027_on()", self.SRC)  # look off also restores the old share image
+        self.assertIn("alt_blog_covers_2027_flag_on()", self.SRC)  # same flag: disable brings the old share image back
+        self.assertIn("file_exists($file)", self.SRC)
+        for f in ("rank_math/opengraph/' . $alt_net . '/image", "og_image_width", "og_image_height", "twitter_image"):
+            self.assertIn(f, self.SRC)
+
+    def test_it_never_writes_data_or_touches_structured_data(self):
+        for banned in ("update_post_meta", "set_post_thumbnail", "rank_math/snippet", "ld+json", "wpseo"):
+            self.assertNotIn(banned, self.SRC)
+
+    def test_it_is_loaded_guarded_from_the_main_file(self):
+        self.assertIn("is_readable($alt_blog_covers_share_2027)", self.MAIN)
+

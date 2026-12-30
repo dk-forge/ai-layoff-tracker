@@ -77,11 +77,6 @@
       "last": 1796727082,
       "subject": "CI RED: Attach a correction to a published edition \u2014 FAILED: HTTP 400; the edition was not found or not published"
     },
-    "blog-covers:main:0e22dacc1502e2f4": {
-      "first": 1798596350,
-      "last": 1798596350,
-      "subject": "CI RED: Blog covers \u2014 mkdir: Access failed: 550 Can't create directory: File exists (addondomains/AskTheRecruiter.com/blog/wp-content/uploads/alt-covers)"
-    },
     "ci-noise:2026-w39": {
       "first": 1790014405,
       "last": 1790014405,
@@ -188,6 +183,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-30T02:05:50+00:00",
+  "updated_at": "2026-12-30T02:10:03+00:00",
   "version": 1
 }
