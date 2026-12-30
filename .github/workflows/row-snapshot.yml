@@ -44,17 +44,18 @@ jobs:
           set -euo pipefail
           git config user.name  'ai-layoff-tracker-bot'
           git config user.email 'bot@users.noreply.github.com'
+          git add railway/row_snapshot.json
+          if git diff --staged --quiet; then echo "Snapshot unchanged."; exit 0; fi
+          git commit -q -m "row-snapshot: $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Commit once; retry only the push. A rejected push replays THIS commit on top of
+          # main (never a re-read), so the file recorded is the one the verdict describes.
           for attempt in 1 2 3; do
-            git add railway/row_snapshot.json
-            if git diff --staged --quiet; then echo "Snapshot unchanged."; exit 0; fi
-            git commit -q -m "row-snapshot: $(date -u +%Y-%m-%dT%H:%MZ)"
             if git push origin HEAD:main; then echo "Recorded on attempt $attempt."; exit 0; fi
-            # Replay THIS reading on top of main (our own local commit, never a re-read):
-            # the verdict and summary above describe exactly the file that gets recorded.
             git fetch origin main
-            git rebase origin/main || { git rebase --abort; echo "::warning::Could not replay the snapshot onto main."; exit 0; }
+            git rebase origin/main || { git rebase --abort; echo "::warning::Could not replay the snapshot onto main."; exit 1; }
             sleep $((attempt * 5))
           done
           echo "::warning::Could not commit the row snapshot after 3 attempts."
+          exit 1
       - name: Verdict
         run: exit "${{ steps.snap.outputs.code }}"
