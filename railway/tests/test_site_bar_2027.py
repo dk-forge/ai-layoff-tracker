@@ -1,0 +1,119 @@
+"""One top bar for the whole site (Dk 2026-12-30): off by default, easy rollback, every old link kept, menus close."""
+import os
+import re
+import shutil
+import subprocess
+import textwrap
+import unittest
+
+PLUGIN = os.path.join(os.path.dirname(__file__), "..", "..", "wordpress-plugin", "ai-layoff-tracker")
+
+
+def read(*parts):
+    with open(os.path.join(PLUGIN, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+PHP = read("includes", "site-bar-2027.php")
+JS = read("assets", "site-bar-2027.js")
+CSS = read("assets", "site-bar-2027.css")
+MAIN = read("ai-layoff-tracker.php")
+
+
+class Switch(unittest.TestCase):
+    def test_off_unless_the_option_says_on_or_a_preview_is_asked_for(self):
+        self.assertIn("get_option('alt_bar_2027', 'off') === 'on'", PHP)
+        self.assertIn("$_GET['bar'] === '2027'", PHP)
+
+    def test_a_file_outside_the_plugin_folder_switches_it_off_without_wp_admin(self):
+        self.assertIn("uploads/alt-switches/bar-2027-off", PHP)
+        self.assertRegex(PHP, r"if \(alt_bar_2027_flag_off\(\)\) return false;")
+
+    def test_off_means_no_script_and_no_stylesheet(self):
+        self.assertRegex(PHP, r"function alt_bar_2027_enqueue\(\) \{\s*if \(!alt_bar_2027_on\(\)\) return;")
+
+    def test_the_include_is_guarded_in_the_main_file(self):
+        self.assertRegex(MAIN, r"is_readable\(\$alt_site_bar\)")
+
+
+class Bar(unittest.TestCase):
+    def test_the_old_header_is_hidden_only_after_the_bar_is_built(self):
+        self.assertIn("header.atr-header.alt-bar-on > *:not(.alt-bar)", CSS)
+        self.assertRegex(JS, r"hdr\.className\+=' alt-bar-on'")
+
+    def test_one_row_only_the_section_links_live_in_the_page_as_plain_links(self):
+        self.assertNotIn("alt-bar-sec ", CSS)
+        self.assertIn("alt-bar-chips", JS)
+        self.assertIn("alt-bar-foot", JS)
+
+    def test_no_old_section_link_is_dropped(self):
+        for url in ("methodology/", "sources/", "press/", "ai-quotes/", "places/", "recall/",
+                    "/blog/category/career-growth/", "/blog/category/salary-negotiation/",
+                    "/blog/students/", "first-resume-with-no-experience/", "/pricing", "#atr-newsletter"):
+            self.assertIn(url, JS)
+
+    def test_wording_matches_the_homepage(self):
+        for text in ("Tools", "Trackers", "See my match score", "Find a job", "Log in", "Tell me when you launch"):
+            self.assertIn(text, JS)
+        self.assertNotIn("Sign in", JS)
+
+    def test_community_shows_only_for_a_signed_in_member_and_a_member_sees_no_log_in(self):
+        self.assertIn("member=signedIn&&localStorage.getItem('atr_community_member')==='1'", JS)
+        self.assertRegex(JS, r"if\(signedIn\)\{\s*html\+=a\(APP\+'/','Home'")
+
+    def test_menus_close_on_second_click_outside_tap_escape_focus_away_and_link(self):
+        for needle in ("wasOpen", "'pointerdown'", "'focusin'", "e.key==='Escape'", "t.closest('a')"):
+            self.assertIn(needle, JS)
+
+    def test_log_out_goes_to_the_apps_own_logout_page_not_a_local_token_wipe(self):
+        self.assertIn("APP+'/logout'", JS)
+        self.assertNotIn("removeItem", JS)
+
+    def test_no_network_call_and_no_secret(self):
+        self.assertIsNone(re.search(r"fetch\(|XMLHttpRequest|sendBeacon|document\.cookie", JS))
+
+
+@unittest.skipUnless(shutil.which("node"), "node not installed")
+class Behaviour(unittest.TestCase):
+    def run_script(self, signed_in, member):
+        js = textwrap.dedent("""
+            var store = %s;
+            global.localStorage = {length: Object.keys(store).length, key: function(i){return Object.keys(store)[i];}, getItem: function(k){return store[k]||null;}, removeItem: function(k){delete store[k];}};
+            global.location = {pathname: '/blog/ai-layoff-tracker/', reload: function(){}};
+            function node(tag){var n={tag:tag,children:[],className:'',style:{},attrs:{},hidden:false,_h:'',
+              set innerHTML(v){this._h=v;}, get innerHTML(){return this._h;},
+              appendChild:function(c){this.children.push(c);return c;}, setAttribute:function(k,v){this.attrs[k]=v;}, removeAttribute:function(){},
+              querySelector:function(sel){ if(sel==='.alt-bar')return this.children.filter(function(c){return c.className==='alt-bar';})[0]||null; if(sel==='a[href="/"]')return null; return null;},
+              querySelectorAll:function(){return [];}, addEventListener:function(){}, contains:function(){return false;}, cloneNode:function(){return node('a');}};return n;}
+            var hdr = node('header');
+            var out = [];
+            global.document = {querySelector:function(sel){return sel==='header.atr-header'?hdr:null;}, createElement:node, addEventListener:function(){}};
+            %s
+            var bar = hdr.children[0];
+            console.log(JSON.stringify({built: !!bar, cls: hdr.className, html: bar.children.map(function(c){return c._h||'';}).join('|')}));
+        """) % (
+            ("{'sb-abcdefg-auth-token': JSON.stringify({access_token:'x',expires_at:4102444800,user:{email:'a@b.co'}})%s}" % (",'atr_community_member':'1'" if member else "")) if signed_in else "{}",
+            JS,
+        )
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out.stdout
+
+    def test_signed_out_bar_has_log_in_and_the_launch_button_but_no_community(self):
+        o = self.run_script(False, False)
+        self.assertIn("alt-bar-on", o)
+        self.assertIn("Log in", o)
+        self.assertIn("Tell me when you launch", o)
+        self.assertNotIn("Career profile", o)
+
+    def test_signed_in_member_phone_menu_has_community_account_and_log_out_but_no_log_in_link(self):
+        o = self.run_script(True, True)
+        self.assertIn("Career profile", o)
+        self.assertIn("alt-bar-member", o)
+        self.assertIn('<a href=\\"https://asktherecruiter.com/logout\\">Log out</a>', o)
+        self.assertIn('>Home</a>', o)
+        self.assertNotIn(">Log in<", o)
+
+
+if __name__ == "__main__":
+    unittest.main()
