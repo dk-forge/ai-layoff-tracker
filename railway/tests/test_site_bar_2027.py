@@ -57,9 +57,9 @@ class Bar(unittest.TestCase):
             self.assertIn(text, JS)
         self.assertNotIn("Sign in", JS)
 
-    def test_community_shows_only_for_a_signed_in_member_and_a_member_sees_no_log_in(self):
-        self.assertIn("member=signedIn&&localStorage.getItem('atr_community_member')==='1'", JS)
-        self.assertRegex(JS, r"if\(signedIn\)\{\s*html\+=a\(APP\+'/','Home'")
+    def test_community_is_not_in_the_bar_for_anyone_it_lives_in_the_footer(self):
+        self.assertNotIn("community.asktherecruiter.com", JS)
+        self.assertNotIn("atr_community_member", JS)
 
     def test_menus_close_on_second_click_outside_tap_escape_focus_away_and_link(self):
         for needle in ("wasOpen", "'pointerdown'", "'focusin'", "e.key==='Escape'", "t.closest('a')"):
@@ -127,10 +127,10 @@ class Behaviour(unittest.TestCase):
                 self.assertIn("Account", o)
                 self.assertNotIn("a@b.co", o)
 
-    def test_signed_in_member_phone_menu_has_community_account_and_log_out_but_no_log_in_link(self):
+    def test_signed_in_member_menu_has_account_and_no_community_log_out_or_log_in_link(self):
         o = self.run_script(True, True)
         self.assertIn("Career profile", o)
-        self.assertIn("alt-bar-member", o)
+        self.assertNotIn("Community", o)
         self.assertNotIn('Log out', o)
         self.assertIn('>Home</a>', o)
         self.assertNotIn(">Log in<", o)
@@ -153,3 +153,17 @@ class DarkContrast(unittest.TestCase):
     def test_foot_and_chips_take_light_text_when_the_device_asks_for_dark_too(self):
         css = read("assets", "site-bar-2027.css")
         self.assertRegex(css, r'prefers-color-scheme: dark\) \{ html:not\(\[data-theme="light"\]\) \.alt-bar-chips, html:not\(\[data-theme="light"\]\) \.alt-bar-foot')
+
+
+class LooksLikeTheAppHome(unittest.TestCase):
+    def test_wordmark_nav_pill_and_burger_match_the_app_home_header(self):
+        css = read("assets", "site-bar-2027.css")
+        self.assertRegex(css, r"\.alt-bar-logo span \{[^}]*Hanken Grotesk[^}]*font-size: 21px")
+        self.assertIn("--ab-muted: #404858", css)
+        self.assertIn(".alt-bar a.alt-bar-link { color: var(--ab-muted); }", css)
+        self.assertRegex(css, r"\.alt-bar-pill \{[^}]*min-height: 44px[^}]*font-weight: 800")
+        self.assertRegex(css, r"\.alt-bar-burger \{[^}]*width: 44px; height: 44px[^}]*background: none")
+
+    def test_the_sticky_strip_rule_is_a_real_rule_not_nested_under_the_drawer(self):
+        css = read("assets", "site-bar-2027.css")
+        self.assertRegex(css, r"(?m)^html\.alt-bar-open #alt-atr-bar \{ display: none !important; \}")
