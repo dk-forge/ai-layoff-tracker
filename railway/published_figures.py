@@ -167,6 +167,15 @@ def _i(v):
         return 0
 
 
+def _home_states(t):
+    """What the home page prints for US states. DC is not a state: when the data holds a
+    DC row the page shows `us_states` and the label adds "+ DC" (layoffs.js alt-stat-states,
+    templates/page-tracker.php), so the figure to compare is `us_states`. `states` counts DC
+    too and read 51 against a page showing 50 + DC on 2026-12-30, the day DC got its first
+    2026 row. Without a DC row the two are the same number."""
+    return _i(t.get("us_states")) if t.get("dc") else _i(t.get("states"))
+
+
 def _year(ctx):
     return str(ctx.today.year)
 
@@ -323,7 +332,7 @@ HOME_FIGURES = (
            _home_params, lambda t: _i(t.get("countries"))),
     Figure("home.stat_states", "home", "alt-stat-states",
            "US states", PLACES, "year to date", "United States",
-           _home_params, lambda t: _i(t.get("states"))),
+           _home_params, lambda t: _home_states(t)),
     Figure("home.stat_ai_verified", "home", "alt-stat-ai",
            "AI cuts, documented (specific)", JOBS, "year to date", "worldwide",
            _home_params, lambda t: _i(t.get("ai_verified_jobs")),
@@ -413,6 +422,37 @@ def _rendered(html, dom_id):
         return None
     digits = re.sub(r"[^\d]", "", m.group(1))
     return int(digits) if digits else None
+
+
+def _rendered_text(html, dom_id):
+    """The plain text printed inside the element with this id, or None. A flat read:
+    the states label is a single text node."""
+    m = re.search(r'id=["\']' + re.escape(dom_id) + r'["\'][^>]*>([^<]*)<', html or "")
+    return m.group(1).strip() if m else None
+
+
+def _states_problem(html, totals):
+    """(state_name, message) when the states figure or its "+ DC" label is wrong, else None.
+
+    Three ways the page and the API can disagree about DC, and the number alone sees only
+    the first: the NUMBER (handled by `_home_states`), the LABEL saying "+ DC" when dc=0
+    (a claim of coverage that is not there), and the label dropping "+ DC" when dc=1 (the
+    reader is told 50 states when 50 states and DC are counted). When dc=1 and the API
+    carries no explicit `us_states`, the figure cannot be derived: that FAILS, it is never
+    quietly read as `states` (which counts DC)."""
+    dc = _i(totals.get("dc"))
+    if dc and "us_states" not in totals:
+        return "FAIL", ("the API reports dc=1 but carries no explicit us_states, so the "
+                        "states figure cannot be derived without counting DC as a state")
+    label = _rendered_text(html, "alt-stat-states-label")
+    if label is None:
+        return "UNKNOWN", "#alt-stat-states-label not found in the served page, so its DC wording is NOT being checked"
+    shows_dc = "+ DC" in label
+    if dc and not shows_dc:
+        return "FAIL", f"the API counts DC (dc=1) but the page label reads {label!r} with no '+ DC'"
+    if not dc and shows_dc:
+        return "FAIL", f"the page label reads {label!r} but the API has no DC row (dc=0)"
+    return None
 
 
 def _span_text(html, cls):
@@ -595,6 +635,11 @@ class FigureAgreementInvariant:
             shown = _rendered(html, f.dom_id)
             expect = f.recompute(totals)
             sl = _Slice(f.key, f.key)
+            if f.key == "home.stat_states":
+                bad = _states_problem(html, totals)
+                if bad is not None:
+                    per.append((sl, di._out(di.FAIL if bad[0] == "FAIL" else di.UNKNOWN, bad[1])))
+                    continue
             if shown is None:
                 # Not a pass. The figure is either gone from the page or renamed,
                 # and either way this check no longer covers it.
