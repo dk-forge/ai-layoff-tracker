@@ -57,11 +57,19 @@ class BlogLook2027(unittest.TestCase):
     def test_front_headline_swap_is_exact_and_goes_back_with_the_switch(self):
         self.assertIn("'Resume drafts adapted to every job.' => 'Tailor your resume for <em class=\"alt-hero-em\">the job you want.</em>'", PHP)
         self.assertIn("'Tailor your resume for the job you want.' => 'Tailor your resume for <em class=\"alt-hero-em\">the job you want.</em>'", PHP)
-        self.assertNotIn("Check my resume", PHP)  # button stays until /check-my-match is live
+        self.assertNotIn("Check my resume", PHP)  # /check-my-match is still not live
         self.assertIn("(is_front_page() || is_home()) || !alt_blog_look_2027_on()", PHP)
         self.assertIn("core/heading", PHP)
         self.assertNotIn("href", PHP.split("function alt_blog_look_2027_front_copy()")[1].split("function alt_blog_look_2027_front_copy_filter")[0])  # link untouched
 
+
+    def test_front_button_says_what_it_does_and_goes_to_the_free_match_check(self):
+        fn = PHP.split("function alt_blog_look_2027_front_button_filter")[1].split("add_filter('render_block', 'alt_blog_look_2027_front_button_filter'")[0]
+        self.assertIn("'core/button'", fn)
+        self.assertIn("(is_front_page() || is_home()) || !alt_blog_look_2027_on()", fn)
+        self.assertIn("/resume-score", fn)
+        self.assertIn(">See my match score</a>", fn)
+        self.assertNotIn("check-my-match", fn)
 
     def test_flag_file_is_a_second_way_off_and_outside_the_plugin_folder(self):
         wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()

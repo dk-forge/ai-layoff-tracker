@@ -209,7 +209,7 @@ body.alt-atr-bar-on .alt-roo-dialog{bottom:calc(132px + env(safe-area-inset-bott
 @media print{.alt-atr-bar{display:none}}
 </style>
 <div class="alt-atr-bar" id="alt-atr-bar" role="region" aria-label="Resume help" hidden>
-    <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener nofollow">Adapt my resume, free</a>
+    <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener nofollow">See my match score</a>
     <button type="button" aria-label="Close" id="alt-atr-bar-close">&times;</button>
 </div>
     <?php

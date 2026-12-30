@@ -75,7 +75,7 @@ add_action('wp_enqueue_scripts', 'alt_blog_look_2027_enqueue', 40);
  * Front page headline in the new homepage's words (owner 2026-12-29). The words live
  * in the page content in the database, so they are swapped as the page renders, only on the blog
  * front page and only while the look is on: switching the look off brings the old words back.
- * Exact-match swaps; if the page text changes, nothing is replaced.  The button stays "Adapt my resume" with its link until the app's /check-my-match page is live.
+ * Exact-match swaps; if the page text changes, nothing is replaced.  The main button is handled separately below.
  */
 function alt_blog_look_2027_front_copy() {
     return array(
@@ -93,6 +93,24 @@ function alt_blog_look_2027_front_copy_filter($content, $block) {
     return str_replace(array_keys($copy), array_values($copy), $content);
 }
 add_filter('render_block', 'alt_blog_look_2027_front_copy_filter', 10, 2);
+
+/**
+ * The front page's main button says what it does (owner/coordinator 2026-12-30): "See my match score",
+ * going to the free match check /resume-score (public, works signed out). The old button sat on the home
+ * page, where a new visitor could only join the waiting list. Exact match on the old label and link, front page
+ * only, only while the look is on, so the off switch brings the old button back.
+ */
+function alt_blog_look_2027_front_button_filter($content, $block) {
+    if (!is_string($content) || !is_array($block)) return $content;
+    if (($block['blockName'] ?? '') !== 'core/button') return $content;
+    if (!(is_front_page() || is_home()) || !alt_blog_look_2027_on()) return $content;
+    if (strpos($content, '>Adapt my resume</a>') === false) return $content;
+    $base = function_exists('alt_resume_cta_base') ? rtrim(alt_resume_cta_base(), '/') : 'https://asktherecruiter.com';
+    $url = add_query_arg(array('utm_source' => 'blog', 'utm_medium' => 'cta', 'utm_campaign' => 'hero_button'), $base . '/resume-score');
+    $content = preg_replace('#href="[^"]*"#', 'href="' . esc_url($url) . '"', $content, 1);
+    return str_replace('>Adapt my resume</a>', '>See my match score</a>', $content);
+}
+add_filter('render_block', 'alt_blog_look_2027_front_button_filter', 10, 2);
 
 /**
  * "Newsletter" item in the blog's top menu (owner 2026-12-29). Blog pages only, and only while the look
