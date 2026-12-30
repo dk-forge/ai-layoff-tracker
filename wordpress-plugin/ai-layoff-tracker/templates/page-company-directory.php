@@ -21,7 +21,8 @@ $alt_name = $alt_company['display_name'];
 $alt_label = alt_company_directory_name($alt_dir);
 $alt_count = count($alt_dir['events']);
 ?>
-<main class="alt-wrap alt-company-directory">
+<main class="alt-wrap alt-company-directory" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_breadcrumbs_company_trail($alt_label . ' layoffs', $alt_dir['url'])); ?>
     <p class="alt-eyebrow">Source-linked company record</p>
     <?php $alt_year = function_exists('alt_company_directory_headline_year') ? alt_company_directory_headline_year($alt_dir) : '';

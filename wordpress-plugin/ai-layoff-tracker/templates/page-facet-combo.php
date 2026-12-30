@@ -21,7 +21,8 @@ $alt_is_state = $alt_f['cell']['kind'] === 'state';
 $alt_sector_rows = alt_facet_combo_links($alt_f['cell']['kind'], (string) $alt_f['cell']['place']);
 $alt_place_rows = alt_facet_combo_links('industry', (string) $alt_f['cell']['industry']);
 ?>
-<main class="alt-wrap alt-facet-page">
+<main class="alt-wrap alt-facet-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_facet_combo_trail($alt_f)); ?>
     <p class="alt-eyebrow">Source-linked sector record</p>
     <h1><?php echo esc_html(alt_facet_combo_heading($alt_f)); ?></h1>

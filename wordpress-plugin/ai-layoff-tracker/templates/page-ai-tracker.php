@@ -2,7 +2,8 @@
 /** AI displacement view, rendered by [alt_ai_tracker]. */
 if (!defined('ABSPATH')) exit;
 ?>
-<div class="alt-wrap alt-ai-tracker">
+<div class="alt-wrap alt-ai-tracker" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <div id="alt-ai-status" class="alt-status" role="status">Loading AI displacement data…</div>
 
     <div class="alt-hero" id="alt-ai-hero">

@@ -13,6 +13,7 @@ $alt_w_max = 0;
 foreach ($alt_w['months'] as $alt_wm) { $alt_w_max = max($alt_w_max, (int) $alt_wm['jobs']); }
 ?>
 <section class="alt-state-warn" aria-labelledby="alt-state-warn-h">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <h2 id="alt-state-warn-h"><?php echo esc_html($alt_f['display'] . ' WARN notices in ' . $alt_w_y); ?></h2>
     <p class="alt-facet-summary">We hold <strong><?php echo number_format((int) $alt_w['notices']); ?></strong>
     WARN <?php echo (int) $alt_w['notices'] === 1 ? 'notice' : 'notices'; ?> for <?php echo esc_html($alt_f['display']); ?>

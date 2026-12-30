@@ -43,7 +43,8 @@ if (isset($_GET['view']) && $_GET['view'] === 'archive') :
     $alt_wk = new DateTime('now', new DateTimeZone('UTC'));
     $alt_wk_slug = $alt_wk->format('o-\WW');
     ?>
-    <main class="alt-wrap alt-report-page">
+    <main class="alt-wrap alt-report-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <?php /* Dataset JSON-LD handled by alt_seo_head(); duplicate removed (audit 2026-07-28). */ ?>
       <nav class="alt-report-tabs" aria-label="Report views">
         <div class="alt-report-tabrow">
@@ -63,6 +64,7 @@ if (isset($_GET['view']) && $_GET['view'] === 'archive') :
         <?php for ($yy = $alt_now_y; $yy >= 2023; $yy--) :
             $m_hi = ($yy === $alt_now_y) ? $alt_now_m : 12; ?>
           <section class="alt-arch-col">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
             <h3><a href="<?php echo $alt_url($yy); ?>"><?php echo $yy; ?> <span class="alt-arch-year-tag">Year in review →</span></a></h3>
             <ul class="alt-arch-months">
             <?php for ($mi = $m_hi; $mi >= 1; $mi--) : ?>
@@ -245,7 +247,8 @@ $alt_thisweek = (new DateTime('now', new DateTimeZone('UTC')))->format('o-\WW');
 $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_updated_label() : '')
     ?: (new DateTime('now', new DateTimeZone('America/New_York')))->format('M j, Y · g:i A T');
 ?>
-<main class="alt-wrap alt-report-page">
+<main class="alt-wrap alt-report-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <?php /* Dataset JSON-LD handled by alt_seo_head(); duplicate removed (audit 2026-07-28). */ ?>
   <nav class="alt-report-tabs" aria-label="Report period">
     <div class="alt-report-tabrow">
@@ -339,6 +342,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
 
     <?php if ($alt_ai_quotes) : ?>
     <section class="alt-op-block alt-op-aiwords">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
       <h3>AI attribution in the sources <span class="alt-op-aiwords-sub"><?php echo count($alt_ai_quotes); ?> attribution<?php echo count($alt_ai_quotes) === 1 ? '' : 's'; ?> this period, each with its source</span></h3>
       <p class="alt-op-aiwords-intro">These excerpts show how the sources describe the role of AI. Follow each link to check who made the statement.</p>
       <ul class="alt-op-quotes">
@@ -365,6 +369,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
 
     <?php if ($alt_is_year && $alt_months_series) : ?>
     <section class="alt-op-block alt-op-yearbars">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
       <h3>Month by month, documented cuts in <?php echo esc_html($alt_label); ?></h3>
       <div class="alt-op-bars">
       <?php foreach ($alt_months_series as $ms) :
@@ -380,6 +385,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
 
     <div class="alt-op-grid">
       <section class="alt-op-block">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <h3><?php echo $alt_is_year ? 'Biggest employers cut (full year)' : 'Biggest single cuts'; ?></h3>
         <?php if ($alt_is_year && $alt_top_co) : ?>
         <table class="alt-op-table"><tbody>
@@ -401,6 +407,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
       </section>
 
       <section class="alt-op-block">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <h3>Top industries</h3>
         <div class="alt-op-bars">
         <?php foreach ($alt_inds as $i) : $w = $alt_ind_max > 0 ? max(4, round(100 * (int) $i['j'] / $alt_ind_max)) : 0; ?>
@@ -428,6 +435,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     <div class="alt-op-grid alt-mr-tops">
       <?php foreach ($alt_mr_blocks as $alt_mr_h => $alt_mr_b) : if (!$alt_mr_b[0]) continue; ?>
       <section class="alt-op-block">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <h3><?php echo esc_html($alt_mr_h); ?></h3>
         <table class="alt-op-table"><tbody>
         <?php foreach ($alt_mr_b[0] as $alt_mr_r) : ?>
@@ -451,6 +459,7 @@ $alt_stamp = (function_exists('alt_data_last_updated_label') ? alt_data_last_upd
     );
     if ($alt_mr && array_filter($alt_air_blocks)) : ?>
     <section class="alt-op-block alt-mr-ai-rank" id="who-said-ai">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
       <?php foreach ($alt_air_blocks as $alt_air_h => $alt_air_list) : if (!$alt_air_list) continue; ?>
       <h3><?php echo esc_html($alt_air_h); ?></h3>
       <table class="alt-op-table"><thead><tr><th>Employer</th><th>Source excerpt</th><th class="alt-op-num">Jobs</th></tr></thead><tbody>
