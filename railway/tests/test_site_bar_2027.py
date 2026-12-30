@@ -153,3 +153,17 @@ class DarkContrast(unittest.TestCase):
     def test_foot_and_chips_take_light_text_when_the_device_asks_for_dark_too(self):
         css = read("assets", "site-bar-2027.css")
         self.assertRegex(css, r'prefers-color-scheme: dark\) \{ html:not\(\[data-theme="light"\]\) \.alt-bar-chips, html:not\(\[data-theme="light"\]\) \.alt-bar-foot')
+
+
+class LooksLikeTheAppHome(unittest.TestCase):
+    def test_wordmark_nav_pill_and_burger_match_the_app_home_header(self):
+        css = read("assets", "site-bar-2027.css")
+        self.assertRegex(css, r"\.alt-bar-logo span \{[^}]*Hanken Grotesk[^}]*font-size: 21px")
+        self.assertIn("--ab-muted: #404858", css)
+        self.assertIn(".alt-bar a.alt-bar-link { color: var(--ab-muted); }", css)
+        self.assertRegex(css, r"\.alt-bar-pill \{[^}]*min-height: 44px[^}]*font-weight: 800")
+        self.assertRegex(css, r"\.alt-bar-burger \{[^}]*width: 44px; height: 44px[^}]*background: none")
+
+    def test_the_sticky_strip_rule_is_a_real_rule_not_nested_under_the_drawer(self):
+        css = read("assets", "site-bar-2027.css")
+        self.assertRegex(css, r"(?m)^html\.alt-bar-open #alt-atr-bar \{ display: none !important; \}")
