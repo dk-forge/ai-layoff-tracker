@@ -58,7 +58,7 @@ foreach ($alt_w['months'] as $alt_wm) { $alt_w_max = max($alt_w_max, (int) $alt_
 
     <h3>Latest notices</h3>
     <div class="alt-state-warn-scroll">
-    <table class="alt-state-warn-table">
+    <table data-own-totals class="alt-state-warn-table">
         <thead><tr><th scope="col">Employer</th><th scope="col">City</th><th scope="col">Filed</th><th scope="col">Effective</th><th scope="col">Jobs</th></tr></thead>
         <tbody>
         <?php foreach ($alt_w['recent'] as $alt_wr) : ?>
