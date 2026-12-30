@@ -1217,7 +1217,8 @@
     // the baseline has to carry it too or every unfiltered page load would
     // rewrite the address bar with a querystring that changes nothing.
     // qs() preserves insertion order and date_basis is written last.
-    var URL_BASELINE = 'years=' + new Date().getFullYear() + '&date_basis=notice';
+    var HEADLINE_YEAR = String((typeof altData !== 'undefined' && altData.headlineYear) || new Date().getFullYear());
+    var URL_BASELINE = 'years=' + HEADLINE_YEAR + '&date_basis=notice';
     function syncUrlFromFilters() {
         if (window.altData && window.altData.embedParams) return; // embed iframe: not a shareable view
         try {
@@ -1513,6 +1514,7 @@
     function fetchAndRenderAggregate() {
         if (!document.getElementById('alt-stats-bar') && !DASH_PRESENT) return;
         var seq = ++AGG_SEQ; // drop stale responses that resolve out of order
+        loadNewYearSoFar();
         var aggParams = (window.altData && window.altData.embedParams) || currentParams();
         var boot = takeBoot('aggregate', aggParams);
         if (boot) { LAST_AGG = boot; LAST_AGG_PARAMS = aggParams; renderStats(boot.totals); renderCharts(boot); return; }
@@ -1720,7 +1722,7 @@
             });
         });
         var clr = document.getElementById('alt-af-clear');
-        if (clr) clr.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [String(new Date().getFullYear())]); updateDropdownSummaries(); refreshAll(); });
+        if (clr) clr.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [HEADLINE_YEAR]); updateDropdownSummaries(); refreshAll(); });
     }
 
     /* ------------------------------------------------------------------ */
@@ -1834,7 +1836,7 @@
         // the window into what has taken effect and what has not; the stamp
         // just names the window. (Defect: the stamp said YTD over the whole
         // year while the page's own FAQ schema published the to-date figure.)
-        if (bare && years[0] === String(new Date().getFullYear())) return years[0];
+        if (bare && years[0] === String((typeof altData !== 'undefined' && altData.headlineYear) || new Date().getFullYear())) return years[0];
         var period = currentPeriodLabel();
         return period === 'all time' ? 'all time' : period.replace(/^in /, '');
     }
@@ -2113,11 +2115,12 @@
         setText('alt-stat-companies', fmt(t.companies));
         setText('alt-stat-industries', fmt(t.industries));
         setText('alt-stat-countries', fmt(t.countries));
-        setText('alt-stat-states', t.states > 0 ? fmt(t.states) : '0');
+        var usSt = t.dc ? t.us_states : t.states;
+        setText('alt-stat-states', usSt > 0 ? fmt(usSt) : '0');
         // Singular/plural so "1 countries" never renders
         setText('alt-stat-industries-label', t.industries === 1 ? 'industry' : 'industries');
-        setText('alt-stat-countries-label', (t.countries === 1 ? 'country' : 'countries') + ' with reported layoffs');
-        setText('alt-stat-states-label', t.states === 1 ? 'US state' : 'US states');
+        setText('alt-stat-countries-label', (t.countries === 1 ? 'country' : 'countries') + ' with reported layoffs ' + currentPeriodLabel());
+        setText('alt-stat-states-label', (usSt === 1 ? 'US state' : 'US states') + (t.dc ? ' + DC' : ''));
 
         // Only surface an explicit empty-state; the raw earliest/latest range
         // reads as noise (a year filter trivially spans Jan 1–Dec 31).
@@ -2146,6 +2149,25 @@
         if (years.length) parts.push(years.slice().sort().join(' & '));
         if (from || to) parts.push((from ? fmtDate(from) : 'the start') + ' to ' + (to ? fmtDate(to) : 'now'));
         return parts.length ? 'in ' + parts.join(' ') : 'all time';
+    }
+
+    // In January the page opens on the year just ended. The new year is shown
+    // beside it as "so far", never compared with the full year as a rise or fall.
+    var SOFAR_TEXT = null;
+    function loadNewYearSoFar() {
+        var d = (typeof altData !== 'undefined' && altData) || {};
+        var el = document.getElementById('alt-hero-sofar');
+        if (!el || !d.currentYear || !d.headlineYear || d.currentYear === d.headlineYear) return;
+        // Worldwide, filing basis, no filters: it sits beside the hero only
+        // while the hero is that same view. Any filter hides it.
+        if (qs(currentParams()) !== URL_BASELINE) { el.hidden = true; return; }
+        if (SOFAR_TEXT) { el.textContent = SOFAR_TEXT; el.hidden = false; return; }
+        apiGet('aggregate', { years: String(d.currentYear), date_basis: 'notice' }).then(function (a) {
+            var t = a && a.totals;
+            if (!t || t.to_date_jobs == null) return;
+            SOFAR_TEXT = d.currentYear + ' so far: ' + fmt(Math.max(0, t.to_date_jobs - (t.to_date_announced_jobs || 0))) + ' documented job cuts';
+            if (qs(currentParams()) === URL_BASELINE) { el.textContent = SOFAR_TEXT; el.hidden = false; }
+        }).catch(function () { /* leave the line hidden: nothing is claimed */ });
     }
 
     // Fill the Years select from the data range, newest first. The list ALWAYS
@@ -4732,7 +4754,7 @@
             var clear = e.target.closest && e.target.closest('.alt-cards-empty-clear');
             if (clear) {
                 clearFilters();
-                writeControl('alt-f-years', [String(new Date().getFullYear())]);
+                writeControl('alt-f-years', [HEADLINE_YEAR]);
                 updateDropdownSummaries();
                 refreshAll();
                 return;
@@ -4787,7 +4809,7 @@
             if (el.type === 'text' || el.type === 'number') el.addEventListener('input', onFilterChange);
         });
         var reset = document.getElementById('alt-f-reset');
-        if (reset) reset.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [String(new Date().getFullYear())]); updateDropdownSummaries(); refreshAll(); });
+        if (reset) reset.addEventListener('click', function () { clearFilters(); writeControl('alt-f-years', [HEADLINE_YEAR]); updateDropdownSummaries(); refreshAll(); });
 
         // Company typeahead: as the user types (2+ chars), fetch matching
         // employer names from /companies?q= and fill the <datalist>, so the
@@ -6875,7 +6897,7 @@
                 // built some other way later - server-rendered, cached, rebuilt
                 // from a different facet - still cannot leave the default
                 // unselected and quietly open the page on all time.
-                var bootYear = String(new Date().getFullYear());
+                var bootYear = HEADLINE_YEAR;
                 ensureOption('alt-f-years', bootYear, bootYear);
                 writeControl('alt-f-years', [bootYear]);
             }

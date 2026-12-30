@@ -96,6 +96,7 @@ class HeadlineAndYtdReconcileOnTheFilingBasis(unittest.TestCase):
         function renderStats(){}
         function renderCharts(){}
         function busyTrack(){return {then(fn){receive=fn; return {catch(){}};}};}
+        function loadNewYearSoFar(){}
         """
         result = jsrun.run(["fetchAndRenderAggregate", "laterNote", "laterSentence"], pre, """
             (function(){

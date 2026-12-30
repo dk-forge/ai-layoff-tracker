@@ -84,7 +84,8 @@ if ($alt_t) {
         'companies'    => (int) ($alt_t['companies'] ?? 0),
         'industries'   => (int) ($alt_t['industries'] ?? 0),
         'countries'    => (int) ($alt_t['countries'] ?? 0),
-        'states'       => (int) ($alt_t['states'] ?? 0),
+        'states'       => !empty($alt_t['dc']) ? (int) ($alt_t['us_states'] ?? 0) : (int) ($alt_t['states'] ?? 0),
+        'dc'           => !empty($alt_t['dc']) ? 1 : 0,
     );
 }
 $alt_stat = function ($k) use ($alt_sv) {
@@ -114,13 +115,13 @@ if ($alt_sv !== null) {
   The stamp now names the calendar year, and the reconciling line below the
   hero prints the to-date figure and the remainder, which sum to it.
 */
-$alt_period     = $alt_sv === null ? '' : current_time('Y');
-$alt_period_ann = $alt_sv === null ? '' : current_time('Y') . ' · includes future-dated plans';
+$alt_period     = $alt_sv === null ? '' : alt_headline_year();
+$alt_period_ann = $alt_sv === null ? '' : alt_headline_year() . ' · includes future-dated plans';
 // The hero's own stamp spells the window out rather than printing a bare year,
 // and names the geography, because the hero is the figure that gets compared
 // against an outside estimate. The tile stamps above stay compact: they sit in a
 // grid where the hero has already established both.
-$alt_hero_period = $alt_sv === null ? '' : 'calendar year ' . current_time('Y');
+$alt_hero_period = $alt_sv === null ? '' : 'calendar year ' . alt_headline_year() . (alt_headline_year() < (int) current_time('Y') ? ' (full year)' : '');
 $alt_hero_geo    = 'worldwide';
 /*
   THE DEFAULT BASIS, IN ONE PLACE ON THE SERVER.
@@ -212,7 +213,7 @@ $alt_hero_basis  = 'counted by notice date';
                      FROM $alt_att WHERE superset_of=0", ARRAY_A) ?: array();
                 set_transient(alt_figure_cache_key('fresh_alltime_v2'), $alt_at, HOUR_IN_SECONDS);
             }
-            $alt_yr_label = current_time('Y');
+            $alt_yr_label = alt_headline_year();
             ?>
             <div class="alt-fresh-stats">
                 <span class="alt-fresh-stat"><b><?php echo esc_html($alt_stat('companies')); ?></b><i>companies · <?php echo esc_html($alt_yr_label); ?></i></span>
@@ -276,6 +277,7 @@ $alt_hero_basis  = 'counted by notice date';
                          from the one BASIS_COPY table, so the word here and the
                          number above it cannot drift. */ ?>
                 <span class="alt-hero-figure-label">documented job cuts <span id="alt-hero-total-geo"><?php echo esc_html($alt_hero_geo); ?></span>, <span id="alt-hero-total-period"><?php echo esc_html($alt_hero_period); ?></span>, <span id="alt-hero-total-basis"><?php echo esc_html($alt_hero_basis); ?></span></span>
+                <span class="alt-hero-sofar" id="alt-hero-sofar" hidden></span>
                 <?php /* THE AI LINE, written to the rubric it reports and no wider.
                          It read "blamed on AI by the employer". "Blamed" is a verdict,
                          and this tracker does not return one: the record is that the
@@ -1061,8 +1063,8 @@ $alt_hero_basis  = 'counted by notice date';
             <div class="alt-stat-card">
                 <span class="alt-stat-value-row"><span class="alt-stat-value" id="alt-stat-companies"><?php echo esc_html($alt_stat('companies')); ?></span><span class="alt-stat-label">Companies <?php echo $alt_tile_i('What this tile covers', 'Coverage in this view: how many distinct employers, industries, countries and US states the current filters return.'); // phpcs:ignore ?></span></span>
                 <span class="alt-stat-line"><b id="alt-stat-industries"><?php echo esc_html($alt_stat('industries')); ?></b> <span id="alt-stat-industries-label">industries</span></span>
-                <span class="alt-stat-line"><b id="alt-stat-countries"><?php echo esc_html($alt_stat('countries')); ?></b> <span id="alt-stat-countries-label">countries with reported layoffs</span></span>
-                <span class="alt-stat-line"><b id="alt-stat-states"><?php echo esc_html($alt_stat('states')); ?></b> <span id="alt-stat-states-label">US states</span></span>
+                <span class="alt-stat-line"><b id="alt-stat-countries"><?php echo esc_html($alt_stat('countries')); ?></b> <span id="alt-stat-countries-label">countries with reported layoffs in <?php echo esc_html(alt_headline_year()); ?></span></span>
+                <span class="alt-stat-line"><b id="alt-stat-states"><?php echo esc_html($alt_stat('states')); ?></b> <span id="alt-stat-states-label">US states<?php echo ($alt_sv !== null && !empty($alt_sv['dc'])) ? ' + DC' : ''; ?></span></span>
             </div>
             <div class="alt-stat-card alt-stat-card-ai alt-fam-verified">
                 <span class="alt-stat-value" id="alt-stat-ai"><?php echo esc_html($alt_stat('ai')); ?></span>
