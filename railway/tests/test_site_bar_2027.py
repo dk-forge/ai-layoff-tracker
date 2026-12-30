@@ -87,10 +87,10 @@ class Behaviour(unittest.TestCase):
               querySelectorAll:function(){return [];}, addEventListener:function(){}, contains:function(){return false;}, cloneNode:function(){return node('a');}};return n;}
             var hdr = node('header');
             var out = [];
-            global.document = {querySelector:function(sel){return sel==='header.atr-header'?hdr:null;}, createElement:node, addEventListener:function(){}};
+            global.document = {documentElement:{classList:{add:function(){},remove:function(){}}}, querySelector:function(sel){return sel==='header.atr-header'?hdr:null;}, createElement:node, addEventListener:function(){}};
             %s
             var bar = hdr.children[0];
-            console.log(JSON.stringify({built: !!bar, cls: hdr.className, html: bar.children.map(function(c){return c._h||'';}).join('|')}));
+            console.log(JSON.stringify({built: !!bar, cls: hdr.className, html: bar.children.concat(bar.children[0].children).map(function(c){return c._h||'';}).join('|')}));
         """) % (
             ("{'sb-abcdefg-auth-token': JSON.stringify(%s)%s}" % (session or "{access_token:'x',expires_at:4102444800,user:{email:'a@b.co'}}", ",'atr_community_member':'1'" if member else "")) if signed_in else "{}",
             JS,
@@ -115,6 +115,15 @@ class Behaviour(unittest.TestCase):
         o = self.run_script(True, False, "{access_token:'x',expires_at:1}")
         self.assertIn("Log in", o)
         self.assertNotIn("Career profile", o)
+    def test_the_name_menu_shows_a_first_name_or_account_never_an_email(self):
+        named = self.run_script(True, False, "{access_token:'x',expires_at:4102444800,user:{email:'a@b.co',user_metadata:{full_name:'Jordan Lee'}}}")
+        self.assertIn("Jordan", named)
+        self.assertNotIn("Lee", named)
+        for meta in ("", "user_metadata:{full_name:'a@b.co'},", "user_metadata:{},"):
+            with self.subTest(meta=meta):
+                o = self.run_script(True, False, "{access_token:'x',expires_at:4102444800,%suser:{email:'a@b.co'}}" % meta)
+                self.assertIn("Account", o)
+                self.assertNotIn("a@b.co", o)
 
     def test_signed_in_member_phone_menu_has_community_account_and_log_out_but_no_log_in_link(self):
         o = self.run_script(True, True)

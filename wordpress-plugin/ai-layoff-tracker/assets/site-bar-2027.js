@@ -3,12 +3,14 @@
   var hdr=document.querySelector('header.atr-header');
   if(!hdr||hdr.querySelector('.alt-bar'))return;
   var APP='https://asktherecruiter.com',BLOG=APP+'/blog/',ALT=BLOG+'ai-layoff-tracker/',TIT=BLOG+'talent-intelligence-tracker/';
-  var now=Math.floor(Date.now()/1000),signedIn=false,email='';
+  /* A first name or "Account", never an email address on a public page. */
+  function firstName(u){var m=(u&&u.user_metadata)||{},n=m.given_name||m.first_name||(m.full_name||m.name||'').split(/\s+/)[0]||'';return /@/.test(n)?'':String(n).slice(0,24);}
+  var now=Math.floor(Date.now()/1000),signedIn=false,who='';
   for(var i=0;i<localStorage.length;i++){
     var k=localStorage.key(i);
     if(!/^sb-[a-z0-9]+-auth-token$/.test(k))continue;
     var v=null;try{v=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}
-    if(v&&v.access_token&&((typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now)||(typeof v.refresh_token==='string'&&v.refresh_token.length>0))){signedIn=true;email=(v.user&&v.user.email)||'';break;}
+    if(v&&v.access_token&&((typeof v.expires_at==='number'&&isFinite(v.expires_at)&&v.expires_at>now)||(typeof v.refresh_token==='string'&&v.refresh_token.length>0))){signedIn=true;who=firstName(v.user);break;}
   }
   var member=false;try{member=signedIn&&localStorage.getItem('atr_community_member')==='1';}catch(e){}
   var path=location.pathname;
@@ -46,7 +48,7 @@
   if(signedIn){
     html+=a(APP+'/','Home','alt-bar-link')+a(APP+'/jobs','Jobs','alt-bar-link')+a(APP+'/applications','Applications','alt-bar-link')+a(APP+'/account/profile','Career profile','alt-bar-link');
     if(member)html+=a('https://community.asktherecruiter.com/','Community','alt-bar-link alt-bar-member');
-    html+=menu(email||'Account',[
+    html+=menu(who||'Account',[
       {links:[['Account',APP+'/account'],['My subscriptions',APP+'/email-preferences']]},
       {title:'Tools',links:tools},{title:'Trackers',links:trackers},{links:[['Blog',BLOG]]},
       {links:[['Help',APP+'/help'],['Log out',APP+'/logout']]}],'alt-bar-account');
@@ -103,7 +105,7 @@
     var was=open;open=null;
     var bs=bar.querySelectorAll('.alt-bar-menu>button');
     for(var j=0;j<bs.length;j++){bs[j].setAttribute('aria-expanded','false');var u=bs[j].nextElementSibling;if(u)u.hidden=true;}
-    burger.setAttribute('aria-expanded','false');drawer.hidden=true;
+    burger.setAttribute('aria-expanded','false');drawer.hidden=true;document.documentElement.classList.remove('alt-bar-open');
     if(refocus&&was&&was.focus)was.focus();
   }
   bar.addEventListener('click',function(e){
@@ -117,7 +119,7 @@
     }
     if(t.closest&&t.closest('.alt-bar-burger')){
       var o=burger.getAttribute('aria-expanded')==='true';closeAll(false);
-      if(!o){burger.setAttribute('aria-expanded','true');drawer.hidden=false;open=burger;}
+      if(!o){burger.setAttribute('aria-expanded','true');drawer.hidden=false;open=burger;document.documentElement.classList.add('alt-bar-open');}
       return;
     }
     if(t.closest&&t.closest('a'))closeAll(false);
