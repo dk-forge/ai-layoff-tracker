@@ -65,8 +65,10 @@ class Bar(unittest.TestCase):
         for needle in ("wasOpen", "'pointerdown'", "'focusin'", "e.key==='Escape'", "t.closest('a')"):
             self.assertIn(needle, JS)
 
-    def test_log_out_goes_to_the_apps_own_logout_page_not_a_local_token_wipe(self):
-        self.assertIn("APP+'/logout'", JS)
+    def test_no_log_out_item_until_the_apps_logout_page_is_live_and_never_a_local_token_wipe(self):
+        # Interim (sandbox 7478 not live): a fake or partial sign-out would leave resume text on a shared computer.
+        # When /logout is live, put the item back pointing at APP+'/logout' and change this test.
+        self.assertNotIn("Log out", JS)
         self.assertNotIn("removeItem", JS)
 
     def test_no_network_call_and_no_secret(self):
@@ -129,7 +131,7 @@ class Behaviour(unittest.TestCase):
         o = self.run_script(True, True)
         self.assertIn("Career profile", o)
         self.assertIn("alt-bar-member", o)
-        self.assertIn('<a href=\\"https://asktherecruiter.com/logout\\">Log out</a>', o)
+        self.assertNotIn('Log out', o)
         self.assertIn('>Home</a>', o)
         self.assertNotIn(">Log in<", o)
 
