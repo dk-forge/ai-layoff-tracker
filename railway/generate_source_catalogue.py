@@ -64,7 +64,7 @@ def render(data):
         f'Feeds were probed first hand on {esc(data["measured"])}. '
         'Every refusal was measured at least twice. We never bypass a paywall, '
         'a bot wall or a certificate error, and we follow every robots.txt.</p>',
-        '<div class="alt-health-table-wrap"><table class="alt-sortable '
+        '<div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable '
         'alt-sources-table alt-catalogue-table">',
         "<thead><tr><th>Country or region</th><th>Publisher</th>"
         "<th>Language</th><th>Status</th><th>What we measured</th></tr></thead>",
