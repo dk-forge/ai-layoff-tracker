@@ -4,7 +4,7 @@
 (function () {
     function fmt(n) { return Number(n).toLocaleString('en-US'); }
     function link(text, url) {
-        if (!url) return document.createTextNode(text);
+        if (!url || !/^https:\/\//i.test(url)) return document.createTextNode(text);
         var a = document.createElement('a');
         a.className = 'alt-ax-src';
         a.href = url; a.rel = 'nofollow noopener'; a.target = '_blank';
