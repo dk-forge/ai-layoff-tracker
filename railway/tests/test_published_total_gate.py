@@ -22,6 +22,7 @@ class Gate(unittest.TestCase):
     def test_label_has_one_home_and_basis_is_stored(self):
         out, _ = g.run({"ai_all_time": s(100, "2026-12-29T00:00:00Z")}, {})
         self.assertEqual(out["ai_all_time"]["state"], g.VERIFICATION_WORD)
+        self.assertEqual(g.VERIFICATION_WORD, "documented")
         self.assertIn("excluded rows removed", out["ai_all_time"]["basis"])
 
     def test_missing_slice_and_broken_published_record_are_held_not_crashes(self):

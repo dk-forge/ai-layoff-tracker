@@ -58,6 +58,28 @@ class PartOfLargerCut(unittest.TestCase):
         b = row(2, "株式会社ホンダ", 4000, "2026-12-02")
         self.assertEqual(p.scan([a, b], judged=set()), [])
 
+    def test_daily_list_is_capped_largest_effect_first(self):
+        found = [{"small": row(i, "A", 100 + i, "2026-12-01"), "big": row(0, "A", 9999, "2026-12-01")}
+                 for i in range(1, 15)]
+        shown, more = p.capped(found)
+        self.assertEqual(len(shown), 10)
+        self.assertEqual(more, 4)
+        self.assertEqual(shown[0]["small"]["id"], 14)
+
+    def test_weekly_report_prints_dateless_pairs_it_counts(self):
+        import io, contextlib
+        rows = [row(1, "Acme", 7000, "2026-12-01"), row(2, "Acme", 4000, "")]
+        orig = p.dss.fetch_top_rows
+        p.dss.fetch_top_rows = lambda top=None: (rows, True)
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                p.main(["--weekly"])
+        finally:
+            p.dss.fetch_top_rows = orig
+        self.assertIn("flagged 0 + 1 dateless", buf.getvalue())
+        self.assertIn("2 Acme 4,000 inside? 1 Acme 7,000", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

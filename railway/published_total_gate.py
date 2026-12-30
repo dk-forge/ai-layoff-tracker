@@ -16,7 +16,7 @@ import datetime as dt
 import json
 import sys
 
-VERIFICATION_WORD = "verified"      # Dk may change this to "documented"; edit here only
+VERIFICATION_WORD = "documented"    # Dk 29 Dec: "verified" became "documented"; edit here only
 #: allowance = max(floor_per_day * elapsed_days, SHARE of the last good total)
 SHARE = 0.01
 FLOOR_PER_DAY = {"ai_all_time": 8000, "worldwide_all_time": 25000, "us_all_time": 20000}
