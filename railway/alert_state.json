@@ -137,6 +137,11 @@
       "last": 1798525991,
       "subject": "Listmonk sync is failing"
     },
+    "live-data-integrity-check:live.data:24f634c770a74434": {
+      "first": 1798652220,
+      "last": 1798652220,
+      "subject": "CI RED: Live data-integrity check \u2014 PASS    8-K rows are the filer's own current cuts: no 8-K row is announced more than 365 days before its own effective date; 1 row(s) announced "
+    },
     "live-data-integrity-check:main:4fb7cb9d5fff033c": {
       "first": 1798566624,
       "last": 1798566624,
@@ -198,6 +203,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-30T14:29:30+00:00",
+  "updated_at": "2026-12-30T17:37:01+00:00",
   "version": 1
 }
