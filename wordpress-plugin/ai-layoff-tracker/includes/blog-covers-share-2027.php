@@ -29,16 +29,20 @@ function alt_blog_covers_share_2027_image($url) {
     $new = alt_blog_covers_share_2027_url();
     return $new !== '' ? $new : $url;
 }
-function alt_blog_covers_share_2027_value($fixed) {
-    return function ($value) use ($fixed) {
-        return alt_blog_covers_share_2027_url() !== '' ? $fixed : $value;
-    };
-}
 foreach (array('facebook', 'twitter') as $alt_net) {
     add_filter('rank_math/opengraph/' . $alt_net . '/image', 'alt_blog_covers_share_2027_image', 20);
 }
 add_filter('rank_math/opengraph/facebook/og_image_secure_url', 'alt_blog_covers_share_2027_image', 20);
-add_filter('rank_math/opengraph/facebook/og_image_width', alt_blog_covers_share_2027_value('1200'), 20);
-add_filter('rank_math/opengraph/facebook/og_image_height', alt_blog_covers_share_2027_value('675'), 20);
-add_filter('rank_math/opengraph/facebook/og_image_type', alt_blog_covers_share_2027_value('image/png'), 20);
 add_filter('rank_math/opengraph/twitter/twitter_image', 'alt_blog_covers_share_2027_image', 20);
+
+/**
+ * Rank Math writes og:image:width, height and type from the attachment, and drops them when the URL is not
+ * an attachment (seen live 2026-12-30). So write the three tags ourselves, for the same posts only.
+ */
+function alt_blog_covers_share_2027_dims() {
+    if (alt_blog_covers_share_2027_url() === '') return;
+    echo '<meta property="og:image:width" content="1200" />' . "\n";
+    echo '<meta property="og:image:height" content="675" />' . "\n";
+    echo '<meta property="og:image:type" content="image/png" />' . "\n";
+}
+add_action('wp_head', 'alt_blog_covers_share_2027_dims', 30);

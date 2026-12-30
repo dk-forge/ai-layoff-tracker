@@ -134,7 +134,7 @@ class CoverShareImage(unittest.TestCase):
         self.assertIn("alt_blog_look_2027_on()", self.SRC)  # look off also restores the old share image
         self.assertIn("alt_blog_covers_2027_flag_on()", self.SRC)  # same flag: disable brings the old share image back
         self.assertIn("file_exists($file)", self.SRC)
-        for f in ("rank_math/opengraph/' . $alt_net . '/image", "og_image_width", "og_image_height", "twitter_image"):
+        for f in ("rank_math/opengraph/' . $alt_net . '/image", "twitter_image", "og:image:width", "og:image:height", "og:image:type"):
             self.assertIn(f, self.SRC)
 
     def test_it_never_writes_data_or_touches_structured_data(self):
