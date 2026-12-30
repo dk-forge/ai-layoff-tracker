@@ -2742,9 +2742,10 @@ function alt_faq_items() {
  * as the full year) and the new year is shown beside it as "so far". From 1
  * February it switches to the current year with no manual step.
  */
-function alt_headline_year() {
-    $y = (int) current_time('Y');
-    return ((int) current_time('n') === 1) ? $y - 1 : $y;
+function alt_headline_year($year = null, $month = null) {
+    $y = $year === null ? (int) current_time('Y') : (int) $year;
+    $m = $month === null ? (int) current_time('n') : (int) $month;
+    return ($m === 1) ? $y - 1 : $y;
 }
 
 function alt_coverage_counts() {

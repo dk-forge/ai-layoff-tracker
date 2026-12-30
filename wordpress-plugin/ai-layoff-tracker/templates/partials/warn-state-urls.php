@@ -19,7 +19,7 @@ function alt_state_warn_urls() {
         'CT' => 'https://portal.ct.gov/dol/knowledge-base/articles/employment-and-training/rapid-response/warn',
         'DC' => 'https://does.dc.gov/page/industry-closings-and-layoffs-warn-notifications',
         'DE' => 'https://joblink.delaware.gov/search/warn_lookups',
-        'FL' => 'https://reactwarn.floridajobs.org/WarnList/Records?year=' . (function_exists('alt_site_today') ? substr(alt_site_today(), 0, 4) : gmdate('Y')),
+        'FL' => 'https://reactwarn.floridajobs.org/WarnList/Records?year=2026',
         'GA' => 'https://www.tcsg.edu/warn-public-view/',
         'HI' => 'https://labor.hawaii.gov/wdc/real-time-warn-updates/',
         'IA' => 'https://workforce.iowa.gov/worker-adjustment-and-retraining-notification-act',

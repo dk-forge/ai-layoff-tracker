@@ -1217,7 +1217,7 @@
     // the baseline has to carry it too or every unfiltered page load would
     // rewrite the address bar with a querystring that changes nothing.
     // qs() preserves insertion order and date_basis is written last.
-    var HEADLINE_YEAR = String((window.altData && window.altData.headlineYear) || new Date().getFullYear());
+    var HEADLINE_YEAR = String((typeof altData !== 'undefined' && altData.headlineYear) || new Date().getFullYear());
     var URL_BASELINE = 'years=' + HEADLINE_YEAR + '&date_basis=notice';
     function syncUrlFromFilters() {
         if (window.altData && window.altData.embedParams) return; // embed iframe: not a shareable view
@@ -1835,7 +1835,7 @@
         // the window into what has taken effect and what has not; the stamp
         // just names the window. (Defect: the stamp said YTD over the whole
         // year while the page's own FAQ schema published the to-date figure.)
-        if (bare && years[0] === HEADLINE_YEAR) return years[0];
+        if (bare && years[0] === String((typeof altData !== 'undefined' && altData.headlineYear) || new Date().getFullYear())) return years[0];
         var period = currentPeriodLabel();
         return period === 'all time' ? 'all time' : period.replace(/^in /, '');
     }
@@ -2153,7 +2153,7 @@
     // In January the page opens on the year just ended. The new year is shown
     // beside it as "so far", never compared with the full year as a rise or fall.
     function loadNewYearSoFar() {
-        var d = window.altData || {};
+        var d = (typeof altData !== 'undefined' && altData) || {};
         var el = document.getElementById('alt-hero-sofar');
         if (!el || !d.currentYear || !d.headlineYear || d.currentYear === d.headlineYear) return;
         apiGet('aggregate', { years: String(d.currentYear), date_basis: 'notice' }).then(function (a) {

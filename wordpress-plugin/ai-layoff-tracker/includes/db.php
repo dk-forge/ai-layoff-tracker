@@ -7806,7 +7806,7 @@ function alt_tracker_bootstrap_payload() {
 
     // Mirrors the front-end default scope: every load starts on the current
     // year ("All time" is one click away). Site timezone, like the site copy.
-    $year = (string) alt_headline_year();
+    $year = (string) alt_headline_year((int) current_time('Y'), (int) current_time('n'));
     /*
       THE BOOTSTRAP IS COMPUTED ON THE DEFAULT BASIS, which is now the FILING
       basis (date_basis=notice), matching DATE_BASIS in layoffs.js.
