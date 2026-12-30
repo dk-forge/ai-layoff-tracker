@@ -1,10 +1,11 @@
 """A subset slice is credited only with the removals that left IT.
 
 2026-12-30 17:36Z: us_all_time fell 87,120 jobs on 44 entries over 1.6 days. The window
-held Dk's 29 Dec removals, all disclosed: 86 rows, 204,125 jobs, of which 113,107 sat in
-NON-US rows. account_for_disclosures subtracted all 204,125 from the US slice and read the
-remainder as "+117,005 arriving on 42 entries", which is the real +3,898 of arrivals plus
-113,107 of non-US removals credited to the wrong slice. The log already states each
+held Dk's 29 Dec removals, all disclosed: 86 rows, 204,125 jobs, of which 89,725 left US rows
+and 114,400 left non-US rows (us_jobs). account_for_disclosures subtracted all 204,125 from the
+US slice and read the remainder as "+117,005 arriving on 42 entries", which is the real +2,605
+of US arrivals plus the 114,400 of non-US removals credited to the wrong slice (worldwide
+arrivals were +3,898: +2,605 US and +1,293 non-US). The log already states each
 removal's in-slice share (`us_jobs`); the check ignored it for movement and used it only
 for containment."""
 import sys
@@ -74,16 +75,36 @@ class ScopedCredit(unittest.TestCase):
         entries = DEC29 + [{"date": "2026-12-29", "action": "merged", "count": 3}]
         self.assertEqual(account(entries)[0], di.UNKNOWN)
 
-    def test_zero_headcount_us_rows_that_left_still_count_as_entries(self):
-        """Codex P2: us_jobs 0 does not mean no US row left. 30 zero-headcount US rows
-        removed while 30 US rows totalling 30,000 jobs arrive leaves d_entries 0 and
-        +30,000 jobs; with floor 20,000, mean 100, factor 12 the 30 removed rows still
-        widen the arrival allowance to 36,000, so this is not an unexplained movement."""
+    def test_zero_headcount_removals_make_the_row_bound_matter_so_it_is_unknown(self):
+        """Codex P2: us_jobs 0 does not mean no US row left. 30 zero-headcount rows removed
+        while 30 US rows totalling 30,000 jobs arrive (d_entries 0, floor 20,000, mean 100,
+        factor 12) pass only if those 30 rows were US rows. The log does not say: UNKNOWN."""
         entries = [{"date": "2026-12-30", "action": "removed", "count": 30, "jobs": 0, "us_jobs": 0}]
         state, line = di.account_for_disclosures(
             disclosed(entries), 30000, 0, 20000.0, 100.0, 12, side_field="us_jobs")
+        self.assertEqual(state, di.UNKNOWN)
+        self.assertIn("depends on how many US rows", line)
+
+    def test_non_us_removals_cannot_widen_the_allowance_for_a_us_fall(self):
+        """Independent review of 645c0870: 30 entirely non-US rows (100,000 jobs, us_jobs 0)
+        and a US fall of 30,000 on 0 entries (floor 20,000, mean 100, factor 12). Crediting
+        the 30 rows made 36,000 of allowance and a pass with no US removal disclosed. It must
+        never be a PASS."""
+        entries = [{"date": "2026-12-30", "action": "removed", "count": 30, "jobs": 100000, "us_jobs": 0}]
+        state, _ = di.account_for_disclosures(
+            disclosed(entries), -30000, 0, 20000.0, 100.0, 12, side_field="us_jobs")
+        self.assertNotEqual(state, di.PASS)
+
+    def test_rows_known_to_be_us_rows_still_widen_the_allowance(self):
+        """An entry that took US jobs left at least one US row, so with enough of them the
+        verdict is the same at both ends and stays a PASS."""
+        entries = [{"date": "2026-12-30", "action": "removed", "count": 1, "jobs": 5000, "us_jobs": 5000}]
+        # residual -55,000 is past the 20,000 floor, so only the allowance can clear it:
+        # 1 row x mean 10,000 x 12 = 120,000 at the low end, 120,000 at the high end
+        state, line = di.account_for_disclosures(
+            disclosed(entries), -60000, 0, 20000.0, 10000.0, 12, side_field="us_jobs")
         self.assertEqual(state, di.PASS)
-        self.assertIn("36,000", line)
+        self.assertIn("within what those rows carry", line)
 
     def test_a_slice_without_a_side_field_is_credited_in_full_as_before(self):
         # worldwide: -200,227 on -49 against 204,125 disclosed leaves +3,898, ordinary

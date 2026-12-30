@@ -1441,19 +1441,42 @@ def account_for_disclosures(disclosed, d_jobs, d_entries, floor, base_mean,
                 f"THIS slice cannot be placed. UNJUDGED, not clean: {named}")
         inside, outside = split
         removed = inside
-        # ROWS ARE NOT SCOPED, ON PURPOSE. The log states a removal's in-slice JOBS, never
-        # its in-slice row count, and a US share of 0 does not mean no US row left (rows with
-        # a zero or unknown headcount count as entries, and `alt_log_correction` permits a
-        # measured zero). So the entry side keeps crediting every disclosed row, an upper
-        # bound that can only widen the arrival allowance; the strict test is the JOBS above.
         scope_note = (f" ({outside:,} more disclosed jobs left rows outside this slice and are not "
                       f"counted here)")
+        # ROWS CANNOT BE PLACED EXACTLY, SO THEY ARE BOUNDED. The log states a removal's
+        # in-slice JOBS, never its in-slice row count, and a US share of 0 does not mean no
+        # US row left (a zero or unknown headcount still counts as an entry). So the entry
+        # allowance is judged at BOTH ends: at least one row for each entry that took US
+        # jobs, at most every disclosed row. If both ends agree that is the verdict; if the
+        # bound could change it, the verdict is UNKNOWN. Crediting every row alone made a US
+        # fall that no US removal explained pass on non-US rows (independent review of
+        # 645c0870); crediting none alone would fail the zero-headcount case. An explicit
+        # in-slice row count in the log would settle it exactly.
+        lo_rows = sum(1 for e in disclosed.entries
+                      if (_corrections_reader().entry_jobs({"jobs": e.get(side_field)}) or 0) > 0)
+        lo = _judge_removals(d_jobs, d_entries, removed, lo_rows, floor, base_mean,
+                             mean_factor, scope_note)
+        hi = _judge_removals(d_jobs, d_entries, removed, disclosed.rows, floor, base_mean,
+                             mean_factor, scope_note)
+        if lo[0] == PASS:
+            return lo
+        if hi[0] is None:
+            return hi
+        return UNKNOWN, (
+            f"{hi[1].split(', within what those rows carry')[0]}. Whether that is explained "
+            f"depends on how many US rows the removals took (between {lo_rows} and "
+            f"{disclosed.rows}), which the log does not record: UNJUDGED, not clean")
+    return _judge_removals(d_jobs, d_entries, removed, disclosed.rows, floor, base_mean,
+                           mean_factor, scope_note)
+
+
+def _judge_removals(d_jobs, d_entries, removed, removed_rows, floor, base_mean,
+                    mean_factor, scope_note):
+    """The disclosed-removal arithmetic for one credited row count: (PASS|None, line)."""
     residual_jobs = d_jobs + removed
-    # The removed rows are accounted for by their OWN jobs above, so they leave
-    # the entry allowance: what is left has to be carried by the rows that
-    # actually arrived. This is not double counting, it is the same subtraction
-    # applied to both halves of the ratio. For a subset slice the row count is
-    # still the whole disclosure (see above): jobs are scoped, rows are an upper bound.
+    # The removed rows are accounted for by their OWN jobs, so they leave the entry
+    # allowance: what is left has to be carried by the rows that actually arrived. This is
+    # not double counting, it is the same subtraction applied to both halves of the ratio.
     residual_entries = d_entries + removed_rows
     head = (f"{d_jobs:+,} jobs, of which {removed:,} were removed by "
             f"{removed_rows} disclosed correction row(s){scope_note}, leaving "
@@ -1464,8 +1487,6 @@ def account_for_disclosures(disclosed, d_jobs, d_entries, floor, base_mean,
     if allowance and abs(residual_jobs) <= allowance:
         return PASS, f"{head}, within what those rows carry ({allowance:,.0f})"
     return None, (f"{head}, which the disclosed removals do NOT explain")
-
-
 
 
 def containment_problem(sub, sup):
