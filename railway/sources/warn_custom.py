@@ -72,7 +72,7 @@ def _entry(st, company, jobs, date, city="", kind="", detail_url=""):
         "reason_tags": (["closure"] if kind and "clos" in kind.lower() else []),
         "ai_explicit": False,
         "ai_language": None,
-        "source_url": detail_url or STATE_WARN_URL.get(st, ""),
+        "source_url": detail_url or _state_landing_url(st, date),
         # lgtm[py/weak-sensitive-data-hashing] alert #81: a dedup KEY over a public WARN
         # notice (employer, date, count), not password storage. Every stored row is keyed
         # on this MD5; changing the algorithm re-keys them all and needs /bulk-purge plus a
@@ -80,6 +80,19 @@ def _entry(st, company, jobs, date, city="", kind="", detail_url=""):
         "dedup_hash": hashlib.md5(hash_input.encode("utf-8")).hexdigest(),
         "is_layoff_event": True,
     }
+
+
+def _state_landing_url(st, date):
+    """STATE_WARN_URL, except Florida's year-keyed list follows a 2027+ notice's own year.
+
+    Earlier years keep the stored link on purpose: re-importing a row must not
+    rewrite a live row's source_url.
+    """
+    url = STATE_WARN_URL.get(st, "")
+    year = str(date or "")[:4]
+    if st == "FL" and year.isdigit() and int(year) >= 2027:
+        return url.replace("year=2026", "year=" + year)
+    return url
 
 
 def _strip_tags(markup):

@@ -106,7 +106,7 @@ function alt_state_warn_faq($display, array $s) {
     $faq[] = array(
         'q' => "How many WARN notices have been filed in $display in $y?",
         'a' => "We hold " . number_format($n) . ($n === 1 ? " WARN notice" : " WARN notices")
-             . " for $display dated in $y so far, covering $jobs jobs. Every entry on this page links to the notice the state published."
+             . " for $display dated in $y" . (($s['to_date'] ?? true) ? ' so far' : '') . ", covering $jobs jobs. Every entry on this page links to the notice the state published."
              . (!empty($s['latest']) ? " The most recent is dated " . $s['latest'] . "." : ''),
     );
     if (!empty($s['employers'])) {
@@ -147,17 +147,24 @@ function alt_state_warn_data($state_code) {
     $today = function_exists('alt_site_today') ? alt_site_today() : gmdate('Y-m-d');
     $year = (int) substr($today, 0, 4);
 
-    $r = new WP_REST_Request('GET');
-    $r->set_query_params(array(
-        'state' => $state_code, 'sourced' => '1', 'exclude_supersets' => '1',
-        'sources' => 'warn', 'from' => $year . '-01-01', 'to' => $year . '-12-31',
-    ));
-    list($where, $params) = alt_db_where($r);
+    // Until a state files its first notice of the new year, keep showing last
+    // year's block under its own year label (late notices and corrections still
+    // arrive for it). The year in the block is the year the rows are from.
     $table = alt_db_table();
-    $rows = $wpdb->get_results(alt_db_prep(
-        "SELECT company, job_count, layoff_date, announcement_date, excerpt
-         FROM $table WHERE $where AND superset_of = 0
-         ORDER BY layoff_date DESC, id DESC LIMIT 20000", $params), ARRAY_A);
+    $rows = array();
+    foreach (array($year, $year - 1) as $y) {
+        $r = new WP_REST_Request('GET');
+        $r->set_query_params(array(
+            'state' => $state_code, 'sourced' => '1', 'exclude_supersets' => '1',
+            'sources' => 'warn', 'from' => $y . '-01-01', 'to' => $y . '-12-31',
+        ));
+        list($where, $params) = alt_db_where($r);
+        $rows = $wpdb->get_results(alt_db_prep(
+            "SELECT company, job_count, layoff_date, announcement_date, excerpt
+             FROM $table WHERE $where AND superset_of = 0
+             ORDER BY layoff_date DESC, id DESC LIMIT 20000", $params), ARRAY_A);
+        if ($rows) { $block_year = $y; break; }
+    }
     if (!$rows) return null;
 
     $jobs = 0;
@@ -191,7 +198,8 @@ function alt_state_warn_data($state_code) {
     }
 
     return array(
-        'year'      => $year,
+        'year'      => $block_year,
+        'to_date'   => $block_year === $year,
         'notices'   => count($rows),
         'jobs'      => $jobs,
         'months'    => alt_state_warn_months($rows),

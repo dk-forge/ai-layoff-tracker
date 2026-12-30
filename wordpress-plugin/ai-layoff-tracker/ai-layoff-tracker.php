@@ -2,13 +2,13 @@
 /**
  * Plugin Name: AI Layoff Tracker
  * Description: Tracks verified AI-related and general layoffs from SEC filings and credible news sources.
- * Version:           2.20.558
+ * Version:           2.20.559
  * Author: AskTheRecruiter
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALT_VERSION', '2.20.558');
+define('ALT_VERSION', '2.20.559');
 const ALT_HUB_CORRECTIONS_MAX = 25;
 define('ALT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -2103,6 +2103,8 @@ function alt_enqueue_assets() {
     // Pass data to JS
     wp_localize_script('alt-js', 'altData', array(
         'apiUrl'    => esc_url_raw(rest_url('layoffs/v1/')),
+        'headlineYear' => alt_headline_year(),
+        'currentYear'  => (int) current_time('Y'),
         // Set only when Chart.js is NOT an enqueued tag (see LAZY CHART.JS above).
         'chartSrc'  => $alt_chart_lazy ? $alt_chart_src : '',
         // Self-hosted, pinned map libraries and atlases (assets/vendor,
@@ -2734,6 +2736,18 @@ function alt_faq_items() {
  *   first      earliest event date, for the coverage ribbon
  * Cached an hour; the write path drops the transient on ingest.
  */
+/**
+ * The year the tracker opens on. The current site year, except in January,
+ * when the new year is nearly empty: it opens on the year just ended (shown
+ * as the full year) and the new year is shown beside it as "so far". From 1
+ * February it switches to the current year with no manual step.
+ */
+function alt_headline_year($year = null, $month = null) {
+    $y = $year === null ? (int) current_time('Y') : (int) $year;
+    $m = $month === null ? (int) current_time('n') : (int) $month;
+    return ($m === 1) ? $y - 1 : $y;
+}
+
 function alt_coverage_counts() {
     $c = get_transient('alt_coverage_counts');
     // isset() guard: a transient written before a field existed must recompute
