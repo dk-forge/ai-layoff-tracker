@@ -1,0 +1,60 @@
+name: Daily row snapshot
+
+# Records, once a day, the rows behind each published year headline and says which rows
+# moved it. A move is flagged (exit 2) only when the rows do not add up to it.
+# Runs after data-integrity (17:30 UTC) so it reads the data as the dedup pass leaves it.
+# Read-only against the public API; commits ONE file, railway/row_snapshot.json, which
+# is overwritten each day (git history keeps the earlier days). Refs dk-forge/todo#4361.
+
+on:
+  schedule:
+    - cron: '50 17 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: row-snapshot
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commit railway/row_snapshot.json
+
+jobs:
+  snapshot:
+    runs-on: [self-hosted, linux, contabo]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Read the rows and compare with yesterday
+        id: snap
+        working-directory: railway
+        run: |
+          set +e
+          python3 row_snapshot.py --summary "$GITHUB_STEP_SUMMARY" | tee /tmp/row-snapshot.md
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      # The reading is committed whatever the verdict: a flagged move must be on record
+      # tomorrow, or tomorrow compares against a day that never happened.
+      - name: Commit the snapshot
+        if: ${{ !cancelled() && steps.snap.outputs.code != '3' }}
+        run: |
+          set -euo pipefail
+          git config user.name  'ai-layoff-tracker-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git add railway/row_snapshot.json
+            if git diff --staged --quiet; then echo "Snapshot unchanged."; exit 0; fi
+            git commit -q -m "row-snapshot: $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push origin HEAD:main; then echo "Recorded on attempt $attempt."; exit 0; fi
+            # Re-read rather than replay: the snapshot is a reading of the live site.
+            git fetch origin main
+            git reset --hard origin/main
+            (cd railway && python3 row_snapshot.py >/dev/null) || true
+            sleep $((attempt * 5))
+          done
+          echo "::warning::Could not commit the row snapshot after 3 attempts."
+      - name: Verdict
+        run: exit "${{ steps.snap.outputs.code }}"
