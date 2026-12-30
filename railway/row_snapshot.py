@@ -83,14 +83,18 @@ def _row(r: dict) -> list:
 def read_slice(params: dict, cb: str, pause: float = 0.3, sleep=time.sleep) -> dict:
     """The aggregate, and the rows behind it, read on the same basis. The aggregate is read
     before and after the rows; if it moved in between the whole slice is read once more."""
-    for _attempt in range(2):
-        before = _aggregate(params, cb)
+    for attempt in range(2):
+        # `obs` is a harmless extra query value: the shared blog read cache and the edge
+        # both ignore `cb`, so without it the "after" aggregate could be the cached
+        # "before" body and the movement check could never fire. Every observation, and
+        # every retried sweep, is its own URL.
+        before = _aggregate(dict(params, obs=f"{attempt}-before"), cb)
         rows: dict[str, list] = {}
         page, total = 1, None
         while True:
             if page > MAX_PAGES:
                 raise Unreadable("more pages than the cap: the slice is not fully read")
-            d = _get("query", dict(params, per_page=PER_PAGE, page=page), cb)
+            d = _get("query", dict(params, per_page=PER_PAGE, page=page, obs=f"{attempt}-rows"), cb)
             data = d.get("data")
             if not isinstance(data, list):
                 raise Unreadable("query returned no data list")
@@ -101,7 +105,7 @@ def read_slice(params: dict, cb: str, pause: float = 0.3, sleep=time.sleep) -> d
                 break
             page += 1
             sleep(pause)
-        after = _aggregate(params, cb)
+        after = _aggregate(dict(params, obs=f"{attempt}-after"), cb)
         if before == after:
             break
     else:

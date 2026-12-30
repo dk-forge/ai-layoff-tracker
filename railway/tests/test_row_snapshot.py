@@ -120,6 +120,24 @@ class Run(unittest.TestCase):
         self.assertEqual(out["aggregate"]["jobs"], 2)
         self.assertEqual(calls["agg"], 4)
 
+    def test_every_observation_is_its_own_url(self):
+        seen = []
+        orig = rs._get
+        def fake(path, params, cb, timeout=40):
+            seen.append((path, tuple(sorted(params.items()))))
+            if path == "aggregate":
+                return {"totals": {"jobs": 2, "entries": 1}, "excluded": {"jobs": 0, "entries": 0}}
+            return {"total": 1, "data": [{"id": 1, "job_count": 2, "company_name": "A"}]}
+        rs._get = fake
+        try:
+            out = rs.read_slice(P, "cb", sleep=lambda s: None)
+        finally:
+            rs._get = orig
+        aggs = [k for k in seen if k[0] == "aggregate"]
+        self.assertEqual(len(aggs), 2)
+        self.assertEqual(len(set(aggs)), 2)          # before and after never share a URL
+        self.assertNotIn("obs", out["params"])       # the recorded basis stays the real one
+
 
 if __name__ == "__main__":
     unittest.main()
