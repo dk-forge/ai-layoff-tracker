@@ -164,7 +164,7 @@ class ThePhoneBar(unittest.TestCase):
 
     def test_bar_is_phone_only_dismissible_and_accessible(self):
         html = _run_php("$GLOBALS['alt_test_tracker'] = true; alt_atr_cta_sticky_bar();")
-        self.assertIn("Adapt my resume, free", html)
+        self.assertIn("See my match score", html)
         self.assertIn("utm_campaign=sticky_bar", html.replace("&amp;", "&"))
         self.assertRegex(html, r"@media\s*\(min-width:\s*601px\)")
         self.assertIn("prefers-reduced-motion", html)
