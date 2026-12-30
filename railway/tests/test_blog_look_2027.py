@@ -101,8 +101,15 @@ class BlogLook2027(unittest.TestCase):
         self.assertIn("curl -s --fail", wf)
         self.assertNotIn("include-glob", wf)  # filter order is easy to get wrong; a copy folder holds only the PNGs
         self.assertIn("cp blog-covers/*.png covers-upload/", wf)
-        for f in ("12992", "13784"):
-            self.assertTrue((ROOT / "blog-covers" / (f + ".png")).exists())
+        ids = {"12014", "12011", "12008", "11291", "11288", "11285", "11306", "11303", "11300", "14984",
+               "14111", "14110", "11336", "11333", "11330", "14052", "11351", "11348"}  # the 18 on the front page (Dk 2026-12-30)
+        have = {f.stem for f in (ROOT / "blog-covers").glob("*.png")}
+        self.assertEqual(have, ids)
+        for f in ids:  # real 1200x675 PNGs
+            head = (ROOT / "blog-covers" / (f + ".png")).read_bytes()[:24]
+            self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(int.from_bytes(head[16:20], "big"), 1200)
+            self.assertEqual(int.from_bytes(head[20:24], "big"), 675)
         for f in ("reader_freshness", "blog_read_cache", "authenticated_blog_reads"):
             self.assertIn(f"railway/{f}.py", wf)
 
