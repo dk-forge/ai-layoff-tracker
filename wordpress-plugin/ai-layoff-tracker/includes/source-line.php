@@ -8,8 +8,12 @@
  */
 if (!defined('ABSPATH')) exit;
 
-function alt_source_line() {
-    echo '<p class="alt-src-how-line">Source: <a class="src-how" href="'
+function alt_source_line_html() {
+    return '<p class="alt-src-how-line">Source: <a class="src-how" href="'
         . esc_url(home_url('/ai-layoff-tracker/methodology/'))
         . '">how we count</a></p>' . "\n";
+}
+
+function alt_source_line() {
+    echo alt_source_line_html();
 }

@@ -925,6 +925,7 @@ function alt_digest_subscribe_form($context = '') {
     </style>
     <section class="alt-digest" id="alt-digest">
         <h2>Email digest</h2>
+        <?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
         <?php if ($notice && isset($messages[$notice])) : ?>
             <div class="alt-digest-status <?php echo $messages[$notice][0] === 'err' ? 'alt-digest-status-error' : ''; ?>"
                  role="<?php echo $messages[$notice][0] === 'err' ? 'alert' : 'status'; ?>">
