@@ -8,7 +8,7 @@
 <h2 id="alt-src-catalogue">Every publisher we researched, connected or not</h2>
 <p>This is the full publisher research behind the tracker, country by country. <b>Connected</b> means a collector reads that publisher's own feed. <b>Researched, watched through its market sweep</b> means the publisher is known and its stories reach us through its country's own news edition, searched in that country's own language, but we do not read a feed of its own. <b>Researched, not connected</b> means we checked it first hand and could not use it, and the reason is printed next to it. A country we hold nothing on should be a row that says why, not a gap you have to notice.</p>
 <p class="alt-muted">384 publishers across the research set: 20 connected, 336 watched through a market sweep, 28 researched and not connected. Feeds were probed first hand on 2026-08-14. Every refusal was measured at least twice. We never bypass a paywall, a bot wall or a certificate error, and we follow every robots.txt.</p>
-<div class="alt-health-table-wrap"><table class="alt-sortable alt-sources-table alt-catalogue-table">
+<div class="alt-health-table-wrap"><table data-own-totals class="alt-sortable alt-sources-table alt-catalogue-table">
 <thead><tr><th>Country or region</th><th>Publisher</th><th>Language</th><th>Status</th><th>What we measured</th></tr></thead>
 <tbody>
 <tr><td>Afghanistan</td><td><b>8am</b></td><td>en/fa</td><td><span class="alt-cat-status alt-cat-researched">Researched, watched through its market sweep</span></td><td>Named in the local-language market table: its stories reach the tracker through this country&#39;s own Google News edition, asked in the country&#39;s own language. No direct feed of this publisher is read.</td></tr>

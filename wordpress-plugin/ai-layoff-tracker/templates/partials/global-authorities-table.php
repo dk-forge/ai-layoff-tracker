@@ -94,7 +94,7 @@ $alt_auth_count = 0; foreach ($alt_authorities as $alt_reg_rows) { $alt_auth_cou
   <?php foreach ($alt_authorities as $alt_region => $alt_rows): ?>
   <h3><?php echo esc_html($alt_region); ?></h3>
   <div class="alt-health-table-wrap">
-  <table class="alt-sortable">
+  <table data-own-totals class="alt-sortable">
     <thead><tr><th>Country</th><th>Official labour authority</th><th>Public per-employer notices?</th><th data-nosort>How we track it</th></tr></thead>
     <tbody>
     <?php foreach ($alt_rows as $alt_row): list($alt_country, $alt_authority, $alt_url, $alt_pub, $alt_track) = $alt_row; ?>
