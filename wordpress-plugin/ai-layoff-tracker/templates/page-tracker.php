@@ -685,7 +685,7 @@ $alt_hero_basis  = 'counted by notice date';
 
     <details class="alt-narrative-wrap" id="alt-narrative-wrap" open>
         <summary class="alt-narrative-summary">At a glance: today, this week, this month, the last completed month and quarter, and this year</summary>
-        <div class="alt-narrative" id="alt-narrative"><?php echo $alt_board_html; // phpcs:ignore -- built above from escaped parts ?></div>
+        <div class="alt-narrative" id="alt-narrative" data-own-totals><?php echo $alt_board_html; // phpcs:ignore -- built above from escaped parts ?></div>
     </details>
     <?php /* THE DEFINITION LINE, AND IT IS OUTSIDE THE DISCLOSURE ON PURPOSE.
 

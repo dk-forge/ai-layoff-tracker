@@ -3,6 +3,15 @@
    metro panel from data-ax-metros when the reader picks another one. */
 (function () {
     function fmt(n) { return Number(n).toLocaleString('en-US'); }
+    // The pages the figures come from; the same two the server-rendered rows link.
+    var SRC = { study: 'https://github.com/openai/GPTs-are-GPTs', oes: 'https://www.bls.gov/oes/' };
+    function link(text, key) {
+        var a = document.createElement('a');
+        a.className = 'alt-ax-src';
+        a.href = SRC[key]; a.rel = 'nofollow noopener'; a.target = '_blank';
+        a.textContent = text;
+        return a;
+    }
     function init() {
         var card = document.querySelector('.alt-ax [data-ax="metro"]');
         if (!card) return;
@@ -26,7 +35,10 @@
                 a.textContent = j[0];
                 var b = document.createElement('span');
                 b.className = 'alt-ax-n';
-                b.textContent = fmt(j[1]) + ' (' + j[2] + ' exposure)';
+                b.appendChild(link(fmt(j[1]), 'oes'));
+                b.appendChild(document.createTextNode(' ('));
+                b.appendChild(link(String(j[2]), 'study'));
+                b.appendChild(document.createTextNode(' exposure)'));
                 li.appendChild(a);
                 li.appendChild(document.createTextNode(' '));
                 li.appendChild(b);

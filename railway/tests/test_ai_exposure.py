@@ -361,6 +361,19 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(q["less-growing"]["n"], 6)   # "Top coded" has no projection
         self.assertEqual(list(b["metros"]), ["35620", "31080"])
 
+    def test_every_figure_row_links_the_page_it_came_from(self):
+        html = self.run_php({"alt_ref_ai_exposure": stored_doc()})
+        rows = html.split("<tr><td")[1:]
+        self.assertTrue(rows)
+        for row in rows:
+            row = row.split("</tr>")[0]
+            self.assertIn('href="https://github.com/openai/GPTs-are-GPTs"', row)
+            self.assertIn('href="https://www.bls.gov/oes/"', row)
+        self.assertIn('href="https://www.bls.gov/emp/"', html)
+        metro = html.split('data-ax="metro"')[1].split("</figure>")[0]
+        self.assertIn("alt-ax-jobs", metro)
+        self.assertIn('href="https://www.bls.gov/oes/"', metro.split("alt-ax-jobs")[1])
+
     def test_section_renders_copy_credit_asof_and_picker(self):
         html = self.run_php({"alt_ref_ai_exposure": stored_doc()})
         self.assertIn('id="ai-exposure"', html)
