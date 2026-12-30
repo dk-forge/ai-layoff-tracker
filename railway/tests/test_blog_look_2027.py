@@ -84,6 +84,28 @@ class BlogLook2027(unittest.TestCase):
         self.assertIn("if (!alt_blog_look_2027_on()) return;", PHP.split("newsletter_link_enqueue")[1])
         self.assertIn('id="atr-newsletter"', (ROOT / "wordpress-plugin/ai-layoff-tracker/includes/site-footer.php").read_text())
 
+    def test_new_covers_are_off_by_default_outside_the_plugin_folder_and_never_touch_the_share_image(self):
+        php = (ROOT / "wordpress-plugin/ai-layoff-tracker/includes/blog-covers-2027.php").read_text()
+        wf = (ROOT / ".github/workflows/blog-covers.yml").read_text()
+        self.assertIn("uploads/alt-covers/enabled", php)
+        self.assertIn("if (!alt_blog_covers_2027_flag_on()) return $html;", php)
+        self.assertIn("alt_blog_look_2027_on()", php)
+        self.assertIn("post_thumbnail_html", php)
+        for banned in ("og:image", "wpseo", "rank_math", "update_post_meta", "set_post_thumbnail"):
+            self.assertNotIn(banned, php)
+        self.assertIn("uploads/alt-covers", wf)
+        self.assertNotIn("plugins/ai-layoff-tracker/alt-covers", wf)
+        self.assertNotIn("--reverse --delete", wf)
+        self.assertNotIn(" --delete ", wf.split("COMMON=")[1])
+        self.assertNotIn("${{ inputs.action }}", wf.split("run: |")[1])  # input reaches the shell through env only
+        self.assertIn("curl -s --fail", wf)
+        self.assertNotIn("include-glob", wf)  # filter order is easy to get wrong; a copy folder holds only the PNGs
+        self.assertIn("cp blog-covers/*.png covers-upload/", wf)
+        for f in ("12992", "13784"):
+            self.assertTrue((ROOT / "blog-covers" / (f + ".png")).exists())
+        for f in ("reader_freshness", "blog_read_cache", "authenticated_blog_reads"):
+            self.assertIn(f"railway/{f}.py", wf)
+
     def test_purge_step_checkout_holds_every_module_reader_freshness_imports(self):
         wf = (ROOT / ".github/workflows/blog-look-switch.yml").read_text()
         for f in ("reader_freshness", "blog_read_cache", "authenticated_blog_reads"):
