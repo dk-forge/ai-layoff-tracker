@@ -73,7 +73,8 @@ $alt_gap_states = array(
 );
 $alt_unemp = function_exists('alt_state_unemployment') ? alt_state_unemployment() : array();
 ?>
-<main class="alt-wrap alt-sources-page">
+<main class="alt-wrap alt-sources-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <p class="alt-eyebrow">AskTheRecruiter · AI Layoff Tracker</p>
   <h1>Data Sources</h1>
   <p class="alt-lead"><span class="alt-lead-text">Every number in the tracker traces back to one of the sources below. That means an official government filing, a legally required layoff notice, an EU restructuring record, an employer statement, or a named news report. Each row links to the raw source so you can check it yourself.</span></p>

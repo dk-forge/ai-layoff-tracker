@@ -25,7 +25,8 @@ foreach ($alt_rows as $alt_r) {
     if (($alt_r['freshness']['state'] ?? '') === 'HEALTHY' && ($alt_r['freshness']['verdict'] ?? '') === 'PASS') $alt_n_fresh++;
 }
 ?>
-<main class="alt-wrap alt-sources-page alt-us-registry-page">
+<main class="alt-wrap alt-sources-page alt-us-registry-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <p class="alt-eyebrow">AskTheRecruiter · AI Layoff Tracker</p>
   <h1>US WARN Registry by Jurisdiction</h1>
   <p class="alt-lead"><span class="alt-lead-text">One row for each of the 50 states, the District of Columbia and the five inhabited territories. Each row shows where the official WARN notices are published, how we read them, when we last collected and whether the register is fresh. It also shows how far back our copy goes and says where there is no public register at all. Every cell is read from the collectors and the ledgers, not typed.</span></p>

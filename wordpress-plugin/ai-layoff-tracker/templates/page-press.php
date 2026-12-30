@@ -537,7 +537,8 @@ if (!is_array($alt_ps)) {
     if (!empty($alt_ps['split']['to_date'])) update_option('alt_llms_press_figures', array('split' => $alt_ps['split']), false);
 }
 ?>
-<main class="alt-wrap alt-press-page">
+<main class="alt-wrap alt-press-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <?php /* Dataset JSON-LD intentionally not emitted here: alt_seo_head() already
      emits the single Dataset block on tracker-family pages; a second one with a
      different url read as two conflicting datasets (audit 2026-07-28). */ ?>
@@ -1010,6 +1011,7 @@ if (!is_array($alt_ps)) {
   set_transient('alt_captcha_' . $alt_sub_tok, $alt_sub_a + $alt_sub_b, 30 * MINUTE_IN_SECONDS);
   ?>
   <section id="alt-press-signup" class="alt-press-signup">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <h2>Get the monthly brief</h2>
     <p>One email a month, sent when the numbers close. It carries the documented job-cut total, the AI figure in the employer's own words, the biggest cuts, and the preset links to check every claim. Built for reporters on deadline. No spam, unsubscribe any time.</p>
     <?php if (isset($_GET['alt_sub'])) : ?>

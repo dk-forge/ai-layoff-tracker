@@ -66,7 +66,8 @@ $src_label = function ($t) {
     return $m[$t] ?? 'Source';
 };
 ?>
-<main class="alt-wrap alt-qw">
+<main class="alt-wrap alt-qw" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
   <p class="alt-eyebrow">AskTheRecruiter · AI Layoff Tracker</p>
   <h1>AI layoffs, in the employer's own words</h1>
   <p class="alt-lead"><span class="alt-lead-text">Every layoff we attribute to AI carries the company's own statement, quoted verbatim, with a link to where they said it. This is the receipt behind the AI number: not inference, not press framing, the employer's words. Filter it, quote it, check it.</span></p>

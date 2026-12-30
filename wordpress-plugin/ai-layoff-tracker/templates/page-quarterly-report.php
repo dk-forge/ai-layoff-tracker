@@ -22,7 +22,8 @@ function alt_quarterly_report_table($rows, $label) {
 }
 }
 ?>
-<main class="alt-wrap alt-quarterly-report" id="alt-quarterly-report">
+<main class="alt-wrap alt-quarterly-report" data-src-scope id="alt-quarterly-report">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
 <?php if (!$report): ?>
   <header class="alt-report-hero"><p class="alt-eyebrow">AskTheRecruiter · original research</p><h1>State of Layoffs</h1><p>The first quarterly, query-backed report has not been published yet.</p></header>
   <p class="alt-report-note">When published, each report will preserve its own source-scoped data snapshot, coverage status and dataset revision. The live tracker remains available for current records.</p>
@@ -56,6 +57,7 @@ function alt_quarterly_report_table($rows, $label) {
   </div></section>
   <p class="alt-report-note">Verified and announcement-stage figures are separate and must not be added together. The AI-attributed figure is a source-confirmed subset of documented entries, not an estimate of all AI-related cuts.</p>
   <section class="alt-report-grid" aria-label="Quarterly breakdowns">
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <div><h2>Largest verified industries</h2><?php alt_quarterly_report_table($verified['top_industries'] ?? array(), 'Industry'); ?></div>
     <div><h2>Largest verified job-location countries</h2><?php alt_quarterly_report_table($verified['top_countries'] ?? array(), 'Country'); ?></div>
     <div><h2>Reasons cited in documented entries</h2><?php alt_quarterly_report_table($verified['reasons'] ?? array(), 'Reason'); ?></div>

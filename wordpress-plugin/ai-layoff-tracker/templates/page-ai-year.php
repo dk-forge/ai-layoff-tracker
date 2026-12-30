@@ -12,7 +12,8 @@ $alt_y = (int) $alt_d['year'];
 $alt_cat = function_exists('alt_facet_catalogue') ? alt_facet_catalogue() : array();
 ?>
 <style>.alt-ai-year-list{list-style:none;margin:0 0 1.5rem;padding:0}.alt-ai-year-list li{display:block;padding:.6rem 0;border-bottom:1px solid rgba(128,128,128,.25);overflow-wrap:anywhere}.alt-ai-year-list .alt-ai-meta{display:block;opacity:.85}</style>
-<main class="alt-wrap alt-facet-page">
+<main class="alt-wrap alt-facet-page" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(alt_ai_year_trail($alt_d)); ?>
     <p class="alt-eyebrow">AI classification by the tracker</p>
     <h1>AI layoffs <?php echo $alt_y; ?></h1>

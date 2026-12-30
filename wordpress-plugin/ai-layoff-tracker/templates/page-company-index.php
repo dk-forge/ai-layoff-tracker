@@ -39,7 +39,8 @@ function alt_company_index_strip($current, array $counts) {
 }
 }
 ?>
-<main class="alt-wrap alt-company-index">
+<main class="alt-wrap alt-company-index" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
 <?php if ($alt_cur === 'hub') : ?>
     <?php if (function_exists('alt_breadcrumbs_render')) alt_breadcrumbs_render(array_merge(alt_breadcrumbs_root(), array(array('name' => 'Companies', 'url' => alt_company_index_url())))); ?>
 

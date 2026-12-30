@@ -2,7 +2,8 @@
 /** Dashboard charts, rendered by [alt_dashboard]. */
 if (!defined('ABSPATH')) exit;
 ?>
-<div class="alt-wrap alt-dashboard">
+<div class="alt-wrap alt-dashboard" data-src-scope>
+<?php if (function_exists('alt_source_line')) { alt_source_line(); } ?>
     <div id="alt-dashboard-status" class="alt-status" role="status">Loading charts…</div>
 
     <div class="alt-chart-grid">

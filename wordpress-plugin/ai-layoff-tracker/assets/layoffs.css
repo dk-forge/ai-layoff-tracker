@@ -5044,3 +5044,7 @@ html body .atr-ft-link:not(.alt-hero *):not(.alt-datastrip *) :is(a,b,strong,cod
 .alt-hub-note { color: var(--alt-ink-warm-2); }
 .alt-op-rowsrc { font-size: 12.5px; font-weight: 600; margin-left: 6px; text-decoration: none; color: var(--alt-accent, var(--alt-accent)); }
 .alt-op-rowsrc:hover { text-decoration: underline; }
+
+/* The one source line a page carries for its own totals (src-how). */
+.alt-src-how-line { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--alt-ink-2); }
+.alt-src-how-line a { color: var(--alt-blue-dark); }
