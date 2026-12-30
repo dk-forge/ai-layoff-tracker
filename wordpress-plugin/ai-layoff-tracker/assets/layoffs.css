@@ -5046,5 +5046,5 @@ html body .atr-ft-link:not(.alt-hero *):not(.alt-datastrip *) :is(a,b,strong,cod
 .alt-op-rowsrc:hover { text-decoration: underline; }
 
 /* The one source line a page carries for its own totals (src-how). */
-.alt-src-how-line { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--alt-ink-2); }
+.alt-src-how-line { grid-column: 1 / -1; margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--alt-ink-2); }
 .alt-src-how-line a { color: var(--alt-blue-dark); }
