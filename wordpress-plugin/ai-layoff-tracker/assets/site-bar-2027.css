@@ -5,6 +5,9 @@ header.atr-header.alt-bar-on > *:not(.alt-bar) { display: none !important; }
 .alt-bar { --ab-ink: #1d1a16; --ab-muted: #3d3a52; --ab-soft: #6a6559; --ab-panel: #fff; --ab-hover: #f4efe8; --ab-green: #2f5d3b; --ab-bg: #faf6ef;
   font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 500; font-size: 17px; color: var(--ab-ink); position: relative; z-index: 60; background: var(--ab-bg); border-bottom: 1px solid rgba(60,40,20,.08); }
 html[data-theme="dark"] .alt-bar { --ab-ink: #f2eee6; --ab-muted: #d9d3c6; --ab-soft: #b0a999; --ab-panel: #2a2723; --ab-hover: #38342e; --ab-green: #9ccaa6; --ab-bg: #1b1916; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .alt-bar { --ab-ink: #f2eee6; --ab-muted: #d9d3c6; --ab-soft: #b0a999; --ab-panel: #2a2723; --ab-hover: #38342e; --ab-green: #9ccaa6; --ab-bg: #1b1916; }
+}
 .alt-bar *, .alt-bar *::before, .alt-bar *::after { box-sizing: border-box; }
 .alt-bar a { color: inherit; text-decoration: none; }
 .alt-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 32px; max-width: 1440px; margin: 0 auto; }
@@ -28,6 +31,9 @@ html[data-theme="dark"] .alt-bar { --ab-ink: #f2eee6; --ab-muted: #d9d3c6; --ab-
 .alt-bar-theme { display: inline-flex; flex: none; }
 .alt-bar-chips, .alt-bar-foot { --ab-ink: #1d1a16; --ab-soft: #6a6559; font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 16px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 html[data-theme="dark"] .alt-bar-chips, html[data-theme="dark"] .alt-bar-foot { --ab-ink: #f2eee6; --ab-soft: #b0a999; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .alt-bar-chips, html:not([data-theme="light"]) .alt-bar-foot { --ab-ink: #f2eee6; --ab-soft: #b0a999; }
+}
 .alt-bar-chips a, .alt-bar-chips .alt-bar-menu > button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(60,40,20,.16); background: transparent; color: var(--ab-ink); font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; font-family: inherit; }
 .alt-bar-chips a:hover, .alt-bar-chips .alt-bar-menu > button:hover { background: rgba(60,40,20,.06); }
 .alt-bar-chips .alt-bar-menu ul { background: var(--ab-panel, #fff); }
