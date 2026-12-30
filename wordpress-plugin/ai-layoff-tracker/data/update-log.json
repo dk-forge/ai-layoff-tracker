@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "blog-covers-share-size",
+   "date": "2026-12-30",
+   "version": "2.20.561",
+   "type": "Fix",
+   "area": "blog",
+   "text": "The share picture of a post with a new-look cover now also states its size and type (1200 by 675, PNG), which the SEO plugin dropped for these files. Nothing else changes."
+  },
+  {
    "slug": "blog-covers-share",
    "date": "2026-12-30",
    "version": "2.20.560",
