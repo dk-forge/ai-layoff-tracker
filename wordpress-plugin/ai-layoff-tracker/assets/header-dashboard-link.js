@@ -25,7 +25,7 @@
   /* Signed out: the bar had no way to sign in (Dk 2026-12-24), so show Log in in the same slot.
      Same words as the app: "Log in" and "Start free" (coordinator call 2026-12-25). Only the label of the
      main button changes, and only when signed out; its link is untouched. */
-  link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/?login=1',signedIn?'Dashboard':'Log in',['data-alt-dashboard-link',signedIn?'1':'signin']);
+  link(signedIn?'https://asktherecruiter.com/dashboard':'https://asktherecruiter.com/signin',signedIn?'Dashboard':'Log in',['data-alt-dashboard-link',signedIn?'1':'signin']);
   if(!signedIn&&cta)cta.textContent='Start free';
   /* Signed in on a phone the long label "Tailor my resume" pushed the button off the screen next to
      Dashboard (checked at 375 and 320 px), so up to 1100px it reads "Tailor"; wider screens keep the full label. */

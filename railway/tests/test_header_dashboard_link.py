@@ -91,7 +91,7 @@ class DashboardLink(unittest.TestCase):
             with self.subTest(storage=storage):
                 got = _run(storage)
                 self.assertEqual(got["added"], [])
-                self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/?login=1"}])
+                self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/signin"}])
                 self.assertEqual(got["inline"], "Log in|https://asktherecruiter.com/?login=1")
 
     def test_an_expired_access_token_with_a_refresh_token_still_shows_dashboard(self):
@@ -105,7 +105,7 @@ class DashboardLink(unittest.TestCase):
             with self.subTest(extra=extra):
                 got = _run(_session(expires_at=1, **extra))
                 self.assertEqual(got["added"], [])
-                self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/?login=1"}])
+                self.assertEqual(got["signin"], [{"text": "Log in", "href": "https://asktherecruiter.com/signin"}])
 
     def test_the_stored_session_going_away_at_sign_out_turns_the_bar_back_to_log_in(self):
         self.assertEqual(_run(_session(expires_at=1, refresh_token="r"))["signin"], [])
