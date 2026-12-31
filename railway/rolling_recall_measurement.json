@@ -3,7 +3,7 @@
     "sec_item_205_us",
     "state_warn_official_totals"
   ],
-  "measured_at": "2026-12-24T16:42:37Z",
+  "measured_at": "2026-12-31T16:34:32Z",
   "note": "Rolling recall against denominators the tracker does not construct. Written by rolling-recall.yml. Committed on purpose: the data being measured changes without a commit. NEVER hand-edit a figure here \u2014 re-run the module. Recall is a BAND, not a point, because no editor adjudicated these matches; see the module docstring.",
   "slices": {
     "sec_item_205_us": {
@@ -23,14 +23,14 @@
         0.9765410298271597
       ],
       "denominator_basis": "closed_enumeration_primary_regulator_index",
-      "detail": "recall is between 41/44 = 93.2% (count-confirmed) and 43/44 = 97.7% (name+window proposed, unadjudicated); 65 of 224 enumerated filings UNKNOWN, 115 out of scope (percentage only), 0 unreachable",
+      "detail": "recall is between 41/44 = 93.2% (count-confirmed) and 43/44 = 97.7% (name+window proposed, unadjudicated); 66 of 224 enumerated filings UNKNOWN, 114 out of scope (percentage only), 0 unreachable",
       "enumerated_filings": 224,
       "enumeration_query": "\"Item 2.05\"",
       "in_scope": 44,
       "judged": 44,
       "key": "sec_item_205_us",
       "label": "US SEC 8-K Item 2.05 (exit/disposal costs) with a stated headcount",
-      "out_of_scope": 115,
+      "out_of_scope": 114,
       "proposed": 2,
       "proposed_filings": [
         {
@@ -56,7 +56,7 @@
       "recall_upper": 0.9772727272727273,
       "settle_days": 45,
       "state": "measured",
-      "undecidable": 65,
+      "undecidable": 66,
       "undecidable_filings": [
         {
           "accession": "0001193125-25-268036",
@@ -195,6 +195,12 @@
           "filer": "ENDRA Life Sciences Inc.",
           "filing_date": "2026-03-25",
           "why": "headcount_may_be_exhibit_only"
+        },
+        {
+          "accession": "0001001250-26-000013",
+          "filer": "ESTEE LAUDER COMPANIES INC",
+          "filing_date": "2026-04-01",
+          "why": "exhibit_index_unreadable"
         },
         {
           "accession": "0001193125-26-143876",
