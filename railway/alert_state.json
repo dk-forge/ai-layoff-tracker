@@ -137,11 +137,6 @@
       "last": 1798525991,
       "subject": "Listmonk sync is failing"
     },
-    "live-surface-check:live.data:6a01f29d69f18fe0": {
-      "first": 1798640970,
-      "last": 1798640970,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: No headline moves without rows to explain it: United States jobs, all time: -87,120 jobs over 1.4d on -44 entries (8,115,546 -> 8,028,4"
-    },
     "live-surface-check:live.data:a776cc402ee88703": {
       "first": 1798684310,
       "last": 1798684310,
@@ -198,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2026-12-31T02:31:51+00:00",
+  "updated_at": "2026-12-31T08:31:25+00:00",
   "version": 1
 }
