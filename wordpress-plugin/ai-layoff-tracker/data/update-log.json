@@ -2,6 +2,14 @@
  "source": "docs/release-notes.d",
  "entries": [
   {
+   "slug": "dashboard-phone-bar",
+   "date": "2026-12-31",
+   "version": "2.20.578",
+   "type": "Fix",
+   "area": "site",
+   "text": "The AI Layoffs Dashboard page now shows the phone sign-up bar that the other tracker pages already have."
+  },
+  {
    "slug": "blog-match-button",
    "date": "2026-12-30",
    "version": "2.20.577",

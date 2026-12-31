@@ -151,7 +151,7 @@ function alt_atr_cta_is_tracker_page() {
  */
 function alt_atr_cta_is_tracker_route($uri) {
     $path = (string) parse_url((string) $uri, PHP_URL_PATH);
-    return (bool) preg_match('#/(ai-layoff-tracker|company-layoffs|country-layoffs|state-layoffs|industry-layoffs|layoff)(/|$)#', $path);
+    return (bool) preg_match('#/(ai-layoff-tracker|ai-layoffs-dashboard|company-layoffs|country-layoffs|state-layoffs|industry-layoffs|layoff)(/|$)#', $path);
 }
 
 /**

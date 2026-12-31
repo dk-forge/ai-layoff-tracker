@@ -190,7 +190,8 @@ class EveryRoutedPage(unittest.TestCase):
     def test_routed_tracker_pages_count_as_tracker_pages(self):
         for uri in ("/blog/ai-layoff-tracker/methodology/", "/blog/ai-layoff-tracker/press/?x=1",
                     "/blog/country-layoffs/turkiye/", "/blog/state-layoffs/ohio/",
-                    "/blog/industry-layoffs/retail/", "/blog/layoff/acme-2026/"):
+                    "/blog/industry-layoffs/retail/", "/blog/layoff/acme-2026/",
+                    "/blog/ai-layoffs-dashboard/"):
             out = _run_php("echo alt_atr_cta_is_tracker_route(%r) ? 'Y' : 'N';" % uri)
             self.assertEqual(out.strip(), "Y", uri)
 
