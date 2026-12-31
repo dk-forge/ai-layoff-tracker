@@ -1,6 +1,16 @@
 {
   "editions": [
     {
+      "date": "2026-12-31",
+      "kind": "daily",
+      "path": "2026/12/2026-12-31-daily.html",
+      "sections": [
+        "talent"
+      ],
+      "slug": "2026-12-31-daily",
+      "subject": "\ud83d\ude80 Who's hiring: Vaillant, Almacenes El Rey, Wendy's + 11 more \u00b7 Dec 31"
+    },
+    {
       "date": "2026-12-30",
       "kind": "daily",
       "path": "2026/12/2026-12-30-daily.html",
