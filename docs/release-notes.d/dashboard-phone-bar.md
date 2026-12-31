@@ -1,5 +1,5 @@
 ---
-version: 2.20.578
+version: 2.20.579
 type: fix
 area: site
 date: 2026-12-31

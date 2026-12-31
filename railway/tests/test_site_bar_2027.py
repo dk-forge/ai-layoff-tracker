@@ -167,3 +167,15 @@ class LooksLikeTheAppHome(unittest.TestCase):
     def test_the_sticky_strip_rule_is_a_real_rule_not_nested_under_the_drawer(self):
         css = read("assets", "site-bar-2027.css")
         self.assertRegex(css, r"(?m)^html\.alt-bar-open #alt-atr-bar \{ display: none !important; \}")
+
+
+class LoginLinkGoesToSignIn(unittest.TestCase):
+    def test_log_in_in_bar_drawer_and_footer_is_the_app_sign_in_page(self):
+        js = read("assets", "site-bar-2027.js")
+        self.assertNotIn("login=1", js)
+        self.assertEqual(js.count("a(APP+'/signin','Log in'"), 2)
+        self.assertNotIn("login=1", read("includes", "site-footer.php"))
+        self.assertNotIn("login=1", read("assets", "header-dashboard-link.js"))
+
+    def test_phone_menu_height_uses_the_visible_viewport(self):
+        self.assertIn("max-height: calc(100dvh - 80px)", read("assets", "site-bar-2027.css"))

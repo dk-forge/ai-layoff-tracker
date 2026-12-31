@@ -36,7 +36,7 @@ html[data-theme="dark"] .alt-bar-chips, html[data-theme="dark"] .alt-bar-foot { 
 .alt-bar-foot strong { color: var(--ab-ink); font-weight: 600; }
 .alt-bar-foot a { color: var(--ab-soft); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .alt-bar-burger { display: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ab-muted); font-size: 24px; box-shadow: none; cursor: pointer; align-items: center; justify-content: center; }
-.alt-bar-drawer { padding: 6px 20px 20px; background: var(--ab-panel); box-shadow: 0 18px 40px rgba(60,40,20,.18); max-height: calc(100vh - 80px); overflow-y: auto; }
+.alt-bar-drawer { padding: 6px 20px 20px; background: var(--ab-panel); box-shadow: 0 18px 40px rgba(60,40,20,.18); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .alt-bar-drawer[hidden] { display: none; }
 .alt-bar-drawer h6 { margin: 14px 0 2px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ab-soft); font-weight: 600; }
 .alt-bar-drawer a { display: block; padding: 12px 4px; min-height: 44px; font-size: 17px; color: var(--ab-muted); }
