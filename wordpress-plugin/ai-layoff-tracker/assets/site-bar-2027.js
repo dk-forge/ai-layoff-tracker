@@ -52,7 +52,7 @@
       {title:'Tools',links:tools},{title:'Trackers',links:trackers},{links:[['Blog',BLOG]]},
       {links:[['Help',APP+'/help']]}],'alt-bar-account');
   }else{
-    html+=menu('Tools',[{links:tools}])+menu('Trackers',[{links:trackers}])+a(BLOG,'Blog','alt-bar-link')+a(APP+'/?login=1','Log in','alt-bar-link')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
+    html+=menu('Tools',[{links:tools}])+menu('Trackers',[{links:trackers}])+a(BLOG,'Blog','alt-bar-link')+a(APP+'/signin','Log in','alt-bar-link')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
   }
   nav.innerHTML=html;row.appendChild(nav);
   var theme=document.querySelector('.atr-theme-toggle');
@@ -92,7 +92,7 @@
   if(sec.menu)dr+='<h6>'+esc(sec.menu.label)+'</h6>'+sec.menu.links.map(function(l){return a(l[1],l[0]);}).join('');
   dr+=tail.map(function(l){return a(l[1],l[0]);}).join('');
   if(signedIn)dr+=a(APP+'/help','Help');
-  else dr+=a(APP+'/?login=1','Log in')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
+  else dr+=a(APP+'/signin','Log in')+a(APP+'/launch?utm_source=blog&utm_medium=nav&utm_campaign=top-bar','Tell me when you launch','alt-bar-pill');
   var drawer=el('div','alt-bar-drawer',dr);drawer.hidden=true;bar.appendChild(drawer);
   hdr.appendChild(bar);
 

@@ -50,7 +50,7 @@ function alt_site_footer_groups() {
             array('Recruitment services', $app . '/for-employers/recruitment', ''),
         )),
         'account' => array('Your account', array(
-            array('Sign in', $app . '/?login=1', ''),
+            array('Sign in', $app . '/signin', ''),
             array('Jobs for you', $app . '/jobs', ''),
         )),
         'free-tools' => array('Free tools', array(
