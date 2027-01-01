@@ -905,6 +905,32 @@ class JanuaryHeadlineYearTest(unittest.TestCase):
     def test_january_on_the_new_year_is_a_defect_too(self):
         self.assertIn("should be publishing is 2025", self._stamp_problem(2026, 1, 15))
 
+    def _live_clock_ctx(self, utc, stamped_year):
+        """A Ctx that reads the clock itself, frozen at `utc`."""
+        import datetime
+        from unittest import mock
+
+        class Frozen(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.datetime(*utc, tzinfo=datetime.timezone.utc).astimezone(tz)
+
+        html = home_html().replace('"years": "2026"', f'"years": "{stamped_year}"')
+        with mock.patch.object(di, "datetime", Frozen):
+            return di.Ctx(_router({"ai-layoff-tracker/": html}), 5, "cb")
+
+    def test_the_home_year_turns_on_the_wordpress_clock_not_new_yorks(self):
+        # The home rule runs on current_time(), which this install keeps in UTC.
+        # 02:00 UTC on 1 February is still 31 January in New York.
+        ctx = self._live_clock_ctx((2027, 2, 1, 2, 0), 2027)
+        self.assertIsNone(pf._home_stamp(ctx)[1])
+        self.assertEqual(pf._headline_year(
+            self._live_clock_ctx((2027, 1, 31, 23, 59), 2026)), "2026")
+
+    def test_the_press_year_stays_on_the_new_york_clock(self):
+        ctx = self._live_clock_ctx((2027, 1, 1, 2, 0), 2026)
+        self.assertEqual(pf._year(ctx), "2026")
+
     def test_the_python_rule_matches_the_plugins(self):
         import re
         import subprocess

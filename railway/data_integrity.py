@@ -3316,8 +3316,8 @@ class Ctx:
         self.timeout = timeout
         self.cachebust = cachebust
         self.today = today or datetime.now(timezone.utc).date()
-        # The SITE's date (alt_site_timezone() in api.php), which decides which
-        # year its pages publish. An injected `today` is taken as that date.
+        # The published dateline (alt_site_timezone() in api.php), which the
+        # press page's year follows. An injected `today` is taken as that date.
         self.site_today = today or datetime.now(ZoneInfo("America/New_York")).date()
         # Whether this ctx reads the real site. Decided HERE, against this
         # module's own _default_fetch, because `python3 data_integrity.py` makes

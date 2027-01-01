@@ -2,7 +2,7 @@
 
 **What.** Two reds after New Year. (1) `Live surface check`: since v2.20.559 the home page opens on the year just ended all January (`alt_headline_year()`), but `published_figures.py` kept its own rule, "the stamp must name the calendar year", so 8 live checks read FAIL or UNKNOWN on a correct page. The press page is on the calendar year and quotes the home page's year in its cross-reference, which the cross-surface check also compared against the calendar year. (2) `Tests`: `test_facet_combo_pages.py` built rows dated 2026 and expected the current-year title. The plugin deploy failed only because `Tests` was red.
 
-**Fix.** The checker applies the headline-year rule on the site's clock (America/New_York), pinned to the PHP by a parity test; the press cross-reference is measured on the home page's year and must name it; equal-number agreement also requires the same stamped year. The fixture dates its rows from the clock and covers the older-year title too. No plugin or published figure changed.
+**Fix.** The checker applies the headline-year rule on the WordPress clock (UTC, as `current_time()` reads it), pinned to the PHP by a parity test; the press page's year stays on the America/New_York dateline; the press cross-reference is measured on the home page's year and must name it; equal-number agreement also requires the same stamped year. The fixture dates its rows from the clock and covers the older-year title too. No plugin or published figure changed.
 
 **Class:** two-copies-drifted
 **Guard:** `railway/tests/test_published_figure_guards.py` (`JanuaryHeadlineYearTest`).

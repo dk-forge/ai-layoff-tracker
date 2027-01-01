@@ -182,15 +182,18 @@ def _site_today(ctx):
 
 
 def _year(ctx):
-    """The calendar year on the site's own clock: what the press page publishes."""
+    """The calendar year on the New York dateline: what the press page publishes."""
     return str(_site_today(ctx).year)
 
 
 def _headline_year(ctx):
     """The year the HOME page publishes. Mirrors alt_headline_year() in the
-    plugin: the current site year, except in January, when the page opens on the
-    year just ended (labelled "calendar year N (full year)")."""
-    today = _site_today(ctx)
+    plugin: the current year, except in January, when the page opens on the
+    year just ended (labelled "calendar year N (full year)").
+
+    On the UTC clock (ctx.today), not the press page's New York one: the plugin
+    reads current_time() here, and this install's WordPress zone is UTC."""
+    today = ctx.today
     return str(today.year - 1 if today.month == 1 else today.year)
 
 
