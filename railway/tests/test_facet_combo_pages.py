@@ -7,9 +7,11 @@ visible entries, and no page ranks places against each other.
 """
 
 import json
+import os
 import re
 import subprocess
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -59,6 +61,7 @@ class WP_REST_Request {
     function set_query_params($params) { $this->params = $params; }
 }
 function make_rows($industry, $place, $n, $same = false) {
+    $year = (int) gmdate('Y') - (int) getenv('ROWS_YEARS_AGO');
     $rows = array();
     for ($i = 1; $i <= $n; $i++) {
         $slug = sanitize_title($industry . $place);
@@ -66,7 +69,7 @@ function make_rows($industry, $place, $n, $same = false) {
             'company_name' => $same ? 'Same Employer' : $industry . ' ' . $place . ' Employer ' . $i,
             'job_count' => $same ? 100 : 100 + $i,
             'company_name_override' => null,
-            'layoff_date' => sprintf('2026-06-%02d', 28 - ($i % 27)),
+            'layoff_date' => sprintf('%d-06-%02d', $year, 28 - ($i % 27)),
             'source_url' => "https://sources.example/$slug/$i",
             'source_name' => 'Fixture filing',
         );
@@ -101,8 +104,9 @@ function alt_api_aggregate_compute($request) {
                      'combo_counts' => array('industry_state' => $state, 'industry_country' => $country));
     }
     $rows = $GLOBALS['cells'][cell_key($p)] ?? array();
+    $year = (int) gmdate('Y') - (int) getenv('ROWS_YEARS_AGO');
     return array('totals' => array('entries' => count($rows), 'jobs' => 5000, 'companies' => count($rows),
-                                   'ai_entries' => 0, 'min_date' => '2019-01-01', 'max_date' => '2026-06-28'),
+                                   'ai_entries' => 0, 'min_date' => '2019-01-01', 'max_date' => $year . '-06-28'),
                  'repeat_companies' => array(), 'series' => array());
 }
 function alt_api_query_compute($request) {
@@ -164,10 +168,11 @@ echo json_encode(array('html' => $html, 'title' => alt_facet_combo_title($d), 'd
 '''
 
 
-def run_php(*args):
+def run_php(*args, rows_years_ago=0):
     done = subprocess.run(
         ["php", "-d", "display_errors=stderr", "-r", PHP, "--", *args],
         cwd=PLUGIN, capture_output=True, text=True,
+        env=dict(os.environ, ROWS_YEARS_AGO=str(rows_years_ago)),
     )
     if done.returncode or done.stderr:
         raise AssertionError(done.stderr or f"PHP exited with {done.returncode}")
@@ -191,7 +196,13 @@ class ComboPagesExecution(unittest.TestCase):
         self.assertEqual(dataset["spatialCoverage"], "California, United States")
         self.assertEqual(page["core"], [])
         self.assertTrue(page["indexable"])
-        self.assertEqual(page["title"], "Technology layoffs in California 2026: dates and sources")
+        year = datetime.now(timezone.utc).year
+        self.assertEqual(page["title"], f"Technology layoffs in California {year}: dates and sources")
+
+    def test_title_of_a_cell_with_nothing_this_year_names_its_latest_year(self):
+        page = json.loads(run_php("page", "technology", "california", rows_years_ago=1))
+        year = datetime.now(timezone.utc).year - 1
+        self.assertEqual(page["title"], f"Technology layoffs in California: {year} and history")
 
     def test_country_page_resolves_and_links_the_state_sibling(self):
         page = json.loads(run_php("page", "technology", "germany"))

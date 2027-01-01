@@ -881,6 +881,82 @@ class CrossSurfaceTest(unittest.TestCase):
                          di.UNKNOWN)
 
 
+class JanuaryHeadlineYearTest(unittest.TestCase):
+    """In January the home page opens on the year just ended (alt_headline_year),
+    while the press page is on the new one. The checks went red on 1 Jan 2027
+    because they expected the calendar year from both."""
+
+    def _ctx_on(self, fetch, *ymd):
+        import datetime
+        return di.Ctx(fetch, 5, "cb", today=datetime.date(*ymd))
+
+    def _stamp_problem(self, *ymd):
+        fetch = _router({"ai-layoff-tracker/": home_html()})   # stamped 2026
+        return pf._home_stamp(self._ctx_on(fetch, *ymd))[1]
+
+    def test_the_home_stamp_names_the_previous_year_all_january(self):
+        self.assertIsNone(self._stamp_problem(2026, 12, 31))
+        self.assertIsNone(self._stamp_problem(2027, 1, 1))
+        self.assertIsNone(self._stamp_problem(2027, 1, 31))
+
+    def test_from_february_last_years_stamp_is_a_defect_again(self):
+        self.assertIn("should be publishing is 2027", self._stamp_problem(2027, 2, 1))
+
+    def test_january_on_the_new_year_is_a_defect_too(self):
+        self.assertIn("should be publishing is 2025", self._stamp_problem(2026, 1, 15))
+
+    def test_the_python_rule_matches_the_plugins(self):
+        import re
+        import subprocess
+        src = (Path(__file__).resolve().parents[2] / "wordpress-plugin/ai-layoff-tracker"
+               / "ai-layoff-tracker.php").read_text()
+        fn = re.search(r"function alt_headline_year\(.*?\n\}\n", src, re.S).group(0)
+        out = subprocess.run(
+            ["php", "-r", fn + "for ($m = 1; $m <= 12; $m++) echo alt_headline_year(2027, $m), ' ';"],
+            capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(out, [pf._headline_year(self._ctx_on(_dead, 2027, m, 15))
+                               for m in range(1, 13)])
+
+    # Home: 2026 on the filing basis. Press: 2027 on the effective basis, and its
+    # cross-reference quotes BOTH figures for the home page's year.
+    HOME = _totals(jobs=990_873, announced=465_968,
+                   to_date_jobs=954_572, to_date_announced_jobs=465_858)
+    PRESS = _totals(jobs=30_425, announced=0,
+                    to_date_jobs=158, to_date_announced_jobs=0)
+    PRESS_HOME_YEAR = _totals(jobs=1_024_221, announced=465_968,
+                              to_date_jobs=988_113, to_date_announced_jobs=465_858)
+
+    def _run(self, cross):
+        stamp = press_stamp(params={"years": "2027", "date_basis": "effective"})
+        press = (f"<p>For 2027 so far, 158 job cuts are documented worldwide.</p>"
+                 f"{split_sentence(158, 30_267, 30_425, 2027)}{cross}{stamp}")
+        return pf.CrossSurfaceAgreementInvariant().run(self._ctx_on(_router({
+            "press/": press,
+            "ai-layoff-tracker/": home_html(
+                hero="524,905",
+                extra=OPEN_EXPLAINER + split_short(488_714, 36_191, 524_905)),
+            "source-health": {"newsapi": {"status": "retired"}},
+            "quality-status": {"source_health": {"newsapi": {"status": "retired"}}},
+            "years=2027&date_basis=effective": _agg(self.PRESS),
+            "years=2026&date_basis=effective": _agg(self.PRESS_HOME_YEAR),
+            "years=2026&date_basis=notice": _agg(self.HOME),
+        }), 2027, 1, 1))
+
+    def test_the_two_pages_reconcile_across_the_two_years(self):
+        r = self._run(cross_sentence(524_905, 558_253, 2026))
+        self.assertEqual(r.state, di.PASS, r.detail)
+
+    def test_the_new_years_total_quoted_as_the_home_years_fails(self):
+        r = self._run(cross_sentence(524_905, 30_425, 2026))
+        self.assertEqual(r.state, di.FAIL)
+        self.assertIn("its own basis returns 558,253", r.detail)
+
+    def test_a_cross_reference_naming_the_wrong_year_fails(self):
+        r = self._run(cross_sentence(524_905, 558_253, 2027))
+        self.assertEqual(r.state, di.FAIL)
+        self.assertIn("is headlining 2026", r.detail)
+
+
 class ComparisonBasisTest(unittest.TestCase):
     """The explanation of the difference is visible, not sealed away."""
 

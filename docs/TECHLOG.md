@@ -1,3 +1,12 @@
+## 2027-01-01 - Year rollover turned main red: checks expected the calendar year from the January home page (todo#4458)
+
+**What.** Two reds after New Year. (1) `Live surface check`: since v2.20.559 the home page opens on the year just ended all January (`alt_headline_year()`), but `published_figures.py` kept its own rule, "the stamp must name the calendar year", so 8 live checks read FAIL or UNKNOWN on a correct page. The press page is on the calendar year and quotes the home page's year in its cross-reference, which the cross-surface check also compared against the calendar year. (2) `Tests`: `test_facet_combo_pages.py` built rows dated 2026 and expected the current-year title. The plugin deploy failed only because `Tests` was red.
+
+**Fix.** The checker applies the headline-year rule on the site's clock (America/New_York), pinned to the PHP by a parity test; the press cross-reference is measured on the home page's year and must name it; equal-number agreement also requires the same stamped year. The fixture dates its rows from the clock and covers the older-year title too. No plugin or published figure changed.
+
+**Class:** two-copies-drifted
+**Guard:** `railway/tests/test_published_figure_guards.py` (`JanuaryHeadlineYearTest`).
+
 ## 2026-12-27 - Weekly benchmark: layoff 15/25; German prefilter keeps "streicht 1300 Jobs" shapes
 
 **What.** `docs/benchmarks/2026-12-27.md`: strict recall 15/25 (last week 11/24, different list). Ten misses: 6 no row, 4 wrong count. The German Google News edition's title filter matched four phrases only and dropped the usual "count + Stellen/Jobs + cut verb" headline; `DE_HEADCOUNT_PATTERN` keeps it. On three live German queries the filter kept 11 headlines before, 33 after. Not proven to be the cause of any one miss. Also seen, not fixed: duplicate events (Flock, Santander, Del Monte, Ford, Netflix), todo#3476. Texas WARN: 129/129 present.
