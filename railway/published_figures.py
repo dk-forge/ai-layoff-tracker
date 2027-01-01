@@ -176,8 +176,25 @@ def _home_states(t):
     return _i(t.get("us_states")) if t.get("dc") else _i(t.get("states"))
 
 
+def _site_today(ctx):
+    """Today on the site's own clock; a ctx that states only `today` means that."""
+    return getattr(ctx, "site_today", None) or ctx.today
+
+
 def _year(ctx):
-    return str(ctx.today.year)
+    """The calendar year on the New York dateline: what the press page publishes."""
+    return str(_site_today(ctx).year)
+
+
+def _headline_year(ctx):
+    """The year the HOME page publishes. Mirrors alt_headline_year() in the
+    plugin: the current year, except in January, when the page opens on the
+    year just ended (labelled "calendar year N (full year)").
+
+    On the UTC clock (ctx.today), not the press page's New York one: the plugin
+    reads current_time() here, and this install's WordPress zone is UTC."""
+    today = ctx.today
+    return str(today.year - 1 if today.month == 1 else today.year)
 
 
 # The only parameters the home page's stamped query may contain. Each one
@@ -225,7 +242,7 @@ def _home_stamp(ctx):
     by the same code, in the same render. That is the stamp. Read it there.
 
     WHAT THIS DOES NOT DO. It does not let the page define its way to green. The
-    stamp must name the current year and may otherwise carry only a basis (see
+    stamp must name the headline year (_headline_year) and may otherwise carry only a basis (see
     _STAMP_ALLOWED); a stamp that narrows the population is reported as the
     defect it is rather than obediently queried.
     """
@@ -252,10 +269,10 @@ def _home_stamp(ctx):
         return None, (f"the home page's figures were computed on a NARROWED query "
                       f"{params} — {', '.join(extra)} scopes the population under "
                       f"figures labelled worldwide, year to date"), True, None
-    if params.get("years") != _year(ctx):
+    if params.get("years") != _headline_year(ctx):
         return None, (f"the home page's figures were computed for years="
-                      f"{params.get('years')!r} but the page publishes them as "
-                      f"{_year(ctx)} year to date"), True, None
+                      f"{params.get('years')!r} but the year it should be "
+                      f"publishing is {_headline_year(ctx)}"), True, None
     return params, None, False, None
 
 
@@ -1478,7 +1495,10 @@ class CrossSurfaceAgreementInvariant:
             return di._out(di.FAIL, unexplained + ". " + pproblem, observed=hero)
 
         same_basis = pstamp["basis"] == home_basis
-        if same_basis:
+        # In January the home page headlines the year just ended while the press
+        # page is on the new one, so one basis is not yet one question.
+        same_year = pstamp["params"]["years"] == stamp["years"]
+        if same_basis and same_year:
             p_calendar, p_to_date = calendar, to_date
         else:
             p_t, perr = self._periods(ctx, pstamp["params"])
@@ -1527,7 +1547,7 @@ class CrossSurfaceAgreementInvariant:
                     f"against an API to-date of {td:,} and calendar of {cal:,}"),
                     observed=hero)
 
-        if same_basis:
+        if same_basis and same_year:
             # THE ORIGINAL RULE, unchanged, for the case it was written for. One
             # basis means one reconciliation, and two spellings of it means at
             # least one page is stating a relationship that does not hold.
@@ -1560,11 +1580,29 @@ class CrossSurfaceAgreementInvariant:
                 f"{said_home:,}. It is serving {hero:,}. A cross-reference to another "
                 f"surface's number has to be read, not remembered"
                 + basis_note), observed=hero)
-        if said_this != p_calendar:
+        # The sentence quotes BOTH figures for the home page's year, so both are
+        # measured on that year, which in January is not the press page's own.
+        if cm.group(2) != stamp["years"]:
+            return di._out(di.FAIL, unexplained + (
+                f". The press page quotes the home figure for {cm.group(2)}, but the "
+                f"home page is headlining {stamp['years']}" + basis_note),
+                observed=hero)
+        cross_calendar = p_calendar
+        if not same_year:
+            c_t, cerr = self._periods(
+                ctx, dict(pstamp["params"], years=stamp["years"]))
+            if c_t is None:
+                if isinstance(cerr, str):
+                    return di._out(di.UNKNOWN, cerr)
+                ctx.errors["home_vs_press"] = cerr
+                return di._out(di.UNKNOWN, _why_unreachable(cerr)
+                               + " — the press page's home-year figure was NOT checked")
+            cross_calendar = c_t[0]
+        if said_this != cross_calendar:
             return di._out(di.FAIL, unexplained + (
                 f". The press page states its own calendar-year figure as "
                 f"{said_this:,} beside the home figure, but its own basis returns "
-                f"{p_calendar:,}" + basis_note), observed=hero)
+                f"{cross_calendar:,}" + basis_note), observed=hero)
         if pstamp["home_basis"] != (home_basis.get("date_basis") or "layoff_date"):
             return di._out(di.FAIL, unexplained + (
                 f". The press page says the home figure is counted on "
@@ -1604,7 +1642,8 @@ class CrossSurfaceAgreementInvariant:
         pstamp, _problem = self._press_stamp(ctx, press_html)
         if pstamp is None:
             return False
-        return pstamp["basis"] == home_basis
+        return (pstamp["basis"] == home_basis
+                and pstamp["params"].get("years") == str(hp.get("years")))
 
     def _periods(self, ctx, params):
         """(calendar, to_date) verified totals for one stamped query.
@@ -1650,7 +1689,7 @@ class CrossSurfaceAgreementInvariant:
     def _press_headline(html, ctx):
         """The press page's own YTD verified total, from its quotable sentence."""
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
-        year = str(ctx.today.year)
+        year = _year(ctx)
         pats = (
             r"documented ([\d,]+) job cuts worldwide in " + year,
             r"For " + year + r" so far, ([\d,]+) job cuts are documented worldwide",

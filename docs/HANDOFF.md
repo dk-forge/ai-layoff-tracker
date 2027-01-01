@@ -6,6 +6,7 @@ Gated coordination so **cloud and local sessions never collide** on this repo
 holder, so the start-of-session ritual surfaces it automatically.
 
 ## Baton
+- **RELEASED - Claude (agent), 2027-01-01, branch `claude/year-rollover-4458`.** Year-rollover reds (checker and test only, no plugin version), todo#4458. Next: another agent reviews and merges.
 - **RELEASED - Claude (CGO nightly), 2026-12-31, branch `claude/cgo-dashboard-phone-bar`.** Phone sign-up bar on the AI Layoffs Dashboard page (plugin 2.20.578), todo#2765.
 - **RELEASED - Codex, 2026-12-28, branch `codex/4361-warn-source-coverage`.** Sources WARN coverage, todo#4361. Reserves 2.20.520.
 - **RELEASED - Claude (CGO nightly), 2026-12-27, branch `claude/cgo-resume-clicks-read`.** PR 968: weekly health digest prints the resume-line click counts; an unreadable counter is UNKNOWN, not zero (todo#2983). Takes 2.20.514 (main reached 2.20.513). Next: another agent reviews and merges.
