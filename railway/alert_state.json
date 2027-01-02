@@ -142,11 +142,6 @@
       "last": 1798738596,
       "subject": "CI RED: Live data-integrity check \u2014 PASS    8-K rows are the filer's own current cuts: no 8-K row is announced more than 365 days before its own effective date; 1 row(s) announced "
     },
-    "live-surface-check:live.data:a776cc402ee88703": {
-      "first": 1798770756,
-      "last": 1798770756,
-      "subject": "CI RED: Live surface check \u2014 AssertionError: No single row carries a headline: Worldwide, trailing 90 days: the home page's figures were computed for years='2026' but the page publ"
-    },
     "mailbox-janitor:main:09cd0cb19bd940f2": {
       "first": 1797843175,
       "last": 1797843175,
@@ -208,6 +203,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2027-01-01T10:17:00+00:00",
+  "updated_at": "2027-01-02T02:31:25+00:00",
   "version": 1
 }
