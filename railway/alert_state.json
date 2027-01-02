@@ -127,11 +127,6 @@
       "last": 1798044381,
       "subject": "CI RED: Hawaii WARN OCR import \u2014 warn_hi_ocr: nothing to upsert"
     },
-    "ingest-yield:zero-posts": {
-      "first": 1798536211,
-      "last": 1798536211,
-      "subject": "Ingest posted 0 events for 3 nights"
-    },
     "listmonk-sync": {
       "first": 1798525991,
       "last": 1798525991,
@@ -198,6 +193,6 @@
       "subject": "CI RED: zz exposure probe (temporary, branch only) \u2014 error: failed to push some refs to 'https://github.com/dk-forge/ai-layoff-tracker'"
     }
   },
-  "updated_at": "2027-01-02T08:40:51+00:00",
+  "updated_at": "2027-01-02T09:22:03+00:00",
   "version": 1
 }
